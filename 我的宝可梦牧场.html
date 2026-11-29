@@ -2598,7 +2598,7 @@ function abList(id){ const p=PAB[id]; if(!p) return []; let L=[p[0],p[1]].filter
 const HID_P=10;
 function abHid(id){ const p=PAB[id]; if(!p||!p[2]||WXAB[id]) return 0; return abList(id).includes(p[2])?0:p[2]; }
 function abSlot(x){ const L=abList(x.id); if(x.ab===2&&abHid(x.id)) return 2; if(L.length<2) return 0; if(x.ab!=null) return x.ab%2; const w=WXAB[x.id]; if(w){ const i=L.indexOf(WXID[w]); if(i>=0) return i; } return x.uid!=null?((Math.imul(x.uid,40503)>>>0)%2):0; }
-const abOf=x=>{ if(x&&x.abO!==undefined) return x.abO; if(x&&x.bb&&[656,657,658,10117].includes(x.id)) return 210; const i=abSlot(x); return i===2?abHid(x.id):(abList(x.id)[i]||0); }, abName=a=>(ABN[a]||['—'])[0], abDesc=a=>(ABN[a]||['',''])[1];
+const abOf=x=>{ if(window.__dgNoAb) return 0; if(x&&x.abO!==undefined) return x.abO; if(x&&x.bb&&[656,657,658,10117].includes(x.id)) return 210; const i=abSlot(x); return i===2?abHid(x.id):(abList(x.id)[i]||0); }, abName=a=>(ABN[a]||['—'])[0], abDesc=a=>(ABN[a]||['',''])[1];
 function hpR(o){ if(B){ if(o===B.me) return B.mh/B.mx; if(o===B.foe) return B.fh/B.fx; } if(D){ const p=(D.party||[]).find(p=>p.me===o); if(p) return p.mh/p.mx; if(o.fx) return o.fh/o.fx; } return 1; }
 const AB_IMM={26:'地面',10:'电',31:'电',78:'电',11:'水',114:'水',87:'水',18:'火',157:'草',297:'地面',273:'火'};
 function abMul(a,d,sh,sp,m){ const aa=abOf(a), da=sh&&sh.id===713?0:abOf(d);   /* 流星闪冲：无视对手的特性 */ let f=1;
@@ -2647,7 +2647,7 @@ function abAfterHit(C,att,def,sh,r,alive){ const da=abOf(def), aa=abOf(att), L=[
 function abEnter(o,mine){ if(!o) return; const b=B||D; if(!b) return; const ab0=abOf(o), on=`${mine?'':'对方的 '}${SP[o.id][0]}`;
   if(ab0===46) return b.log.push(`${on} 的特性：压迫感！对手的招式会多用 1 PP`);
   if(ab0===88){ o.stg=o.stg||{}; const k=Math.random()<.5?'atk':'spa'; o.stg[k]=Math.min(6,(o.stg[k]||0)+1); return b.log.push(`${on} 的特性：下载！${STG_N[k]}提升了`); }
-  if(ab0!==22) return; const tg=B?(mine?B.foe:B.me):null; if(!tg) return; if(NO_DROP.includes(abOf(tg))) return b.log.push(`${mine?'':'对方的 '}${SP[o.id][0]} 的特性：威吓！但是${mine?'对方的 ':''}${SP[tg.id][0]} 的${abName(abOf(tg))}让攻击没有降低`); tg.stg=tg.stg||{}; if((tg.stg.atk||0)<=-6) return; tg.stg.atk=(tg.stg.atk||0)-1; b.log.push(`${mine?'':'对方的 '}${SP[o.id][0]} 的特性：威吓！${mine?'对方的 ':''}${SP[tg.id][0]} 的攻击降低了`); }
+  if(ab0!==22) return; const tg=B?(mine?B.foe:B.me):null; if(!tg||isDgId(tg.id)) return; if(NO_DROP.includes(abOf(tg))) return b.log.push(`${mine?'':'对方的 '}${SP[o.id][0]} 的特性：威吓！但是${mine?'对方的 ':''}${SP[tg.id][0]} 的${abName(abOf(tg))}让攻击没有降低`); tg.stg=tg.stg||{}; if((tg.stg.atk||0)<=-6) return; tg.stg.atk=(tg.stg.atk||0)-1; b.log.push(`${mine?'':'对方的 '}${SP[o.id][0]} 的特性：威吓！${mine?'对方的 ':''}${SP[tg.id][0]} 的攻击降低了`); }
 /* 隐藏特性用胶囊前弹窗提醒（Kris 2026-11-03）：用了会变回普通特性 */
 function abWarn(m){ const old=document.getElementById('abpop'); if(old) old.remove(); const e=document.createElement('div'); e.id='abpop'; e.className='plpop';
   e.innerHTML=`<div class="plbox" role="dialog" aria-label="特性胶囊提醒"><div class="row" style="gap:10px;align-items:center;margin-bottom:8px">${iImg('abcap',40)}<b>${nameOf(m)} 现在是隐藏特性</b></div><div style="margin-bottom:6px"><b>${abName(abOf(m))}</b><div class="muted">${abDesc(abOf(m))}</div></div><div class="muted" style="margin-bottom:12px">用特性胶囊会随机变回普通特性，隐藏特性就没有了（要再变回来得重新刷：${HID_P}% 起，每用一次 +1%）。确定要用吗？</div><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn alt" data-abx="0">取消</button><button class="btn red" data-abx="1">确定使用</button></div></div>`;
@@ -2670,7 +2670,7 @@ const hasTy=(o,t)=>o.tyO?(o.tyO.includes(t)||o.tyAdd===t):(SP[o.id][2]===t||SP[o
 const WXOFF={sun:'阳光恢复了正常',rain:'雨停了',sand:'沙暴停止了',hail:'冰雹停止了',wind:'乱流消失了'};
 function wxTick(b){ if(!b||!b.wx||!(b.wxT>0)) return; b.wxT--; if(b.wxT===0){ b.log.push(WXOFF[b.wx]||'天气恢复了正常'); b.wx=null; } }
 function wxEnd(){ const b=B, w=b.wx; if(w!=='sand'&&w!=='hail') return; const imm=w==='sand'?['岩石','地面','钢']:['冰'], pn=WXN[w][0];
-  const me=b.me, fo=b.foe; const hurt=o=>{ const a=abOf(o); if(a===98||a===142||(w==='sand'&&[8,146,159].includes(a))||(w==='hail'&&[81,115,202].includes(a))) return false; return o.tera?!imm.includes(o.tera):!imm.some(t=>hasTy(o,t)); };
+  const me=b.me, fo=b.foe; const hurt=o=>{ if(isDgId(o.id)) return false; const a=abOf(o); if(a===98||a===142||(w==='sand'&&[8,146,159].includes(a))||(w==='hail'&&[81,115,202].includes(a))) return false; return o.tera?!imm.includes(o.tera):!imm.some(t=>hasTy(o,t)); };
   if(b.mh>0&&hurt(me)){ const d=Math.max(1,Math.floor(b.mx/16)); b.mh=Math.max(0,b.mh-d); b.log.push(`${pn}伤害了 ${SP[me.id][0]}（-${d}）`); }
   if(b.fh>0&&hurt(fo)){ const d=Math.max(1,Math.floor(b.fx/16)); b.fh=Math.max(0,b.fh-d); b.log.push(`${pn}伤害了对方的 ${SP[fo.id][0]}（-${d}）`); } }
 function wxBlock(m){ const w=WXAB[m.id]; return w?`<div class="row"><b>天气特性：</b><span class="tag r3">${WXN[w][1]}</span><span class="muted">出场时开启${WXN[w][0]}。${WXN[w][2]}。</span></div>`:(MEGA[m.id]||[]).some(f=>WXAB[f])?`<div class="row"><b>天气特性：</b><span class="muted">Mega 进化后 ${(MEGA[m.id]||[]).filter(f=>WXAB[f]).map(f=>SP[f][0]+'：'+WXN[WXAB[f]][1]).join('、')}。</span></div>`:''; }
@@ -2862,10 +2862,10 @@ const SC2={ log:s=>D.log.push(s), mine:o=>D.party.some(p=>p.me===o), hp:o=>{ con
   set:(o,v)=>{ const h=hold2(o); v=Math.max(1,v); if(D.party.includes(h)) h.mh=v; else h.fh=v; }, fld:()=>D, beat:()=>{} };
 const stgApply=(o,k,n)=>{ o.stg=o.stg||{}; const cur=o.stg[k]||0, nv=Math.max(-6,Math.min(6,cur+n)); o.stg[k]=nv; return nv-cur; };
 function stgText(C,o,sm){ const nm=(C.mine(o)?'':'对方的 ')+SP[o.id][0]; return Object.keys(sm).map(k=>{ const n=sm[k], d=stgApply(o,k,n); if(!d) return `${nm} 的${STG_N[k]}已经无法再${n>0?'提升':'降低'}了`; const a=Math.abs(d); return `${nm} 的${STG_N[k]}${a>=3?'极大幅':a===2?'大幅':''}${n>0?'提升':'下降'}了`; }).join('，'); }
-function ailImmune(T,a){ if(T&&isDgId(T.id)&&/^(slp|par|brn|psn|tox|frz)$/.test(a)) return true;   /* 数码宝贝不会陷入异常状态（Kris 2026-11-29） */
+function ailImmune(T,a){ if(T&&isDgId(T.id)&&/^(slp|par|brn|psn|tox|frz|seed)$/.test(a)) return true;   /* 数码宝贝不会陷入异常状态，也不会被种寄生种子（Kris 2026-11-29） */
   const t=monTypes(T), ab=abOf(T); if((a==='psn'||a==='tox')&&ab===17||a==='par'&&ab===7||a==='brn'&&(ab===41||ab===199)||a==='slp'&&(ab===15||ab===72)||a==='frz'&&ab===40) return true; return a==='frz'?t.includes('冰'):a==='par'?t.includes('电'):a==='brn'?t.includes('火'):(a==='psn'||a==='tox')?(t.includes('毒')||t.includes('钢')):a==='seed'?t.includes('草'):false; }
 function ailApply(C,T,a){ const nm=(C.mine(T)?'':'对方的 ')+SP[T.id][0];
-  if(a==='cnf'){ if(T.cnf>0) return `${nm} 已经混乱了`; if(abOf(T)===20) return `${nm} 的我行我素，不会混乱`; T.cnf=2+Math.floor(Math.random()*4); return `${nm} 混乱了`; }
+  if(a==='cnf'){ if(isDgId(T.id)) return `对 ${nm} 没有效果`; if(T.cnf>0) return `${nm} 已经混乱了`; if(abOf(T)===20) return `${nm} 的我行我素，不会混乱`; T.cnf=2+Math.floor(Math.random()*4); return `${nm} 混乱了`; }
   if(a==='seed'){ if(T.seed) return `${nm} 已经被种下了寄生种子`; if(ailImmune(T,a)) return `对 ${nm} 没有效果`; T.seed=1; return `${nm} 被种下了寄生种子`; }
   if(T.sta) return `但是 ${nm} 已经${STA_N[T.sta]}了`; if(ailImmune(T,a)) return `对 ${nm} 没有效果`;
   T.sta=a; if(a==='slp') T.slpT=1+Math.floor(Math.random()*3); if(a==='tox') T.toxN=0;
@@ -2912,7 +2912,7 @@ function applySec(C,att,def,sh,d,alive){ const e0=SEC[sh.id]; if(!e0) return; co
   if(e.x==='half'){ const hp=C.hp(att), n=Math.min(hp,Math.ceil(C.mx(att)/2)); C.set(att,Math.max(0,hp-n)); L.push(`${nm(att)} 自己也受到了伤害（-${n}）`); C.beat(att,n); }
   if(e.x==='noFire'&&d>0&&!att.noTy){ att.noTy='火'; L.push(`${nm(att)} 的火焰燃尽了，失去了火属性`); }
   if(e.x==='noElec'&&d>0&&!att.noTy){ att.noTy='电'; L.push(`${nm(att)} 的电力用光了，失去了电属性`); }
-  if(e.x==='rampage'&&d>0&&!(att.cnf>0)){ att.cnf=2+Math.floor(Math.random()*3); L.push(`${nm(att)} 闹累了，陷入了混乱`); }
+  if(e.x==='rampage'&&d>0&&!(att.cnf>0)&&!isDgId(att.id)){ att.cnf=2+Math.floor(Math.random()*3); L.push(`${nm(att)} 闹累了，陷入了混乱`); }
   L.filter(Boolean).forEach(x=>C.log(x)); }
 function canAct(C,o){ const n=(C.mine(o)?'':'对方的 ')+SP[o.id][0];
   if(o.rech){ o.rech=0; C.log(`${n} 需要休息，没能行动`); C.beat(o,0); return false; }
@@ -6311,7 +6311,7 @@ function dReplay(d,bs){ d.busy=true; let i=0; const st={over:d.over,shift:d.shif
     after(fd.total+180+bdur,fd.total+420+bdur); };
   step(); }
 /* 双打的天气特性：和单打一样，出场就改天气，沙暴 / 冰雹每回合结束时伤害场上所有不免疫的宝可梦 */
-function dWxEnd(){ const d=D, w=d.wx; if(w!=='sand'&&w!=='hail') return; const imm=w==='sand'?['岩石','地面','钢']:['冰'], pn=WXN[w][0], hurt=o=>o.tera?!imm.includes(o.tera):!imm.some(t=>hasTy(o,t)); let any=0;
+function dWxEnd(){ const d=D, w=d.wx; if(w!=='sand'&&w!=='hail') return; const imm=w==='sand'?['岩石','地面','钢']:['冰'], pn=WXN[w][0], hurt=o=>!isDgId(o.id)&&(o.tera?!imm.includes(o.tera):!imm.some(t=>hasTy(o,t))); let any=0;
   dAlive('m').forEach(([pi,sl])=>{ const p=d.party[pi]; if(!hurt(p.me)) return; const x=Math.max(1,Math.floor(p.mx/16)); p.mh=Math.max(0,p.mh-x); d.log.push(`${pn}伤害了 ${SP[p.me.id][0]}（-${x}）`); any=1;
     if(p.mh<=0){ p.me._chg=0; p.me._semi=0; d.log.push(`${SP[p.me.id][0]} 倒下了。`); dMyDown(sl); } });
   dAlive('f').forEach(([fi,fs])=>{ const f=d.foes[fi]; if(!hurt(f)) return; const x=Math.max(1,Math.floor(f.fx/16)); f.fh=Math.max(0,f.fh-x); d.log.push(`${pn}伤害了对方的 ${SP[f.id][0]}（-${x}）`); any=1;
@@ -9497,7 +9497,7 @@ const abUp=(C,o,sm)=>abSay(C,o,stgText(C,o,sm));
       if(aa===143&&alive&&Math.random()<.3){ const t=ailApply(C,def,'psn'); if(!/已经|没有效果/.test(t)) abSay(C,att,t); } } }; }
 { const _ae=abEnter; abEnter=function(o,mine){ const b=B||D; if(!o||!b) return _ae.apply(this,arguments); const ab0=abOf(o), C=abCtx();
     const foesOf=()=>B?[mine?B.foe:B.me]:(mine?dAlive('f').map(([fi])=>D.foes[fi]):dAlive('m').map(([pi])=>D.party[pi].me));
-    if(ab0===22&&D&&!B){ const T=foesOf(); if(!T.length) return; const L=T.map(t=>{ if(NO_DROP.includes(abOf(t))) return `${abNm(C,t)} 的${abName(abOf(t))}让攻击没有降低`; const k=AB_SRC; AB_SRC=o; const x=stgText(C,t,{atk:-1}); AB_SRC=k; return x; }); b.log.push(`${abNm(C,o)} 的特性：威吓！${L.join('，')}`); T.forEach(t=>{ if(abOf(t)===155) abUp(C,t,{spe:1}); }); return; }
+    if(ab0===22&&D&&!B){ const T=foesOf().filter(t=>!isDgId(t.id)); if(!T.length) return; const L=T.map(t=>{ if(NO_DROP.includes(abOf(t))) return `${abNm(C,t)} 的${abName(abOf(t))}让攻击没有降低`; const k=AB_SRC; AB_SRC=o; const x=stgText(C,t,{atk:-1}); AB_SRC=k; return x; }); b.log.push(`${abNm(C,o)} 的特性：威吓！${L.join('，')}`); T.forEach(t=>{ if(abOf(t)===155) abUp(C,t,{spe:1}); }); return; }
     const n0=b.log.length; _ae.apply(this,arguments);
     if(ab0===22&&B){ const t=mine?B.foe:B.me, last=b.log[b.log.length-1]||''; if(b.log.length>n0&&/攻击降低了$/.test(last)){ const a=abOf(t); if(a===128||a===172){ t.stg=t.stg||{}; const kk=a===128?'atk':'spa'; b.log[b.log.length-1]=last+`。${abNm(C,t)} 的特性：${abName(a)}！`+stgText(C,t,{[kk]:2}); } if(a===155) abUp(C,t,{spe:1}); } }
     if(ab0===234) abUp(C,o,{atk:1});
@@ -9629,7 +9629,7 @@ function heldTurnEnd(C,list){ list.forEach(o=>{ if(!o||C.hp(o)<=0||!HOLDI[o.held
 const infG=o=>o&&(o.g||(o.id&&SP[o.id]?gRoll(o.id):'N'));
 const infActive=o=>B?(o===B.me||o===B.foe):D?(dAlive('m').some(([pi])=>D.party[pi].me===o)||dAlive('f').some(([fi])=>D.foes[fi]===o)):false;
 function infApply(C,T,src,why){ const nm=o=>(C.mine(o)?'':'对方的 ')+SP[o.id][0], gt=infG(T), gs=infG(src);
-  if(!T||!src||T.inf||C.hp(T)<=0||gt==='N'||gs==='N'||gt===gs||abOf(T)===12) return false;
+  if(!T||!src||isDgId(T.id)||T.inf||C.hp(T)<=0||gt==='N'||gs==='N'||gt===gs||abOf(T)===12) return false;
   T.inf=src; C.log(`${why?why+'！':''}${nm(T)} 着迷了`);
   if(T.held==='hd_rstring'&&!src.inf&&C.hp(src)>0&&abOf(src)!==12){ src.inf=T; C.log(`${nm(T)} 的红线：${nm(src)} 也着迷了！`); }
   return true; }
@@ -18396,6 +18396,13 @@ function dgBossPage(){ const isM=e=>e.st==='究极体'; if(!DIGI.some(e=>e.id===
 .dgboss{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.dgbv{width:140px;height:140px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:radial-gradient(#fff8 0,#0000 70%),linear-gradient(160deg,#b07acc,#3b2a5c)}
 .dgnote{margin-top:4px}`; document.head.appendChild(st); }
 /* ===== 第二十一阶段结束 ===== */
+/* 数码宝贝不受特性、天气影响（Kris 2026-11-29）：只要出招的或被打的是数码宝贝，这一下双方的特性都不生效、天气也不算
+   （威吓不会降数码宝贝的攻击，沙暴 / 冰雹不会打数码宝贝，大雨 / 大晴天不改数码宝贝相关招式的威力）。放在最后，包住所有其他的包装 */
+{ const dgIn=(a,d)=>!!((a&&isDgId(a.id))||(d&&isDgId(d.id)));
+  const fld=()=>B||D||null;
+  const wrap=f=>function(a,d){ if(!dgIn(a,d)) return f.apply(this,arguments); const F=fld(), w0=F?F.wx:undefined, nb=window.__dgNoAb; window.__dgNoAb=1; if(F&&w0) F.wx=null;
+    try{ return f.apply(this,arguments); } finally{ window.__dgNoAb=nb; if(F&&w0&&F.wx==null) F.wx=w0; } };
+  dmg=wrap(dmg); hitBy=wrap(hitBy); dHit=wrap(dHit); }
 /* 保险（Kris 2026-11-18）：弹窗打开了、内容却没画出来（中途出错）时，不要留下一个空白框挡住画面——直接关掉 */
 (function(){ const md=document.getElementById('modal'), bt=document.getElementById('battle'); if(!md||!bt) return;
   const chk=()=>{ if(!md.hidden&&!bt.children.length&&!bt.textContent.trim()){ md.hidden=true; console.warn('空白弹窗已自动关闭'); try{ evoAsking=null; tmPopFor=null; sigPopFor=null; }catch(e){} } };
