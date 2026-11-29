@@ -1330,6 +1330,8 @@ function relearnHtml(m,mv){ const pend=m.pend||[], L=[...new Set(lsOf(m.id).filt
 const getMoves=m=>{ if(!m.mv) m.mv=initMoves(m.id,m.lv); return m.mv; };
 function checkLearn(m,old){ getMoves(m); for(const [lv,id] of lsOf(m.id)){ if(lv>old&&lv<=m.lv&&!m.mv.includes(id)){ if(m.mv.length<4){ m.mv.push(id); m.lnew=(m.lnew||[]).concat(id); } else { m.pend=m.pend||[]; if(!m.pend.includes(id)) m.pend.push(id); m.pf=m.pf||[]; if(!m.pf.includes(id)) m.pf.push(id); } } } }
 const rndTM=()=>{ const ks=Object.keys(TMS); const nw=ks.filter(k=>!S.tm[k]); const p=nw.length?nw:ks; return +p[Math.floor(Math.random()*p.length)]; };
+/* 双属性招式的克制倍率（Kris 2026-11-29）：两个都有效就相乘；一个无效（×0）另一个有效，只算有效的那个；两个都无效才是没有效果 */
+function mv2Mult(a,b){ return a===0?b:b===0?a:a*b; }
 const mvLine=id=>`${MV[id][1]}${MV2[id]?'/'+MV2[id]:''} · ${catName(id)} · ${window.MVNOTE&&MVNOTE[id]?MVNOTE[id]+' · ':(id===447||id===67)?'威力看对手体重 · ':MV[id][2]?'威力'+MV[id][2]+' · ':''}${MV[id][3]>100?'必中':'命中'+MV[id][3]} · PP${MV[id][4]}${SIG[id]?' · 专属':''}`;
 const bond=(m,n)=>{ if(m.ball==='b_luxury') n=Math.ceil(n*1.5); m.fr=Math.min(255,(m.fr||0)+n) };
 const todNow=()=>{ const h=new Date(Date.now()+8*3600e3).getUTCHours(); return h>=6&&h<18?'day':'night' };
@@ -2580,7 +2582,7 @@ function dmg(a,d,sh){ if(sh.id===323&&!sh._w) sh={...sh,pow:Math.max(1,Math.floo
   { const sk=SKIN[abOf(a)]; if(sk&&sh.type==='一般'&&sh.pow&&!sh._sk) sh={...sh,type:sk,_sk:1}; }
   const pt=plTy(a); let pm=1; if(pt&&!sh._p){ if(sh.id===449&&sh.pow) sh={...sh,type:pt==='legend'?plBest(d):pt,_p:1}; if(pt==='legend'?sh.id===449:sh.type===pt) pm=1.2; if(pt==='legend'&&sh.id===449&&!a.tera) pm*=1.5; if(pm>1){ const r=dmg(a,d,{...sh,_p:1}); return {...r,d:Math.floor(r.d*pm)}; } }
 if(a.sig&&SIGN[a.sig]&&sh.pow>0&&!sh._sg&&(hasTy(a,sh.type)||a.tera===sh.type)){ const r=dmg(a,d,{...sh,_sg:1}); return {...r,d:Math.floor(r.d*1.2)}; }   /* 专属道具：自己属性的招式威力 ×1.2（Kris 2026-11-03） */   const nh=sh._1?0:hitsOf(sh.id); if(nh>1&&!sh._1){ let t=0, m=1; for(let i=0;i<nh;i++){ const r=dmg(a,d,{...sh,_1:1,...(sh.id===813?{pow:sh.pow*(i+1)}:{})});   /* 三旋击：20 → 40 → 60 */ t+=r.d; m=r.m; if(!r.m) break; } return {d:t,m,hits:t?nh:0}; }
-  const sp=SPECIAL.has(sh.id), A=stat(a,sp?8:5)*stgMul(a,sp?'spa':'atk')*(a.sta==='brn'&&!sp?.5:1),D=stat(d,sp?9:6)*stgMul(d,sp?'spd':'def')*(!sp&&wxNow()==='snow'&&(d.tera?d.tera==='冰':hasTy(d,'冰'))?1.5:1);   /* 下雪：冰属性的防御 ×1.5 */ const base=Math.floor(((2*a.lv/5+2)*sh.pow*A/D)/50+2); let m=typeMultM(sh.type,d); if(MV2[sh.id]&&sh.type===MV[sh.id][1]) m*=typeMultM(MV2[sh.id],d);   /* 双属性必杀技：两个属性的克制倍率相乘 */ if(sh.id===573&&(d.tera?d.tera==='水':hasTy(d,'水'))) m*=4;   /* 冷冻干燥：对水属性也效果拔群 */ if(m>1&&(B||D||{}).wx==='wind'&&!d.tera&&hasTy(d,'飞行')&&['冰','电','岩石'].includes(sh.type)) m=1; const wm=sh.id===876&&['sun','hsun'].includes((B||D||{}).wx)?1.5:wxMult(sh.type);   /* 水蒸气：日照强烈时威力反而 ×1.5 */ if(wm===0) return {d:0,m:0}; const am=abMul(a,d,sh,sp,m); if(am===0) return {d:0,m:0,ab:abOf(d)}; return {d:m===0?0:Math.max(1,Math.floor(base*m*stab(a,sh.type)*wm*am*(.85+Math.random()*.15)*scrMult(d,sp))),m}; }
+  const sp=SPECIAL.has(sh.id), A=stat(a,sp?8:5)*stgMul(a,sp?'spa':'atk')*(a.sta==='brn'&&!sp?.5:1),D=stat(d,sp?9:6)*stgMul(d,sp?'spd':'def')*(!sp&&wxNow()==='snow'&&(d.tera?d.tera==='冰':hasTy(d,'冰'))?1.5:1);   /* 下雪：冰属性的防御 ×1.5 */ const base=Math.floor(((2*a.lv/5+2)*sh.pow*A/D)/50+2); let m=typeMultM(sh.type,d); if(MV2[sh.id]&&sh.type===MV[sh.id][1]) m=mv2Mult(m,typeMultM(MV2[sh.id],d));   /* 双属性必杀技：两个属性的克制倍率相乘；其中一个打不到就只算另一个 */ if(sh.id===573&&(d.tera?d.tera==='水':hasTy(d,'水'))) m*=4;   /* 冷冻干燥：对水属性也效果拔群 */ if(m>1&&(B||D||{}).wx==='wind'&&!d.tera&&hasTy(d,'飞行')&&['冰','电','岩石'].includes(sh.type)) m=1; const wm=sh.id===876&&['sun','hsun'].includes((B||D||{}).wx)?1.5:wxMult(sh.type);   /* 水蒸气：日照强烈时威力反而 ×1.5 */ if(wm===0) return {d:0,m:0}; const am=abMul(a,d,sh,sp,m); if(am===0) return {d:0,m:0,ab:abOf(d)}; return {d:m===0?0:Math.max(1,Math.floor(base*m*stab(a,sh.type)*wm*am*(.85+Math.random()*.15)*scrMult(d,sp))),m}; }
 function loadActive(){ const b=B,p=b.party[b.cur]; b.mon=p.real; b.me=p.me; b.mh=p.mh; b.mx=p.mx; b.mvs=p.mvs; b.pp=p.pp; const f=b.foes[b.fcur]; b.foe=f; b.fh=f.fh; b.fx=f.fx; b.fmv=f.fmv; }
 function saveActive(){ const b=B,p=b.party[b.cur]; p.me=b.me; p.mh=b.mh; p.mx=b.mx; p.pp=b.pp; b.foes[b.fcur].fh=b.fh; }
 
@@ -6447,7 +6449,7 @@ function dFoeChoose(f,al){ const L=(f.fmv||[]).filter(m=>MV[m]); if(!L.length) r
   const stabOf=t=>{ try{ return stab(f,t)||1; }catch(e){ return 1; } };
   for(const m of L){ const sh=plain(m), atk=sh.pow>0;
     for(const [pi,sl] of al){ const p=D.party[pi], tgt=p.me; let sc;
-      if(atk){ let eff=typeMultM(sh.type,tgt); if(MV2[m]) eff*=typeMultM(MV2[m],tgt); if(eff===0){ sc=0; } else { sc=Math.min(sh.pow,250)*eff*stabOf(sh.type)*Math.min(100,MV[m][3]||100)/100*(1+.35*(1-p.mh/Math.max(1,p.mx))); } }
+      if(atk){ let eff=typeMultM(sh.type,tgt); if(MV2[m]) eff=mv2Mult(eff,typeMultM(MV2[m],tgt)); if(eff===0){ sc=0; } else { sc=Math.min(sh.pow,250)*eff*stabOf(sh.type)*Math.min(100,MV[m][3]||100)/100*(1+.35*(1-p.mh/Math.max(1,p.mx))); } }
       else sc=40;
       sc*= .85+Math.random()*.3;
       if(!best||sc>best.sc) best={sc,mv:m,tg:sl}; } }
