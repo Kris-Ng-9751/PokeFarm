@@ -18272,9 +18272,10 @@ const DG_TIERS=[{k:'S',n:'超究极体',tot:720,pw:200,ids:'omnimon omegamon-x o
 DG_TIERS.forEach(T=>T.set=new Set(T.ids.split(' ').filter(Boolean)));
 const dgTier=e=>e&&e.st==='究极体'?(DG_TIERS.find(T=>T.set.has(e.id))||DG_TIERS[1]):null;
 const dgTierTag=e=>{ const T=dgTier(e); return T?T.n:''; };
-const DG_XB={tot:40,pw:10};   /* X抗体比原形态强：能力总值 +40、必杀技威力 +10（Kris 2026-11-29） */
-const dgTot=e=>{ const T=dgTier(e); return T?T.tot+(e.g===10?DG_XB.tot:0):0; };
-const dgPwFix=e=>{ const T=dgTier(e); return T?T.pw+(e.g===10?DG_XB.pw:0):DG_PWX[e.id]; };
+const DG_XB={tot:40,pw:10};   /* 比原形态强的：X抗体、奥米加兽：慈悲形态 → 能力总值 +40、必杀技威力 +10（Kris 2026-11-29） */
+const DG_UP=new Set(['omegamon_merciful']), dgUp=e=>e.g===10||DG_UP.has(e.id);
+const dgTot=e=>{ const T=dgTier(e); return T?T.tot+(dgUp(e)?DG_XB.tot:0):0; };
+const dgPwFix=e=>{ const T=dgTier(e); return T?T.pw+(dgUp(e)?DG_XB.pw:0):DG_PWX[e.id]; };
 const DG_FXP={火:[7,53],水:[127,57],草:[452,412],电:[9,85],冰:[8,58],格斗:[280,411],毒:[398,188],地面:[89,414],飞行:[332,403],超能力:[428,94],虫:[404,405],岩石:[444,408],幽灵:[421,247],龙:[337,406],恶:[242,399],钢:[442,430],妖精:[583,585],一般:[33,129]};
 const dgSpc=(n,d)=>/炮|弹|光|波|气|焰|火|激光|雷|电|冷|冰|风|泡|咒|魅惑|领域|射线|能量|吐|音|叫|咆哮|潮|海啸|诅咒|黑暗|心/.test(n+d)&&!/拳|爪|撞|咬|啃|刺|斩|剑|锤|踢|压|冲|鞭|击|啄|挠|疾驰|滑行|头槌/.test(n);
 const dgSid=e=>DG_ID0+e.n;
