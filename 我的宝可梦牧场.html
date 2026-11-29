@@ -6389,10 +6389,12 @@ function dTurn(){
   for(const a of acts){ if(d.over) break;
     const ai=(a.side==='m'?d.my:d.fo)[a.slot]; if(ai<0) continue; if(a.who!=null&&a.who!==ai) continue;   /* 这回合倒下后换上来的宝可梦，不会接着用前一只选的招式（Kris 2026-11-28：盖欧卡倒下后烈空坐上来直接用了飞翔） */
     { const o=a.side==='m'?(d.party[ai]||{}).me:d.foes[ai]; if(o&&o._chg){ a.mv=o._chg; if(o._chgT!=null) a.tg=o._chgT; a.z=false; } }   /* 两回合招式的第 2 回合：一定放出蓄好的那招，打第 1 回合选的目标 */ const att=a.side==='m'?d.party[ai]:d.foes[ai], ahp=a.side==='m'?att.mh:att.fh; if(ahp<=0) continue;
+    if(a.side==='f'&&att.__nmLock) continue;   /* 刚变身的这回合不再行动 */
     if(a.side==='f'){ dFoeGim(att);
       if(d.foeItems&&d.foeItems.length&&att.fh>0&&att.fh<att.fx*.35){ const k=d.foeItems.shift(), it=BI.find(x=>x[0]===k); const hv=it?(it[2]==='healp'?Math.ceil(att.fx*it[3]):it[3]>=9999?att.fx:it[3]||30):30; att.fh=Math.min(att.fx,att.fh+hv); const cure=healCure(k,att); d.log.push(`对方使用了${ITEMS[k]?ITEMS[k][0]:'伤药'}，${SP[att.id][0]} 回复了 HP${cure?`，${cure}也治好了`:''}`); dHealBeat('f',a.slot); continue; } }
     const tside=a.side==='m'?'f':'m'; let tgt=(tside==='m'?d.my:d.fo)[a.tg], thp=tgt>=0?(tside==='m'?d.party[tgt].mh:d.foes[tgt].fh):0; let tslot=a.tg;
-    if(thp<=0){ const al=dAlive(tside); if(!al.length) continue; [tgt,tslot]=al[0]; }
+    if(tside==='f'&&tgt>=0&&d.foes[tgt].__nmLock) thp=0;   /* 梦魇里刚变身（进入下一阶段）的对手，这回合剩下的攻击打不到它（Kris 2026-11-29） */
+    if(thp<=0){ const al=dAlive(tside).filter(([i])=>!(tside==='f'&&d.foes[i].__nmLock)); if(!al.length){ if(tside==='f'&&dAlive('f').length&&a.side==='m') d.log.push(`${SP[att.me.id][0]} 使用了 ${MV[a.mv]?MV[a.mv][0]:'招式'}，但是对方正在变身，没有打中！`); continue; } [tgt,tslot]=al[0]; }
     const A=a.side==='m'?att.me:att, T=tside==='m'?d.party[tgt].me:d.foes[tgt], nm=(a.side==='m'?'':'对方的 ')+SP[A.id][0];
     if(a.side==='m'&&!A._chg){ const k=att.mvs.indexOf(a.mv); if(k>=0&&!isDgMv(a.mv)){ att.pp[k]--; if(D.fo.some(i=>D.foes[i]&&abOf(D.foes[i])===46)&&att.pp[k]>0) att.pp[k]--; } }
     let sh; if(a.side==='m'){ const k=att.mvs.indexOf(a.mv); sh=dShown(att,k<0?0:k,a.z); if(a.z&&sh.tag==='Z招式'){ d.gu[att.real.uid]='z'; d.log.push(`${SP[att.me.id][0]} 全身充满了 Z 力量！`); } } else sh=dFoeSh(att,a.mv);
@@ -10913,11 +10915,12 @@ function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.n
     return _fd.apply(this,arguments); }; }
 /* 双打：HP 掉到 0 的那一下直接接住，换成下一阶段（各种扣血的地方都走 fh，所以用 getter / setter 接） */
 function nmArm2(f){ if(!f||!f.nmPh||f.nmPh.length<2||f.__nmArm) return; f.__nmArm=1; let hp=f.fh;
-  Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D&&!D.busy){   /* 回放（busy）时只是把血量摆回那一拍，不要再换阶段 */ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
+  Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D&&!D.busy){   /* 回放（busy）时只是把血量摆回那一拍，不要再换阶段 */ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; f.__nmLock=1; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
 /* 每回合结束自动强化（不占回合） */
 function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了${f.nmBo}！${t}`); }
 { const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over) nmBoost(SC1,B.foe); }catch(e){ console.warn(e); } return r; }; }
-{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) dAlive('f').forEach(([fi])=>nmBoost(SC2,D.foes[fi])); }catch(e){ console.warn(e); } return r; }; }
+{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) dAlive('f').forEach(([fi])=>nmBoost(SC2,D.foes[fi])); }catch(e){ console.warn(e); } if(D) D.foes.forEach(f=>{ if(f) f.__nmLock=0; }); return r; }; }
+{ const _dh=dHit; dHit=function(att,def){ if(def&&def.__nmLock&&D&&D.foes.includes(def)) return 0; return _dh.apply(this,arguments); }; }   /* 范围招式也打不到刚变身的 */
 /* ---------- 黑暗石 / 光明石 / 基因之楔（Kris 2026-11-05）
    黑暗石：捷克罗姆、酋雷姆的专属道具；光明石：莱希拉姆、酋雷姆的专属道具；基因之楔：酋雷姆的专属道具。带上以后自己属性的攻击招式威力 ×1.2（捷克罗姆、莱希拉姆不变身）。
    获取：第一次得到捷克罗姆送黑暗石、第一次得到莱希拉姆送光明石、第一次得到酋雷姆送基因之楔。
