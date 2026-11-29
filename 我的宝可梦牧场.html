@@ -5562,7 +5562,12 @@ const LGC_BOSS=[150,250,384,493,646,718,800,890,1024];   /* 关都 超梦、城�
 const LGC_LV={n:70,b:80}, LGC_RW={n:{first:{coins:3000,stars:60},daily:{coins:500}},b:{first:{coins:8000,stars:150,items:{candy:5}},daily:{coins:1200}}};
 let lgcTab=0;
 const lgcShow=id=>id===150?ARMOR_ID:id;   /* 列表里关都大 Boss 显示成盔甲超梦 */
-const lgcFoe=(id,lv)=>({id,lv,...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
+/* 传说宝可梦挑战：一定会自己的专属招式（Kris 2026-11-29）。专属招式用 SIG 资料，资料不对 / 没有的在 LEG_SIGX 补：
+   伽勒尔三鸟的专属招式不给关都三鸟；酋雷姆、胡帕、奈克洛兹玛、蕾冠王只给原本样子会的；苍响、藏玛然特、湖之三神、雷吉奇卡斯、克雷色利亚、萨戮德、灾祸四宝、凤王、代欧奇希斯、达克莱伊、哲尔尼亚斯、剑之圣者、卡璞补上 */
+const LEG_SIGX={250:[221],386:[354],491:[464],716:[601],638:[533],639:[533],640:[533],785:[717],786:[717],787:[717],788:[717],144:[],145:[],146:[],10169:[821],10170:[823],10171:[822],646:[549],720:[593],800:[711],718:[614,687],898:[],892:[817],888:[781],889:[782],480:[832],481:[832],482:[832],486:[462],488:[849],893:[816],1001:[877],1002:[877],1003:[877],1004:[877]};
+const legSig=id=>(LEG_SIGX[id]||Object.keys(SIG).filter(m=>SIG[m].includes(id)).map(Number)).filter(m=>MV[m]).slice(0,2);
+const legMoves=(id,lv)=>{ const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
+const lgcFoe=(id,lv)=>({id,lv,mv:legMoves(id,lv),...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
 /* 每只神兽 / 幻兽都有对应的变身（Kris 2026-11-26）：开场就变（和世界 Boss 一样）。
    有 Mega（含原始回归）的就 Mega（超梦随机 X / Y）；无极汰那 无极巨化；伽勒尔能极巨化的就极巨化；其余太晶化（属性挑能抵消自己弱点的） */
 function lgcForm(id){ if(id===890) return {k:'etm'}; const fs=MEGA[id]; if(fs&&fs.length) return {k:'mega',f:fs[Math.floor(Math.random()*fs.length)]};
@@ -5579,7 +5584,7 @@ const lgcOpen=ri=>DEVALL()||!!S.champ[ri];
 const lgcLeft=ri=>lgcList(ri).filter(id=>!((S.lgc||{})[id]||{}).c).length;   /* 大 Boss 要先打赢这个地区其他全部神兽 / 幻兽（Kris 2026-11-26） */
 function lgcFight(id){ const ri=lgcRegion(id); if(!lgcOpen(ri)) return toast(`先成为${TR.regions[ri].region_zh}冠军`); const isB=LGC_BOSS[ri]===id; if(isB&&lgcLeft(ri)&&!DEVALL()) return toast(`先打赢这个地区其他 ${lgcLeft(ri)} 只传说宝可梦`); const R=LGC_RW[isB?'b':'n'], lv=LGC_LV[isB?'b':'n'];
   S.lgc=S.lgc||{}; const rec=S.lgc[id]||{}, first=!rec.c, dly=!first&&rec.d!==today();
-  const arm=isB&&id===150, fo=arm?armorFoe(lv):lgcFoe(id,lv);   /* 关都大 Boss 是盔甲超梦 */
+  const arm=isB&&id===150, fo=arm?armorFoe(lv,{mv:legMoves(150,lv)}):lgcFoe(id,lv);   /* 关都大 Boss 是盔甲超梦 */
   startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'} · ${SP[fo.id][0]}`,foe:{...fo},foes:[fo],reward:null,bossFm:arm?null:lgcForm(id),
     onWin:()=>{ S.lgc=S.lgc||{}; const r=S.lgc[id]=S.lgc[id]||{}; let t; if(!r.c){ r.c=1; r.d=today(); give(R.first); t=`第一次打赢 ${SP[id][0]}！奖励：${rtext(R.first)}`; } else if(r.d!==today()){ r.d=today(); give(R.daily); t=`今天第一次打赢 ${SP[id][0]}：${rtext(R.daily)}`; } else t=`打赢了 ${SP[id][0]}（今天的奖励已经领过了）`; save(); return t+'。传说宝可梦挑战不能捕获'; } }); }
 /* 传说组合挑战（Kris 2026-11-26）：有分类的传说宝可梦（传说的鸟、凤王卫队……）组成一队，像训练家一样一只接一只出场，中间 HP 不回复。
@@ -5611,7 +5616,7 @@ const lgxRec=k=>(S.lgcd||{})[k]||{};
 const lgxOK=(ri,k,dk,keys)=>{ if(DEVALL()) return true; const i=keys.indexOf(dk); return lgxOpen(ri)&&(i===0||!!(lgxRec(k)[keys[i-1]]||{}).c); };
 const lgxRW=(R,m)=>{ const sc=o=>{ const r={}; if(o.coins) r.coins=Math.round(o.coins*m); if(o.stars) r.stars=Math.round(o.stars*m); if(o.items) r.items=Object.fromEntries(Object.entries(o.items).map(([k,v])=>[k,Math.ceil(v*m)])); return r; }; return {first:sc(R.first),daily:sc(R.daily)}; };
 function lgxFoe(id,dk){ const D0=LGX[dk], e=Math.round(252*D0.ev/100), ev={}, bp={}; [4,5,6,7,8,9].forEach(k=>{ ev[k]=e; bp[k]=D0.bp; }); const arm=id===150&&LGC_BOSS.includes(150)&&lgxArmor;
-  const f={id:arm?ARMOR_ID:id,lv:D0.lv,ev,bp,gem:lgGem(id),...(abHid(id)&&!arm?{ab:2}:{})}; if(arm){ f.ev[5]=f.ev[7]=252; } return f; }
+  const f={id:arm?ARMOR_ID:id,lv:D0.lv,mv:legMoves(id,D0.lv),ev,bp,gem:lgGem(id),...(abHid(id)&&!arm?{ab:2}:{})}; if(arm){ f.ev[5]=f.ev[7]=252; } return f; }
 let lgxArmor=false;
 function lgxSettle(k,dk,R,label){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else if(r.d!==today()){ r.d=today(); give(R.daily); t=`今天第一次通关 ${label}（${LGX[dk].nm}）：${rtext(R.daily)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，今天的奖励已经领过了）`; save(); return t; }
 function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; if(!lgxOK(ri,k,dk,LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=LGC_BOSS[ri]===id, arm=isB&&id===150;
@@ -6213,7 +6218,7 @@ function bindDuo(){ const r=$('#dref'); if(r) r.onclick=()=>{ if(!refPay('rd')) 
 function startDouble(title,team,reward,rating,onWin,onLose,ckey,opts){
   fixTeam(); const mine=S.team.map(mon).filter(m=>m&&!isBusy(m)&&!isFnt(m)).slice(0,4); if(mine.length<2) return toast(S.team.map(mon).some(m=>m&&isFnt(m))?'2v2 需要至少 2 只能上场的宝可梦：倒下的先到「牧场 → 宝可梦中心」治疗':'2v2 需要队伍里至少 2 只宝可梦（到「队伍」里再加）');
   if(ckey) cnt()[ckey]=(cnt()[ckey]||0)+1;
-  D={title,reward,rate:rating,onWin,onLose,party:mine.map(real=>{ gOf(real); const mvs=getMoves(real).slice(); const me={...real}; delete me.tera; return {real,me,mh:Math.max(1,Math.round(maxhp(real)*monHpR(real))),mx:maxhp(real),mvs,pp:mvs.map(i=>ppLeft(real,i))}; }),foes:team.map(f=>({...f,g:gRoll(f.id),fx:maxhp(f),fh:maxhp(f),fmv:initMoves(f.id,f.lv)})),
+  D={title,reward,rate:rating,onWin,onLose,party:mine.map(real=>{ gOf(real); const mvs=getMoves(real).slice(); const me={...real}; delete me.tera; return {real,me,mh:Math.max(1,Math.round(maxhp(real)*monHpR(real))),mx:maxhp(real),mvs,pp:mvs.map(i=>ppLeft(real,i))}; }),foes:team.map(f=>({...f,g:gRoll(f.id),fx:maxhp(f),fh:maxhp(f),fmv:f.mv?f.mv.filter(x=>MV[x]).slice(0,4):initMoves(f.id,f.lv)})),   /* 双打也认指定招式（Kris 2026-11-29） */
     my:[0,1],fo:[0,1],nm:2,nf:2,log:[`${title} 想要对战！`],over:null,sel:[],pm:null,part:new Set([0,1]),xp:0,turns:0,av:(opts&&opts.av)||null};   /* av：对方训练家的人物图（开场进场、打赢后走出来，和单打一样） */
   D.used={}; D.gu={}; D.foeItems=opts&&opts.items?opts.items.slice():null;
   if(opts&&opts.gk){ const fs=D.foes; let ix=-1; for(let i=fs.length-1;i>=0;i--){ if((opts.gk!=='mega'||MEGA[fs[i].id])&&(opts.gk!=='dyn'||!NODYN.has(fs[i].id))){ ix=i; break; } } if(ix>=0) fs[ix].gm={k:opts.gk,t:opts.gk==='tera'&&opts.gt&&CHART[opts.gt]?opts.gt:null}; }
