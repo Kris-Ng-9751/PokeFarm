@@ -18396,13 +18396,20 @@ function dgBossPage(){ const isM=e=>e.st==='究极体'; if(!DIGI.some(e=>e.id===
 .dgboss{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.dgbv{width:140px;height:140px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:radial-gradient(#fff8 0,#0000 70%),linear-gradient(160deg,#b07acc,#3b2a5c)}
 .dgnote{margin-top:4px}`; document.head.appendChild(st); }
 /* ===== 第二十一阶段结束 ===== */
-/* 数码宝贝不受特性、天气影响（Kris 2026-11-29）：只要出招的或被打的是数码宝贝，这一下双方的特性都不生效、天气也不算
-   （威吓不会降数码宝贝的攻击，沙暴 / 冰雹不会打数码宝贝，大雨 / 大晴天不改数码宝贝相关招式的威力）。放在最后，包住所有其他的包装 */
-{ const dgIn=(a,d)=>!!((a&&isDgId(a.id))||(d&&isDgId(d.id)));
-  const fld=()=>B||D||null;
-  const wrap=f=>function(a,d){ if(!dgIn(a,d)) return f.apply(this,arguments); const F=fld(), w0=F?F.wx:undefined, nb=window.__dgNoAb; window.__dgNoAb=1; if(F&&w0) F.wx=null;
-    try{ return f.apply(this,arguments); } finally{ window.__dgNoAb=nb; if(F&&w0&&F.wx==null) F.wx=w0; } };
-  dmg=wrap(dmg); hitBy=wrap(hitBy); dHit=wrap(dHit); }
+/* 数码宝贝不受特性、天气的不利影响（Kris 2026-11-29）：只取消对数码宝贝不利的部分，宝可梦自己的加成保留。
+   · 数码宝贝出招时：对方宝可梦的特性都不算（引火 / 飘浮 / 蓄电 / 厚脂肪 / 多重鳞片、粗糙皮肤这类反伤…）；
+     天气只在有利时才算（大晴天的火招照样 ×1.5），会削弱的（大雨里的火招、沙暴给岩石属性的特防、雪给冰属性的防御）就当没有天气
+   · 宝可梦打数码宝贝时：宝可梦自己的特性和天气加成照算（大力士、大雨里的水招都正常）
+   · 威吓、沙暴 / 冰雹伤害、异常状态、混乱、着迷、寄生种子：数码宝贝本来就不会中（在各自的地方挡掉）
+   放在最后，包住所有其他的包装 */
+{ const isDg=o=>!!(o&&isDgId(o.id)), fld=()=>B||D||null;
+  const badWx=(a,d,sh)=>{ const F=fld(), w=F&&F.wx; if(!w||!sh) return false; const sp=SPECIAL.has(sh.id), ty=sh.type||(MV[sh.id]||[])[1];
+    if((wxMult(ty)??1)<1) return true; if(w==='sand'&&sp&&hasTy(d,'岩石')) return true; if(w==='snow'&&!sp&&hasTy(d,'冰')) return true; return false; };
+  const run=(f,self,args,noWx)=>{ const F=fld(), w0=F?F.wx:undefined, nb=window.__dgNoAb; window.__dgNoAb=1; if(noWx&&F&&w0) F.wx=null;
+    try{ return f.apply(self,args); } finally{ window.__dgNoAb=nb; if(noWx&&F&&w0&&F.wx==null) F.wx=w0; } };
+  const _dm=dmg; dmg=function(a,d,sh){ return isDg(a)?run(_dm,this,arguments,badWx(a,d,sh)):_dm.apply(this,arguments); };
+  const _hb=hitBy; hitBy=function(att){ return isDg(att)?run(_hb,this,arguments,false):_hb.apply(this,arguments); };
+  const _dh=dHit; dHit=function(att){ return isDg(att)?run(_dh,this,arguments,false):_dh.apply(this,arguments); }; }
 /* 保险（Kris 2026-11-18）：弹窗打开了、内容却没画出来（中途出错）时，不要留下一个空白框挡住画面——直接关掉 */
 (function(){ const md=document.getElementById('modal'), bt=document.getElementById('battle'); if(!md||!bt) return;
   const chk=()=>{ if(!md.hidden&&!bt.children.length&&!bt.textContent.trim()){ md.hidden=true; console.warn('空白弹窗已自动关闭'); try{ evoAsking=null; tmPopFor=null; sigPopFor=null; }catch(e){} } };
