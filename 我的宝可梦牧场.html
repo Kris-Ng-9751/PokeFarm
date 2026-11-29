@@ -7307,7 +7307,7 @@ const LEGN=(()=>{ let n=0; for(let i=1;i<=1025;i++) if(SP[i]&&SP[i][10]>=2) n++;
 function lifeAdd(k,n){ const l=S.life=S.life||{}; l[k]=(l[k]||0)+(n||1); }
 if(!S.life) S.life=S.chosen?{bt:S.wins||0,since:today()}:{};   /* 旧存档：战斗次数先按胜利次数算，其余从今天开始记 */
 /* 卡片要的统计：自己的现算；存档时也放进公开资料（S.pub.card），别人看你的卡片时读这份 */
-function cardX(){ const dex=Object.keys(S.dex||{}).map(Number).filter(i=>i<=1025), top=S.mons.reduce((a,m)=>!a||m.lv>a.lv?m:a,null);
+function cardX(){ const dex=Object.keys(S.dex||{}).map(Number).filter(i=>i<=1025), top=(()=>{ const tot=m=>{ try{ return maxhp(m)+[5,6,8,9,7].reduce((t,i)=>t+stat(m,i),0); }catch(e){ return 0; } }, ok=S.mons.filter(m=>m&&SP[m.id]), mx=Math.max(0,...ok.map(m=>m.lv)); let best=null, bt=-1; ok.filter(m=>m.lv===mx).forEach(m=>{ const t=tot(m); if(t>bt){ bt=t; best=m; } }); return best; })();   /* 最高等级：从箱子里所有宝可梦挑等级最高的（一般就是 Lv100），同等级里挑实际能力值总和最高的（Kris 2026-11-29） */
   return {life:{...S.life,win:S.wins||0},team:(S.team||[]).map(mon).filter(Boolean).slice(0,6).map(m=>({id:m.id,lv:m.lv,shiny:!!m.shiny})),rdex:REGDEX.map(([a,b])=>dex.filter(i=>i>=a&&i<=b).length),
     front:S.cardFront==='mon'?'mon':'hero',mons:S.mons.length,shOwn:S.mons.filter(m=>m.shiny).length,leg:dex.filter(i=>SP[i]&&SP[i][10]>=2).length,top:top?{id:top.id,lv:top.lv,shiny:!!top.shiny}:null}; }
 let tcSide='f';   /* 自己的卡片记住看到哪一面；别人的卡片每次从正面开始 */
