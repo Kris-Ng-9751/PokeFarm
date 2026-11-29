@@ -4822,6 +4822,7 @@ function bTurn(m){
     else if(t==='xspd'){ b.xspd=1; b.log.push(`使用了${ITEMS[k][0]}，${nm} 的速度提升了！`); }
     S.items[k]--; if(b.mh>0) foeAct(); }
   else { const sh=m==='s'?plain(33):shown(b,m); if(m!=='s'&&!isDgMv(b.mvs[m])){ if(b.pp[m]<=0) return; b.pp[m]--; if(abOf(b.foe)===46&&b.pp[m]>0) b.pp[m]--; }   /* 压迫感 */ b.turns=(b.turns||0)+1;
+    if(b.fh>0) foeGim();   /* 对方的 Mega / 极巨化 / 太晶化在回合一开始、双方出招之前就发动（照原作；Kris 2026-11-29：极巨化背景先出来、对手还没变身就先挨了我方的攻击） */
     const fb=foeChoose(), pM=prioOf(sh), pF=prioOf(fb), first=pM!==pF?pM>pF:(b.xspd||effSpd(b.me)>=effSpd(b.foe)); const mine=()=>{ window.__nx=sh; if(!canAct(SC1,b.me)) return; if(b.zOn){ b.zOn=false; if(sh.tag==='Z招式'){ b.gu[b.mon.uid]='z'; b.log.push(`${SP[b.me.id][0]} 全身充满了 Z 力量！`); } } if(sh.pow===0&&MVS[sh.id]) useStatus(SC1,b.me,b.foe,sh,true); else { const dd=hitBy(b.me,b.foe,sh,true); b.fh=Math.max(0,b.fh-dd); if(PIVOT.has(sh.id)&&dd>0&&b.fh>0&&b.mh>0&&b.party.some((p,i)=>i!==b.cur&&p.mh>0)) b.pivotGo=1; } };   /* 快速折返：打中后要换人 */
     if(first){ mine(); dynTick(b); if(b.pivotGo) return bPivotAsk(fb); if(b.fh>0&&b.mh>0&&!b.over) foeAct(fb); } else { foeAct(fb); if(b.mh>0&&!b.over) mine(); dynTick(b); if(b.pivotGo) return bPivotAsk(null); } }
   if(b.cfg.team&&b.fh>0&&!b.over){ b.cfg.team.forEach(t=>{ const d=Math.max(1,Math.round(b.fx*(.015+.0007*t.tl)*(.7+Math.random()*.6))); b.fh=Math.max(0,b.fh-d); b.log.push(`队友 ${t.n} 的宝可梦对 Boss 造成了 ${d} 点伤害`); }); b.hit=1; }
@@ -6383,7 +6384,7 @@ function dTurn(){
       else if(t==='xspd'){ d.xspd=1; d.log.push(`使用了${ITEMS[k][0]}，我方的速度提升了！`); }
       S.items[k]--; }
     else acts.push({side:'m',slot:x.slot,mv:x.mv,tg:x.tg,z:x.z,who:d.my[x.slot]}); });
-  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg}); });
+  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; dFoeGim(d.foes[fi]);   /* 对方变身在回合一开始、出招之前 */ const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg}); });
   const spd=a=>{ const o=a.side==='m'?d.party[d.my[a.slot]].me:d.foes[d.fo[a.slot]]; return (a.side==='m'&&d.xspd)?1e9:effSpd(o); }, pri=a=>prioOf({id:a.mv});
   acts.sort((a,b)=>pri(b)-pri(a)||spd(b)-spd(a));
   for(const a of acts){ if(d.over) break;
