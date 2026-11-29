@@ -1330,8 +1330,8 @@ function relearnHtml(m,mv){ const pend=m.pend||[], L=[...new Set(lsOf(m.id).filt
 const getMoves=m=>{ if(!m.mv) m.mv=initMoves(m.id,m.lv); return m.mv; };
 function checkLearn(m,old){ getMoves(m); for(const [lv,id] of lsOf(m.id)){ if(lv>old&&lv<=m.lv&&!m.mv.includes(id)){ if(m.mv.length<4){ m.mv.push(id); m.lnew=(m.lnew||[]).concat(id); } else { m.pend=m.pend||[]; if(!m.pend.includes(id)) m.pend.push(id); m.pf=m.pf||[]; if(!m.pf.includes(id)) m.pf.push(id); } } } }
 const rndTM=()=>{ const ks=Object.keys(TMS); const nw=ks.filter(k=>!S.tm[k]); const p=nw.length?nw:ks; return +p[Math.floor(Math.random()*p.length)]; };
-/* 双属性招式的克制倍率（Kris 2026-11-29）：两个都有效就相乘；一个无效（×0）另一个有效，只算有效的那个；两个都无效才是没有效果 */
-function mv2Mult(a,b){ return a===0?b:b===0?a:a*b; }
+/* 双属性招式的克制倍率（Kris 2026-11-29）：两个都有效就相乘；一个无效（×0）另一个有效，就用有效那个的倍率再 ×2；两个都无效才是没有效果 */
+function mv2Mult(a,b){ return a===0&&b===0?0:a===0?b*2:b===0?a*2:a*b; }
 const mvLine=id=>`${MV[id][1]}${MV2[id]?'/'+MV2[id]:''} · ${catName(id)} · ${window.MVNOTE&&MVNOTE[id]?MVNOTE[id]+' · ':(id===447||id===67)?'威力看对手体重 · ':MV[id][2]?'威力'+MV[id][2]+' · ':''}${MV[id][3]>100?'必中':'命中'+MV[id][3]} · PP${MV[id][4]}${SIG[id]?' · 专属':''}`;
 const bond=(m,n)=>{ if(m.ball==='b_luxury') n=Math.ceil(n*1.5); m.fr=Math.min(255,(m.fr||0)+n) };
 const todNow=()=>{ const h=new Date(Date.now()+8*3600e3).getUTCHours(); return h>=6&&h<18?'day':'night' };
