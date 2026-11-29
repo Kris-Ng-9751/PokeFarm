@@ -2741,7 +2741,7 @@ function colorLog(line){ lgInit(); const hit=LGC.cache.get(line); if(hit) return
 function bRender(){
   topUp();
   const b=B, act=!b.over&&!b.pick&&!b.shift&&!b.busy, SG=b.stg, FH=SG?SG.fh:b.fh, MH=SG?SG.mh:b.mh, LOG=SG?b.log.slice(0,SG.n):b.log;
-  if(b.pick) b.menu='party';
+  if(b.pick) b.menu=pickOne(b)!=null?'main':'party';   /* 只剩一只能换上：直接派出，不弹选宝可梦（Kris 2026-11-29） */
   const menu=b.menu||'main';
   const has=k=>(S.items[k]||0)>0;
   const pct=(h,x)=>Math.max(0,Math.round(100*h/x)), hc=p=>p>50?'g':p>20?'y':'r';
@@ -4766,7 +4766,8 @@ const isTestB=b=>!!(b&&b.cfg&&/测试/.test(b.cfg.title||''));
 setInterval(()=>{ const b=typeof B!=='undefined'?B:null; if(!isTestB(b)||b.over||b.busy||(b.beats&&b.beats.length)||b.mh>=b.mx||$('#modal').hidden) return; b.mh=b.mx; saveActive(); bRender(); },400);   /* 回合放完就补满 */
 { const _pd=bPlayerDown; bPlayerDown=function(){ const b=B; if(isTestB(b)){ b.mh=b.mx; b.log.push('（测试对战：我方 HP 回满，不会倒下）'); saveActive(); return bRender(); } return _pd.apply(this,arguments); }; }
 /* 单打：倒下后队伍里只剩一只能上场就直接派出，不用选（Kris 2026-11-28）；等倒下的回放放完才换 */
-setInterval(()=>{ const b=typeof B!=='undefined'?B:null; if(!b||!b.pick||b.over||b.busy||b.pivot||(b.beats&&b.beats.length)) return; const c=b.party.map((p,i)=>i).filter(i=>i!==b.cur&&b.party[i].mh>0); if(c.length===1) bSwitch(c[0]); },250);
+function pickOne(b){ if(!b||!b.pick||b.pivot) return null; const c=b.party.map((p,i)=>i).filter(i=>i!==b.cur&&b.party[i].mh>0); return c.length===1?c[0]:null; }
+setInterval(()=>{ const b=typeof B!=='undefined'?B:null; if(!b||!b.pick||b.over||b.busy||b.pivot||(b.beats&&b.beats.length)) return; const k=pickOne(b); if(k!=null) bSwitch(k); },120);
 function endDyn(){ const b=B; if(b.dyn>0){ b.mx=maxhp(b.me); b.mh=Math.min(b.mx,Math.ceil(b.mh/1.5)); b.dyn=0; } }
 function bPlayerDown(){
   const b=B; b.dyn=0; b.zOn=false; b.mh=0; { const o=b.me; o.stg={}; o.sta=''; o.cnf=0; o.seed=0; o.prot=0; o.protLast=0; o.endure=0; } saveActive(); b.log.push(`${SP[b.me.id][0]} 倒下了。`);
