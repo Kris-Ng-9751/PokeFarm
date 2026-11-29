@@ -5615,7 +5615,7 @@ function lgcGrpFight(ri,gi){ const [nm,L]=LGC_GRP[ri][gi]; if(!lgcOpen(ri)) retu
    普通 Lv80、困难 Lv90、地狱 Lv100、梦魇 Lv100（只有组合，双打）；全部带宝石（最强招式的属性）；粘糕每项 +10 / +20 / +30 / +30；努力值每项 25% / 50% / 75% / 100%；
    地狱、梦魇开场直接变身，普通、困难在第一次出招时才变身。奖励 = 原本的 ×1.5 / ×2 / ×3 / ×4 ---------- */
 const LGX={n:{nm:'普通',lv:80,bp:10,ev:25,now:0,rw:1.5},h:{nm:'困难',lv:90,bp:20,ev:50,now:0,rw:2},x:{nm:'地狱',lv:100,bp:30,ev:75,now:1,rw:3},m:{nm:'梦魇',lv:100,bp:30,ev:100,now:1,rw:4,dbl:1}};
-const LGX_S=['n','h','x'], LGX_G=['n','h','x','m'];
+const LGX_S=['n','h','x'], LGX_G=['n','h','x','m'], LGX_SB=['n','h','x','m'];   /* 地区大 Boss 单挑也有梦魇（Kris 2026-11-29） */
 const lgxOpen=ri=>DEVALL()||!!(((S.lgc||{})[LGC_BOSS[ri]])||{}).c;
 const lgxRec=k=>(S.lgcd||{})[k]||{};
 const lgxOK=(ri,k,dk,keys)=>{ if(DEVALL()) return true; const i=keys.indexOf(dk); return lgxOpen(ri)&&(i===0||!!(lgxRec(k)[keys[i-1]]||{}).c); };
@@ -5624,21 +5624,21 @@ function lgxFoe(id,dk){ const D0=LGX[dk], e=Math.round(252*D0.ev/100), ev={}, bp
   const f={id:arm?ARMOR_ID:id,lv:D0.lv,mv:legMoves(id,D0.lv),ev,bp,gem:lgGem(id),...(abHid(id)&&!arm?{ab:2}:{})}; if(arm){ f.ev[5]=f.ev[7]=252; } return f; }
 let lgxArmor=false;
 function lgxSettle(k,dk,R,label){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else if(r.d!==today()){ r.d=today(); give(R.daily); t=`今天第一次通关 ${label}（${LGX[dk].nm}）：${rtext(R.daily)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，今天的奖励已经领过了）`; save(); return t; }
-function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; if(!lgxOK(ri,k,dk,LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=LGC_BOSS[ri]===id, arm=isB&&id===150;
-  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fm=lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null};
+function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; const isB0=LGC_BOSS[ri]===id; if(!lgxOK(ri,k,dk,isB0?LGX_SB:LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=isB0, arm=isB&&id===150, nm=isB&&dk==='m';
+  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fm=lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id);
   const R=lgxRW(LGC_RW[isB?'b':'n'],D0.rw);
-  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:arm||!D0.now?null:fm,onWin:()=>lgxSettle(k,dk,R,SP[f.id][0])}); }
+  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:arm||!D0.now||nm?null:fm,onWin:()=>lgxSettle(k,dk,R,SP[id][0])}); }
 /* 不双打的组合（Kris 2026-11-28）：超古代宝可梦的梦魇也是一只接一只单打，每只一出场就变身 */
 const LGX_NODBL=new Set(['超古代宝可梦']);
 function lgxGrpFight(ri,gi,dk){ const [nm,L]=LGC_GRP[ri][gi], k='g'+lgcGrpKey(ri,gi); if(!lgxOK(ri,k,dk,LGX_G)) return toast('这个难度还没开放'); const left=lgcGrpLeft(L); if(left.length) return toast(`先单独打赢：${left.map(id=>SP[id][0]).join('、')}`);
-  const D0=LGX[dk], R=lgxRW(lgcGrpRW(L.length),D0.rw), foes=L.map(id=>{ const f=lgxFoe(id,dk), fm=lgcForm(id); f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; return f; }), win=()=>lgxSettle(k,dk,R,`「${nm}」`);
+  const D0=LGX[dk], R=lgxRW(lgcGrpRW(L.length),D0.rw), foes=L.map(id=>{ const f=lgxFoe(id,dk), fm=lgcForm(id); f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(dk==='m') nmSetup(f,id); return f; }), win=()=>lgxSettle(k,dk,R,`「${nm}」`), nmNoGim=()=>foes.forEach(f=>{ if(f.nmPh&&f.nmPh.length>1) delete f.gm; });   /* 梦魇：有形态的不在开场变身，改成分阶段 */
   if(D0.dbl&&!LGX_NODBL.has(nm)){ if(foes.length<2) return toast('这个组合不能双打');
     /* 梦魇双打的变身（Kris 2026-11-28）：优先用这个地区的变身（丰缘、卡洛斯 Mega，阿罗拉 Z，伽勒尔极巨化，帕底亚太晶化），用不了的随机一半太晶化、一半极巨化 */
     { const G=EV_GIM[ri], can=f=>G==='mega'?!!(MEGA[f.id]&&MEGA[f.id].length):G==='dyn'?!NODYN.has(f.id):!!G, rest=[];
       foes.forEach(f=>{ if(G&&can(f)) f.gm=G==='tera'?{k:'tera',t:lgcTera(f.id)}:{k:G,t:null}; else rest.push(f); });
       rest.sort(()=>Math.random()-.5).forEach((f,i)=>{ const dy=i%2===1&&!NODYN.has(f.id); f.gm=dy?{k:'dyn',t:null}:{k:'tera',t:lgcTera(f.id)}; });
-      if(rest.length>=2&&!rest.some(f=>f.gm.k==='dyn')){ const x=rest.find(f=>!NODYN.has(f.id)); if(x) x.gm={k:'dyn',t:null}; } } startDouble(`传说组合（${D0.nm} · 双打） · ${nm}`,foes,null,undefined,win,undefined,undefined,{wild:1,init:d=>{ d.gimNow=1; d.wildEnt=1; if(d.log[0]) d.log[0]=d.log[0].replace(/ 想要对战！$/,' 出现了！'); }}); return; }
-  startBattle({kind:'npc',tag:'传说宝可梦挑战',gimNow:!!D0.now,title:`传说组合（${D0.nm}） · ${nm}`,foe:{...foes[0]},foes,reward:null,onWin:win}); }
+      if(rest.length>=2&&!rest.some(f=>f.gm.k==='dyn')){ const x=rest.find(f=>!NODYN.has(f.id)); if(x) x.gm={k:'dyn',t:null}; } } nmNoGim(); startDouble(`传说组合（${D0.nm} · 双打） · ${nm}`,foes,null,undefined,win,undefined,undefined,{wild:1,init:d=>{ d.gimNow=1; d.wildEnt=1; d.foes.forEach(nmArm2); if(d.log[0]) d.log[0]=d.log[0].replace(/ 想要对战！$/,' 出现了！'); }}); return; }
+  nmNoGim(); startBattle({kind:'npc',tag:'传说宝可梦挑战',gimNow:!!D0.now,title:`传说组合（${D0.nm}） · ${nm}`,foe:{...foes[0]},foes,reward:null,onWin:win}); }
 /* 双打（梦魇）：对方每只一上场就变身 */
 setInterval(()=>{ const d=typeof D!=='undefined'?D:null; if(!d||!d.gimNow||d.over||d.busy||(d.beats&&d.beats.length)||entWait()>0) return; if(window.__opening||window.__openHold||document.body.classList.contains('btwait')||$('#modal').hidden||!document.querySelector('#battle .garena.dbl')) return;
   const f=(d.fo||[]).map(i=>i>=0?d.foes[i]:null).find(f=>f&&f.fh>0&&f.gm&&!f.gm.used&&f.gm.k!=='z'); if(!f) return; try{ dFoeGim(f); dRender(); }catch(e){ console.warn(e); }   /* 双打不能叫 saveActive（那是单打的，会出错，画面就不会重画，要等玩家点按钮才看到变身） */ },150);
@@ -5655,11 +5655,11 @@ setInterval(()=>{ const P=gimPendNow(); document.body.classList.toggle('gimlock'
     else if(P.k==='armor'){ }
     else if(P.k==='now'){ foeGim(); saveActive(); bRender(); s.__gimUntil=Math.max(GFXEND,performance.now()+300); }
     else { dFoeGim(P.f); dRender(); } }catch(e){ console.warn(e); } },150);
-const lgxBtns=(ri,k,keys,fn,nodbl)=>lgxOpen(ri)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${keys.map(dk=>{ const ok=lgxOK(ri,k,dk,keys), c=(lgxRec(k)[dk]||{}).c; return `<button class="btn ${ok?'':'alt'}" style="padding:3px 10px;font-size:12px" ${ok?`data-lgx="${fn}:${dk}"`:'disabled'} title="Lv${LGX[dk].lv}${LGX[dk].dbl&&!nodbl?' · 双打':''}">${c?'✓ ':ok?'':'🔒 '}${LGX[dk].nm}</button>`; }).join('')}</div>`:'';
+const lgxBtns=(ri,k,keys,fn,nodbl)=>lgxOpen(ri)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${keys.map(dk=>{ const ok=lgxOK(ri,k,dk,keys), c=(lgxRec(k)[dk]||{}).c; return `<button class="btn ${ok?'':'alt'}" style="padding:3px 10px;font-size:12px" ${ok?`data-lgx="${fn}:${dk}"`:'disabled'} title="Lv${LGX[dk].lv}${LGX[dk].dbl&&!nodbl?' · 双打':''}${dk==='m'&&nodbl===true?' · 分阶段、每回合自动强化':''}">${c?'✓ ':ok?'':'🔒 '}${LGX[dk].nm}</button>`; }).join('')}</div>`:'';
 function rLgc(){ const ri=lgcTab, R=TR.regions[ri], open=lgcOpen(ri), boss=LGC_BOSS[ri], L=lgcList(ri), rec=id=>(S.lgc||{})[id]||{}, beat=[boss,...L].filter(id=>rec(id).c).length;
   const left=lgcLeft(ri);
   const row=(id,isB)=>{ const r=rec(id), lv=LGC_LV[isB?'b':'n'], RW=LGC_RW[isB?'b':'n'], dd=r.c&&r.d===today(), ok=open&&!(isB&&left&&!DEVALL());
-    return `<div class="item trc" style="${ok?'':'opacity:.6'}"><div class="l"><img class="sptrim" src="${spf(isB?lgcShow(id):id,false)}" alt="" style="width:${isB?96:72}px;height:${isB?96:72}px;image-rendering:pixelated;flex:none;object-fit:contain"><div style="min-width:0"><b>${SP[isB?lgcShow(id):id][0]}</b> <span class="muted">${SP[isB?lgcShow(id):id][1]}</span> ${isB?'<span class="tag r4">地区大 Boss</span>':`<span class="tag r3">${SP[id][10]===3?'幻兽':'神兽'}</span>`}${r.c?' <span class="tag r4">已击败</span>':''}<div class="muted">${typeStr(isB?lgcShow(id):id)} · Lv${lv}</div>${isB&&left?`<div class="muted"><b style="color:var(--red)">先打赢这个地区其他 ${left} 只传说宝可梦（${L.length-left}/${L.length}）</b></div>`:''}<div class="muted">${r.c?`每天第一次打赢：${rtext(RW.daily)}${dd?'（今天已领）':''}`:`第一次打赢：${rtext(RW.first)}`}</div>${lgxBtns(ri,'m'+id,LGX_S,'s:'+id)}</div></div><button class="btn red" data-lgc="${id}" ${ok?'':'disabled'}>${!open?'未开放':isB&&left?'还没解锁':r.c?'再次挑战':'挑战'}</button></div>`; };
+    return `<div class="item trc" style="${ok?'':'opacity:.6'}"><div class="l"><img class="sptrim" src="${spf(isB?lgcShow(id):id,false)}" alt="" style="width:${isB?96:72}px;height:${isB?96:72}px;image-rendering:pixelated;flex:none;object-fit:contain"><div style="min-width:0"><b>${SP[isB?lgcShow(id):id][0]}</b> <span class="muted">${SP[isB?lgcShow(id):id][1]}</span> ${isB?'<span class="tag r4">地区大 Boss</span>':`<span class="tag r3">${SP[id][10]===3?'幻兽':'神兽'}</span>`}${r.c?' <span class="tag r4">已击败</span>':''}<div class="muted">${typeStr(isB?lgcShow(id):id)} · Lv${lv}</div>${isB&&left?`<div class="muted"><b style="color:var(--red)">先打赢这个地区其他 ${left} 只传说宝可梦（${L.length-left}/${L.length}）</b></div>`:''}<div class="muted">${r.c?`每天第一次打赢：${rtext(RW.daily)}${dd?'（今天已领）':''}`:`第一次打赢：${rtext(RW.first)}`}</div>${lgxBtns(ri,'m'+id,isB?LGX_SB:LGX_S,'s:'+id,isB)}</div></div><button class="btn red" data-lgc="${id}" ${ok?'':'disabled'}>${!open?'未开放':isB&&left?'还没解锁':r.c?'再次挑战':'挑战'}</button></div>`; };
   $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART['rg'+(ri+1)]||XART.wild})"></div><h2 class="xt">传说宝可梦挑战</h2><div class="muted">成为地区冠军后开放。打赢其他神兽、幻兽才能挑战<b>大 Boss</b>；打赢大 Boss 开放难度。<b>只拿奖励、不能捕获</b>。</div>
   <div class="row" style="margin:10px 0">${TR.regions.map((r,i)=>`<button class="btn fchip ${lgcTab===i?'on':'alt'}" data-lgct="${i}">${r.region_zh}</button>`).join('')}</div>
   <div class="muted">${R.region_zh} · 已击败 ${beat}/${L.length+1}${open?'':` · <b style="color:var(--red)">未开放：要先成为${R.region_zh}冠军</b>`}</div></div>
@@ -10861,6 +10861,38 @@ setInterval(()=>{ const b=typeof B!=='undefined'?B:null, f=b&&b.foe; if(!f||!f._
   if(FCQ.some(q=>q.o===f)||entWait()>0||(typeof GFXEND==='number'&&performance.now()<GFXEND)){ f.__p2T=0; return; }
   if(!f.__p2T){ f.__p2T=performance.now(); return; } if(performance.now()-f.__p2T<1100) return;   /* 普通超梦站一下，再 Mega */
   try{ foeGim(); saveActive(); bRender(); }catch(e){ console.warn(e); } },150);
+/* ---------- 梦魇难度：分阶段 + 每回合自动强化（Kris 2026-11-29）----------
+   地区大 Boss 单挑的梦魇、以及梦魇组合里有别的形态的传说宝可梦：倒下后变成下一个形态、HP 回满再打（阶段之间招式保留，换上新形态的专属招式）。
+   梦魇里的对手每回合结束都会自动强化一次（不占回合）：大 Boss 按表；组合里的其他传说宝可梦按能力，特攻高的冥想、攻击高的健美。 */
+const NM_BO={冥想:{spa:1,spd:1},健美:{atk:1,def:1},龙之舞:{atk:1,spe:1},剑舞:{atk:2}};
+const NM_TY=['火','水','草','电','冰','格斗','毒','地面','飞行','超能力','虫','岩石','幽灵','龙','恶','钢','妖精'];
+const NM_PH={150:[ARMOR_ID,150,10044],250:[250,250],384:[384,10079],493:[493,493,493],646:[646,10023,10022],718:[10181,718,10182],800:[10155,10156,10157],890:[890,10190],1024:[1024,10276,10277],
+  382:[382,10077],383:[383,10078],380:[380,10062],381:[381,10063],485:[485,10311],491:[491,10312],719:[719,10075],801:[801,10317],807:[807,10319],386:[386,10001,10003],647:[647,10024],648:[648,10018],
+  892:[892,10191],898:[898,10193,10194],492:[492,10006],487:[487,10007],483:[483,10245],484:[484,10246],641:[641,10019],642:[642,10020],645:[645,10021],905:[905,10249],720:[720,10086],888:[888,10188],889:[889,10189]};
+const NM_BOSS_BO={150:'冥想',250:'健美',384:'龙之舞',493:'剑舞',646:'冥想',718:'龙之舞',800:'冥想',890:'冥想',1024:'冥想'};
+Object.assign(LEG_SIGX,{10022:[553],10023:[554],10155:[713],10156:[714],10157:[722],10182:[687,614],10190:[795],10276:[906],10277:[906],10007:[467],10245:[459],10246:[460],10086:[621],10188:[781],10189:[782],10193:[824],10194:[825],10019:[846],10020:[847],10021:[848],10249:[831],10006:[465],10001:[354],10003:[354],10024:[548],10018:[547],10191:[818],10077:[618],10078:[619],10079:[620],10062:[296],10063:[295]});
+function nmSetup(f,id){ const ph=(NM_PH[id]||[f.id]).slice(); f.nmPh=ph; f.nmI=0; if(ph[0]!==f.id){ f.id=ph[0]; const sg=legSig(ph[0]); if(sg.length&&f.mv) f.mv=[...sg,...f.mv.filter(m=>!sg.includes(m))].slice(0,4); } if(id===150){ f.__p2=1; }   /* 盔甲超梦：关掉原本的「盔甲碎掉→变回超梦→Mega」，改成三个阶段 */
+  if(id===493){ const t=NM_TY.slice().sort(()=>Math.random()-.5); f.nmTy=[null,t[0],t[1]]; }
+  if(id===250) f.nmGm=[null,{k:'tera',t:'火'}];
+  f.nmBo=NM_BOSS_BO[id]||(stat(f,8)>=stat(f,5)?'冥想':'健美'); if(ph.length>1) delete f.gm; return f; }
+/* 进入下一阶段：换形态、HP 回满、能力变化和异常状态清掉 */
+function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.nmPh.length; C.log(`对方的 ${old} 又站了起来！（第 ${i+1}/${n} 阶段）`);
+  if(to!==f.id) fcTo(f,to,`对方的 ${old} 变成了 ${SP[to][0]}！`); f.stg={}; delete f.sta; f.cnf=0; f.seed=0;
+  if(f.nmTy&&f.nmTy[i]){ f.tyO=[f.nmTy[i]]; C.log(`对方的 ${SP[f.id][0]} 变成了${f.nmTy[i]}属性！`); }
+  const sig=legSig(to).filter(m=>MV[m]); if(sig.length){ const cur=(B&&B.foe===f?B.fmv:f.fmv)||[]; const L=[...sig,...cur.filter(m=>!sig.includes(m))].slice(0,4); if(B&&B.foe===f){ B.fmv=L; } f.fmv=L; }
+  if(f.nmGm&&f.nmGm[i]){ f.gm={...f.nmGm[i]}; f.__p2=1; f.__p2T=0; }
+  return maxhp(f); }
+/* 单打：最后一个阶段之前倒下，就进入下一阶段 */
+{ const _fd=bFoeDown; bFoeDown=function(){ const b=B, f=b&&b.foe;
+    if(f&&f.nmPh&&f.nmI<f.nmPh.length-1){ const mx=nmNext(f,SC1,false); b.fx=f.fx=mx; b.fh=f.fh=mx; b.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); saveActive(); return bRender(); }
+    return _fd.apply(this,arguments); }; }
+/* 双打：HP 掉到 0 的那一下直接接住，换成下一阶段（各种扣血的地方都走 fh，所以用 getter / setter 接） */
+function nmArm2(f){ if(!f||!f.nmPh||f.nmPh.length<2||f.__nmArm) return; f.__nmArm=1; let hp=f.fh;
+  Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D){ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
+/* 每回合结束自动强化（不占回合） */
+function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了${f.nmBo}！${t}`); }
+{ const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over) nmBoost(SC1,B.foe); }catch(e){ console.warn(e); } return r; }; }
+{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) dAlive('f').forEach(([fi])=>nmBoost(SC2,D.foes[fi])); }catch(e){ console.warn(e); } return r; }; }
 /* ---------- 黑暗石 / 光明石 / 基因之楔（Kris 2026-11-05）
    黑暗石：捷克罗姆、酋雷姆的专属道具；光明石：莱希拉姆、酋雷姆的专属道具；基因之楔：酋雷姆的专属道具。带上以后自己属性的攻击招式威力 ×1.2（捷克罗姆、莱希拉姆不变身）。
    获取：第一次得到捷克罗姆送黑暗石、第一次得到莱希拉姆送光明石、第一次得到酋雷姆送基因之楔。
