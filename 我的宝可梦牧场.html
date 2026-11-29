@@ -2687,11 +2687,11 @@ function startBattle(cfg){
   if(cfg.cnt) cnt()[cfg.cnt]=(cnt()[cfg.cnt]||0)+1;
   const party=S.team.map(mon).filter(avail).map(real=>{ gOf(real); const me={...real}; delete me.tera; if(cfg.lvCap&&me.lv>cfg.lvCap) me.lv=cfg.lvCap;   /* 周挑战：等级压到本周的上限 */ const mvs=getMoves(real).slice(); return {real,me,mh:cfg.carry&&cfg.carry[real.uid]!=null?Math.min(maxhp(me),cfg.carry[real.uid]):Math.max(1,Math.round(maxhp(me)*monHpR(real))),mx:maxhp(me),mvs,pp:mvs.map(i=>ppLeft(real,i))}; });   /* HP / PP 接着上次（宝可梦的状态不再每场重置） */   /* 连战：HP 接着上一场 */
   const foes=(cfg.foes||[cfg.foe]).map(f=>({...f,g:f.g||gRoll(f.id),fx:Math.round(maxhp(f)*(f.hpm||1)),fh:Math.round(maxhp(f)*(f.hpm||1)),fmv:f.mv?f.mv.filter(x=>MV[x]).slice(0,4):initMoves(f.id,f.lv)})); foes.forEach(f=>{ S.seen=S.seen||{}; S.seen[f.id]=1; });   /* 对手可以指定招式（f.mv，Kris 2026-11-28：闪焰队照原作） */
-  B={cfg,party,cur:0,foes,fcur:0,log:[`${cfg.title} 出现了！`],over:null,used:{},gu:{},dyn:0,zOn:false,turns:0,ball:'ball',menu:'main',part:new Set([party[0].real.uid]),xp:0,pick:false};
+  B={cfg,party,cur:0,foes,fcur:0,log:[cfg.intro||`${cfg.title} 出现了！`],over:null,used:{},gu:{},dyn:0,zOn:false,turns:0,ball:'ball',menu:'main',part:new Set([party[0].real.uid]),xp:0,pick:false};
   loadActive(); if(cfg.fld) lgFldApply(B,cfg.fld); if(cfg.fldAll) B.lgFldOn=1; if(cfg.wx&&WXN[cfg.wx]){ B.wx=cfg.wx; B.log.push(`对方的 ${SP[B.foe.id][0]} 的特性：${WXN[cfg.wx][1]}！${WXN[cfg.wx][2]}`); }   /* 道馆重赛：开场天气 */
   /* 野外对战的随机天气（Kris 2026-11-02）：每场有 WILD_WX_P 的几率出现天气，出现时按战斗背景（野外区域）抽；月见山 / 山洞没有天气。沙暴 / 冰雹每回合会伤害非免疫的宝可梦，双方一样。只管有野外怪物的战斗（特效测试、变身测试没有 wid，不算） */
   if(cfg.kind==='wild'&&cfg.wid&&!cfg.wx&&Math.random()<WILD_WX_P){ const L=WILD_WX[battleBg(B)]||[]; if(L.length){ const w=L[Math.floor(Math.random()*L.length)]; if(WXN[w]){ B.wx=w; B.log.push(`野外的天气：${WXN[w][0]}。${WXN[w][2]}`); } } }
-  B.__wxStart=1; wxEnter(B.foe.id,false,B.foe); if(foes.length>1) B.log.push(`对方带了 ${foes.length} 只宝可梦，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
+  B.__wxStart=1; wxEnter(B.foe.id,false,B.foe); if(foes.length>1) B.log.push(`对方带了 ${foes.length} 只${cfg.unit||'宝可梦'}，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
   $('#modal').hidden=false; bRender();
 }
 function btAllies(b){ const tm=b.cfg.team, N=tm.length+1, hit=b.hit; b.hit=0;
@@ -17607,8 +17607,8 @@ const dgImg=(e,box=92)=>{ const im=DIGI_IMG[e.id]; if(!im) return `<div class="d
   return `<img class="dgi" src="${dgSrc(e)}" alt="" width="${w}" height="${h}" style="width:${w}px;height:${h}px${z<1?';image-rendering:auto':''}">`; };
 function dgList(){ const q=DGF.q.trim().toLowerCase(); return DIGI.filter(e=>(DGF.g==='0'||String(e.g)===DGF.g)&&(!DGF.st||e.st===DGF.st)&&(!DGF.at||e.at===DGF.at)&&(!DGF.c||DG_CAT[DGF.c].ids.has(e.id))&&(!q||e.zh.includes(q)||e.en.toLowerCase().includes(q)||String(e.n)===q.replace(/^0+/,''))); }
 /* 数码宝贝页分三页（Kris 2026-11-21）：图鉴、对战（测试）、世界 Boss（测试） */
-function rDigi(){ DGF.tab=DGF.tab||'dex'; if(DGF.tab==='bt') return dgBattlePage(); if(DGF.tab==='boss') return dgBossPage(); return dgDex(); }
-const dgTabs=()=>`<div class="row dgtabs" role="tablist" aria-label="数码宝贝">${[['dex','图鉴'],['bt','对战'],['boss','世界Boss']].map(([k,t])=>`<button class="btn fchip ${DGF.tab===k?'on':'alt'}" data-dgt="${k}" role="tab" aria-selected="${DGF.tab===k}">${t}${k!=='dex'?' <small>测试</small>':''}</button>`).join('')}</div>`;
+function rDigi(){ DGF.tab=DGF.tab||'dex'; if(DGF.tab==='bt') return dgBattlePage(); if(DGF.tab==='boss') return dgBossPage(); if(DGF.tab==='tm') return dgTamerPage(); return dgDex(); }
+const dgTabs=()=>`<div class="row dgtabs" role="tablist" aria-label="数码宝贝">${[['dex','图鉴'],['bt','对战'],['tm','驯兽师'],['boss','世界Boss']].map(([k,t])=>`<button class="btn fchip ${DGF.tab===k?'on':'alt'}" data-dgt="${k}" role="tab" aria-selected="${DGF.tab===k}">${t}${k!=='dex'?' <small>测试</small>':''}</button>`).join('')}</div>`;
 const dgTabBind=()=>document.querySelectorAll('[data-dgt]').forEach(b=>b.onclick=()=>{ DGF.tab=b.dataset.dgt; rDigi(); });
 function dgDex(){ const gens=Object.keys(DG_GEN).map(Number).filter(g=>DIGI.some(e=>e.g===g)), ats=[...new Set(DIGI.map(e=>e.at).filter(Boolean))];
   const sel=(id,lab,opts,v)=>`<select id="${id}" aria-label="${lab}">${opts.map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select>`;
@@ -18419,7 +18419,7 @@ async function dgStart(cfg,mine,foes,lv,flv){ if(DGRUN) return toast('上一场�
   const tms=pk?team.map(m=>{ const c=JSON.parse(JSON.stringify(m)); c.uid=S.nuid++; c.test=1; ['hpr','pp','sta','slpT','toxN','fav','ms','sig'].forEach(k=>delete c[k]); return c; })
     :mine.map(e=>({uid:S.nuid++,id:dgSid(e),lv,exp:0,g:'N',mv:LS[dgSid(e)].map(x=>x[1]).slice(0,4),test:1,dg:1}));
   S.mons.push(...tms); const old=S.team.slice(); S.team=tms.map(m=>m.uid); DGRUN={team:old};
-  startBattle({...cfg,kind:'npc',test:1,wildEnt:1,noPop:true,reward:null,foes:foes.map(f=>({id:dgSid(f.e),lv:f.lv,hpm:f.hpm||1,sm:f.sm||1})),foe:{id:dgSid(foes[0].e),lv:foes[0].lv}});
+  startBattle({unit:'数码宝贝',...cfg,kind:'npc',test:1,wildEnt:cfg.trainer?0:1,noPop:true,reward:null,foes:foes.map(f=>({id:dgSid(f.e),lv:f.lv,hpm:f.hpm||1,sm:f.sm||1})),foe:{id:dgSid(foes[0].e),lv:foes[0].lv}});
   S.team=old; if(!B||!B.cfg||!B.cfg.test){ dgCleanup(); } }
 function dgCleanup(){ if(!DGRUN) return; if(B&&B.cfg&&B.cfg.test) B=null; S.team=DGRUN.team.filter(u=>S.mons.some(m=>m.uid===u&&!m.test)); DGRUN=null; S.mons=S.mons.filter(m=>!m.test); dgUnregister(); save(); if(tab==='digi') rDigi(); }
 setInterval(()=>{ if(DGRUN&&$('#modal').hidden) dgCleanup(); },500);   /* 对战框关掉就收拾 */
@@ -18454,6 +18454,64 @@ function dgBossPage(){ const isM=e=>e.st==='究极体'; if(!DIGI.some(e=>e.id===
     ${dgSide()}<div class="row"><button class="btn" id="dggo">挑战 Boss</button></div></div></section>`;
   dgBindCommon();
   $('#dggo').onclick=()=>{ const b=DIGI.find(x=>x.id===DGBS.id); if(!b) return; dgStart({title:`世界 Boss（测试） · ${b.zh}`,tag:'世界 Boss（测试）'},dgSel(DGB.me),[{e:b,lv:DGBS.lv,hpm:BOSS_HP,sm:BOSS_STAT}],DGB.mlv); }; }
+/* ---------- 驯兽师（Kris 2026-11-29）：数码宝贝主角团，第一部到第四部。先不放人物图，用名字和徽章颜色做卡片；点开可以跟他们对战（测试对战，像训练家一样开场） ---------- */
+const DG_TM=[
+ [1,'八神太一','勇气','#f08a1c','被选召的孩子的领队，冲劲十足，和亚古兽一起站在最前面。',['agumon','greymon','metalgreymon','wargreymon','omnimon']],
+ [1,'石田大和','友情','#2f78d8','个性冷静、重视弟弟阿武，和加布兽是互相信赖的搭档。',['gabumon','garurumon','weregarurumon','metalgarurumon']],
+ [1,'武之内空','爱心','#e0443a','温柔又可靠的大姐头，和比丘兽一起照顾大家。',['biyomon','birdramon','garudamon','phoenixmon']],
+ [1,'泉光子郎','知识','#8a52c8','电脑高手，对数码世界的谜团最有兴趣，搭档是甲虫兽。',['tentomon','kabuterimon','megakabuterimon','herculeskabuterimon']],
+ [1,'太刀川美美','纯真','#3fae4a','天真坦率的大小姐，和巴鲁兽一起用笑容打动别人。',['palmon','togemon','lillymon','rosemon']],
+ [1,'城户丈','诚实','#8c98a8','队里最年长、最有责任感的人，和哥玛兽一起守护大家。',['gomamon','ikkakumon','zudomon','vikemon']],
+ [1,'高石武','希望','#e8be2a','大和的弟弟，从爱哭鬼成长为能带来希望的人，搭档是巴达兽。',['patamon','pegasusmon','angemon','magnaangemon','seraphimon']],
+ [1,'八神光','光明','#ef86b6','太一的妹妹，第八个被选召的孩子，和迪路兽心意相通。',['salamon','gatomon','nefertimon','angewomon','magnadramon']],
+ [2,'本宫大辅','奇迹','#2a62d8','继承了勇气与友情的新领队，热血冲动，搭档是 V仔兽。',['veemon','flamedramon','raidramon','exveemon','magnamon','imperialdramon']],
+ [2,'一乘寺贤','温柔','#5b4592','曾经是数码帝王，后来找回温柔的天才少年，搭档是虫虫兽。',['wormmon','stingmon','paildramon','imperialdramondm']],
+ [2,'井之上京','爱心与纯真','#d0609a','爱说话又有行动力的电脑迷，搭档是麻鹰兽。',['hawkmon','halsemon','shurimon','aquilamon','silphymon']],
+ [2,'火田伊织','知识与诚实','#c4943a','学剑道的小学生，认真又固执，搭档是穿山兽。',['armadillomon','digmon','submarimon','ankylomon','shakkoumon']],
+ [3,'松田启人','驯兽师','#e0402e','把自己画的数码宝贝变成真的，基尔兽就是他的创作。',['guilmon','growmon','megalogrowmon','dukemon','dukemoncrimsonmode']],
+ [3,'牧野留姬','驯兽师','#7a5cc8','数码宝贝卡片游戏的女王，个性高傲，搭档是狐狸兽。',['renamon','kyubimon','taomon','sakuyamon']],
+ [3,'李健良','驯兽师','#36a35a','不喜欢打斗、讲道理的少年，和梗犬兽是好朋友。',['terriermon','galgomon','rapidmon','saintgalgomon']],
+ [3,'秋山辽','驯兽师','#2f5a98','传说中的驯兽师，实力很强，搭档是单角龙兽。',['monodramon','cyberdramon','justimon']],
+ [3,'加藤树莉','驯兽师','#e0a03a','开朗又坚强的女孩，搭档是狮子兽。',['leomon']],
+ [3,'李小春','驯兽师','#e889b0','健良的妹妹，和垂耳兔兽一起长大。',['lopmon','andiramon_2']],
+ [3,'盐田博和','驯兽师','#7a8a9a','启人的同学，爱玩卡片游戏，搭档是守卫机器人兽。',['guardromon']],
+ [3,'北川健太','驯兽师','#5ab0d8','启人的同学，个性胆小，搭档是海天使兽。',['marinangemon']],
+ [4,'神原拓也','火之斗士','#e8602a','继承火之斗士之魂，自己变成数码宝贝战斗。',['agnimon','vritramon','aldamon','kaisergreymon','susanoomon']],
+ [4,'源辉二','光之斗士','#3a86e0','继承光之斗士之魂，个性孤僻但很重视同伴。',['wolfmon','garummon','beowolfmon','magnagarurumon']],
+ [4,'织本泉','风之斗士','#c47ade','继承风之斗士之魂，开朗又有主见。',['fairimon','shutumon','jetsilphymon']],
+ [4,'柴山纯平','雷之斗士','#e2b828','继承雷之斗士之魂，队里个子最大的人。',['blitzmon','bolgmon','rhinokabuterimon']],
+ [4,'冰见友树','冰之斗士','#62c2e2','继承冰之斗士之魂，队里年纪最小的成员。',['chackmon','blizzarmon','daipenmon']],
+ [4,'木村辉一','暗之斗士','#5a3a72','辉二的哥哥，曾被操纵成为幽暗兽，后来继承暗之斗士之魂。',['louwemon','kaiserleomon','raihimon','duskmon','velgrmon']]];
+const DG_TMS={0:'全部',1:'第一部《大冒险》',2:'第二部《02》',3:'第三部《驯兽师》',4:'第四部《无限地带》'};
+let DGTM={s:0,i:0,lv:60};
+const dgTmGiven=n=>['武之内','太刀川','一乘寺','井之上'].some(x=>n.startsWith(x))?n.slice(3):/^[泉李]/.test(n)?n.slice(1):n.slice(2);   /* 名字（不含姓），头像圈里放名字第一个字 */
+const dgTmTeam=t=>t[5].map(id=>DIGI.find(e=>e.id===id)).filter(e=>e&&dgHas(e));
+function dgTamerPage(){ const L=DG_TM.map((t,i)=>[t,i]).filter(([t])=>!DGTM.s||t[0]===DGTM.s); if(!L.some(([,i])=>i===DGTM.i)) DGTM.i=L.length?L[0][1]:0;
+  const t=DG_TM[DGTM.i], tm=dgTmTeam(t), av=(t,z)=>`<div class="tmav" style="--c:${t[3]};width:${z}px;height:${z}px;font-size:${Math.round(z*.42)}px" aria-hidden="true">${dgTmGiven(t[1])[0]}</div>`;
+  $('#main').innerHTML=`<section class="panel">${dgTabs()}<div class="card dgh"><h2 style="margin:0 0 4px">数码宝贝 · 驯兽师 <span class="tag">测试</span></h2><div class="muted dgnote">数码宝贝动画第一部到第四部的主角团。点人物看资料，可以跟他们和伙伴数码宝贝对战（测试对战：不给经验和奖励、不算战绩）。</div>
+    <div class="row tmser" style="gap:6px;margin-top:8px">${Object.keys(DG_TMS).map(k=>`<button class="btn fchip ${DGTM.s===+k?'on':'alt'}" data-tms="${k}">${DG_TMS[k]}</button>`).join('')}</div></div>
+   <div class="card tmdet" style="--c:${t[3]}"><div class="tmhd">${av(t,64)}<div><h3 style="margin:0">${t[1]}</h3><div class="row" style="gap:6px;margin-top:4px"><span class="tag">${DG_TMS[t[0]]}</span><span class="tmcrest">${t[0]===3?'驯兽师':t[0]===4?'斗士之魂 · '+t[2].replace('之斗士',''):'徽章 · '+t[2]}</span></div></div></div>
+     <p style="margin:8px 0">${t[4]}</p><b>${t[0]===4?'斗士之魂进化':'伙伴数码宝贝'}</b><div class="tmteam">${tm.map(e=>`<div class="tmmon" data-dg="${e.id}" role="button" tabindex="0" aria-label="${e.zh}">${dgImg(e,56)}<span>${e.zh}</span><small class="muted">${e.st}</small></div>`).join('')}</div>
+     <div class="dgbt" style="margin-top:10px">${dgSide()}<div class="dgsd"><b>对手</b><div class="muted">${t[1]} 的 ${tm.length} 只数码宝贝</div><label class="dglv">等级 <input type="number" min="1" max="100" value="${DGTM.lv}" data-tml="1"></label></div>
+     <div class="row"><button class="btn" id="tmgo">跟 ${t[1]} 对战</button></div></div></div>
+   <div class="tmgrid">${L.map(([x,i])=>`<button class="tmcard ${i===DGTM.i?'on':''}" data-tmi="${i}" style="--c:${x[3]}">${av(x,40)}<span class="tmnm"><b>${x[1]}</b><small>${x[0]===3?'驯兽师':x[0]===4?x[2]:'徽章 · '+x[2]}</small></span><span class="tmsp">${dgTmTeam(x).slice(0,1).map(e=>dgImg(e,40)).join('')}</span></button>`).join('')}</div></section>`;
+  dgBindCommon();
+  document.querySelectorAll('[data-tms]').forEach(b=>b.onclick=()=>{ DGTM.s=+b.dataset.tms; dgTamerPage(); });
+  document.querySelectorAll('[data-tmi]').forEach(b=>b.onclick=()=>{ DGTM.i=+b.dataset.tmi; dgTamerPage(); const d=document.querySelector('.tmdet'); if(d) d.scrollIntoView({block:'nearest',behavior:'smooth'}); });
+  document.querySelectorAll('.tmmon[data-dg]').forEach(b=>{ b.onclick=()=>dgDetail(b.dataset.dg); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dgDetail(b.dataset.dg); } }; });
+  { const x=document.querySelector('[data-tml]'); if(x) x.onchange=()=>{ DGTM.lv=Math.max(1,Math.min(100,parseInt(x.value)||1)); x.value=DGTM.lv; }; }
+  $('#tmgo').onclick=()=>{ const T=DG_TM[DGTM.i], fo=dgTmTeam(T).slice(-6); if(!fo.length) return toast('这位驯兽师的数码宝贝还没有图'); dgStart({title:`驯兽师 · ${T[1]}`,tag:'驯兽师对战',trainer:T[1],intro:`驯兽师 ${T[1]} 想要对战！`,unit:'数码宝贝'},dgSel(DGB.me),fo.map(e=>({e,lv:DGTM.lv})),DGB.mlv); }; }
+{ const st=document.createElement('style'); st.textContent=`
+.tmav{border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.tmcard{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.tmcard.on{box-shadow:0 0 0 2px var(--c)}.tmcard:hover{background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.tmnm{display:flex;flex-direction:column;min-width:0;flex:1}.tmnm b,.tmnm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmnm small{color:var(--muted,#777)}
+.tmsp{flex:none;width:40px;height:40px;display:grid;place-items:center}
+.tmdet{border-top:5px solid var(--c)}.tmhd{display:flex;gap:12px;align-items:center}
+.tmcrest{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--c);color:#fff}
+.tmteam{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tmmon{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;padding:6px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;text-align:center;font-size:12px}
+.tmmon:hover{border-color:var(--c)}.tmmon span{line-height:1.2}`; document.head.appendChild(st); }
 { const st=document.createElement('style'); st.textContent=`
 .dgh .tag{vertical-align:middle;font-size:12px}
 .dgf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.dgf select,.dgf input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--card);color:var(--ink)}.dgf input{width:170px}
