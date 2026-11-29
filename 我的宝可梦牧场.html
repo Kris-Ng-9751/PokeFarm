@@ -6382,7 +6382,7 @@ function dTurn(){
       else if(t==='xspd'){ d.xspd=1; d.log.push(`使用了${ITEMS[k][0]}，我方的速度提升了！`); }
       S.items[k]--; }
     else acts.push({side:'m',slot:x.slot,mv:x.mv,tg:x.tg,z:x.z,who:d.my[x.slot]}); });
-  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; acts.push({side:'f',slot:fs,who:fi,mv:d.foes[fi].fmv[Math.floor(Math.random()*d.foes[fi].fmv.length)],tg:al[Math.floor(Math.random()*al.length)][1]}); });
+  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg}); });
   const spd=a=>{ const o=a.side==='m'?d.party[d.my[a.slot]].me:d.foes[d.fo[a.slot]]; return (a.side==='m'&&d.xspd)?1e9:effSpd(o); }, pri=a=>prioOf({id:a.mv});
   acts.sort((a,b)=>pri(b)-pri(a)||spd(b)-spd(a));
   for(const a of acts){ if(d.over) break;
@@ -6427,6 +6427,18 @@ function dMyFill(){ const d=D; d.mneed=(d.mneed||[]).filter(s=>d.my[s]<0); const
   d.shift={step:'f',slot:d.mneed[0]}; return dRender(); }
 function dAfterFill(){ const d=D; d.shift=null; if(!d.over&&d.need&&d.need.length){ if(d.party.some((p,i)=>p.mh>0&&!d.my.includes(i))){ d.shift={step:0}; return dRender(); } return dSendFoes(); } dRender(); }
 /* 双打：倒下的对手由下一批补上；补上之前先问要不要更换宝可梦应对 */
+/* 双打对手的招式和目标（Kris 2026-11-29）：以前是随机选招式、随机选目标，会一直打不怕的那只。
+   现在每个「招式 × 目标」算一个分数：威力 × 属性克制（含双属性必杀技）× 本系加成 × 命中率 × 剩余血量少的加一点，再乘一点随机；
+   打不动（无效）的不选、效果不好的会改打别人。变化招式给一个固定的小分数，偶尔还是会用 */
+function dFoeChoose(f,al){ const L=(f.fmv||[]).filter(m=>MV[m]); if(!L.length) return {mv:(f.fmv||[33])[0],tg:al[Math.floor(Math.random()*al.length)][1]}; let best=null;
+  const stabOf=t=>{ try{ return stab(f,t)||1; }catch(e){ return 1; } };
+  for(const m of L){ const sh=plain(m), atk=sh.pow>0;
+    for(const [pi,sl] of al){ const p=D.party[pi], tgt=p.me; let sc;
+      if(atk){ let eff=typeMultM(sh.type,tgt); if(MV2[m]) eff*=typeMultM(MV2[m],tgt); if(eff===0){ sc=0; } else { sc=Math.min(sh.pow,250)*eff*stabOf(sh.type)*Math.min(100,MV[m][3]||100)/100*(1+.35*(1-p.mh/Math.max(1,p.mx))); } }
+      else sc=40;
+      sc*= .85+Math.random()*.3;
+      if(!best||sc>best.sc) best={sc,mv:m,tg:sl}; } }
+  return best; }
 function dSendFoes(){ const d=D; (d.need||[]).forEach(s=>{ if(d.nf<d.foes.length){ d.fo[s]=d.nf; d.log.push(d.wildEnt?`${SP[d.foes[d.nf].id][0]} 出现了！`:`对方派出了 ${SP[d.foes[d.nf].id][0]} Lv${d.foes[d.nf].lv}！`); wxEnter(d.foes[d.nf].id,false,d.foes[d.nf]); d.nf++; } }); d.need=[]; d.shift=null; d.sel=[]; d.pm=null; d.menu='main'; dRender(); }
 function dShiftPop(d){ const st=d.shift.step, inc=d.foes.slice(d.nf,d.nf+(d.need||[]).length);
   const prev=inc.map(f=>{ const s=SP[f.id], ty=[s[2],s[8]].filter(Boolean); return `<div class="shiftmon"><img src="${spfM(f,f.shiny)}" alt=""><b>${s[0]}${gSym(f.g)}</b><span class="muted">Lv${f.lv}</span><div class="tys">${ty.map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div></div>`; }).join('');
