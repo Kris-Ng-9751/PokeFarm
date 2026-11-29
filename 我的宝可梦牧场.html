@@ -2687,7 +2687,7 @@ function startBattle(cfg){
   const party=S.team.map(mon).filter(avail).map(real=>{ gOf(real); const me={...real}; delete me.tera; if(cfg.lvCap&&me.lv>cfg.lvCap) me.lv=cfg.lvCap;   /* 周挑战：等级压到本周的上限 */ const mvs=getMoves(real).slice(); return {real,me,mh:cfg.carry&&cfg.carry[real.uid]!=null?Math.min(maxhp(me),cfg.carry[real.uid]):Math.max(1,Math.round(maxhp(me)*monHpR(real))),mx:maxhp(me),mvs,pp:mvs.map(i=>ppLeft(real,i))}; });   /* HP / PP 接着上次（宝可梦的状态不再每场重置） */   /* 连战：HP 接着上一场 */
   const foes=(cfg.foes||[cfg.foe]).map(f=>({...f,g:f.g||gRoll(f.id),fx:Math.round(maxhp(f)*(f.hpm||1)),fh:Math.round(maxhp(f)*(f.hpm||1)),fmv:f.mv?f.mv.filter(x=>MV[x]).slice(0,4):initMoves(f.id,f.lv)})); foes.forEach(f=>{ S.seen=S.seen||{}; S.seen[f.id]=1; });   /* 对手可以指定招式（f.mv，Kris 2026-11-28：闪焰队照原作） */
   B={cfg,party,cur:0,foes,fcur:0,log:[`${cfg.title} 出现了！`],over:null,used:{},gu:{},dyn:0,zOn:false,turns:0,ball:'ball',menu:'main',part:new Set([party[0].real.uid]),xp:0,pick:false};
-  loadActive(); if(cfg.wx&&WXN[cfg.wx]){ B.wx=cfg.wx; B.log.push(`对方的 ${SP[B.foe.id][0]} 的特性：${WXN[cfg.wx][1]}！${WXN[cfg.wx][2]}`); }   /* 道馆重赛：开场天气 */
+  loadActive(); if(cfg.fld) lgFldApply(B,cfg.fld); if(cfg.wx&&WXN[cfg.wx]){ B.wx=cfg.wx; B.log.push(`对方的 ${SP[B.foe.id][0]} 的特性：${WXN[cfg.wx][1]}！${WXN[cfg.wx][2]}`); }   /* 道馆重赛：开场天气 */
   /* 野外对战的随机天气（Kris 2026-11-02）：每场有 WILD_WX_P 的几率出现天气，出现时按战斗背景（野外区域）抽；月见山 / 山洞没有天气。沙暴 / 冰雹每回合会伤害非免疫的宝可梦，双方一样。只管有野外怪物的战斗（特效测试、变身测试没有 wid，不算） */
   if(cfg.kind==='wild'&&cfg.wid&&!cfg.wx&&Math.random()<WILD_WX_P){ const L=WILD_WX[battleBg(B)]||[]; if(L.length){ const w=L[Math.floor(Math.random()*L.length)]; if(WXN[w]){ B.wx=w; B.log.push(`野外的天气：${WXN[w][0]}。${WXN[w][2]}`); } } }
   B.__wxStart=1; wxEnter(B.foe.id,false,B.foe); if(foes.length>1) B.log.push(`对方带了 ${foes.length} 只宝可梦，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
@@ -5627,9 +5627,18 @@ function lgxSettle(k,dk,R,label){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k
 function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; const isB0=LGC_BOSS[ri]===id; if(!lgxOK(ri,k,dk,isB0?LGX_SB:LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=isB0, arm=isB&&id===150, nm=isB&&dk==='m';
   lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fm=lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id);
   const R=lgxRW(LGC_RW[isB?'b':'n'],D0.rw);
-  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:arm||!D0.now||nm?null:fm,onWin:()=>lgxSettle(k,dk,R,SP[id][0])}); }
+  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:arm||!D0.now||nm?null:fm,fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0])}); }
 /* 不双打的组合（Kris 2026-11-28）：超古代宝可梦的梦魇也是一只接一只单打，每只一出场就变身 */
 const LGX_NODBL=new Set(['超古代宝可梦']);
+/* 传说宝可梦单挑（地狱、梦魇）：开场就有对应的天气 / 场地，整场不会自己消失（Kris 2026-11-29）。按属性配：
+   冰→冰雹、电→电气场地、火→大晴天、水→下雨、草→青草场地、超能力→精神场地、妖精→薄雾场地、岩石 / 地面 / 钢→沙暴；第一属性配不到就看第二属性。
+   本来特性就会开天气的（盖欧卡、固拉多、烈空坐……）不另外加 */
+const LG_FLD_TY={冰:{wx:'hail'},电:{ter:'ele'},火:{wx:'sun'},水:{wx:'rain'},草:{ter:'grass'},超能力:{ter:'psy'},妖精:{ter:'mist'},岩石:{wx:'sand'},地面:{wx:'sand'},钢:{wx:'sand'}};
+const LG_FLD_X={249:{wx:'rain'},385:{ter:'psy'},641:{wx:'rain'}};   /* 按设定改的：洛奇亚、龙卷云带来暴风雨，基拉祈是许愿的超能力 */
+const lgFld=id=>{ if(WXAB[id]) return null; if(LG_FLD_X[id]) return LG_FLD_X[id]; for(const t of [SP[id][2],SP[id][8]]) if(t&&LG_FLD_TY[t]) return LG_FLD_TY[t]; return null; };
+const LG_TER_N={ele:'电气场地',grass:'青草场地',psy:'精神场地',mist:'薄雾场地'};
+function lgFldApply(b,f){ const n=`对方的 ${SP[b.foe.id][0]}`; if(f.wx&&WXN[f.wx]){ b.wx=f.wx; b.wxT=0; b.log.push(`${n} 召来了${WXN[f.wx][0]}！${WXN[f.wx][2]}`); }
+  if(f.ter){ b.ter=f.ter; b.terT=0; b.log.push(`${n} 展开了${LG_TER_N[f.ter]}！`); } }
 function lgxGrpFight(ri,gi,dk){ const [nm,L]=LGC_GRP[ri][gi], k='g'+lgcGrpKey(ri,gi); if(!lgxOK(ri,k,dk,LGX_G)) return toast('这个难度还没开放'); const left=lgcGrpLeft(L); if(left.length) return toast(`先单独打赢：${left.map(id=>SP[id][0]).join('、')}`);
   const D0=LGX[dk], R=lgxRW(lgcGrpRW(L.length),D0.rw), foes=L.map(id=>{ const f=lgxFoe(id,dk), fm=lgcForm(id); f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(dk==='m') nmSetup(f,id); return f; }), win=()=>lgxSettle(k,dk,R,`「${nm}」`), nmNoGim=()=>foes.forEach(f=>{ if(f.nmPh&&f.nmPh.length>1) delete f.gm; });   /* 梦魇：有形态的不在开场变身，改成分阶段 */
   if(D0.dbl&&!LGX_NODBL.has(nm)){ if(foes.length<2) return toast('这个组合不能双打');
