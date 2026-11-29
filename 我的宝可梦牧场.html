@@ -2663,11 +2663,16 @@ function abBlock(m){ const L=abList(m.id), H=abHid(m.id), a=abOf(m), cur=abSlot(
 function abDex(id){ const p=PAB[id]||[], L=abList(id), h=p[2]&&!L.includes(p[2])?p[2]:0;
   return `<div class="abdex">${L.map((a,i)=>`<div><b>特性${L.length>1?' '+(i+1):''}：${abName(a)}</b><div class="muted">${abDesc(a)}</div></div>`).join('')}${h?`<div><b>隐藏特性：${abName(h)}</b> <span class="tag">${abHid(id)?`特性胶囊 ${HID_P}% 起，每用一次 +1%`:'暂时得不到'}</span><div class="muted">${abDesc(h)}</div></div>`:''}</div>`; }
 /* 开战时场上有两只以上带天气特性的宝可梦（Kris 2026-11-18）：只发动第一只的（照出场顺序：对方先、我方后）；之后中途换上场的照常发动 */
-function wxEnter(id,mine,o){ abEnter(o,mine); const w=WXAB[id], b=B||D; if(!w||!b||b.wx===w) return; if(b.__wxStart&&b.__wxPk) return; if(o&&abOf(o)!==WXID[w]) return; if((b.wx==='hrain'||b.wx==='hsun')&&w!=='hrain'&&w!=='hsun') return; b.wx=w; b.wxT=0; if(b.__wxStart) b.__wxPk=1; b.log.push(`${mine?'':'对方的 '}${SP[id][0]} 的特性：${WXN[w][1]}！${WXN[w][2]}`); }
+/* 强烈天气（始源之海 / 终结之地 / 德尔塔气流）跟着开天气的那只走（Kris 2026-11-29，照原作）：它倒下或换下去，天气就结束；
+   所以超古代宝可梦一只倒下、下一只出场时，会换成下一只的天气（盖欧卡 → 固拉多 → 烈空坐） */
+const WX_STRONG=['hrain','hsun','wind'];
+function wxStrongGone(b){ if(!b||!WX_STRONG.includes(b.wx)||!b.wxBy) return false; const o=b.wxBy; return !infActive(o)||(B?(o===B.me?B.mh:o===B.foe?B.fh:0):((D.party.find(p=>p.me===o)||{}).mh??(D.foes.find(f=>f===o)||{}).fh??0))<=0; }
+function wxEnter(id,mine,o){ abEnter(o,mine); const w=WXAB[id], b=B||D; if(b&&wxStrongGone(b)&&!(w&&WX_STRONG.includes(w))){ b.log.push(WXOFF[b.wx]||'天气恢复了正常'); b.wx=null; b.wxBy=null; }
+  if(!w||!b||b.wx===w) return; if(b.__wxStart&&b.__wxPk) return; if(o&&abOf(o)!==WXID[w]) return; if(WX_STRONG.includes(b.wx)&&!WX_STRONG.includes(w)&&!wxStrongGone(b)) return; b.wx=w; b.wxT=0; b.wxBy=o||null; if(b.__wxStart) b.__wxPk=1; b.log.push(`${mine?'':'对方的 '}${SP[id][0]} 的特性：${WXN[w][1]}！${WXN[w][2]}`); }
 const wxMult=type=>{ const w=(B||D||{}).wx; if(w==='hrain') return type==='水'?1.5:type==='火'?0:1; if(w==='hsun') return type==='火'?1.5:type==='水'?0:1; if(w==='rain') return type==='水'?1.5:type==='火'?.5:1; if(w==='sun') return type==='火'?1.5:type==='水'?.5:1; return 1; };
 const hasTy=(o,t)=>o.tyO?(o.tyO.includes(t)||o.tyAdd===t):(SP[o.id][2]===t||SP[o.id][8]===t||o.tyAdd===t);
 /* 招式开的天气（大晴天、求雨、沙暴、冰雹……）持续 5 回合（Kris 2026-10-29）；特性开的天气不限回合 */
-const WXOFF={sun:'阳光恢复了正常',rain:'雨停了',sand:'沙暴停止了',hail:'冰雹停止了',wind:'乱流消失了'};
+const WXOFF={sun:'阳光恢复了正常',rain:'雨停了',sand:'沙暴停止了',hail:'冰雹停止了',wind:'乱流消失了',hrain:'强烈的大雨停了',hsun:'强烈的大日照消失了'};
 function wxTick(b){ if(!b||!b.wx||!(b.wxT>0)) return; b.wxT--; if(b.wxT===0){ b.log.push(WXOFF[b.wx]||'天气恢复了正常'); b.wx=null; } }
 function wxEnd(){ const b=B, w=b.wx; if(w!=='sand'&&w!=='hail') return; const imm=w==='sand'?['岩石','地面','钢']:['冰'], pn=WXN[w][0];
   const me=b.me, fo=b.foe; const hurt=o=>{ if(isDgId(o.id)) return false; const a=abOf(o); if(a===98||a===142||(w==='sand'&&[8,146,159].includes(a))||(w==='hail'&&[81,115,202].includes(a))) return false; return o.tera?!imm.includes(o.tera):!imm.some(t=>hasTy(o,t)); };
