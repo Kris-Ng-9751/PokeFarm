@@ -9625,8 +9625,8 @@ function gfxMegaMark(img){ const r=img.getBoundingClientRect(); if(!r.width) ret
 function gmxSwap(){ const host=document.querySelector('#battle .garena'); if(!host) return; const L=[];
   if(host.classList.contains('dbl')){ if(!D) return; [0,1].forEach(i=>{ const pi=D.my[i], fi=D.fo[i]; if(pi>=0){ const p=D.party[pi]; L.push([host.querySelector(`.gsp.dm${i} img`),p.dyn>0,p.me.id,p.real.shiny,true]); } if(fi>=0){ const f=D.foes[fi]; L.push([host.querySelector(`.gsp.df${i} img`),f.dyn>0,f.id,f.shiny,false]); } }); }
   else if(B){ L.push([document.querySelector('#bme'),dynV(B),B.me.id,B.mon&&B.mon.shiny,true]); L.push([document.querySelector('#bfoe'),fdynV(B),B.foe&&B.foe.id,B.foe&&B.foe.shiny,false]); }
-  L.forEach(([img,on,id,sh,back])=>{ if(!img) return; if(img.dataset.gm&&(!on||!SPRG[id]||!SPRG[id].includes(img.dataset.gm))){ const o=img.dataset.osrc; delete img.dataset.gm; img.dataset.tr=''; if(o&&img.getAttribute('src')!==o) img.src=o; if(!on){ img.classList.remove('gmxend'); void img.offsetWidth; img.classList.add('gmxend'); } }   /* 极巨化结束：换回原来的样子（Kris 2026-11-04） */
-    if(!on||!SPRG[id]) return; const g=SPRG[id], src=back?(sh?g[3]:g[1]):(sh?g[2]:g[0]); if(img.dataset.gm===src){ img.classList.remove('flip'); return; } img.dataset.gm=src; img.dataset.tr=''; img.classList.remove('flip'); img.src=src; }); }
+  L.forEach(([img,on,id,sh,back])=>{ if(!img) return; if(img.dataset.gm&&(!on||!SPRG[id]||!SPRG[id].includes(img.dataset.gm))){ const o=img.dataset.gsrc; delete img.dataset.gm; delete img.dataset.gsrc; img.dataset.tr=''; if(o&&img.getAttribute('src')!==o) img.src=o; if(!on){ img.classList.remove('gmxend'); void img.offsetWidth; img.classList.add('gmxend'); } }   /* 极巨化结束：换回原来的样子（Kris 2026-11-04） */
+    if(!on||!SPRG[id]) return; const g=SPRG[id], src=back?(sh?g[3]:g[1]):(sh?g[2]:g[0]); if(img.dataset.gm===src){ img.classList.remove('flip'); return; } if(!img.dataset.gm) img.dataset.gsrc=img.getAttribute('src'); img.dataset.gm=src; img.dataset.tr=''; img.classList.remove('flip'); img.src=src; }); }
 { const _ss5=sizeSprites; sizeSprites=function(){ try{ gmxSwap(); }catch(e){} return _ss5.apply(this,arguments); }; }
 
 /* ---------- 蓝色 / 红色宝珠改成专属道具（Kris 2026-11-04）：盖欧卡 / 固拉多在「专属道具」面板里带（m.sig），不再占携带道具（超级石）的位置；
@@ -9692,8 +9692,8 @@ document.getElementById('battle').addEventListener('click',e=>{ if(typeof GFXEND
 const SPKEEP=new Map();
 function spKeep(){ document.querySelectorAll('#battle img.gs').forEach(im=>{ const gsp=im.closest('.gsp'), key=im.id||(gsp?[...gsp.classList].filter(c=>/^(d[mf]\d|foe|me|al\d*)$/.test(c)).join('.'):''); if(!key) return;
   const src=im.getAttribute('src'), old=SPKEEP.get(key);
-  if(old&&old!==im&&old.dataset.osrc===src&&old.complete&&old.naturalWidth){ old.className=im.className; ['data-k','data-th','alt'].forEach(a=>{ if(im.hasAttribute(a)) old.setAttribute(a,im.getAttribute(a)); else old.removeAttribute(a); }); if(im.id) old.id=im.id; im.replaceWith(old); return; }
-  im.dataset.osrc=src; SPKEEP.set(key,im); }); }
+  if(old&&old!==im&&old.dataset.ksrc===src&&old.complete&&old.naturalWidth){ old.className=im.className; ['data-k','data-th','alt'].forEach(a=>{ if(im.hasAttribute(a)) old.setAttribute(a,im.getAttribute(a)); else old.removeAttribute(a); }); if(im.id) old.id=im.id; im.replaceWith(old); return; }
+  im.dataset.ksrc=src; SPKEEP.set(key,im); }); }   /* ksrc：spKeep 自己用的。以前跟变身特效共用 osrc，每次都被盖掉，弱丁鱼聚成鱼群等变身特效放完图没换（Kris 2026-11-29） */
 { const _ss7=sizeSprites; sizeSprites=function(){ try{ spKeep(); }catch(e){} return _ss7.apply(this,arguments); }; }
 
 /* 极巨化的背景（Kris 2026-11-04，照原作）：场上有宝可梦极巨化时，天空染成红 / 洋红色，红色的极巨能量云慢慢翻滚，地面泛红光；极巨化结束就恢复 */
@@ -10517,8 +10517,8 @@ GFX_SWAP.bond=1050; GFX_COL.bond=['#4ab8ff','#d8f6ff','#1a5ab8'];
 /* 回放还没放到「牵绊增强了」那一行时，画面上先保持原来的样子；放到那一行就排进变身特效 */
 { const _ss=sizeSprites; sizeSprites=function(){
   try{ if(B&&B.bbFx&&document.querySelector('#bme')){ const f=B.bbFx, shown=B.stg?B.stg.n:B.log.length, img=document.querySelector('#bme');
-      if(img){ if(shown<f.n){ if(img.getAttribute('src')!==f.old){ img.dataset.tr=''; img.src=f.old; } } else { B.bbFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } GFXQ.push({k:'bond',id:10117,sel:'#bme',old:f.old}); } } }
-    if(D&&D.bbFx&&D.bbFx.length&&document.querySelector('#battle .garena.dbl')){ D.bbFx=D.bbFx.filter(f=>{ const img=document.querySelector(f.sel); if(!img) return true; if(D.log.length<f.n){ if(img.getAttribute('src')!==f.old){ img.dataset.tr=''; img.src=f.old; } return true; } if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } GFXQ.push({k:'bond',id:10117,sel:f.sel,old:f.old}); return false; }); } }catch(e){}
+      if(img){ if(shown<f.n){ if(img.getAttribute('src')!==f.old){ if(!img.dataset.osrc) img.dataset.osrc=img.getAttribute('src'); img.dataset.tr=''; img.src=f.old; } } else { B.bbFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } delete img.dataset.osrc; GFXQ.push({k:'bond',id:10117,sel:'#bme',old:f.old}); } } }
+    if(D&&D.bbFx&&D.bbFx.length&&document.querySelector('#battle .garena.dbl')){ D.bbFx=D.bbFx.filter(f=>{ const img=document.querySelector(f.sel); if(!img) return true; if(D.log.length<f.n){ if(img.getAttribute('src')!==f.old){ if(!img.dataset.osrc) img.dataset.osrc=img.getAttribute('src'); img.dataset.tr=''; img.src=f.old; } return true; } if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } delete img.dataset.osrc; GFXQ.push({k:'bond',id:10117,sel:f.sel,old:f.old}); return false; }); } }catch(e){}
   return _ss.apply(this,arguments); }; }
 
 /* ---------- 传奇训练家：小智（卡洛斯）（Kris 2026-11-04）：动画 XY&Z 卡洛斯联盟的队伍，王牌是甲贺忍蛙，一出场就羁绊变身 ---------- */
@@ -10537,8 +10537,8 @@ function bbFoeIn(b){ const f=b&&b.foe; if(!f||!f.bbFoe||f.id!==658||f.bbOn) retu
 { const _ss=sizeSprites; sizeSprites=function(){
   try{ const b=B, f=b&&b.bbFoeFx, img=f&&document.querySelector('#bfoe');
     if(img){ const shown=b.stg?b.stg.n:b.log.length, wait=typeof entWait==='function'?entWait():0;
-      if(shown<f.n||wait>0){ if(img.getAttribute('src')!==f.old){ img.dataset.tr=''; img.src=f.old; } if(shown>=f.n&&!f.t) f.t=setTimeout(()=>{ f.t=0; if(B===b) sizeSprites(); },wait+60); }   /* 还在从精灵球出场：等它出来再变身 */
-      else { b.bbFoeFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } GFXQ.push({k:'bond',id:10117,sel:'#bfoe',old:f.old}); } } }catch(e){}
+      if(shown<f.n||wait>0){ if(img.getAttribute('src')!==f.old){ if(!img.dataset.osrc) img.dataset.osrc=img.getAttribute('src'); img.dataset.tr=''; img.src=f.old; } if(shown>=f.n&&!f.t) f.t=setTimeout(()=>{ f.t=0; if(B===b) sizeSprites(); },wait+60); }   /* 还在从精灵球出场：等它出来再变身 */
+      else { b.bbFoeFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } delete img.dataset.osrc; GFXQ.push({k:'bond',id:10117,sel:'#bfoe',old:f.old}); } } }catch(e){}
   return _ss.apply(this,arguments); }; }
 
 
@@ -11008,8 +11008,8 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-kyu]'); i
 /* 回放时：先显示合体前的样子，放到合体那一行再放特效 */
 { const _ss=sizeSprites; sizeSprites=function(){
   try{ const b=B, f=b&&b.kyFx, img=f&&document.querySelector('#bme');
-    if(img){ const shown=b.stg?b.stg.n:b.log.length; if(shown<f.n){ if(img.getAttribute('src')!==f.old){ img.dataset.tr=''; img.src=f.old; } } else { b.kyFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } GFXQ.push({k:'kyu',id:f.id,col:f.col,sel:'#bme',old:f.old}); } }
-    if(D&&D.kyFx&&D.kyFx.length&&document.querySelector('#battle .garena.dbl')){ D.kyFx=D.kyFx.filter(f=>{ const img=document.querySelector('#battle '+f.sel); if(!img) return true; if(D.log.length<f.n){ if(img.getAttribute('src')!==f.old){ img.dataset.tr=''; img.src=f.old; } return true; } if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } GFXQ.push({k:'kyu',id:f.id,sel:'#battle '+f.sel,old:f.old}); return false; }); } }catch(e){}
+    if(img){ const shown=b.stg?b.stg.n:b.log.length; if(shown<f.n){ if(img.getAttribute('src')!==f.old){ if(!img.dataset.osrc) img.dataset.osrc=img.getAttribute('src'); img.dataset.tr=''; img.src=f.old; } } else { b.kyFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } delete img.dataset.osrc; GFXQ.push({k:'kyu',id:f.id,col:f.col,sel:'#bme',old:f.old}); } }
+    if(D&&D.kyFx&&D.kyFx.length&&document.querySelector('#battle .garena.dbl')){ D.kyFx=D.kyFx.filter(f=>{ const img=document.querySelector('#battle '+f.sel); if(!img) return true; if(D.log.length<f.n){ if(img.getAttribute('src')!==f.old){ if(!img.dataset.osrc) img.dataset.osrc=img.getAttribute('src'); img.dataset.tr=''; img.src=f.old; } return true; } if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } delete img.dataset.osrc; GFXQ.push({k:'kyu',id:f.id,sel:'#battle '+f.sel,old:f.old}); return false; }); } }catch(e){}
   return _ss.apply(this,arguments); }; }
 /* 合体特效：冰晶从四周聚过来 → 闪光 → 黑（蓝黄电光）/ 白（红橙火光）的光爆 */
 GFX_SWAP.kyu=950; GFX_COL.kyu=['#7ad8ff','#e8fbff','#2a6ab8'];
@@ -11190,7 +11190,7 @@ function arcDef(){ try{ if(!plOwned('pl_blank')) return; (S.mons||[]).forEach(m=
       if(old&&fxOn()&&arcT(b.foe)!==t0){ const t=arcT(b.foe)||'一般', c=TYC[t]||'#ccc'; b.afFx={n:b.log.length,old,col:['#1a1a1a',c,c,'#ffffff']}; } } }catch(e){} return _fa.apply(this,arguments); }; }
 /* 回放时：对方阿尔宙斯先保持换石板前的样子，播到那一行再放特效 */
 { const _ss=sizeSprites; sizeSprites=function(){ try{ const b=B, f=b&&b.afFx, img=f&&document.querySelector('#bfoe');
-    if(img){ const shown=b.stg?b.stg.n:b.log.length; if(shown<f.n){ if(img.getAttribute('src')!==f.old){ img.dataset.tr=''; img.src=f.old; } } else { b.afFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } GFXQ.push({k:'kyu',id:493,col:f.col,sel:'#bfoe',old:f.old}); } } }catch(e){}
+    if(img){ const shown=b.stg?b.stg.n:b.log.length; if(shown<f.n){ if(img.getAttribute('src')!==f.old){ if(!img.dataset.osrc) img.dataset.osrc=img.getAttribute('src'); img.dataset.tr=''; img.src=f.old; } } else { b.afFx=null; if(img.dataset.osrc&&img.getAttribute('src')!==img.dataset.osrc){ img.dataset.tr=''; img.src=img.dataset.osrc; } delete img.dataset.osrc; GFXQ.push({k:'kyu',id:493,col:f.col,sel:'#bfoe',old:f.old}); } } }catch(e){}
   return _ss.apply(this,arguments); }; }
 /* ---------- 语言切换 · 第一期（Kris 2026-11-05）：右上角「菜单 → 语言」（原本是「中 / EN」按钮）。切到 English 时，宝可梦、招式、特性、道具、性格、属性、能力名换成官方英文名；
    其他界面文字还是中文（第二期再做）。语言存在本机（ose.ranch.lang），切换后重新载入页面 ---------- */
