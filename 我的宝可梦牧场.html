@@ -17503,8 +17503,8 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
    图：官方图鉴 digimon.net 的图，转成细像素风（Kris 2026-11-21 选「方案 B · 3 倍细」）：去白底（被身体围起来的白色空隙：纯白没变化的、或 AI 分割模型 isnet-anime 判断是背景的都去掉；外圈的浅色毛边也去掉；轮廓线没封口、和背景连在一起但分割模型很确定是身体的白色部分会留下（Kris 2026-11-21：海天使兽的脸被去掉了）；图边 2 像素裁掉）和地上的影子，缩到对战框大小的 3 倍（究极体 264 像素），不减色，稍微锐化，外圈描 1 像素深色硬边；全部朝向左边（Kris 2026-11-21：按脸和身体的方向逐只看，原图朝右的都翻过来；对战里对手站右边朝左看我方，我方那边再整张翻成朝右）；存成 WebP；全部朝向左边（Kris 2026-11-21：原图朝右的都翻过来；对战里我方那边再整张翻成朝右）；只用一张、不做动画（Kris 2026-11-21：图不要动）。
    中文名、阶段、属性、种族、必杀技照官方图鉴 digimon.net（简体中文版）；介绍、进化路线来自 dannyphang 那套的资料（也是官方图鉴的文字，繁体转成简体），进化只连到图鉴里收录的这些。 */
 let DGF={g:'0',st:'',at:'',c:'',q:''};
-/* 分类（Kris 2026-11-29）：皇家骑士 = 奥米加兽、金甲龙兽、公爵兽、君主兽、领主骑士兽、阿尔法兽、颅骨兽、芳香兽、艾可萨兽、杰斯兽、斯雷普兽、究极V龙兽（含 X 抗体和模式切换） */
-const DG_CAT={rk:{n:'皇家骑士',ids:new Set('omnimon omegamon-x omegamon_merciful magnamon magnamon_x dukemon dukemoncrimsonmode dukemon_x dynasmon dynasmon_x lordknightmon lordknightmon_x alphamon alphamon_ouryuken craniummon craniummon_x duftmon duftmonleopardmode duftmon_x examon examon_x jesmon jesmongx jesmon_x sleipmon sleipmon_x ulforcevdramon ulforcevdramon_x'.split(' '))}};
+/* 分类（Kris 2026-11-29）：皇家骑士 = 奥米加兽、金甲龙兽、公爵兽、君主兽、领主骑士兽、阿尔法兽、颅骨兽、芳香兽、艾可萨兽、杰斯兽、斯雷普兽、究极V龙兽、顽固兽（含 X 抗体和模式切换） */
+const DG_CAT={rk:{n:'皇家骑士',ids:new Set('omnimon omegamon-x omegamon_merciful magnamon magnamon_x dukemon dukemoncrimsonmode dukemon_x dynasmon dynasmon_x lordknightmon lordknightmon_x alphamon alphamon_ouryuken craniummon craniummon_x duftmon duftmonleopardmode duftmon_x examon examon_x jesmon jesmongx jesmon_x sleipmon sleipmon_x ulforcevdramon ulforcevdramon_x gankoomon gankoomon_x'.split(' '))}};
 const DG_ST=['幼年期Ⅰ','幼年期Ⅱ','成长期','成熟期','装甲体','混合体','完全体','究极体','不明'];
 /* 世代（Kris 2026-11-21：按动画系列逐批加）：1 大冒险、2 02、3 驯兽师、4 无限地带 */
 const DG_GEN={1:['第一代','《数码宝贝大冒险》'],2:['第二代','《02》'],3:['第三代','《驯兽师》'],4:['第四代','《无限地带》'],9:['其他',''],10:['X抗体',''],11:['亚种·特殊个体','']};   /* 11：亚种、特殊个体（不属于任何世代，Kris 2026-11-29） */   /* 10：X抗体（不属于任何世代，Kris 2026-11-29） */   /* 9：不属于以上动画的（Kris 2026-11-21 加的皇家骑士等） */
