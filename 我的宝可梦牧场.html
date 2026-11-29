@@ -1588,6 +1588,7 @@ function pendingOf(){ const now=Date.now(), c={}; try{ const t=today(), dq=S.qda
   c.explore=((S.ex&&S.ex.slots)||[]).filter(sl=>sl&&sl.ready<=now).length;
   c.mine=((S.mine&&S.mine.miners)||[]).filter(sl=>sl&&sl.ready<=now).length+(S.mine&&S.mine.job&&S.mine.job.ready<=now?1:0);
   c.fish=((S.fish&&S.fish.crews)||[]).filter(sl=>sl&&sl.ready<=now).length+(S.fish&&S.fish.job&&S.fish.job.ready<=now?1:0);   /* 挖掘 / 钓鱼（1 小时 · 5 层）完成也要红点（Kris 2026-11-17） */
+  { const W=(S.wild||[]).filter(w=>w&&(!w.exp||w.exp>now)); c.mine+=W.filter(w=>w.src==='mine').length; c.fish+=W.filter(w=>w.src==='fish').length; }   /* 矿洞 / 钓鱼遇到的野生宝可梦还没处理，也要红点（Kris 2026-11-29） */
   c.fossil=((S.fos&&S.fos.mach)||[]).filter(m=>m&&m.ready<=now).length;
   c.farm=((S.farm&&S.farm.p)||[]).slice(0,nPlots()).filter(x=>x&&x.ready<=now).length;
   c.daily=((S.checkin&&S.checkin.last)!==t?1:0)+(dq?(S.quests||[]).filter(q=>q.h>=q.n&&!q.c).length:0); try{ periodFor(); c.daily+=[S.wq,S.mq].reduce((a,P)=>a+P.list.filter(q=>q.h>=q.n&&!q.c).length+(P.list.every(q=>q.c)&&!P.b?1:0),0); }catch(e){}
