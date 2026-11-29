@@ -2862,7 +2862,8 @@ const SC2={ log:s=>D.log.push(s), mine:o=>D.party.some(p=>p.me===o), hp:o=>{ con
   set:(o,v)=>{ const h=hold2(o); v=Math.max(1,v); if(D.party.includes(h)) h.mh=v; else h.fh=v; }, fld:()=>D, beat:()=>{} };
 const stgApply=(o,k,n)=>{ o.stg=o.stg||{}; const cur=o.stg[k]||0, nv=Math.max(-6,Math.min(6,cur+n)); o.stg[k]=nv; return nv-cur; };
 function stgText(C,o,sm){ const nm=(C.mine(o)?'':'对方的 ')+SP[o.id][0]; return Object.keys(sm).map(k=>{ const n=sm[k], d=stgApply(o,k,n); if(!d) return `${nm} 的${STG_N[k]}已经无法再${n>0?'提升':'降低'}了`; const a=Math.abs(d); return `${nm} 的${STG_N[k]}${a>=3?'极大幅':a===2?'大幅':''}${n>0?'提升':'下降'}了`; }).join('，'); }
-function ailImmune(T,a){ const t=monTypes(T), ab=abOf(T); if((a==='psn'||a==='tox')&&ab===17||a==='par'&&ab===7||a==='brn'&&(ab===41||ab===199)||a==='slp'&&(ab===15||ab===72)||a==='frz'&&ab===40) return true; return a==='frz'?t.includes('冰'):a==='par'?t.includes('电'):a==='brn'?t.includes('火'):(a==='psn'||a==='tox')?(t.includes('毒')||t.includes('钢')):a==='seed'?t.includes('草'):false; }
+function ailImmune(T,a){ if(T&&isDgId(T.id)&&/^(slp|par|brn|psn|tox|frz)$/.test(a)) return true;   /* 数码宝贝不会陷入异常状态（Kris 2026-11-29） */
+  const t=monTypes(T), ab=abOf(T); if((a==='psn'||a==='tox')&&ab===17||a==='par'&&ab===7||a==='brn'&&(ab===41||ab===199)||a==='slp'&&(ab===15||ab===72)||a==='frz'&&ab===40) return true; return a==='frz'?t.includes('冰'):a==='par'?t.includes('电'):a==='brn'?t.includes('火'):(a==='psn'||a==='tox')?(t.includes('毒')||t.includes('钢')):a==='seed'?t.includes('草'):false; }
 function ailApply(C,T,a){ const nm=(C.mine(T)?'':'对方的 ')+SP[T.id][0];
   if(a==='cnf'){ if(T.cnf>0) return `${nm} 已经混乱了`; if(abOf(T)===20) return `${nm} 的我行我素，不会混乱`; T.cnf=2+Math.floor(Math.random()*4); return `${nm} 混乱了`; }
   if(a==='seed'){ if(T.seed) return `${nm} 已经被种下了寄生种子`; if(ailImmune(T,a)) return `对 ${nm} 没有效果`; T.seed=1; return `${nm} 被种下了寄生种子`; }
