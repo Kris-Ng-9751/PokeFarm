@@ -2693,7 +2693,7 @@ function startBattle(cfg){
   loadActive(); if(cfg.fld) lgFldApply(B,cfg.fld); if(cfg.fldAll) B.lgFldOn=1; if(cfg.wx&&WXN[cfg.wx]){ B.wx=cfg.wx; B.log.push(`对方的 ${SP[B.foe.id][0]} 的特性：${WXN[cfg.wx][1]}！${WXN[cfg.wx][2]}`); }   /* 道馆重赛：开场天气 */
   /* 野外对战的随机天气（Kris 2026-11-02）：每场有 WILD_WX_P 的几率出现天气，出现时按战斗背景（野外区域）抽；月见山 / 山洞没有天气。沙暴 / 冰雹每回合会伤害非免疫的宝可梦，双方一样。只管有野外怪物的战斗（特效测试、变身测试没有 wid，不算） */
   if(cfg.kind==='wild'&&cfg.wid&&!cfg.wx&&Math.random()<WILD_WX_P){ const L=WILD_WX[battleBg(B)]||[]; if(L.length){ const w=L[Math.floor(Math.random()*L.length)]; if(WXN[w]){ B.wx=w; B.log.push(`野外的天气：${WXN[w][0]}。${WXN[w][2]}`); } } }
-  B.__wxStart=1; wxEnter(B.foe.id,false,B.foe); if(foes.length>1) B.log.push(`对方带了 ${foes.length} 只${cfg.unit||'宝可梦'}，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
+  B.__wxStart=1; wxEnter(B.foe.id,false,B.foe); if(foes.length>1) B.log.push(cfg.evo?`伙伴是 ${SP[B.foe.id][0]}！被打倒会进化，进化 ${foes.length-1} 次之后再打倒才算赢。`:`对方带了 ${foes.length} 只${cfg.unit||'宝可梦'}，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
   $('#modal').hidden=false; bRender();
 }
 function btAllies(b){ const tm=b.cfg.team, N=tm.length+1, hit=b.hit; b.hit=0;
@@ -2802,7 +2802,7 @@ const _bRender=bRender;
 bRender=function(){ const b=B; if(b&&b.beats&&b.beats.length&&!b.busy){ const bs=b.beats; b.beats=null; return bReplay(b,bs); } if(b&&!b.busy){ b.beats=null; b.__n0=b.log.length; } return _bRender.apply(this,arguments); };   /* __n0：这回合开始前战斗记录有几句（藏「去吧」之后那几句时，只看这回合的） */
 /* 打倒对方宝可梦（Kris 2026-11-19）：回放完先让它叫一声，再往下沉倒下；之后才轮到对方派下一只 / 收回宝可梦、训练家出来。
    对方马上派下一只的情况（我方没有别的宝可梦可换）：派出延到倒下之后，回放时场上还是被打倒的那只 */
-{ const _fd=bFoeDown; bFoeDown=function(){ const b=B; if(b&&b.beats&&b.cfg.kind!=='wild') b.__fntPend=1; return _fd.apply(this,arguments); };   /* 野生的打倒后还要捕捉，留在场上（Kris 2026-11-19） */
+{ const _fd=bFoeDown; bFoeDown=function(){ const b=B; if(b&&b.beats&&b.cfg.kind!=='wild'&&!(b.cfg.evo&&b.fcur<b.foes.length-1)) b.__fntPend=1;   /* 驯兽师的伙伴被打倒是进化，不倒下 */ return _fd.apply(this,arguments); };   /* 野生的打倒后还要捕捉，留在场上（Kris 2026-11-19） */
   const _sn=bSendNext; bSendNext=function(){ const b=B; if(b&&b.__fntPend&&b.beats&&b.beats.length&&!b.busy){ b.__pendSend=1; return bRender(); } return _sn.apply(this,arguments); }; }
 function foeFaint(b,done){ const sp=document.querySelector('#battle .gsp.foe'), id=b.foe&&b.foe.id; let fin=false; const end=()=>{ if(fin) return; fin=true; b.__fntShow=b.fcur+':'+id; fntSync(); done(); };
   const drop=()=>{ if(B!==b) return end(); const s2=document.querySelector('#battle .gsp.foe'); if(s2){ s2.classList.add('fnt'); } const fi=document.querySelector('#battle .ginfo.f'); if(fi) fi.classList.add('fntinfo'); setTimeout(end,520); };
@@ -4784,15 +4784,19 @@ function evGain(b){ const f=b.foe, i=topStat(f.id), g=f.lv>=50?4:f.lv>=25?2:1, g
   (b.party||[]).forEach(p=>{ const m=p.real; if(!b.part||!b.part.has(m.uid)) return; m.ev=m.ev||{}; const room=Math.min(252-(m.ev[i]||0),510-evTotal(m)); const add=Math.max(0,Math.min(g,room)); if(add>0){ m.ev[i]=(m.ev[i]||0)+add; got.push(`${SP[m.id][0]} ${STN[i]} +${add}`); } });
   if(got.length) b.log.push('努力值：'+got.join('，')); }
 function bFoeDown(){
-  const b=B; b.xp+=Math.floor(b.foe.lv*9+10); b.log.push(`${SP[b.foe.id][0]} 倒下了！`); evGain(b);
+  const b=B; b.xp+=Math.floor(b.foe.lv*9+10); b.log.push(b.cfg.evo&&b.fcur<b.foes.length-1?`${SP[b.foe.id][0]} 撑不住了……`:`${SP[b.foe.id][0]} 倒下了！`); evGain(b);
   if(b.cfg.kind==='wild'||b.fcur>=b.foes.length-1) return bWin();
   saveActive();
   const nx=b.foes[b.fcur+1];
+  if(b.cfg.evo) return bSendNext();   /* 驯兽师：伙伴被打倒就进化成下一阶段，不换人、不问要不要换（Kris 2026-11-30） */
   if(b.party.some((p,i)=>i!==b.cur&&p.mh>0)){ b.shift=true; b.menu='main'; b.log.push(`对方要派出 ${SP[nx.id][0]} Lv${nx.lv}！`); return bRender(); }
   bSendNext();
 }
 /* 对方派出下一只（玩家选了不换、或者换好了宝可梦之后） */
-function bSendNext(){ const b=B; saveActive(); b.shift=false; b.menu='main'; b.fcur++; loadActive(); b.log.push(/^(世界 Boss|传说宝可梦挑战)/.test(b.cfg.tag||'')?`${SP[b.foe.id][0]} 出现了！`:`对方派出了 ${SP[b.foe.id][0]} Lv${b.foe.lv}！`); wxEnter(b.foe.id,false,b.foe); bRender(); }
+function bSendNext(){ const b=B; saveActive(); b.shift=false; b.menu='main';
+  if(b.cfg.evo){ const im=fcImg('#bfoe'), old=im&&(im.dataset.osrc||im.getAttribute('src')), a=SP[b.foe.id][0]; b.fcur++; loadActive(); b.log.push(`${a} 进化——${SP[b.foe.id][0]}！`); b.__evoIn=b.fcur;
+    if(old&&fxOn()) FCQ.push({st:b,n:b.log.length,sel:'#bfoe',old,id:b.foe.id,o:b.foe,col:TYC[SP[b.foe.id][2]]||'#cfe8ff',dg:1}); wxEnter(b.foe.id,false,b.foe); return bRender(); }
+  b.fcur++; loadActive(); b.log.push(/^(世界 Boss|传说宝可梦挑战)/.test(b.cfg.tag||'')?`${SP[b.foe.id][0]} 出现了！`:`对方派出了 ${SP[b.foe.id][0]} Lv${b.foe.lv}！`); wxEnter(b.foe.id,false,b.foe); bRender(); }
 function shiftPop(b){ const f=b.foes[b.fcur+1], s=SP[f.id], ty=[s[2],s[8]].filter(Boolean);
   return `<div class="shiftpop" role="dialog" aria-modal="true"><div class="shiftcard"><div class="muted">${b.cfg.title||'对方'} 要派出下一只宝可梦</div><img src="${spfM(f,f.shiny)}" alt=""><div><b>${s[0]}${gSym(f.g)}</b> <span class="muted">Lv${f.lv}</span></div><div class="tys">${ty.map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div><div class="shifttxt">要更换宝可梦应对吗？<small>现在上场的是 ${SP[b.me.id][0]}（HP ${b.mh}/${b.mx}）。换人不会被对方攻击。</small></div><div class="row" style="justify-content:center"><button class="btn" data-m="shift:yes">更换宝可梦</button><button class="btn alt" data-m="shift:no">不换，继续</button></div></div></div>`; }
 /* 快速折返（Kris 2026-10-30）：打中后出招的宝可梦回来，玩家选一只换上；对方还没出手的话，换上来的那只挨这一下，然后照常结束这个回合 */
@@ -9391,7 +9395,7 @@ const gfxRect=(host,el)=>{ const h=host.getBoundingClientRect(), r=el.getBoundin
 /* 先放特效、再变身（Kris 2026-10-31）：特效开始时先换回原来的样子，到最亮那一下才换成新的样子，变身后再放一段结尾特效 */
 function gfxPrep(q){ q.prep=1; const host=document.querySelector('#battle .garena'), el=host&&host.querySelector(q.sel), img=el&&(el.tagName==='IMG'?el:el.querySelector('img')); if(!img||!GFX_SWAP[q.k]) return; const sp=img.closest('.gsp');
   q.newSrc=img.src; if(q.old&&q.old!==img.src){ img.dataset.tr=''; img.src=q.old; sizeSprites(); } if(sp) sp.classList.remove(q.k==='dyn'?'dyn':q.k==='tera'?'tera':'_'); }   /* 特效开始前先换回原来的样子 */
-const GFX_SWAP={mega:950,primal:950,dyn:1000,tera:1000};
+const GFX_SWAP={mega:950,primal:950,dyn:1000,tera:1000,dgevo:1250};   /* dgevo：数码宝贝进化，最亮那一下换成新的样子 */
 const GFX_COL={mega:['#c8a8ff','#ffffff','#7a4ad8'],dyn:['#ff4a7a','#ffb0c8','#c8103a'],z:['#ffd34a','#fff6c0','#c89a10']};
 function gfxEnd(host,el,col){ const R=gfxRect(host,el);
   fxRun(host,R,R,1000,c=>{ fxGapless(c); const X=fxGrabX(c,['#222','#888',col[0],col[1],'#fff']), {tx,ty,th,tw}=c, rn=c.rnd, ph=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))), st=Array.from({length:14},(_,i)=>({a:i/14*6.283+rn(-.2,.2),v:rn(.8,1.3)}));
@@ -9402,7 +9406,7 @@ function gfxPlay(q){ const host=document.querySelector('#battle .garena'), el=ho
   const sw=GFX_SWAP[q.k], newSrc=q.newSrc||(img&&img.src), cls=q.k==='dyn'?'dyn':q.k==='tera'?'tera':'';
   if(sw&&img){ if(!q.prep) gfxPrep(q);
     setTimeout(()=>{ if(!img.isConnected) return; if(q.old&&q.old!==newSrc){ img.dataset.tr=''; img.src=newSrc; sizeSprites(); } if(cls&&sp) sp.classList.add(cls);
-      if(q.k==='mega') gfxMegaMark(img); gfxEnd(host,img,q.k==='primal'?(q.id===10078?['#ff6a1a','#ffd060']:['#3aa8ff','#b8ecff']):q.k==='tera'?[TYC[q.t]||'#8fd8ff','#ffffff']:GFX_COL[q.k]); },sw); }   /* 最亮那一下换成新的样子，接着放结尾特效 */
+      if(q.k==='mega') gfxMegaMark(img); if(q.k!=='dgevo') gfxEnd(host,img,q.k==='primal'?(q.id===10078?['#ff6a1a','#ffd060']:['#3aa8ff','#b8ecff']):q.k==='tera'?[TYC[q.t]||'#8fd8ff','#ffffff']:GFX_COL[q.k]); },sw); }   /* 最亮那一下换成新的样子，接着放结尾特效 */
   if(!sw&&q.k==='z'&&img) setTimeout(()=>{ if(img.isConnected) gfxEnd(host,img,GFX_COL.z); },700);
   const R=gfxRect(host,el);
   if(q.k==='mega'){ an([{filter:'none'},{filter:'brightness(1)',offset:.3},{filter:'brightness(4) saturate(0)',offset:.55},{filter:'brightness(4) saturate(0)',offset:.7},{filter:'none'}],1500);
@@ -10691,7 +10695,7 @@ function fcTick(){ if(!FCQ.length) return; const cur=fcSt();
     const wait=earlier||shown<q.n||entWait()>0||window.__opening||window.__openHold||document.body.classList.contains('btwait')||(typeof GFXEND==='number'&&performance.now()<GFXEND);
     if(wait){ if(!earlier&&im.getAttribute('src')!==q.old){ if(!im.dataset.osrc) im.dataset.osrc=im.getAttribute('src'); im.dataset.tr=''; im.src=q.old; } continue; }
     FCQ.splice(i--,1); if(im.dataset.osrc&&im.getAttribute('src')!==im.dataset.osrc){ im.dataset.tr=''; im.src=im.dataset.osrc; } delete im.dataset.osrc;
-    GFXQ.push({k:'kyu',id:q.id,col:[q.col,'#ffffff',q.col],sel:'#battle '+q.sel,old:q.old}); } }
+    GFXQ.push({k:q.dg?'dgevo':'kyu',id:q.id,col:[q.col,'#ffffff',q.col],sel:'#battle '+q.sel,old:q.old}); } }
 { const _ss=sizeSprites; sizeSprites=function(){ try{ fcTick(); }catch(e){ console.warn(e); } return _ss.apply(this,arguments); }; }
 setInterval(()=>{ if(FCQ.length) try{ sizeSprites(); }catch(e){} },150);
 
@@ -11028,6 +11032,25 @@ GFX_SWAP.kyu=950; GFX_COL.kyu=['#7ad8ff','#e8fbff','#2a6ab8'];
       const f=ph(t,900,1200); if(f>0&&f<1){ c.once(950,t,()=>{ c.shake(); RtFxQuake(c,7,380); }); c.g.globalAlpha=1-f; c.disc(tx,ty,S*(.5+f*.6),C[3]); c.disc(tx,ty,S*(.3+f*.4),'#ffffff'); c.g.globalAlpha=1; }   /* 闪光 */
       const g=ph(t,1000,1700); if(g>0&&g<1){ c.g.globalAlpha=1-g; c.ring(tx,ty,S*(.3+g*.9),3,C[1],.8); c.ring(tx,ty,S*(.2+g*.7),1,C[2],.8);
         bolts.forEach(o=>{ const L=S*o.l*(.6+g*.6); let x=tx,y=ty; for(let i=1;i<=5;i++){ const nx=tx+Math.cos(o.a)*L*i/5+rn(-4,4), ny=ty+Math.sin(o.a)*L*i/5*.8+rn(-4,4); c.line(x,y,nx,ny,3,C[1]); c.line(x,y,nx,ny,1,C[3]); x=nx; y=ny; } }); c.g.globalAlpha=1; }
+    }; });
+  return r; }; }
+
+
+/* ---------- 数码宝贝进化特效（Kris 2026-11-30）：身体变成白色剪影，四周升起数据码和数据光环，最亮那一下换成进化后的样子，再放出光环 ---------- */
+{ const _gp=gfxPlay; gfxPlay=function(q){ const r=_gp.apply(this,arguments); if(q.k!=='dgevo') return r;
+  const host=document.querySelector('#battle .garena'), el=host&&host.querySelector(q.sel.replace(/^#battle /,'')); if(!host||!el) return r; const img=el.tagName==='IMG'?el:el.querySelector('img');
+  const tc=(q.col&&q.col[0])||'#7ad8ff';
+  try{ img&&img.animate([{filter:'none'},{filter:'brightness(0) invert(1) drop-shadow(0 0 6px #7affc8)',offset:.18},{filter:'brightness(0) invert(1) drop-shadow(0 0 10px #3ae8ff)',offset:.6},{filter:'brightness(0) invert(1) drop-shadow(0 0 14px #ffffff)',offset:.66},{filter:`brightness(1.6) drop-shadow(0 0 10px ${tc})`,offset:.8},{filter:'none'}],2100); }catch(e){}
+  const R=gfxRect(host,el);
+  fxRun(host,R,R,2100,c=>{ fxGapless(c); const X=fxGrabX(c,['#0a2a3a','#1ab88a','#7affc8','#e8fff4','#ffffff']), {tx,ty,th,tw,cw,ch}=c, rn=c.rnd, ph=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))), S=Math.max(tw,th),
+      cols=Array.from({length:16},(_,i)=>({x:(i/15-.5)*S*1.5+rn(-4,4),v:rn(.7,1.3),o:rn(0,1),n:5+Math.floor(rn(0,5))})),
+      sp=Array.from({length:18},()=>({a:rn(0,6.283),v:rn(.8,1.4)}));
+    return t=>{ const dk=Math.min(ph(t,0,300),1-ph(t,1700,2100)); c.g.globalAlpha=.42*dk; c.g.fillStyle='#020a14'; c.g.fillRect(0,0,cw,ch); c.g.globalAlpha=1;
+      const a=ph(t,0,1300); if(t<1350){ cols.forEach(o=>{ const top=ty+S*.75-((a*o.v*1.6+o.o)%1)*S*1.6; for(let k=0;k<o.n;k++){ const y=top+k*7, f=1-k/o.n; c.g.globalAlpha=Math.min(1,a*3)*f*(1-ph(t,1150,1350)); c.px(tx+o.x,y,3,k?'#1ab88a':'#e8fff4'); } }); c.g.globalAlpha=1; }   /* 数据码往上流 */
+      if(t>150&&t<1300){ const p=ph(t,150,1300); for(let r=0;r<3;r++){ const yy=ty+S*.55-((p+r/3)%1)*S*1.2, rw=S*.62, rh=S*.12; c.g.globalAlpha=.9*(1-ph(t,1150,1300)); for(let i=0;i<20;i++){ const an=i/20*6.283+p*9+r, x=tx+Math.cos(an)*rw, y=yy+Math.sin(an)*rh; c.px(x,y,Math.sin(an)>0?3:2,Math.sin(an)>0?'#7affc8':'#1a7ab8'); } } c.g.globalAlpha=1; }   /* 数据光环绕着身体往上转 */
+      const f=ph(t,1120,1420); if(f>0&&f<1){ c.once(1200,t,()=>{ c.shake(); }); c.g.globalAlpha=1-f; c.disc(tx,ty,S*(.35+f*.9),'#e8fff4'); c.disc(tx,ty,S*(.2+f*.6),'#ffffff'); c.g.globalAlpha=1; }   /* 闪光：这时换成进化后的样子 */
+      const g=ph(t,1250,2000); if(g>0&&g<1){ c.g.globalAlpha=1-g; c.ring(tx,ty,S*(.3+g*1.1),3,tc,.8); c.ring(tx,ty,S*(.22+g*.8),1.5,'#ffffff',.8);
+        sp.forEach(o=>{ const rr=S*(.3+g*o.v); X.star(tx+Math.cos(o.a)*rr,ty+Math.sin(o.a)*rr*.8,g<.5?3:2,g<.4?'#ffffff':'#7affc8'); }); c.g.globalAlpha=1; }   /* 光环和星光往外散 */
     }; });
   return r; }; }
 
@@ -18509,11 +18532,11 @@ const dgTmGiven=n=>['武之内','太刀川','一乘寺','井之上'].some(x=>n.s
 const dgTmTeam=t=>t[5].map(id=>DIGI.find(e=>e.id===id)).filter(e=>e&&dgHas(e));
 function dgTamerPage(){ const L=DG_TM.map((t,i)=>[t,i]).filter(([t])=>!DGTM.s||t[0]===DGTM.s); if(!L.some(([,i])=>i===DGTM.i)) DGTM.i=L.length?L[0][1]:0;
   const t=DG_TM[DGTM.i], tm=dgTmTeam(t), av=(t,z)=>dgTmSrc(t[1])?`<div class="tmav img" style="--c:${t[3]};width:${z}px;height:${z}px;background-image:url(${dgTmSrc(t[1])});${DG_TM_POS[t[1]]?'background-position:'+DG_TM_POS[t[1]]:''}" aria-hidden="true"></div>`:`<div class="tmav" style="--c:${t[3]};width:${z}px;height:${z}px;font-size:${Math.round(z*.42)}px" aria-hidden="true">${dgTmGiven(t[1])[0]}</div>`;
-  $('#main').innerHTML=`<section class="panel">${dgTabs()}<div class="card dgh"><h2 style="margin:0 0 4px">数码宝贝 · 驯兽师 <span class="tag">测试</span></h2><div class="muted dgnote">数码宝贝动画第一部到第四部的主角团。点人物看资料，可以跟他们和伙伴数码宝贝对战（测试对战：不给经验和奖励、不算战绩）。</div>
+  $('#main').innerHTML=`<section class="panel">${dgTabs()}<div class="card dgh"><h2 style="margin:0 0 4px">数码宝贝 · 驯兽师 <span class="tag">测试</span></h2><div class="muted dgnote">数码宝贝动画第一部到第四部的主角团。点人物看资料，可以跟他们的伙伴数码宝贝对战：伙伴被打倒就进化成下一阶段，最后一个形态被打倒才算赢（测试对战：不给经验和奖励、不算战绩）。</div>
     <div class="row tmser" style="gap:6px;margin-top:8px">${Object.keys(DG_TMS).map(k=>`<button class="btn fchip ${DGTM.s===+k?'on':'alt'}" data-tms="${k}">${DG_TMS[k]}</button>`).join('')}</div></div>
    <div class="card tmdet" style="--c:${t[3]}"><div class="tmhd">${dgTmSrc(t[1])?`<img class="tmfull" src="${dgTmSrc(t[1])}" alt="${t[1]}">`:av(t,64)}<div><h3 style="margin:0">${t[1]}</h3><div class="row" style="gap:6px;margin-top:4px"><span class="tag">${DG_TMS[t[0]]}</span><span class="tmcrest">${t[0]===3?'驯兽师':t[0]===4?'斗士之魂 · '+t[2].replace('之斗士',''):'徽章 · '+t[2]}</span></div></div></div>
      <p style="margin:8px 0">${t[4]}</p><b>${t[0]===4?'斗士之魂进化':'伙伴数码宝贝'}</b><div class="tmteam">${tm.map(e=>`<div class="tmmon" data-dg="${e.id}" role="button" tabindex="0" aria-label="${e.zh}">${dgImg(e,56)}<span>${e.zh}</span><small class="muted">${e.st}</small></div>`).join('')}</div>
-     <div class="dgbt" style="margin-top:10px">${dgSide()}<div class="dgsd"><b>对手</b><div class="muted">${t[1]} 的 ${tm.length} 只数码宝贝</div><label class="dglv">等级 <input type="number" min="1" max="100" value="${DGTM.lv}" data-tml="1"></label></div>
+     <div class="dgbt" style="margin-top:10px">${dgSide()}<div class="dgsd"><b>对手</b><div class="muted">${tm[0]?tm[0].zh:''} 一路进化 ${Math.max(0,tm.length-1)} 次</div><label class="dglv">等级 <input type="number" min="1" max="100" value="${DGTM.lv}" data-tml="1"></label></div>
      <div class="row"><button class="btn" id="tmgo">跟 ${t[1]} 对战</button></div></div></div>
    <div class="tmgrid">${L.map(([x,i])=>`<button class="tmcard ${i===DGTM.i?'on':''}" data-tmi="${i}" style="--c:${x[3]}">${av(x,40)}<span class="tmnm"><b>${x[1]}</b><small>${x[0]===3?'驯兽师':x[0]===4?x[2]:'徽章 · '+x[2]}</small></span><span class="tmsp">${dgTmTeam(x).slice(0,1).map(e=>dgImg(e,40)).join('')}</span></button>`).join('')}</div></section>`;
   dgBindCommon();
@@ -18521,7 +18544,7 @@ function dgTamerPage(){ const L=DG_TM.map((t,i)=>[t,i]).filter(([t])=>!DGTM.s||t
   document.querySelectorAll('[data-tmi]').forEach(b=>b.onclick=()=>{ DGTM.i=+b.dataset.tmi; dgTamerPage(); const d=document.querySelector('.tmdet'); if(d) d.scrollIntoView({block:'nearest',behavior:'smooth'}); });
   document.querySelectorAll('.tmmon[data-dg]').forEach(b=>{ b.onclick=()=>dgDetail(b.dataset.dg); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dgDetail(b.dataset.dg); } }; });
   { const x=document.querySelector('[data-tml]'); if(x) x.onchange=()=>{ DGTM.lv=Math.max(1,Math.min(100,parseInt(x.value)||1)); x.value=DGTM.lv; }; }
-  $('#tmgo').onclick=()=>{ const T=DG_TM[DGTM.i], fo=dgTmTeam(T).slice(-6); if(!fo.length) return toast('这位驯兽师的数码宝贝还没有图'); dgStart({title:`驯兽师 · ${T[1]}`,tag:'驯兽师对战',trainer:T[1],av:dgTmSrc(T[1])?`<img src="${dgTmSrc(T[1])}" alt="${T[1]}" style="width:60px;height:96px;object-fit:contain;image-rendering:auto;flex:none">`:null,intro:`驯兽师 ${T[1]} 想要对战！`,unit:'数码宝贝'},dgSel(DGB.me),fo.map(e=>({e,lv:DGTM.lv})),DGB.mlv); }; }
+  $('#tmgo').onclick=()=>{ const T=DG_TM[DGTM.i], fo=dgTmTeam(T).slice(-6); if(!fo.length) return toast('这位驯兽师的数码宝贝还没有图'); dgStart({title:`驯兽师 · ${T[1]}`,tag:'驯兽师对战',trainer:T[1],av:dgTmSrc(T[1])?`<img src="${dgTmSrc(T[1])}" alt="${T[1]}" style="width:60px;height:96px;object-fit:contain;image-rendering:auto;flex:none">`:null,intro:`驯兽师 ${T[1]} 想要对战！`,unit:'数码宝贝',evo:1},dgSel(DGB.me),fo.map(e=>({e,lv:DGTM.lv})),DGB.mlv); }; }
 { const st=document.createElement('style'); st.textContent=`
 .tmav.img{background-color:color-mix(in srgb,var(--c) 22%,#fff);background-repeat:no-repeat;background-size:auto 330%;background-position:50% 3%}.tmfull{height:180px;width:auto;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .tmav{border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
