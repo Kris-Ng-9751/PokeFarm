@@ -9480,7 +9480,24 @@ function logHoldTail(sel,p,n){ try{ const lg=document.querySelector(sel+' .gsc')
   let cut=p; for(let j=n-1;j>=p;j--){ if(/去吧|派出了|就决定是你了|回来吧/.test(rows[j].textContent)){ cut=j+1; break; } }
   if(cut>=n) return; rows.slice(cut,n).forEach(r=>r.classList.add('gfxwait')); fitLog(lg.parentElement); }catch(e){} }
 function entWait(){ if(!fxOn()) return 0; const t=performance.now(); let w=0; Object.values(ENT.act).forEach(a=>{ w=Math.max(w,a.t0+1000-t); }); w=Math.max(w,GFXEND-t); return Math.ceil(w); }   /* 精灵球出场、变身特效都要等播完 */
-function entPlay(host,gsp,side,key,t0){ const hr=host.getBoundingClientRect(), r=gsp.getBoundingClientRect(); if(!hr.width) return;
+/* 数码宝贝出场（Kris 2026-11-30）：不用精灵球，数据从上往下组成身体：绿色数据码落下、扫描光一行一行扫过，身体从白色剪影变回原色 */
+function entDg(host,gsp,key,t0){ const hr=host.getBoundingClientRect(), r=gsp.getBoundingClientRect(); if(!hr.width) return;
+  const cx=r.left+r.width/2-hr.left, top=r.top-hr.top, h=Math.max(r.height,hr.height*.18), w=Math.max(r.width,h*.6), A=[], els=[];
+  const el=(cls,css)=>{ const d=document.createElement('div'); d.className=cls; if(css) d.style.cssText=css; host.appendChild(d); els.push(d); return d; };
+  for(let i=0;i<12;i++){ const x=cx+(i/11-.5)*w*.95, d=el('dgec',`left:${x}px;top:${top-h*.25}px;height:${h*.35}px`);
+    A.push(d.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.2},{transform:`translateY(${h*1.05}px)`,opacity:0}],{duration:520+((i*137)%180),delay:(i*53)%160,easing:'ease-in',fill:'both'})); }   /* ① 数据码落下 */
+  const sc=el('dgsc',`left:${cx-w*.65}px;top:${top}px;width:${w*1.3}px`);
+  A.push(sc.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.1},{transform:`translateY(${h}px)`,opacity:1,offset:.92},{transform:`translateY(${h}px)`,opacity:0}],{duration:560,delay:280,easing:'linear',fill:'both'}));   /* ② 扫描光由上往下 */
+  gsp.style.transformOrigin='50% 88%';
+  A.push(gsp.animate([{clipPath:'inset(0 0 100% 0)',filter:'brightness(0) invert(1) drop-shadow(0 0 6px #3affb0)',opacity:1},{clipPath:'inset(0 0 100% 0)',offset:.3},{clipPath:'inset(0 0 0% 0)',filter:'brightness(0) invert(1) drop-shadow(0 0 8px #3affb0)',offset:.78},{clipPath:'inset(0 0 0 0)',filter:'brightness(1.5) drop-shadow(0 0 6px #7affc8)',offset:.88},{clipPath:'inset(0 0 0 0)',filter:'none',opacity:1}],{duration:900,easing:'linear',fill:'backwards'}));   /* ③ 身体一行一行组出来，最后变回原色 */
+  const ring=el('dgrg',`left:${cx}px;top:${top+h*.88}px;width:${w*1.2}px;height:${w*.3}px`);
+  A.push(ring.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.4},{transform:'translate(-50%,-50%) scale(1.3)',opacity:0}],{duration:700,delay:600,easing:'ease-out',fill:'both'}));   /* ④ 脚下数据光圈 */
+  const el0=performance.now()-t0; A.forEach(a=>{ a.currentTime=el0; }); const left=Math.max(0,1350-el0);
+  setTimeout(()=>{ els.forEach(x=>x.remove()); if(gsp.isConnected) gsp.style.transformOrigin=''; if(ENT.act[key]&&ENT.act[key].t0===t0) delete ENT.act[key]; },left); }
+{ const st=document.createElement('style'); st.textContent=`.dgec{position:absolute;width:3px;pointer-events:none;z-index:6;background:repeating-linear-gradient(180deg,#e8fff4 0 4px,transparent 4px 7px,#1ab88a 7px 11px,transparent 11px 14px);opacity:0;filter:drop-shadow(0 0 3px #3affb0)}
+.dgsc{position:absolute;height:3px;pointer-events:none;z-index:7;background:linear-gradient(90deg,transparent,#7affc8 20%,#ffffff 50%,#7affc8 80%,transparent);box-shadow:0 0 10px 3px rgba(58,255,176,.6);opacity:0}
+.dgrg{position:absolute;pointer-events:none;z-index:5;border-radius:50%;border:2px solid #7affc8;box-shadow:0 0 12px #3affb0,inset 0 0 8px #3affb0;opacity:0}`; document.head.appendChild(st); }
+function entPlay(host,gsp,side,key,t0,dg){ if(dg) return entDg(host,gsp,key,t0); const hr=host.getBoundingClientRect(), r=gsp.getBoundingClientRect(); if(!hr.width) return;
   const W=hr.width, H=hr.height, s=Math.max(14,Math.min(34,W*.028)), cx=r.left+r.width/2-hr.left, h=Math.max(r.height,H*.18), cy=r.bottom-h*.5-hr.top;
   const sx=side==='m'?cx-W*.28:cx+W*.22, sy=side==='m'?H+s:-s, px=(sx+cx)/2, py=Math.min(sy,cy)-H*.16, A=[];
   const el=(cls,css)=>{ const d=document.createElement('div'); d.className=cls; if(css) d.style.cssText=css; host.appendChild(d); return d; };
@@ -9502,12 +9519,14 @@ function entPlay(host,gsp,side,key,t0){ const hr=host.getBoundingClientRect(), r
 function entCheck(){ const host=document.querySelector('#battle .garena'); if(!host) return; const dbl=host.classList.contains('dbl'), st=dbl?(typeof D!=='undefined'&&D):B; if(!st) return;
   let keys=[];
   if(dbl) [0,1].forEach(i=>{ keys.push(['f'+i,st.fo[i],`.gsp.df${i}`,!!st.wildEnt]);   /* 传说宝可梦挑战的双打：对方跟野外一样直接出现（Kris 2026-11-28） */ keys.push(['m'+i,st.my[i],`.gsp.dm${i}`,0]); });
-  else { const wild=!st.cfg||st.cfg.kind==='wild'||st.cfg.wildEnt||/^(世界 Boss|传说宝可梦挑战)/.test(st.cfg.tag||'')||host.classList.contains('bw'); keys.push(['f',st.fcur,'#bfoe',wild]);   /* 世界 Boss 跟野外一样直接出现，不用精灵球放出来（Kris 2026-11-20） */ keys.push(['m',st.mon&&st.mon.uid,'#bme',0]); }
+  else { const wild=!st.cfg||st.cfg.kind==='wild'||st.cfg.wildEnt||/^(世界 Boss|传说宝可梦挑战)/.test(st.cfg.tag||'')||host.classList.contains('bw'); keys.push(['f',st.fcur,'#bfoe',wild||!!(st.cfg&&st.cfg.evo&&st.fcur>0)]);   /* 驯兽师的伙伴是进化出来的，不再放出场动画（Kris 2026-11-30） */   /* 世界 Boss 跟野外一样直接出现，不用精灵球放出来（Kris 2026-11-20） */ keys.push(['m',st.mon&&st.mon.uid,'#bme',0]); }
   const prev=ENT.seen.get(st), now={}, first=!prev, nowT=performance.now(); let n=0;
   keys.forEach(([k,v,sel,skip])=>{ now[k]=v; const id=(dbl?'d':'s')+k; const e=host.querySelector(sel), gsp=e&&(e.classList.contains('gsp')?e:e.closest('.gsp'));
     if(!gsp||v==null||v<0) return;
     if((first||prev[k]!==v)&&!skip&&fxOn()&&!gsp.classList.contains('dn')&&!(first&&window.__openHold)){ ENT.act[id]={t0:nowT+n*320,v}; n++; }   /* 开战第一次出场交给开场流程（第十六阶段 openSeq）：转场后对方先出、叫完我方才丢球 */
-    const a=ENT.act[id]; if(a&&a.v===v&&gsp.dataset.ent!==String(a.t0)){ gsp.dataset.ent=a.t0; entPlay(host,gsp,k[0],id,a.t0); } });
+    const a=ENT.act[id]; if(a&&a.v===v&&gsp.dataset.ent!==String(a.t0)){ gsp.dataset.ent=a.t0;
+      const mo=dbl?(k[0]==='f'?D.foes[v]:(D.party[v]&&D.party[v].me)):(k==='f'?st.foe:st.me);   /* 出场的是数码宝贝就不用精灵球 */
+      entPlay(host,gsp,k[0],id,a.t0,!!(mo&&isDgId(mo.id))); } });
   ENT.seen.set(st,now); }
 { const _ss2=sizeSprites; sizeSprites=function(){ const r=_ss2.apply(this,arguments); try{ entCheck(); }catch(e){} return r; }; }
 /* 双打的状态栏叠在一起（Kris 2026-10-31）：对方第二只紧贴在第一只下面，我方第一只紧贴在第二只上面 */
@@ -17261,7 +17280,8 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
         for(const [k,v] of keys){ const f=dbl?D.foes[v]:st.foe; if(f) await cryP(f.id); if(!alive()) return; } }
       else { document.body.classList.remove('opn-if'); for(const f of (dbl?st.fo.filter(i=>i>=0).map(i=>D.foes[i]):[st.foe])){ if(f) await cryP(f.id); if(!alive()) return; } }
       /* ③ 我方丢球，宝可梦出场，叫完 */
-      const rel=trThrowNow(mtw), t=performance.now()+rel, mk=dbl?[0,1].map(i=>['dm'+i,st.my[i]]).filter(x=>x[1]>=0):[['sm',st.mon&&st.mon.uid]];
+      const myDg=dbl?st.my.some(i=>i>=0&&D.party[i]&&isDgId(D.party[i].me.id)):!!(st.me&&isDgId(st.me.id));   /* 我方是数码宝贝：训练家不丢球，直接退场（Kris 2026-11-30） */
+      const rel=myDg?(mtw?(mtw.animate([{transform:'none',opacity:1},{transform:'translateX(-120%)',opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'}),setTimeout(()=>mtw.remove(),540),200):0):trThrowNow(mtw), t=performance.now()+rel, mk=dbl?[0,1].map(i=>['dm'+i,st.my[i]]).filter(x=>x[1]>=0):[['sm',st.mon&&st.mon.uid]];
       mk.forEach(([k,v],i)=>{ ENT.act[k]={t0:t+i*350,v}; }); document.body.classList.remove('opn-hm'); entCheck();
       await sleep(rel+950+(mk.length-1)*350); if(!alive()) return; document.body.classList.remove('opn-im');
       for(const [k,v] of mk){ const m=dbl?(D.party[v]&&D.party[v].me):st.me; if(m) await cryP(m.id); if(!alive()) return; }
@@ -17271,9 +17291,9 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
   /* 进入对战的转场（Kris 2026-11-18）：像 GBA 一样先闪两下白光，黑条扫过整个画面，再淡出露出战场；
      转场前半段后面看到的是原本的页面（对战画面先藏起来），黑条盖满后才换成对战画面；这段时间对战音乐先开始播，宝可梦出场、训练家丢球都等转场播完。野生：横条；训练家：竖条＋精灵球；世界 Boss（还有没有人物图的馆主类对战）：斜条＋精灵球；馆主 / 四天王 / 冠军 / 传奇训练家：VS 转场（vsIntro） */
   const INTRO=1900;   /* 闪光 0～0.7 秒，黑条 0.7～1.25 秒扫满，全黑停一下，1.5 秒开始淡出 */ window.__btIntroEnd=0;
-  function btIntro(kind,av){ if(!fxOn()) return; const old=document.querySelector('.btin'); if(old) old.remove();
+  function btIntro(kind,av,nob){ if(!fxOn()) return;   /* nob：数码宝贝对战，转场不放精灵球（Kris 2026-11-30） */ const old=document.querySelector('.btin'); if(old) old.remove();
     if(kind==='vs'&&av) return vsIntro(av);
-    const el=document.createElement('div'); el.className='btin '+kind; el.setAttribute('aria-hidden','true'); el.innerHTML='<i></i>'.repeat(8)+(kind!=='wild'?`<b>${iImg('ball',96)}</b>`:''); document.body.appendChild(el);
+    const el=document.createElement('div'); el.className='btin '+kind; el.setAttribute('aria-hidden','true'); el.innerHTML='<i></i>'.repeat(8)+(kind!=='wild'&&!nob?`<b>${iImg('ball',96)}</b>`:''); document.body.appendChild(el);
     window.__btIntroEnd=performance.now()+INTRO; document.body.classList.add('btwait'); setTimeout(()=>document.body.classList.remove('btwait'),1380);   /* 黑条盖满之前，后面看到的还是原本的页面；全黑了才换成对战画面（Kris 2026-11-18） */
     setTimeout(()=>el.classList.add('out'),INTRO-400); setTimeout(()=>{ el.remove(); document.body.classList.remove('btwait'); },INTRO+120);
     setTimeout(()=>{ if(window.__bgmSync) __bgmSync(); },0); }
@@ -17293,9 +17313,9 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
   const kindOf=cfg=>{ if(!cfg||cfg.kind==='wild'||(cfg.wildEnt&&!/^(世界 Boss|传说宝可梦挑战)/.test(cfg.tag||''))) return 'wild'; const t=cfg.tag||''; if(/^(道馆挑战|道馆重赛|四天王|冠军战|四天王重赛|传奇训练家|传奇训练家重赛)$/.test(t)) return cfg.av?'vs':'boss'; return /^(世界 Boss|传说宝可梦挑战)/.test(t)?'boss':'trainer'; };
   /* 转场要在真正开打时才播：有「出战队伍」窗的话，等玩家按「出战」才播（Kris 2026-11-18） */
   let pend=null;
-  { const _tp=teamPop; teamPop=function(title,go,dbl){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ btIntro(k.k,k.av); openArm(k.k==='wild'); }catch(e){} return go.apply(this,arguments); },dbl); }; }
+  { const _tp=teamPop; teamPop=function(title,go,dbl){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); }catch(e){} return go.apply(this,arguments); },dbl); }; }
   const popWill=cfg=>!window.__noTeamPop&&!(cfg&&cfg.noPop);
-  { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av}; if(popWill(cfg)) pend=k; else try{ btIntro(k.k,k.av); openArm(k.k==='wild'); }catch(e){} return _sb.apply(this,arguments); }; }
+  { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av,nob:!!(cfg&&cfg.unit==='数码宝贝')}; if(popWill(cfg)) pend=k; else try{ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); }catch(e){} return _sb.apply(this,arguments); }; }
   { const _sd=startDouble; startDouble=function(){ const o=arguments[7]||{}, k={k:o.vs&&o.av?'vs':o.wild?'boss':'trainer',av:o.av};   /* 双打道馆也用 VS 转场（Kris 2026-11-20） */ if(popWill(null)) pend=k; else try{ btIntro(k.k,k.av); openArm(false); }catch(e){} return _sd.apply(this,arguments); }; }
   const mo=new MutationObserver(()=>{ try{ apply(); }catch(e){} });
   const arm=()=>{ const h=document.getElementById('battle'); if(h&&!h.__trw){ h.__trw=1; mo.observe(h,{childList:true,subtree:true}); } }; arm(); setInterval(arm,1500);
