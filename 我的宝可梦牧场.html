@@ -4794,9 +4794,13 @@ function bFoeDown(){
 }
 /* 对方派出下一只（玩家选了不换、或者换好了宝可梦之后） */
 function bSendNext(){ const b=B; saveActive(); b.shift=false; b.menu='main';
-  if(b.cfg.evo){ const im=fcImg('#bfoe'), old=im&&(im.dataset.osrc||im.getAttribute('src')), a=SP[b.foe.id][0]; b.fcur++; loadActive(); b.log.push(`${a} 进化——${SP[b.foe.id][0]}！`); b.__evoIn=b.fcur;
+  if(b.cfg.evo){ const im=fcImg('#bfoe'), old=im&&(im.dataset.osrc||im.getAttribute('src')), a=SP[b.foe.id][0]; const oid=b.foe.id; b.fcur++; loadActive(); b.log.push(`${a} 进化——${SP[b.foe.id][0]}！`); b.__evoIn=b.fcur; b.__evoNm={n:b.log.length,id:oid,nid:b.foe.id};
     if(old&&fxOn()) FCQ.push({st:b,n:b.log.length,sel:'#bfoe',old,id:b.foe.id,o:b.foe,col:TYC[SP[b.foe.id][2]]||'#cfe8ff',dg:1}); wxEnter(b.foe.id,false,b.foe); return bRender(); }
   b.fcur++; loadActive(); b.log.push(/^(世界 Boss|传说宝可梦挑战)/.test(b.cfg.tag||'')?`${SP[b.foe.id][0]} 出现了！`:`对方派出了 ${SP[b.foe.id][0]} Lv${b.foe.lv}！`); wxEnter(b.foe.id,false,b.foe); bRender(); }
+/* 驯兽师进化（Kris 2026-11-30）：状态栏的名字等记录放到「进化——」那一句才换，之前还是进化前的名字 */
+setInterval(()=>{ const b=typeof B!=='undefined'?B:null; if(!b||!b.__evoNm) return; const q=b.__evoNm, el=document.querySelector('#battle .ginfo.f .gnm'); if(!el) return;
+  const shown=b.stg?b.stg.n:b.log.length, tn=[...el.childNodes].find(x=>x.nodeType===3); if(!tn) return;
+  const want=SP[shown<q.n?q.id:q.nid][0]; if(tn.textContent!==want) tn.textContent=want; if(shown>=q.n&&!b.busy&&!(b.beats&&b.beats.length)) b.__evoNm=null; },30);
 function shiftPop(b){ const f=b.foes[b.fcur+1], s=SP[f.id], ty=[s[2],s[8]].filter(Boolean);
   return `<div class="shiftpop" role="dialog" aria-modal="true"><div class="shiftcard"><div class="muted">${b.cfg.title||'对方'} 要派出下一只宝可梦</div><img src="${spfM(f,f.shiny)}" alt=""><div><b>${s[0]}${gSym(f.g)}</b> <span class="muted">Lv${f.lv}</span></div><div class="tys">${ty.map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div><div class="shifttxt">要更换宝可梦应对吗？<small>现在上场的是 ${SP[b.me.id][0]}（HP ${b.mh}/${b.mx}）。换人不会被对方攻击。</small></div><div class="row" style="justify-content:center"><button class="btn" data-m="shift:yes">更换宝可梦</button><button class="btn alt" data-m="shift:no">不换，继续</button></div></div></div>`; }
 /* 快速折返（Kris 2026-10-30）：打中后出招的宝可梦回来，玩家选一只换上；对方还没出手的话，换上来的那只挨这一下，然后照常结束这个回合 */
