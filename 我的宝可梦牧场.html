@@ -10959,13 +10959,13 @@ const NM_PH={150:[ARMOR_ID,150,10044],250:[250,250],384:[384,10079],493:[493,493
 const NM_BOSS_BO={150:'冥想',250:'健美',384:'龙之舞',493:'剑舞',646:'冥想',718:'龙之舞',800:'冥想',890:'冥想',1024:'冥想'};
 Object.assign(LEG_SIGX,{10022:[553],10023:[554],10155:[713],10156:[714],10157:[722],10182:[687,614],10190:[795],10276:[906],10277:[906],10007:[467],10245:[459],10246:[460],10086:[621],10188:[781],10189:[782],10193:[824],10194:[825],10019:[846],10020:[847],10021:[848],10249:[831],10006:[465],10001:[354],10003:[354],10024:[548],10018:[547],10191:[818],10077:[618],10078:[619],10079:[620],10062:[296],10063:[295]});
 function nmSetup(f,id){ const ph=(NM_PH[id]||[f.id]).slice(); f.nmPh=ph; f.nmI=0; if(ph[0]!==f.id){ f.id=ph[0]; const sg=legSig(ph[0]); if(sg.length&&f.mv) f.mv=[...sg,...f.mv.filter(m=>!sg.includes(m))].slice(0,4); } if(id===150){ f.__p2=1; }   /* 盔甲超梦：关掉原本的「盔甲碎掉→变回超梦→Mega」，改成三个阶段 */
-  if(id===493){ const t=NM_TY.slice().sort(()=>Math.random()-.5); f.nmTy=[null,t[0],t[1]]; }
+  if(id===493){ f.nmTy=[null,1,1]; }
   if(id===250) f.nmGm=[null,{k:'tera',t:'火'}];
   f.nmBo=NM_BOSS_BO[id]||(stat(f,8)>=stat(f,5)?'冥想':'健美'); if(ph.length>1) delete f.gm; return f; }
 /* 进入下一阶段：换形态、HP 回满、能力变化和异常状态清掉 */
 function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.nmPh.length; C.log(`对方的 ${old} 又站了起来！（第 ${i+1}/${n} 阶段）`);
-  if(to!==f.id) fcTo(f,to,`对方的 ${old} 变成了 ${SP[to][0]}！`); f.stg={}; delete f.sta; f.cnf=0; f.seed=0;
-  if(f.nmTy&&f.nmTy[i]){ f.tyO=[f.nmTy[i]]; C.log(`对方的 ${SP[f.id][0]} 变成了${f.nmTy[i]}属性！`); }
+  if(to!==f.id) fcTo(f,to,`对方的 ${old} 变成了 ${SP[to][0]}！`); f.stg={}; delete f.sta; f.cnf=0; f.seed=0; f.rech=0; f._chg=0; f._semi=0; f.fl=0;   /* 新阶段：休息回合（破坏光线、棱镜镭射……）、蓄力、畏缩不带过去（Kris 2026-11-30） */
+  if(f.nmTy&&f.nmTy[i]){ arcCounter(f,C,true); }   /* 阿尔宙斯：进入第 2 / 3 阶段时切换成克制对手的属性 */
   const sig=legSig(to).filter(m=>MV[m]); if(sig.length){ const cur=(B&&B.foe===f?B.fmv:f.fmv)||[]; const L=[...sig,...cur.filter(m=>!sig.includes(m))].slice(0,4); if(B&&B.foe===f){ B.fmv=L; } f.fmv=L; }
   if(f.nmGm&&f.nmGm[i]){ f.gm={...f.nmGm[i]}; f.__p2=1; f.__p2T=0; }
   return maxhp(f); }
@@ -10978,10 +10978,15 @@ function nmArm2(f){ if(!f||!f.nmPh||f.nmPh.length<2||f.__nmArm) return; f.__nmAr
   Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D&&!D.busy){   /* 回放（busy）时只是把血量摆回那一拍，不要再换阶段 */ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; f.__nmLock=1; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
 /* 每回合结束自动强化（不占回合） */
 function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了 ${f.nmBo}！${t}`); return true; }
+/* 阿尔宙斯（梦魇，Kris 2026-11-30）：第 2 阶段起按对手的宝可梦换成克制它的属性（换石板，审判跟着变）；第 3 阶段每回合自动剑舞后再看一次对手，换属性不算回合 */
+function arcFoesOf(f){ if(typeof B!=='undefined'&&B&&B.foe===f) return B.mh>0?[B.me]:[]; if(typeof D!=='undefined'&&D&&D.party) return D.my.filter(i=>i>=0&&D.party[i]&&D.party[i].mh>0).map(i=>D.party[i].me); return []; }
+function arcCounter(f,C,force){ const opp=arcFoesOf(f); if(!opp.length) return; const sc=t=>opp.reduce((a,o)=>a+typeMultM(t,o),0), best=Math.max(...NM_TY.map(sc)), L=NM_TY.filter(t=>sc(t)===best);
+  const cur=f.tyO&&f.tyO[0]; if(!force&&L.includes(cur)) return; const t=L.includes(cur)?cur:L[Math.floor(Math.random()*L.length)], pk=Object.keys(PLATES).find(k=>PLATES[k]===t&&k.startsWith('pl_'));
+  if(t===cur) return; f.tyO=[t]; if(pk) f.plate=pk; C.log(`对方的 ${SP[f.id][0]} 切换成了${t}属性！`); }
 const nmMvId=n=>{ for(const k in MV){ if(+k<1000&&MV[k][0]===n) return +k; } return 0; };
 /* 梦魇的自动强化放在回合一开始、双方出招之前，带招式特效（Kris 2026-11-30：自动冥想完才轮到我方） */
-function nmBoostStart1(b){ if(!b||b.over||!(b.fh>0)||!b.foe||!b.foe.nmBo) return; const id=nmMvId(b.foe.nmBo); b.curMv=id||null; b.actWho='foe'; if(nmBoost(SC1,b.foe)) beat(false,0); else { b.curMv=null; b.actWho=null; } b.__nmDone=1; }
-function nmBoostStart2(d,f,fs){ if(!f||!f.nmBo||!(f.fh>0)) return; if(!nmBoost(SC2,f)) return; f.__nmDone=1; dBeat('f',fs,'f',fs); const e=d.beats&&d.beats[d.beats.length-1], id=nmMvId(f.nmBo); if(e&&id){ e.mv=id; e.cat='st'; e.tgs=[['f',fs,1]]; } }
+function nmBoostStart1(b){ if(!b||b.over||!(b.fh>0)||!b.foe||!b.foe.nmBo) return; const id=nmMvId(b.foe.nmBo); b.curMv=id||null; b.actWho='foe'; if(nmBoost(SC1,b.foe)){ beat(false,0); if(b.foe.nmTy&&b.foe.nmI>=2){ const n0=b.log.length; arcCounter(b.foe,SC1,false); if(b.log.length>n0) beat(false,0); } } else { b.curMv=null; b.actWho=null; } b.__nmDone=1; }
+function nmBoostStart2(d,f,fs){ if(!f||!f.nmBo||!(f.fh>0)) return; if(!nmBoost(SC2,f)) return; f.__nmDone=1; dBeat('f',fs,'f',fs); const e=d.beats&&d.beats[d.beats.length-1], id=nmMvId(f.nmBo); if(e&&id){ e.mv=id; e.cat='st'; e.tgs=[['f',fs,1]]; } if(f.nmTy&&f.nmI>=2){ const n0=d.log.length; arcCounter(f,SC2,false); if(d.log.length>n0) dBeat('f',fs,'f',fs); } }
 { const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over&&!B.__nmDone) nmBoost(SC1,B.foe); if(B) B.__nmDone=0; }catch(e){ console.warn(e); } return r; }; }   /* 换宝可梦、用道具的回合：回合结束时才强化 */
 { const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) dAlive('f').forEach(([fi])=>{ const f=D.foes[fi]; if(!f.__nmDone) nmBoost(SC2,f); }); if(D) D.foes.forEach(f=>{ if(f) f.__nmDone=0; }); }catch(e){ console.warn(e); } if(D) D.foes.forEach(f=>{ if(f) f.__nmLock=0; }); return r; }; }
 { const _dh=dHit; dHit=function(att,def){ if(def&&def.__nmLock&&D&&D.foes.includes(def)) return 0; return _dh.apply(this,arguments); }; }   /* 范围招式也打不到刚变身的 */
