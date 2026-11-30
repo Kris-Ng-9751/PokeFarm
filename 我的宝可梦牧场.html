@@ -9655,7 +9655,7 @@ const isWxLine=t=>{ const m=/的特性：([^！!]+)[！!]/.exec(t); return !!(m&
 const WXNM0=new Set(Object.values(WXN).map(x=>x[0])), isWxCall=t=>{ const m=/召来了([^！!]+)[！!]/.exec(t); return !!(m&&WXNM0.has(m[1])); };   /* 传说宝可梦「召来了大晴天！」：那一句显示出来才换天气画面（Kris 2026-11-29） */
 function wxHoldSync(st){ const L=(st&&st.log)||[], r=ABFX.wxr.get(st)||0, idx=[]; L.forEach((t,i)=>{ if(isWxLine(t)) idx.push(i); });
   /* 原始回归、Mega 进化（场上变身）带来的天气不用等出场，马上换，不中断原本的天气画面（Kris 2026-11-19） */
-  const sh=(typeof gfxShown==='function'?gfxShown(st):-1), inPlace=i=>/回归成了|Mega 进化成了/.test(L[i+1]||'')&&(sh<0||sh>i+1),   /* 对方回合中途 Mega 进化：等那一句显示了才换天气 */ hold=idx.some((li,k)=>k>=r&&!inPlace(li))||(sh>=0&&L.some((t,i)=>i>=sh&&isWxCall(t)));
+  const sh=(typeof gfxShown==='function'?gfxShown(st):-1), inPlace=i=>/回归成了|Mega 进化成了/.test(L[i+1]||'')&&(sh<0||sh>i+1),   /* 对方回合中途 Mega 进化：等那一句显示了才换天气 */ hold=idx.some((li,k)=>k>=r&&!inPlace(li))||(sh>=0&&L.some((t,i)=>i>=sh&&isWxCall(t)))||!!window.__wxOpenHold;   /* __wxOpenHold：开场「召来了…」的特效放完才换天气画面（Kris 2026-11-30） */
   document.body.classList.toggle('wxhold',hold);
   /* 战斗记录里的天气特性那一行也等发动了才显示（Kris 2026-11-19） */
   const host=document.querySelector('#battle .garena'), dbl=host&&host.classList.contains('dbl'); let k=0;
@@ -17013,12 +17013,13 @@ const BGMA={"fish":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
   /* ---------- 宝可梦叫声 ---------- */
   const CRYBUF=new Map();
   /* 开场流程用：叫一声，叫完才 resolve（没声音时稍等一下就 resolve，节奏还是一样） */
-  window.cryP=function(id){ return new Promise(res=>{ setTimeout(res,2600);   /* 保险：解码卡住也不会让开场停住 */ if(!SND.cry||!live()||typeof CRIES==='undefined'||!CRIES[String(id)]) return setTimeout(res,350);
+  const CRY_ALIAS={10400:150};   /* 盔甲超梦用超梦的叫声（Kris 2026-11-30） */
+  window.cryP=function(id){ id=CRY_ALIAS[id]||id; return new Promise(res=>{ setTimeout(res,2600);   /* 保险：解码卡住也不会让开场停住 */ if(!SND.cry||!live()||typeof CRIES==='undefined'||!CRIES[String(id)]) return setTimeout(res,350);
     const k=String(id), go=buf=>{ if(!buf) return res(); if(window.__sndDebug) (window.__sndLog=window.__sndLog||[]).push('cry:'+k); const s=AC.createBufferSource(); s.buffer=buf; s.connect(CRYG); s.onended=()=>res(); s.start(); setTimeout(res,buf.duration*1000+400); };
     const got=CRYBUF.get(k); if(got&&got.then) return got.then(go); if(got) return go(got);
     const bin=atob(CRIES[k]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
     const p=new Promise(r=>AC.decodeAudioData(u.buffer,b=>{ CRYBUF.set(k,b); r(b); },()=>{ CRYBUF.set(k,null); r(null); })); CRYBUF.set(k,p); p.then(go); }); };
-  function cry(id,delay){ if(!SND.cry||!live()||typeof CRIES==='undefined') return; const k=String(id), src=CRIES[k]; if(!src) return;
+  function cry(id,delay){ id=CRY_ALIAS[id]||id; if(!SND.cry||!live()||typeof CRIES==='undefined') return; const k=String(id), src=CRIES[k]; if(!src) return;
     const play=buf=>{ if(window.__sndDebug) (window.__sndLog=window.__sndLog||[]).push('cry:'+k); const s=AC.createBufferSource(); s.buffer=buf; s.connect(CRYG); s.start(AC.currentTime+(delay||0)); };
     const got=CRYBUF.get(k); if(got&&got.then) return got.then(b=>b&&play(b)); if(got) return play(got);
     const bin=atob(src), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
@@ -17289,7 +17290,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
     tw.animate([{transform:`translateX(${-R}px)`},{transform:'none'}],{duration:slideMs,easing:'linear'}); return tw; }
   const SLIDE=900;
   function openStart(){ window.__opening=true; document.body.classList.add('opn-lock','opn-hm','opn-if','opn-im'); }   /* 血条框也等宝可梦出来才显示 */
-  function openEnd(){ window.__opening=false; document.body.classList.remove('opn-lock','opn-hm','opn-hf','opn-if','opn-im'); }
+  function openEnd(){ window.__opening=false; window.__wxOpenHold=false; document.body.classList.remove('opn-lock','opn-hm','opn-hf','opn-if','opn-im'); }
   async function openSeq(){ const st=(typeof D!=='undefined'&&D&&D.my&&!document.querySelector('#modal').hidden)?D:B, dbl=st&&st===D; if(!st) return openEnd();
     const alive=()=>(dbl?D===st:B===st)&&!document.querySelector('#modal').hidden;
     try{
@@ -17309,7 +17310,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
         for(const [k,v] of keys){ const f=dbl?D.foes[v]:st.foe; if(f) await cryP(f.id); if(!alive()) return; } }
       else { document.body.classList.remove('opn-if'); for(const f of (dbl?st.fo.filter(i=>i>=0).map(i=>D.foes[i]):[st.foe])){ if(f) await cryP(f.id); if(!alive()) return; } }
       /* ②½ 开场的场地 / 天气（传说宝可梦挑战）：对方出场叫完之后放特效（Kris 2026-11-30） */
-      { const sw=st.log.findIndex(t=>/^就决定是你了|^去吧/.test(t)); for(const t of st.log.slice(0,sw<0?st.log.length:sw)){ const d=fldFxLine(t,host,dbl); if(d){ await sleep(d); if(!alive()) return; } } }
+      { const sw=st.log.findIndex(t=>/^就决定是你了|^去吧/.test(t)); for(const t of st.log.slice(0,sw<0?st.log.length:sw)){ const wxc=isWxCall(t); const d=fldFxLine(t,host,dbl); if(d){ await sleep(wxc?Math.round(d*.75):d); window.__wxOpenHold=false; try{ wxHoldSync(st); }catch(e){} if(wxc) await sleep(Math.round(d*.25)); if(!alive()) return; } } window.__wxOpenHold=false; }
       /* ③ 我方丢球，宝可梦出场，叫完 */
       const myDg=dbl?st.my.some(i=>i>=0&&D.party[i]&&isDgId(D.party[i].me.id)):!!(st.me&&isDgId(st.me.id));   /* 我方是数码宝贝：训练家不丢球，直接退场（Kris 2026-11-30） */
       const rel=myDg?(mtw?(mtw.animate([{transform:'none',opacity:1},{transform:'translateX(-120%)',opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'}),setTimeout(()=>mtw.remove(),540),200):0):trThrowNow(mtw), t=performance.now()+rel, mk=dbl?[0,1].map(i=>['dm'+i,st.my[i]]).filter(x=>x[1]>=0):[['sm',st.mon&&st.mon.uid]];
@@ -17318,7 +17319,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
       for(const [k,v] of mk){ const m=dbl?(D.party[v]&&D.party[v].me):st.me; if(m) await cryP(m.id); if(!alive()) return; }
     }catch(e){ console.warn(e); } finally{ openEnd(); } }
   /* 开战时（有特效才做）：先把流程挂上，第一次画面先不放出场动画（entCheck 看 __openHold），等转场播完再一步一步来 */
-  function openArm(wild){ if(!fxOn()||(navigator.webdriver&&!window.__forceOpen)) return;   /* 自动测试不走开场流程 */ window.__openHold=true; openStart(); document.body.classList.add('opn-hf'); const tk=window.__openTk=(window.__openTk||0)+1; setTimeout(()=>{ if(window.__opening&&window.__openTk===tk) openEnd(); },16000);   /* 保险：开场流程最多 16 秒，怎样都会解锁按钮 */ setTimeout(()=>{ window.__openHold=false; openSeq(); },0); }
+  function openArm(wild){ if(!fxOn()||(navigator.webdriver&&!window.__forceOpen)) return;   /* 自动测试不走开场流程 */ window.__openHold=true; window.__wxOpenHold=true; setTimeout(()=>{ const st=(typeof D!=='undefined'&&D&&D.my)?D:B; if(!(st&&st.log&&st.log.some(isWxCall))) window.__wxOpenHold=false; },0); openStart(); document.body.classList.add('opn-hf'); const tk=window.__openTk=(window.__openTk||0)+1; setTimeout(()=>{ if(window.__opening&&window.__openTk===tk) openEnd(); },16000);   /* 保险：开场流程最多 16 秒，怎样都会解锁按钮 */ setTimeout(()=>{ window.__openHold=false; openSeq(); },0); }
   /* 进入对战的转场（Kris 2026-11-18）：像 GBA 一样先闪两下白光，黑条扫过整个画面，再淡出露出战场；
      转场前半段后面看到的是原本的页面（对战画面先藏起来），黑条盖满后才换成对战画面；这段时间对战音乐先开始播，宝可梦出场、训练家丢球都等转场播完。野生：横条；训练家：竖条＋精灵球；世界 Boss（还有没有人物图的馆主类对战）：斜条＋精灵球；馆主 / 四天王 / 冠军 / 传奇训练家：VS 转场（vsIntro） */
   const INTRO=1900;   /* 闪光 0～0.7 秒，黑条 0.7～1.25 秒扫满，全黑停一下，1.5 秒开始淡出 */ window.__btIntroEnd=0;
