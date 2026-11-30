@@ -17636,7 +17636,7 @@ function dgDetail(id){ const L=dgList(), e=DIGI.find(x=>x.id===id); if(!e) retur
   const tyChip=(t,c)=>t?`<span class="pd-ty big" style="--c:${c}"><i>${t}</i></span>`:'';
   const mv=e.mv&&e.mv.length?`<div class="dx-ls">${e.mv.map(([n,d,t,t2],k)=>`<div class="dx-lr dgmvr" style="grid-template-columns:28px 56px max-content minmax(0,1fr)"><b>${k+1}</b><span style="display:flex;flex-direction:column;gap:2px"><span class="ty" style="background:${TYC[t]||'#aaa'}">${t||'—'}</span>${t2?`<span class="ty" style="background:${TYC[t2]||'#aaa'}">${t2}</span>`:''}</span><span style="white-space:nowrap">${n}<small class="muted" style="display:block">${dgMvPow(e,[n],k)?'威力 '+dgMvPow(e,[n],k)+' · '+(dgSpcM([n,d,t])?'特殊':'物理'):'变化 · 挡下这回合所有攻击'}</small></span><small class="muted" style="white-space:normal;text-align:right">${d}</small></div>`).join('')}</div>`:'<div class="muted">官方图鉴没有收录必杀技</div>';
   const B=dgBase6(e), T=dgTier(e), stSec=`<div class="md-stats" aria-label="能力值">${B.b.map((v,i)=>`<div class="md-st"><span>${B6N[i]}</span><i><b style="width:${Math.min(100,Math.round(v/180*100))}%;background:${b6col(v)}"></b></i><em>${v}</em></div>`).join('')}</div>
-    <div class="muted dgstn">能力总值 <b>${B.b.reduce((a,x)=>a+x,0)}</b>（${DG_FIXST[e.id]?'指定数值':T?T.n+(dgUp(e)?' + X抗体加成':'')+(DG_PLUS[e.id]?' + 特别加成':''):e.st+'的标准'}）<br>分配：${B.phys?'必杀技以物理为主，攻击最高':'必杀技以特殊为主，特攻最高'}${e.at==='疫苗种'?'；疫苗种，防御高一点':e.at==='病毒种'?'；病毒种，攻击和特攻高一点':e.at==='数据种'?'；数据种，特防高一点':''}</div>`;
+    <div class="muted dgstn">能力总值 <b>${B.b.reduce((a,x)=>a+x,0)}</b>（${DG_FIXST[e.id]?'指定数值':T?(e.st==='混合体'?'混合体，按'+T.n:T.n)+(dgUp(e)?' + X抗体加成':'')+(DG_PLUS[e.id]?' + 特别加成':''):e.st==='混合体'?'混合体，按'+dgStg(e):e.st+'的标准'}）<br>分配：${B.phys?'必杀技以物理为主，攻击最高':'必杀技以特殊为主，特攻最高'}${e.at==='疫苗种'?'；疫苗种，防御高一点':e.at==='病毒种'?'；病毒种，攻击和特攻高一点':e.at==='数据种'?'；数据种，特防高一点':''}</div>`;
   const evl=(t,a)=>`<div class="dgevl"><b>${t}</b>${a.length?a.map(([k,tg])=>{ const x=by(k); return x?`<button type="button" class="dgev" data-dgo="${k}">${dgImg(x,38)}<span>${x.zh}<small>${x.st}${tg&&DG_TAG[tg]?' · '+DG_TAG[tg]:''}</small></span></button>`:''; }).join(''):'<span class="muted">—</span>'}</div>`;
   $('#battle').innerHTML=`<div class="md-head">
     <div class="md-nav"><button class="btn alt" data-dgn="-1" aria-label="上一只" ${i>0?'':'disabled'}>◀</button><button class="btn alt" data-dgn="1" aria-label="下一只" ${i>=0&&i<L.length-1?'':'disabled'}>▶</button>${i>=0?`<span class="muted">${i+1}/${L.length}</span>`:''}</div>
@@ -18365,7 +18365,7 @@ async function dgFxTest(id,k){ const e=DIGI.find(x=>x.id===id); if(!e) return; i
 
 const DG_ID0=30000, DG_MV0=31000;
 function isDgMv(id){ return id>=DG_MV0&&id<DG_MV0+5000; }   /* 数码宝贝必杀技没有 PP 限制（Kris 2026-11-29） */
-const DG_TOT={'幼年期Ⅰ':200,'幼年期Ⅱ':260,'成长期':330,'成熟期':420,'装甲体':440,'混合体':500,'完全体':500,'究极体':580,'不明':330};   /* 混合体（十斗士）按完全体算 */
+const DG_TOT={'幼年期Ⅰ':200,'幼年期Ⅱ':260,'成长期':330,'成熟期':420,'装甲体':440,'混合体':500,'完全体':500,'究极体':580,'不明':330};   /* 混合体（十斗士）按 DG_HYB / DG_HYB_T 各自对应的阶段算，这里的 500 只是备用 */
 const DG_POW={'幼年期Ⅰ':40,'幼年期Ⅱ':40,'成长期':60,'成熟期':80,'装甲体':80,'混合体':95,'完全体':95,'究极体':110,'不明':60};
 const DG_PWX={kimeramon:150};   /* 指定数码宝贝的必杀技固定威力 */
 /* 究极体里种族是「圣xx型」「古代xx型」「魔王型」「魔神型」「神兽型」「神人型」的，必杀技威力固定 200（Kris 2026-11-21；比上面的 150 优先） */
@@ -18375,7 +18375,12 @@ const DG_TIERS=[{k:'S',n:'超究极体',tot:750,pw:200,ids:'omnimon omegamon-x o
   {k:'B',n:'强力究极体',tot:700,pw:160,ids:'wargreymon wargreymon_x victorygreymon blitzgreymon cresgarurumon metalgarurumon metalgarurumon_x zdgarurumon phoenixmon magnadramon machinedramon blackwargreymon blackwargreymon_x megidramon saintgalgomon justimon'},
   {k:'C',n:'普通究极体',tot:680,pw:140,ids:'metaletemon rosemon vikemon puppetmon piedmon pukumon grandlocomon marinangemon herculeskabuterimon metalseadramon venommyotismon'}];
 DG_TIERS.forEach(T=>T.set=new Set(T.ids.split(' ').filter(Boolean)));
-const dgTier=e=>e&&e.st==='究极体'?(DG_TIERS.find(T=>T.set.has(e.id))||DG_TIERS[1]):null;
+/* 《无限地带》十斗士（混合体）的能力值（Kris 2026-11-30）：人型斗士 = 成熟期、兽型斗士 = 完全体、融合（双魂）= 普通究极体、统一（全部斗士之魂）= 强力究极体 */
+const DG_HYB={agnimon:'成熟期',wolfmon:'成熟期',fairimon:'成熟期',blitzmon:'成熟期',chackmon:'成熟期',louwemon:'成熟期',grottemon:'成熟期',arbormon:'成熟期',ranamon:'成熟期',mercuremon:'成熟期',duskmon:'成熟期',
+  vritramon:'完全体',garummon:'完全体',shutumon:'完全体',bolgmon:'完全体',blizzarmon:'完全体',kaiserleomon:'完全体',gigasmon:'完全体',petaldramon:'完全体',calamaramon:'完全体',sephirothmon:'完全体',velgrmon:'完全体'};
+const DG_HYB_T={aldamon:'C',beowolfmon:'C',jetsilphymon:'C',rhinokabuterimon:'C',daipenmon:'C',raihimon:'C',kaisergreymon:'B',magnagarurumon:'B'};
+const dgStg=e=>DG_HYB[e.id]||e.st;   /* 算能力值、威力用的阶段 */
+const dgTier=e=>e&&e.st==='究极体'?(DG_TIERS.find(T=>T.set.has(e.id))||DG_TIERS[1]):e&&DG_HYB_T[e.id]?DG_TIERS.find(T=>T.k===DG_HYB_T[e.id]):null;
 const dgTierTag=e=>{ const T=dgTier(e); return T?T.n:''; };
 const DG_XB={tot:50,pw:20};   /* X抗体：在原形态的分级上 能力总值 +50、必杀技威力 +20（Kris 2026-11-29） */
 const dgUp=e=>e.g===10;
@@ -18397,12 +18402,12 @@ const DG_CONTACT_K=new Set(['rush','fist','hfist','slash','bite','drill','bigswo
 const dgSpcM=m=>dgSpc(m[0],m[1])&&!DG_CONTACT_K.has(dgFxKind(m));
 const DG_PROT=new Set(['勇气之盾']);   /* 防御必杀技：效果同「守住」，这回合挡下所有攻击（Kris 2026-11-29） */   /* 冲上去近身打的必杀技一律算物理（Kris 2026-11-29） */
 /* 数码宝贝的能力值（种族值）：总值按阶段 / 究极体分级，必杀技偏物理就攻击高、偏特殊就特攻高；疫苗种防御、病毒种攻击和特攻、数据种特防再高一点。图鉴也用这个显示（Kris 2026-11-29） */
-function dgBase6(e){ const spN=(e.mv||[]).filter(m=>!DG_PROT.has(m[0])&&dgSpcM(m)).length, phys=(e.mv||[]).filter(m=>!DG_PROT.has(m[0])).length-spN>spN, tot=dgTot(e)||DG_TOT[e.st]||330;
+function dgBase6(e){ const spN=(e.mv||[]).filter(m=>!DG_PROT.has(m[0])&&dgSpcM(m)).length, phys=(e.mv||[]).filter(m=>!DG_PROT.has(m[0])).length-spN>spN, tot=dgTot(e)||DG_TOT[dgStg(e)]||330;
   const w=phys?[1,1.25,1,.8,.9,1.05]:[1,.8,.9,1.25,1,1.05]; if(e.at==='疫苗种') w[2]+=.12; if(e.at==='病毒种'){ w[1]+=.08; w[3]+=.08; } if(e.at==='数据种') w[4]+=.12;
   const ws=w.reduce((a,x)=>a+x,0); return {b:w.map(x=>Math.max(10,Math.round(tot*x/ws))),tot,phys}; }
-const dgMvPow=(e,m,k)=>{ if(DG_PROT.has(m[0])) return 0; const pw=dgPwFix(e)||DG_POW[e.st]||60; return dgPwFix(e)?pw:pw+(k===e.mv.length-1&&k>0?10:0); };
+const dgMvPow=(e,m,k)=>{ if(DG_PROT.has(m[0])) return 0; const pw=dgPwFix(e)||DG_POW[dgStg(e)]||60; return dgPwFix(e)?pw:pw+(k===e.mv.length-1&&k>0?10:0); };
 async function dgRegister(list){ dgUnregister(); DGREG={ids:[],mvs:[],ct:[]};
-  for(const e of list){ const id=dgSid(e), mvs=dgMvIds(e), pw=dgPwFix(e)||DG_POW[e.st]||60, tys=[];
+  for(const e of list){ const id=dgSid(e), mvs=dgMvIds(e), pw=dgPwFix(e)||DG_POW[dgStg(e)]||60, tys=[];
     (e.mv||[]).forEach((m,k)=>{ const t=m[2]||'一般', sp=dgSpcM(m), mid=mvs[k]; tys.includes(t)||tys.push(t);
       MV[mid]=[m[0],t,(dgPwFix(e)?pw:pw+(k===e.mv.length-1&&k>0?10:0)),100,15]; if(sp) SPECIAL.add(mid); if(m[3]&&m[3]!==t) MV2[mid]=m[3];   /* 必杀技的第二属性（Kris 2026-11-29） */
       { const ck=DG_CONTACT_K.has(dgFxKind(m)), S2=sp?SPCONTACT:NOCONTACT; if((sp?ck:!ck)&&!S2.has(m[0])){ S2.add(m[0]); DGREG.ct.push([S2,m[0]]); } }   /* 冲上去打不打，按特效：光线、导弹这类站在原地放，拳、爪、冲撞才冲上去（Kris 2026-11-29） */
