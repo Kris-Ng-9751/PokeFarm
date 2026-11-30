@@ -1832,6 +1832,18 @@ function brPop(m){ const left=brLeft(m), x=need(m.lv), pct=m.lv>=100?100:Math.ro
     <div class="brleft ${left&&!brFull(m)?'':'out'}">${brFull(m)?'已经满级、亲密度也满了，不能再喂树果和训练；粘糕照样可以喂':`今天还可以培育 <b>${left}</b> / ${BRMAX} 次${left?'':'，明天再来吧'}${brLvF(m)?'<br>已经满级：只能喂加亲密度的树果':brFrF(m)?'<br>亲密度已满：喂树果只加经验':''}`}</div>
     <div class="md-h">喂树果</div>${feedPicker(m)}
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="feed" ${left&&feedKey()&&brCan(m,feedKey())?'':'disabled'}>喂食</button><button class="btn alt" data-a="train" ${left&&S.coins>=20&&brCan(m,'train')?'':'disabled'}>训练（20 金币，+25 经验）</button></div><div style="margin-top:14px">${mochiBlock(m)||'<div class="md-sec"><div class="md-h">粘糕</div><div class="muted">没有粘糕：道馆重赛同一位馆主拿满 9 星可以领 1 个</div></div>'}</div></div></div>`; }   /* 粘糕也在这里喂（不占每天的培育次数，Kris 2026-11-04） */
+/* 开发者模式：自由修改努力值（Kris 2026-11-30）。每项 0～252，总和照原作最多 510；改完马上存，能力值跟着变 */
+const DEV_EV=[[4,'HP'],[5,'攻击'],[6,'防御'],[8,'特攻'],[9,'特防'],[7,'速度']];
+function devEvPanel(m,T1,T2){ const tot=evTotal(m);
+  return `<section class="pd-p" style="--c1:${T1};--c2:${T2}"><header>努力值 <span class="tag r4" style="font-size:11px">开发者</span></header><div class="pd-pb">
+    <div class="devev">${DEV_EV.map(([i,n])=>`<label class="devevr"><span>${n}</span><input type="range" min="0" max="252" step="4" value="${evOf(m,i)}" data-devevr="${i}" aria-label="${n}努力值"><input type="number" min="0" max="252" value="${evOf(m,i)}" data-devev="${i}" aria-label="${n}努力值"><em>${i===4?maxhp(m):stat(m,i)}</em></label>`).join('')}</div>
+    <div class="muted" style="margin-top:6px">总和 <b style="color:${tot>510?'var(--red)':'inherit'}">${tot}</b> / 510</div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn alt" data-devevq="0">全部清零</button><button class="btn alt" data-devevq="atk">攻击 + 速度 252</button><button class="btn alt" data-devevq="spa">特攻 + 速度 252</button><button class="btn alt" data-devevq="bulk">HP + 防御 252</button><button class="btn alt" data-devevq="sbulk">HP + 特防 252</button></div></div></section>`; }
+function devEvSet(m,i,v){ m.ev=m.ev||{}; v=Math.max(0,Math.min(252,Math.round(+v||0))); const other=evTotal(m)-(m.ev[i]||0); v=Math.min(v,Math.max(0,510-other)); if(v) m.ev[i]=v; else delete m.ev[i]; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.matches||!t.matches('[data-devev],[data-devevr]')||!DEVALL()) return; const m=sel&&mon(sel); if(!m) return; devEvSet(m,+(t.dataset.devev||t.dataset.devevr),t.value); save(); showMon(m.uid); });
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.matches||!t.matches('[data-devevr]')) return; const n=t.parentElement.querySelector('[data-devev]'); if(n) n.value=t.value; });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-devevq]'); if(!b||!DEVALL()) return; const m=sel&&mon(sel); if(!m) return; const P={0:{},atk:{5:252,7:252,4:4},spa:{8:252,7:252,4:4},bulk:{4:252,6:252,9:4},sbulk:{4:252,9:252,6:4}}[b.dataset.devevq]; m.ev={...P}; save(); showMon(m.uid); toast('努力值已改好'); });
+{ const st=document.createElement('style'); st.textContent=`.devev{display:grid;gap:6px}.devevr{display:grid;grid-template-columns:3.2em 1fr 4.2em 3em;gap:8px;align-items:center}.devevr input[type=number]{width:100%;padding:3px 4px;border:1px solid var(--line);border-radius:6px;font:inherit}.devevr input[type=range]{width:100%;min-width:0}.devevr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}`; document.head.appendChild(st); }
 function showMon(uid,ctx){
   /* 同一只宝可梦重画（点树果、学 TM、换道具……）时，保持详情里滚动到的位置，不跳回顶部 */
   const keep=(monOpen&&sel===uid&&!$('#modal').hidden)?[...document.querySelectorAll('#battle .md-body, #battle .md-tm')].map(e=>e.scrollTop):null;
@@ -1871,7 +1883,7 @@ function showMon(uid,ctx){
       <div class="pd-live">${live.map(([k,v])=>`<div class="${k==='性格'?'w':''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
     </div>
    </div>
-   <div class="pd-panels">
+   <div class="pd-panels">${DEVALL()?devEvPanel(m,T1,T2):''}
     <section class="pd-p" style="--c1:${T1};--c2:${T2}"><header>招式组</header><div class="pd-pb">
       <div class="md-h">技能 <span class="muted">最多 4 个，升级会学新技能</span></div>${mdMoves(m)}
       <div class="row" style="gap:8px"><button class="btn alt" data-m="tmpop:${m.uid}">可学习的 TM（${(()=>{ const mv=getMoves(m); return Object.keys(S.tm||{}).map(Number).filter(n=>tmOK(m,TMS[n])&&!mv.includes(TMS[n])).length; })()}）</button>${(SIGBY[m.id]||[]).length?`<button class="btn alt" data-m="sigpop:${m.uid}">专属招式${sigLeft?'':'（已学会）'}</button>`:''}</div>
