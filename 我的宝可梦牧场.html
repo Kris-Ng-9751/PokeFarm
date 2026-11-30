@@ -2693,7 +2693,8 @@ function startBattle(cfg){
   loadActive(); if(cfg.fld) lgFldApply(B,cfg.fld); if(cfg.fldAll) B.lgFldOn=1; if(cfg.wx&&WXN[cfg.wx]){ B.wx=cfg.wx; B.log.push(`对方的 ${SP[B.foe.id][0]} 的特性：${WXN[cfg.wx][1]}！${WXN[cfg.wx][2]}`); }   /* 道馆重赛：开场天气 */
   /* 野外对战的随机天气（Kris 2026-11-02）：每场有 WILD_WX_P 的几率出现天气，出现时按战斗背景（野外区域）抽；月见山 / 山洞没有天气。沙暴 / 冰雹每回合会伤害非免疫的宝可梦，双方一样。只管有野外怪物的战斗（特效测试、变身测试没有 wid，不算） */
   if(cfg.kind==='wild'&&cfg.wid&&!cfg.wx&&Math.random()<WILD_WX_P){ const L=WILD_WX[battleBg(B)]||[]; if(L.length){ const w=L[Math.floor(Math.random()*L.length)]; if(WXN[w]){ B.wx=w; B.log.push(`野外的天气：${WXN[w][0]}。${WXN[w][2]}`); } } }
-  B.__wxStart=1; wxEnter(B.foe.id,false,B.foe); if(foes.length>1) B.log.push(cfg.evo?`伙伴是 ${SP[B.foe.id][0]}！被打倒会进化，进化 ${foes.length-1} 次之后再打倒才算赢。`:`对方带了 ${foes.length} 只${cfg.unit||'宝可梦'}，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
+  B.__wxStart=1; const __ab0=B.log.length; wxEnter(B.foe.id,false,B.foe); const __abL=[]; { const isWxLine=t=>/天气|下起|大雨|阳光|日照|沙暴|冰雹|下雪|场地|乱流|雾|风/.test(t); for(let j=B.log.length-1;j>=__ab0;j--){ const t=B.log[j]; if(/^对方的 .+ 的特性：/.test(t)&&!isWxLine(t)){ __abL.unshift(t); B.log.splice(j,1); } } }   /* 开场顺序（Kris 2026-11-30）：出现 → 场地 / 天气 → 就决定是你了 → 对方的特性（压迫感这类） */
+  if(foes.length>1) B.log.push(cfg.evo?`伙伴是 ${SP[B.foe.id][0]}！被打倒会进化，进化 ${foes.length-1} 次之后再打倒才算赢。`:`对方带了 ${foes.length} 只${cfg.unit||'宝可梦'}，第一只是 ${SP[B.foe.id][0]}。`); B.log.push(`就决定是你了！${SP[B.me.id][0]}！`); B.log.push(...__abL); wxEnter(B.me.id,true,B.me); B.__wxStart=0;   /* 我方派出也有字（Kris 2026-11-19） */
   $('#modal').hidden=false; bRender();
 }
 function btAllies(b){ const tm=b.cfg.team, N=tm.length+1, hit=b.hit; b.hit=0;
@@ -6264,7 +6265,10 @@ function startDouble(title,team,reward,rating,onWin,onLose,ckey,opts){
   D.used={}; D.gu={}; D.foeItems=opts&&opts.items?opts.items.slice():null;
   if(opts&&opts.gk){ const fs=D.foes; let ix=-1; for(let i=fs.length-1;i>=0;i--){ if((opts.gk!=='mega'||MEGA[fs[i].id])&&(opts.gk!=='dyn'||!NODYN.has(fs[i].id))){ ix=i; break; } } if(ix>=0) fs[ix].gm={k:opts.gk,t:opts.gk==='tera'&&opts.gt&&CHART[opts.gt]?opts.gt:null}; }
   else if(opts&&opts.gm) D.foes[D.foes.length-1].gm={k:opts.gm};
-  D.foes.forEach(f=>{ S.seen=S.seen||{}; S.seen[f.id]=1; }); B=null; D.__wxStart=1; D.fo.forEach(i=>wxEnter(D.foes[i].id,false,D.foes[i])); D.log.push(`就决定是你了！${D.my.filter(i=>i>=0).map(i=>SP[D.party[i].me.id][0]).join('、')}！`); D.my.forEach(i=>wxEnter(D.party[i].me.id,true,D.party[i].me)); D.__wxStart=0; if(opts&&opts.init) try{ opts.init(D); }catch(e){ console.error(e); }   /* 开战前的设定：出战队伍选完、真的开打时才跑（Kris 2026-11-27） */ $('#modal').hidden=false; dRender(); }
+  D.foes.forEach(f=>{ S.seen=S.seen||{}; S.seen[f.id]=1; }); B=null; D.__wxStart=1; D.fo.forEach(i=>wxEnter(D.foes[i].id,false,D.foes[i])); D.log.push(`就决定是你了！${D.my.filter(i=>i>=0).map(i=>SP[D.party[i].me.id][0]).join('、')}！`); D.my.forEach(i=>wxEnter(D.party[i].me.id,true,D.party[i].me)); D.__wxStart=0; if(opts&&opts.init) try{ opts.init(D); }catch(e){ console.error(e); }   /* 开战前的设定：出战队伍选完、真的开打时才跑（Kris 2026-11-27） */
+  { const L=D.log, j=L.findIndex(t=>/^就决定是你了/.test(t)); if(j>=0){ const isWx=t=>/天气|下起|大雨|阳光|日照|沙暴|冰雹|下雪|场地|乱流|雾|风/.test(t), before=L.slice(0,j), after=L.slice(j+1);
+      const fld=after.filter(t=>/^对方的 .+ (召来了|展开了)/.test(t)), ab=before.filter(t=>/^对方的 .+ 的特性：/.test(t)&&!isWx(t));
+      D.log=[...before.filter(t=>!ab.includes(t)),...fld,L[j],...ab,...after.filter(t=>!fld.includes(t))]; } }   /* 开场顺序（Kris 2026-11-30）：出现 → 场地 / 天气 → 就决定是你了 → 对方的特性 */ $('#modal').hidden=false; dRender(); }
 const dAlive=side=>(side==='m'?D.my:D.fo).map((i,s)=>[i,s]).filter(([i])=>i>=0&&(side==='m'?D.party[i].mh:D.foes[i].fh)>0);
 function dCur(){ return dAlive('m').find(([i,s])=>!D.sel.some(x=>x.slot===s)); }
 function dRender(){
@@ -9611,6 +9615,19 @@ function abfxLine(t){ const acts=[]; let m=t.match(/(对方的 )?([^\s，。！�
   for(const s of t.matchAll(ABST)) acts.push(['st',{foe:!!s[1],name:s[2],up:s[5]==='提升',n:s[4]==='极大幅'?3:s[4]==='大幅'?2:1}]);
   if(/提升到了最大/.test(t)) acts.push(['st',{foe:owner.foe,name:owner.name,up:true,n:3}]);
   return acts; }
+/* 传说宝可梦开场 / 上场时「展开了…场地」「召来了…」那一句显示出来时，放对应招式的特效（Kris 2026-11-30） */
+const FLD_FX={电气场地:604,青草场地:580,薄雾场地:581,精神场地:678,大晴天:241,大雨:240,沙暴:201,冰雹:258,雪景:883,下雪:883};
+const FLDFX=new WeakMap();
+function fldFxCheck(){ const host=document.querySelector('#battle .garena'); if(!fxOn()||!host) return; const dbl=host.classList.contains('dbl'), st=dbl?D:B; if(!st) return;
+  const box=document.querySelector(dbl?'#dlog .gsc':'#blog .gsc'); if(!box) return;
+  const lines=[...box.querySelectorAll(':scope>div:not(.dask):not(.gfxwait)')].map(x=>x.textContent), seen=FLDFX.has(st)?FLDFX.get(st):0; if(lines.length<=seen) return; FLDFX.set(st,lines.length);
+  if(window.__opening) return;   /* 开场的那几句由开场流程（openSeq）自己放：对方出场叫完之后、我方出场之前 */
+  lines.slice(seen).forEach(t=>fldFxLine(t,host,dbl)); }
+function fldFxLine(t,host,dbl){ const m=/^对方的 (.+?) (?:展开了|召来了)([^！!]+)[！!]/.exec(t); if(!m) return 0; const mv=FLD_FX[m[2]]; if(!mv||!FXF[mv]) return 0;
+    const nm=m[1], sp=dbl?[0,1].map(i=>{ const fi=D.fo[i]; return fi>=0&&D.foes[fi]&&SP[D.foes[fi].id][0]===nm?host.querySelector('.gsp.df'+i):null; }).find(Boolean)||host.querySelector('.gsp.df0'):host.querySelector('.gsp.foe');
+    const tg=host.querySelector(dbl?'.gsp.dm0':'.gsp.me')||sp; if(!sp) return; const h=host.getBoundingClientRect(), R=e=>{ const r=e.getBoundingClientRect(); return {x:r.left-h.left+r.width/2,y:r.top-h.top+r.height*.52,w:r.width,h:r.height}; };
+    try{ window.__fxFrom=false; FXF[mv](host,R(sp),R(tg)); }catch(e){ console.warn(e); } finally{ window.__fxFrom=undefined; } return (FXDUR[mv]||{}).total||1500; }
+setInterval(fldFxCheck,120);
 function abfxCheck(){ const host=document.querySelector('#battle .garena'); if(!fxOn()||!host){ document.body.classList.remove('wxhold'); return; } const dbl=host.classList.contains('dbl'), st=dbl?D:B; if(!st) return;
   wxHoldSync(st); abPendSync(st);
   if(!document.querySelector(dbl?'#dlog .gsc':'#blog .gsc')) return;   /* 选招式时战斗记录不显示：不算（以前会把「看过几句」记成 0，回来把威吓的箭头和音效再放一次，Kris 2026-11-19） */
@@ -17287,6 +17304,8 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
         await sleep(950+(keys.length-1)*350); if(!alive()) return; document.body.classList.remove('opn-if');
         for(const [k,v] of keys){ const f=dbl?D.foes[v]:st.foe; if(f) await cryP(f.id); if(!alive()) return; } }
       else { document.body.classList.remove('opn-if'); for(const f of (dbl?st.fo.filter(i=>i>=0).map(i=>D.foes[i]):[st.foe])){ if(f) await cryP(f.id); if(!alive()) return; } }
+      /* ②½ 开场的场地 / 天气（传说宝可梦挑战）：对方出场叫完之后放特效（Kris 2026-11-30） */
+      { const sw=st.log.findIndex(t=>/^就决定是你了|^去吧/.test(t)); for(const t of st.log.slice(0,sw<0?st.log.length:sw)){ const d=fldFxLine(t,host,dbl); if(d){ await sleep(d); if(!alive()) return; } } }
       /* ③ 我方丢球，宝可梦出场，叫完 */
       const myDg=dbl?st.my.some(i=>i>=0&&D.party[i]&&isDgId(D.party[i].me.id)):!!(st.me&&isDgId(st.me.id));   /* 我方是数码宝贝：训练家不丢球，直接退场（Kris 2026-11-30） */
       const rel=myDg?(mtw?(mtw.animate([{transform:'none',opacity:1},{transform:'translateX(-120%)',opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'}),setTimeout(()=>mtw.remove(),540),200):0):trThrowNow(mtw), t=performance.now()+rel, mk=dbl?[0,1].map(i=>['dm'+i,st.my[i]]).filter(x=>x[1]>=0):[['sm',st.mon&&st.mon.uid]];
