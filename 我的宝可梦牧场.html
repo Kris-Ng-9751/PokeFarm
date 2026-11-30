@@ -5592,7 +5592,8 @@ const lgcShow=id=>id===150?ARMOR_ID:id;   /* 列表里关都大 Boss 显示成�
    伽勒尔三鸟的专属招式不给关都三鸟；酋雷姆、胡帕、奈克洛兹玛、蕾冠王只给原本样子会的；苍响、藏玛然特、湖之三神、雷吉奇卡斯、克雷色利亚、萨戮德、灾祸四宝、凤王、代欧奇希斯、达克莱伊、哲尔尼亚斯、剑之圣者、卡璞补上 */
 const LEG_SIGX={250:[221],386:[354],491:[464],716:[601],638:[533],639:[533],640:[533],785:[717],786:[717],787:[717],788:[717],144:[],145:[],146:[],10169:[821],10170:[823],10171:[822],646:[549],720:[593],800:[711],718:[614,687],898:[],892:[817],888:[781],889:[782],480:[832],481:[832],482:[832],486:[462],488:[849],893:[816],1001:[877],1002:[877],1003:[877],1004:[877]};
 const legSig=id=>(LEG_SIGX[id]||Object.keys(SIG).filter(m=>SIG[m].includes(id)).map(Number)).filter(m=>MV[m]).slice(0,2);
-const legMoves=(id,lv)=>{ const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
+const LEG_MVFIX={384:[620,406,63,434]};   /* 指定招式（Kris 2026-11-30）：烈空坐 画龙点睛、龙之波动、破坏光线、流星群 */
+const legMoves=(id,lv)=>{ if(LEG_MVFIX[id]) return LEG_MVFIX[id].filter(m=>MV[m]); const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
 const lgcFoe=(id,lv)=>({id,lv,mv:legMoves(id,lv),...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
 /* 每只神兽 / 幻兽都有对应的变身（Kris 2026-11-26）：开场就变（和世界 Boss 一样）。
    有 Mega（含原始回归）的就 Mega（超梦随机 X / Y）；无极汰那 无极巨化；伽勒尔能极巨化的就极巨化；其余太晶化（属性挑能抵消自己弱点的） */
