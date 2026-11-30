@@ -2725,7 +2725,7 @@ function lgInit(){ if(LGC.re) return; const esc=s=>s.replace(/[.*+?^${}()|[\]\\]
   Object.keys(SP).forEach(id=>{ const n=SP[id][0]; if(n&&n.length>=2&&!mon.has(n)) mon.set(n,[SP[id][2],SP[id][8]].filter(Boolean)); });
   Object.keys(MV).forEach(id=>{ if(!mv.has(MV[id][0])) mv.set(MV[id][0],MV[id][1]); }); Object.keys(MX).forEach(ty=>mv.set(MX[ty],ty)); if(typeof GMX!=='undefined') Object.values(GMX).forEach(g=>mv.set(g[2],g[1])); Object.keys(ZN).forEach(ty=>mv.set(ZN[ty],ty)); Object.keys(ZC).forEach(k=>{ if(ZC[k].mv) mv.set(ZC[k].mv,ZC[k].t); });
   LGC.mon=mon; LGC.mv=mv; LGC.mv2=new Map(Object.keys(MV2).map(id=>[MV[id][0],MV2[id]]));
-  LGC.re=new RegExp('(?<=使用了 )[^，（）]+(?=，)|获得 \\d+ 经验|训练家 \\+\\d+ 经验|升到 Lv\\d+|金币 [+-]\\d+|星尘 [+-]\\d+|段位分 [+-]?\\d+|（[^（）]+ · \\d+ 分）|'+[...mon.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|'),'g'); }
+  LGC.re=new RegExp('(?<=使用了 )[^，（）]+(?=，)|(?<=自动使出了 )[^！，（）]+(?=！)|获得 \\d+ 经验|训练家 \\+\\d+ 经验|升到 Lv\\d+|金币 [+-]\\d+|星尘 [+-]\\d+|段位分 [+-]?\\d+|（[^（）]+ · \\d+ 分）|'+[...mon.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|'),'g'); }
 const lgDk=c=>{ const n=parseInt(c.slice(1),16), f=.62; return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join(''); };
 function lgTy(types,txt){ const cs=types.map(ty=>lgDk(TYC[ty]||'#666666')); if(!cs.length) return txt; if(cs.length===1||cs[0]===cs[1]) return `<b style="color:${cs[0]}">${txt}</b>`; return `<b style="background:linear-gradient(90deg,${cs[0]},${cs[1]});-webkit-background-clip:text;background-clip:text;color:transparent">${txt}</b>`; }
 function colorLog(line){ lgInit(); const hit=LGC.cache.get(line); if(hit) return hit;
@@ -4834,7 +4834,7 @@ function bTurn(m){
     else if(t==='xspd'){ b.xspd=1; b.log.push(`使用了${ITEMS[k][0]}，${nm} 的速度提升了！`); }
     S.items[k]--; if(b.mh>0) foeAct(); }
   else { const sh=m==='s'?plain(33):shown(b,m); if(m!=='s'&&!isDgMv(b.mvs[m])){ if(b.pp[m]<=0) return; b.pp[m]--; if(abOf(b.foe)===46&&b.pp[m]>0) b.pp[m]--; }   /* 压迫感 */ b.turns=(b.turns||0)+1;
-    if(b.fh>0) foeGim();   /* 对方的 Mega / 极巨化 / 太晶化在回合一开始、双方出招之前就发动（照原作；Kris 2026-11-29：极巨化背景先出来、对手还没变身就先挨了我方的攻击） */
+    if(b.fh>0) foeGim(); nmBoostStart1(b);   /* 对方的 Mega / 极巨化 / 太晶化在回合一开始、双方出招之前就发动（照原作；Kris 2026-11-29：极巨化背景先出来、对手还没变身就先挨了我方的攻击） */
     const fb=foeChoose(), pM=prioOf(sh), pF=prioOf(fb), first=pM!==pF?pM>pF:(b.xspd||effSpd(b.me)>=effSpd(b.foe)); const mine=()=>{ window.__nx=sh; if(!canAct(SC1,b.me)) return; if(b.zOn){ b.zOn=false; if(sh.tag==='Z招式'){ b.gu[b.mon.uid]='z'; b.log.push(`${SP[b.me.id][0]} 全身充满了 Z 力量！`); } } if(sh.pow===0&&MVS[sh.id]) useStatus(SC1,b.me,b.foe,sh,true); else { const dd=hitBy(b.me,b.foe,sh,true); b.fh=Math.max(0,b.fh-dd); if(PIVOT.has(sh.id)&&dd>0&&b.fh>0&&b.mh>0&&b.party.some((p,i)=>i!==b.cur&&p.mh>0)) b.pivotGo=1; } };   /* 快速折返：打中后要换人 */
     if(first){ mine(); dynTick(b); if(b.pivotGo) return bPivotAsk(fb); if(b.fh>0&&b.mh>0&&!b.over) foeAct(fb); } else { foeAct(fb); if(b.mh>0&&!b.over) mine(); dynTick(b); if(b.pivotGo) return bPivotAsk(null); } }
   if(b.cfg.team&&b.fh>0&&!b.over){ b.cfg.team.forEach(t=>{ const d=Math.max(1,Math.round(b.fx*(.015+.0007*t.tl)*(.7+Math.random()*.6))); b.fh=Math.max(0,b.fh-d); b.log.push(`队友 ${t.n} 的宝可梦对 Boss 造成了 ${d} 点伤害`); }); b.hit=1; }
@@ -6411,7 +6411,7 @@ function dTurn(){
       else if(t==='xspd'){ d.xspd=1; d.log.push(`使用了${ITEMS[k][0]}，我方的速度提升了！`); }
       S.items[k]--; }
     else acts.push({side:'m',slot:x.slot,mv:x.mv,tg:x.tg,z:x.z,who:d.my[x.slot]}); });
-  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; dFoeGim(d.foes[fi]);   /* 对方变身在回合一开始、出招之前 */ const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg}); });
+  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; dFoeGim(d.foes[fi]); nmBoostStart2(d,d.foes[fi],fs);   /* 对方变身在回合一开始、出招之前；梦魇自动强化也在这时候 */ const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg}); });
   const spd=a=>{ const o=a.side==='m'?d.party[d.my[a.slot]].me:d.foes[d.fo[a.slot]]; return (a.side==='m'&&d.xspd)?1e9:effSpd(o); }, pri=a=>prioOf({id:a.mv});
   acts.sort((a,b)=>pri(b)-pri(a)||spd(b)-spd(a));
   for(const a of acts){ if(d.over) break;
@@ -10977,9 +10977,13 @@ function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.n
 function nmArm2(f){ if(!f||!f.nmPh||f.nmPh.length<2||f.__nmArm) return; f.__nmArm=1; let hp=f.fh;
   Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D&&!D.busy){   /* 回放（busy）时只是把血量摆回那一拍，不要再换阶段 */ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; f.__nmLock=1; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
 /* 每回合结束自动强化（不占回合） */
-function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了${f.nmBo}！${t}`); }
-{ const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over) nmBoost(SC1,B.foe); }catch(e){ console.warn(e); } return r; }; }
-{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) dAlive('f').forEach(([fi])=>nmBoost(SC2,D.foes[fi])); }catch(e){ console.warn(e); } if(D) D.foes.forEach(f=>{ if(f) f.__nmLock=0; }); return r; }; }
+function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了 ${f.nmBo}！${t}`); return true; }
+const nmMvId=n=>{ for(const k in MV){ if(+k<1000&&MV[k][0]===n) return +k; } return 0; };
+/* 梦魇的自动强化放在回合一开始、双方出招之前，带招式特效（Kris 2026-11-30：自动冥想完才轮到我方） */
+function nmBoostStart1(b){ if(!b||b.over||!(b.fh>0)||!b.foe||!b.foe.nmBo) return; const id=nmMvId(b.foe.nmBo); b.curMv=id||null; b.actWho='foe'; if(nmBoost(SC1,b.foe)) beat(false,0); else { b.curMv=null; b.actWho=null; } b.__nmDone=1; }
+function nmBoostStart2(d,f,fs){ if(!f||!f.nmBo||!(f.fh>0)) return; if(!nmBoost(SC2,f)) return; f.__nmDone=1; dBeat('f',fs,'f',fs); const e=d.beats&&d.beats[d.beats.length-1], id=nmMvId(f.nmBo); if(e&&id){ e.mv=id; e.cat='st'; e.tgs=[['f',fs,1]]; } }
+{ const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over&&!B.__nmDone) nmBoost(SC1,B.foe); if(B) B.__nmDone=0; }catch(e){ console.warn(e); } return r; }; }   /* 换宝可梦、用道具的回合：回合结束时才强化 */
+{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) dAlive('f').forEach(([fi])=>{ const f=D.foes[fi]; if(!f.__nmDone) nmBoost(SC2,f); }); if(D) D.foes.forEach(f=>{ if(f) f.__nmDone=0; }); }catch(e){ console.warn(e); } if(D) D.foes.forEach(f=>{ if(f) f.__nmLock=0; }); return r; }; }
 { const _dh=dHit; dHit=function(att,def){ if(def&&def.__nmLock&&D&&D.foes.includes(def)) return 0; return _dh.apply(this,arguments); }; }   /* 范围招式也打不到刚变身的 */
 /* ---------- 黑暗石 / 光明石 / 基因之楔（Kris 2026-11-05）
    黑暗石：捷克罗姆、酋雷姆的专属道具；光明石：莱希拉姆、酋雷姆的专属道具；基因之楔：酋雷姆的专属道具。带上以后自己属性的攻击招式威力 ×1.2（捷克罗姆、莱希拉姆不变身）。
