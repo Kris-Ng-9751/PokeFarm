@@ -5659,7 +5659,7 @@ function lgxFoe(id,dk){ const D0=LGX[dk], e=Math.round(252*D0.ev/100), ev={}, bp
   const f={id:arm?ARMOR_ID:id,lv:D0.lv,mv:legMoves(id,D0.lv),ev,bp,gem:lgGem(id),...(abHid(id)&&!arm?{ab:2}:{})}; if(arm){ f.ev[5]=f.ev[7]=252; } return f; }
 let lgxArmor=false;
 /* 地狱 / 梦魇的额外奖励（Kris 2026-11-30）：地狱 随机能力粘糕 ×1、对应属性的宝石 ×1；梦魇 各 ×2。粘糕从 6 种能力粘糕里随机（不含净空粘糕）；组合挑战的宝石按组合里随机一只 */
-const LG_GEMX={890:'gm_14'};   /* 指定宝石（Kris 2026-11-30）：无极汰那带龙之宝石，配无极光束 */
+const LG_GEMX={890:'gm_14',384:GEM_OF['飞行']};   /* 烈空坐带飞行之宝石，配画龙点睛（Kris 2026-12-02） */   /* 指定宝石（Kris 2026-11-30）：无极汰那带龙之宝石，配无极光束 */
 const LGX_XRW={x:1,m:2}, LGX_MC=['mc_hp','mc_atk','mc_def','mc_spa','mc_spd','mc_spe'];
 function lgxExtra(dk,ids){ const n=LGX_XRW[dk]*(ids.length||1); if(!LGX_XRW[dk]) return null;   /* 组合挑战按宝可梦数量加倍（Kris 2026-11-30） */ const it={}; for(let i=0;i<n;i++){ const m=LGX_MC[Math.floor(Math.random()*LGX_MC.length)]; it[m]=(it[m]||0)+1; const gid=ids.length>1?ids[i%ids.length]:ids[0], g=LG_GEMX[gid]||GEM_OF[SP[gid][2]]||'gm_0';   /* 组合：每只各给一份；单挑照第一属性（指定的照指定） */   /* 对应属性 = 这只宝可梦的（第一）属性 */ it[g]=(it[g]||0)+1; } return it; }
 function lgxSettle(k,dk,R,label,ids){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); const ex=ids&&lgxExtra(dk,ids); if(ex) R={...R,first:{...R.first,items:{...(R.first.items||{})}}}, Object.entries(ex).forEach(([a,v])=>{ R.first.items[a]=(R.first.items[a]||0)+v; }); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，奖励已经领过了，只能领一次）`; save(); return t; }
