@@ -10975,7 +10975,7 @@ Object.assign(LEG_SIGX,{10022:[553],10023:[554],10155:[713],10156:[714],10157:[7
 function nmSetup(f,id){ const ph=(NM_PH[id]||[f.id]).slice(); f.nmPh=ph; f.nmI=0; if(ph[0]!==f.id){ f.id=ph[0]; const sg=legSig(ph[0]); if(sg.length&&f.mv) f.mv=[...sg,...f.mv.filter(m=>!sg.includes(m))].slice(0,4); } if(id===150){ f.__p2=1; }   /* 盔甲超梦：关掉原本的「盔甲碎掉→变回超梦→Mega」，改成三个阶段 */
   if(id===493){ f.nmTy=[null,1,1]; }
   if(id===250) f.nmGm=[null,{k:'tera',t:'火'},{k:'dyn'}];   /* 凤王：普通 → 太晶（火）→ 极巨化（Kris 2026-11-30） */
-  if(id===384){ f.nmGm=[null,{k:'tera',t:'龙'},null]; f.nmShiny=[0,1,1]; }   /* 烈空坐：普通 → 闪光 + 太晶 → 闪光 Mega */
+  if(id===384){ f.nmGm=[null,{k:'tera',t:'妖精'},null]; f.nmShiny=[0,1,1]; }   /* 烈空坐：普通 → 闪光 + 太晶（妖精，Kris 2026-12-02）→ 闪光 Mega */
   if(id===718) f.nmZy=1;   /* 基格尔德：10%（半血群聚变形成 50%）→ 100% → Mega */
   f.nmBo=NM_BOSS_BO[id]||(stat(f,8)>=stat(f,5)?'冥想':'健美'); if(ph.length>1) delete f.gm; return f; }
 /* 进入下一阶段：换形态、HP 回满、能力变化和异常状态清掉 */
