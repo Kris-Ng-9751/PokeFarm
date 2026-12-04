@@ -2681,7 +2681,11 @@ function abDex(id){ const p=PAB[id]||[], L=abList(id), h=p[2]&&!L.includes(p[2])
 /* 强烈天气（始源之海 / 终结之地 / 德尔塔气流）跟着开天气的那只走（Kris 2026-11-29，照原作）：它倒下或换下去，天气就结束；
    所以超古代宝可梦一只倒下、下一只出场时，会换成下一只的天气（盖欧卡 → 固拉多 → 烈空坐） */
 const WX_STRONG=['hrain','hsun','wind'];
-function wxStrongGone(b){ if(!b||!WX_STRONG.includes(b.wx)||!b.wxBy) return false; const o=b.wxBy; return !infActive(o)||(B?(o===B.me?B.mh:o===B.foe?B.fh:0):((D.party.find(p=>p.me===o)||{}).mh??(D.foes.find(f=>f===o)||{}).fh??0))<=0; }
+function wxStrongGone(b){ if(!b||!WX_STRONG.includes(b.wx)||!b.wxBy) return false; const hp=o=>B?(o===B.me?B.mh:o===B.foe?B.fh:0):((D.party.find(p=>p.me===o)||{}).mh??(D.foes.find(f=>f===o)||{}).fh??0), on=o=>!!o&&infActive(o)&&hp(o)>0;
+  if(on(b.wxBy)) return false;
+  /* 开天气的那只离场了，但场上还有同样特性的（双方都是烈空坐）：天气留着，改跟着那一只（Kris 2026-12-04，照原作） */
+  const act=B?[B.me,B.foe]:[...dAlive('m').map(([pi])=>D.party[pi].me),...dAlive('f').map(([fi])=>D.foes[fi])], nx=act.find(c=>c!==b.wxBy&&on(c)&&abOf(c)===WXID[b.wx]);
+  if(nx){ b.wxBy=nx; return false; } return true; }
 function wxEnter(id,mine,o){ abEnter(o,mine); const w=WXAB[id], b=B||D; if(b&&wxStrongGone(b)&&!(w&&WX_STRONG.includes(w))){ b.log.push(WXOFF[b.wx]||'天气恢复了正常'); b.wx=null; b.wxBy=null; }
   if(!w||!b||b.wx===w) return; if(b.__wxStart&&b.__wxPk) return; if(o&&abOf(o)!==WXID[w]) return; if(WX_STRONG.includes(b.wx)&&!WX_STRONG.includes(w)&&!wxStrongGone(b)) return; b.wx=w; b.wxT=0; b.wxBy=o||null; if(b.__wxStart) b.__wxPk=1; b.log.push(`${mine?'':'对方的 '}${SP[id][0]} 的特性：${WXN[w][1]}！${WXN[w][2]}`); }
 const wxMult=type=>{ const w=(B||D||{}).wx; if(w==='hrain') return type==='水'?1.5:type==='火'?0:1; if(w==='hsun') return type==='火'?1.5:type==='水'?0:1; if(w==='rain') return type==='水'?1.5:type==='火'?.5:1; if(w==='sun') return type==='火'?1.5:type==='水'?.5:1; return 1; };
@@ -18700,7 +18704,7 @@ function dgTamerPage(){ const L=DG_TM.map((t,i)=>[t,i]).filter(([t])=>!DGTM.s||t
    通道（pvlNet）：第一阶段只有本地测试 —— 同一台电脑、同一个浏览器开两个分页（BroadcastChannel），第二阶段换成 OSE Console 的服务器。
    规则：单打；各带「我的对战阵容」（没锁定就用目前的队伍），全部回满上场；不能用道具；对战结果不改牧场里的宝可梦（不扣 HP、不给经验、不给奖励）。
    双方都选好才开始这个回合；变身（Mega / 极巨化 / 太晶化）在出招那一下才发动，选的时候对方看不到；Z 招式照旧在出招时用。
-   入口：开发者模式下「对战」页最上面的「真人对战（本地测试）」 */
+   入口：开发者模式下「对战」页最上面的「真人对战（本地测试）」：创建对战房 → 等对手进房 → 双方都按「准备」才开始 */
 const PVL={on:false}, PVLF={};   /* PVLF：原本的对战函数（包之前的），结算回合时用 */
 const PVL_VER=Object.keys(SP).length+'.'+Object.keys(MV).length;
 const pvlOn=b=>!!(b&&PVL.on&&PVL.b===b&&b.cfg&&b.cfg.live);
@@ -18731,6 +18735,7 @@ function pvlMirror(lines,hn,gn,opening){ const all=[...new Set([...hn,...gn])].f
     if((m=t.match(/^(.+) 倒下了！$/))) return `${m[1]} 倒下了。`;
     if((m=t.match(/^(.+) 倒下了。$/))) return `${m[1]} 倒下了！`;
     if((m=t.match(/^(.+) 回来了！请选择要换上的宝可梦。$/))) return `对方的 ${m[1]} 回来了！`;
+    if(/^.+ 想要对战！$/.test(t)) return `${PVL.hName} 想要对战！`;
     if((m=t.match(/^【对战结束】你(赢了！|输了……)（对手：.*）$/))) return `【对战结束】你${m[1]==='赢了！'?'输了……':'赢了！'}（对手：${PVL.hName}）`;
     const sw={'极巨化结束了，变回原来的大小。':'对方的极巨化结束了。','对方的极巨化结束了。':'极巨化结束了，变回原来的大小。','你认输了。':'对方认输了。','对方认输了。':'你认输了。','请选择下一只宝可梦。':'对方正在选择下一只宝可梦……'};
     if(sw[t]) return sw[t];
@@ -18750,10 +18755,10 @@ function pvlPkt(b,full){ const n0=full?0:PVL.sentN;
 function pvlMaybeSend(b){ const pk=pvlPkt(b,false), key=JSON.stringify([pk.log,pk.beats.length,pk.st]); if(key===PVL.lastKey&&!pk.log.length) return; PVL.lastKey=key; PVL.sentN=b.log.length; PVL.net.send('pkt',pk); }
 
 /* ---------- 房主：开始、收到对方的选择、结算这回合 ---------- */
-function pvlHostStart(g){ const me=pvlSnap(PVL.uids); PVL.gName=g.name; PVL.gTeam=g.team;
-  startBattle({kind:'live',live:1,noPop:true,title:g.name,intro:`${g.name} 想要对战！`,partyMons:me,foes:pvlFoes(g.team),bg:'arena'});
+function pvlHostStart(g){ const me=PVL.team; PVL.gName=g.name; PVL.gTeam=g.team;
+  startBattle({kind:'live',live:1,noPop:true,title:g.name,intro:`${g.name} 想要对战！`,partyMons:me,foes:pvlFoes(g.team),bg:'arena',av:pvlAv(g,96)});
   const b=B; if(!b) return; PVL.b=b; PVL.fpp=b.foes.map(f=>f.fmv.map(id=>MV[id][4])); PVL.gUsed={}; PVL.sentN=0; PVL.hAct=PVL.gAct=null; PVL.inq=[]; PVL.done=0; PVL.started=1; PVL.lastKey=''; PVL.seen=Date.now();
-  const pk=pvlPkt(b,true); PVL.sentN=b.log.length; PVL.lastKey=JSON.stringify([[],pk.beats.length,pk.st]); PVL.net.send('start',{name:PVL.name,team:me,pkt:pk}); pvlLobby(''); bRender(); }
+  const pk=pvlPkt(b,true); PVL.sentN=b.log.length; PVL.lastKey=JSON.stringify([[],pk.beats.length,pk.st]); PVL.net.send('start',{name:PVL.name,hero:S.hero||'',team:me,pkt:pk}); pvlLobby(''); bRender(); }
 function pvlHostMsg(t,d){ const b=PVL.b; if(!pvlOn(b)) return;
   if(t==='act'){ if(b.over||!d||d.seq<=PVL.done||PVL.gAct) return; PVL.gAct=d; return; }
   if(t==='next'){ if(!b.__fWait||!d) return; const i=d.i, f=b.foes[i]; if(!f||f.fh<=0||i===b.fcur) return; saveActive(); b.fcur=i; loadActive(); b.__fWait=0; PVL.done=Math.max(PVL.done,d.seq||0);
@@ -18763,7 +18768,7 @@ function pvlHostMsg(t,d){ const b=PVL.b; if(!pvlOn(b)) return;
 function pvlEnd(b,w){ b.over='end'; b.__pvRes=w; b.pick=false; b.__fWait=0; b.__pvWait=0; PVL.hAct=PVL.gAct=PVL.stage2=null;
   b.log.push(w==='draw'?'【对战结束】平手！':w==='host'?`【对战结束】你赢了！（对手：${PVL.gName}）`:`【对战结束】你输了……（对手：${PVL.gName}）`); bRender(); }
 function pvlFoeGimSet(b,gim){ const f=b.foe; if(!f||f.gm&&f.gm.used) return;
-  if(gim.startsWith('mega:')) f.gm={k:'mega',f:+gim.slice(5)}; else if(gim==='dyn') f.gm={k:'dyn'}; else if(gim==='tera') f.gm={k:'tera',t:f.__tt||SP[f.id][2]}; else return;
+  if(gim.startsWith('mega:')){ const t=+gim.slice(5), st=FORM_STONE[t], base=t===10301?10182:f.id; if(!(MEGA[base]||[]).includes(t)||f.id!==base||(st&&f.held!==st&&f.ms!==st&&f.sig!==st)||megaNeedMv(f,t)) return; f.gm={k:'mega',f:t}; }   /* 跟我方一样检查：要带对应的超级石 / 宝珠 */ else if(gim==='dyn') f.gm={k:'dyn'}; else if(gim==='tera') f.gm={k:'tera',t:f.__tt||SP[f.id][2]}; else return;
   PVL.gUsed[b.fcur]=gim==='dyn'?'dyn':gim==='tera'?'tera':'mega'; }
 function pvlGMove(b,g){ if(g.i==='s') return plain(33); const i=+g.i, id=b.fmv[i]; if(id==null) return plain(33);
   if(!isDgMv(id)&&PVL.fpp[b.fcur]) PVL.fpp[b.fcur][i]=Math.max(0,PVL.fpp[b.fcur][i]-1);
@@ -18787,7 +18792,7 @@ function pvlRun({h,g}){ const b=PVL.b; if(!pvlOn(b)||b.over) return; PVL.resolvi
 
 /* ---------- 加入的一方：收到房主的包，换成自己的视角 ---------- */
 function pvlGuestStart(d){ PVL.hName=d.name; PVL.hTeam=d.team;
-  startBattle({kind:'live',live:1,noPop:true,title:d.name,intro:`${d.name} 想要对战！`,partyMons:pvlO(PVL.team),foes:pvlFoes(d.team),bg:'arena'});
+  startBattle({kind:'live',live:1,noPop:true,title:d.name,intro:`${d.name} 想要对战！`,partyMons:pvlO(PVL.team),foes:pvlFoes(d.team),bg:'arena',av:pvlAv({hero:d.hero,name:d.name},96)});
   const b=B; if(!b) return; PVL.b=b; PVL.inq=[]; PVL.started=1; PVL.seen=Date.now(); b.log=[]; b.beats=null; pvlApply(d.pkt,true); pvlLobby(''); }
 function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.st;
   const imM=document.querySelector('#bme'), imF=document.querySelector('#bfoe'), oldM=imM&&imM.getAttribute('src'), oldF=imF&&imF.getAttribute('src');
@@ -18838,7 +18843,8 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
   foeAct=function(pre){ const b=B; if(!(pvlOn(b)&&PVL.role==='host')) return _fa.apply(this,arguments); if(b.__foeSkip) return;
     const mv=PVL.gMv||pre; if(PVL.gZ&&b.foe){ PVL.gZ=0; b.log.push(`对方的 ${SP[b.foe.id][0]} 全身充满了 Z 力量！`); GFXQ.push({k:'z',sel:'#bfoe',n:b.log.length-1,bt:b}); }
     return _fa.call(this,mv); };
-  foeGim=function(){ const b=B, f=b&&b.foe, g=f&&f.gm; if(pvlOn(b)&&g&&!g.used&&g.k==='mega'&&g.f){ const sv=MEGA[f.id]; MEGA[f.id]=[g.f]; try{ return _fg.apply(this,arguments); }finally{ if(sv===undefined) delete MEGA[f.id]; else MEGA[f.id]=sv; } } return _fg.apply(this,arguments); };
+  foeGim=function(){ const b=B, f=b&&b.foe, g=f&&f.gm; if(pvlOn(b)&&g&&!g.used&&g.k==='mega'&&g.f){ const sv=MEGA[f.id], nm=SP[f.id][0]; MEGA[f.id]=[g.f]; try{ return _fg.apply(this,arguments); }finally{ if(sv===undefined) delete MEGA[f.id]; else MEGA[f.id]=sv;
+      if(PRIMALF.has(g.f)){ const k=b.log.lastIndexOf(`对方的 ${nm} 的超级石在发光……Mega 进化成了 ${SP[g.f][0]}！`); if(k>=0) b.log[k]=`对方的 ${nm} 的宝珠在发光……原始回归成了 ${SP[g.f][0]}！`; } } } return _fg.apply(this,arguments); };   /* 原始回归的字跟我方一样 */
   bFoeDown=function(){ const b=B; if(!(pvlOn(b)&&PVL.role==='host')) return _fd.apply(this,arguments);
     if(b.beats) b.__fntPend=1; b.fh=0; b.log.push(`${SP[b.foe.id][0]} 倒下了！`); saveActive();
     if(!b.foes.some((f,i)=>i!==b.fcur&&f.fh>0)){ const meLeft=b.mh>0||b.party.some((p,i)=>i!==b.cur&&p.mh>0); if(b.mh<=0) b.log.push(`${SP[b.me.id][0]} 倒下了。`); return pvlEnd(b,meLeft?'host':'draw'); }
@@ -18867,36 +18873,74 @@ setInterval(()=>{ try{ if(!PVL.on) return; const b=PVL.b;
     else if(b&&B!==b&&PVL.started) pvlClose(); }catch(e){ console.warn(e); } },150);
 
 /* ---------- 大厅：开房 / 加入 / 收尾 ---------- */
-function pvlClose(){ if(!PVL.on) return; try{ PVL.net.send('bye',{}); }catch(e){} try{ PVL.net.close(); }catch(e){} if(PVL.tm) clearTimeout(PVL.tm); for(const k of Object.keys(PVL)) delete PVL[k]; PVL.on=false; pvlLobby(''); }
 ['beforeunload','pagehide'].forEach(k=>addEventListener(k,()=>{ if(PVL.on) try{ PVL.net.send('bye',{}); }catch(e){} }));
 /* 断线：每 3 秒互相打个招呼，15 秒没收到对方的消息就算对方离开（第二阶段再做重连） */
 setInterval(()=>{ try{ if(!PVL.on||!PVL.started) return; PVL.net.send('ping',{}); const b=PVL.b; if(!pvlOn(b)||b.over||Date.now()-(PVL.seen||Date.now())<15000) return;
   if(PVL.role==='host'){ b.log.push('对方断线了。'); pvlEnd(b,'host'); } else { b.log.push('对方断线了，对战结束。'); b.over='end'; b.__pvWait=0; b.pick=false; bRender(); } }catch(e){ console.warn(e); } },3000);
-function pvlLobby(t){ PVL_LOBBY=t; const el=document.getElementById('pvlst'); if(el) el.textContent=t; const c=document.getElementById('pvlcancel'); if(c) c.hidden=!PVL.on||!!PVL.started; }
+/* ---------- 对战房（Kris 2026-12-04）：创建对战房 → 显示自己的人物，等对手进来 → 双方都按「准备」才开始对战 ---------- */
+function pvlLobby(t){ PVL_LOBBY=t; const el=document.getElementById('pvlst'); if(el) el.textContent=t; }
 let PVL_LOBBY='';
+const pvlMe=()=>({name:PVL.name,hero:S.hero||'',team:PVL.team});
+const pvlAv=(o,sz)=>o&&o.hero&&TCIMG[o.hero]?`<img src="data:image/png;base64,${TCIMG[o.hero]}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;image-rendering:pixelated">`:npcAv({hero:o&&o.hero,n:(o&&o.name)||'玩家'});
+const pvlEscH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pvlSlot(o,me,ready,host){ if(!o) return `<div class="pvls empty"><div class="pvlsil"></div><b>等待对手进入房间<span class="pvldots"><i>.</i><i>.</i><i>.</i></span></b><div class="muted">把房间号 <b>${PVL.room}</b> 告诉对手</div></div>`;
+  return `<div class="pvls ${ready?'rdy':''}"><div class="pvlav">${pvlAv(o,112)}</div><b class="pvlnm">${pvlEscH(o.name)}${me?' <span class="tag">我</span>':''}${host?' <span class="tag r3">房主</span>':''}</b>
+    <div class="pvlteam">${(o.team||[]).map(m=>`<img src="${spfM(m,m.shiny)}" alt="" title="${SP[m.id][0]} Lv${m.lv}">`).join('')}</div><span class="pvlst ${ready?'on':''}">${ready?'已准备':'未准备'}</span></div>`; }
+function pvlRoomRender(){ if(!PVL.on||PVL.started||!PVL.rm) return; const r=PVL.rm, host=PVL.role==='host', me=host?r.h:r.g, op=host?r.g:r.h, myR=host?r.hr:r.gr, opR=host?r.gr:r.hr, both=!!(r.g&&r.hr&&r.gr);
+  $('#battle').innerHTML=`<div class="pvlroom"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">对战房 <span class="muted" style="font-size:15px">房间号 ${PVL.room}</span></h2><span class="muted">单打 · 不能用道具 · 全部回满上场</span></div>
+    <div class="pvlvs">${pvlSlot(me,1,myR,host)}<div class="pvlx">VS</div>${pvlSlot(op,0,opR,!host)}</div>
+    <div class="pvlmsg">${both?'双方都准备好了，对战马上开始！':!op?'对手进来之后，双方都按「准备」就开始对战。':myR?'已准备，等对手准备……':opR?'对手已经准备好了，按「准备」开始对战。':'双方都按「准备」就开始对战。'}</div>
+    <div class="row" style="justify-content:center;gap:10px"><button class="btn ${myR?'alt':''}" id="pvlrdy" ${op&&!both?'':'disabled'}>${myR?'取消准备':'准备'}</button><button class="btn alt" id="pvlleave" ${both?'disabled':''}>离开房间</button></div></div>`;
+  $('#modal').hidden=false;
+  document.getElementById('pvlrdy').onclick=()=>pvlReady(!myR); document.getElementById('pvlleave').onclick=()=>{ pvlClose(); render(); }; }
+{ const st=document.createElement('style'); st.textContent=`.pvlroom{padding:18px;display:grid;gap:14px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}
+.pvlvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.pvlx{align-self:center;font:28px var(--pix);color:var(--red,#c0392b)}
+.pvls{border:2px solid var(--line);border-radius:14px;padding:14px 10px;display:grid;justify-items:center;gap:8px;text-align:center;background:var(--card,#fff);transition:border-color .2s,box-shadow .2s}
+.pvls.rdy{border-color:var(--leaf,#2f8f3a);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf,#2f8f3a) 25%,transparent)}
+.pvls.empty{border-style:dashed;align-content:center;min-height:230px}
+.pvlav{height:112px;display:grid;place-items:center;animation:pvlin .45s ease-out}
+.pvlsil{width:70px;height:96px;border-radius:40px 40px 14px 14px;background:var(--line);opacity:.55;animation:pvlpulse 1.4s ease-in-out infinite alternate}
+.pvlteam{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.pvlteam img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.pvlst{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line)}.pvlst.on{background:var(--leaf,#2f8f3a);color:#fff}
+.pvlmsg{text-align:center;font-weight:600}
+.pvldots i{animation:pvldot 1.2s infinite;font-style:normal}.pvldots i:nth-child(2){animation-delay:.2s}.pvldots i:nth-child(3){animation-delay:.4s}
+@keyframes pvlin{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes pvlpulse{from{opacity:.3}to{opacity:.65}}@keyframes pvldot{0%,100%{opacity:.2}50%{opacity:1}}
+@media(max-width:560px){.pvlvs{grid-template-columns:minmax(0,1fr)}.pvlx{justify-self:center;font-size:22px}.pvls.empty{min-height:150px}}
+@media (prefers-reduced-motion:reduce){.pvlav,.pvlsil,.pvldots i{animation:none}}`; document.head.appendChild(st); }
+function pvlReady(v){ const r=PVL.rm; if(!r||PVL.started) return; if(PVL.role==='host'){ if(!r.g) return; r.hr=!!v; pvlRoomSync(); } else { r.gr=!!v; PVL.net.send('ready',{v:!!v}); pvlRoomRender(); } }
+function pvlRoomSync(){ const r=PVL.rm; PVL.net.send('room',{h:r.h,hr:r.hr,gr:r.gr,g:r.g?{name:r.g.name}:null}); pvlRoomRender();
+  if(r.g&&r.hr&&r.gr&&!PVL.goT) PVL.goT=setTimeout(()=>{ PVL.goT=0; const r2=PVL.rm; if(PVL.on&&!PVL.started&&r2&&r2.g&&r2.hr&&r2.gr) pvlHostStart(r2.g); else pvlRoomRender(); },1200); }   /* 双方都准备好：停一下让两边都看到，再开始 */
+function pvlClose(){ if(!PVL.on) return; const inRoom=!PVL.started; try{ PVL.net.send('bye',{}); }catch(e){} try{ PVL.net.close(); }catch(e){} if(PVL.tm) clearTimeout(PVL.tm); if(PVL.goT) clearTimeout(PVL.goT);
+  for(const k of Object.keys(PVL)) delete PVL[k]; PVL.on=false; pvlLobby(''); if(inRoom&&!B&&document.querySelector('#battle .pvlroom')){ $('#modal').hidden=true; $('#battle').innerHTML=''; } }
 function pvlHost(name){ if(PVL.on) return; const uids=pvlUids(); if(!uids.length) return toast('先在队伍里放宝可梦');
-  const room=String(1000+Math.floor(Math.random()*9000)), net=pvlNet(room); Object.assign(PVL,{on:true,role:'host',room,net,name,uids,inq:[]});
-  net.on((t,d)=>{ if(t==='join'){ if(PVL.started) return net.send('reject',{msg:'房间已经开始对战了'}); if(!d||d.ver!==PVL_VER) return net.send('reject',{msg:'两边的游戏版本不一样，先更新到最新版'}); if(!d.team||!d.team.length) return net.send('reject',{msg:'对方没有可以出战的宝可梦'}); return pvlHostStart(d); }
+  const room=String(1000+Math.floor(Math.random()*9000)), net=pvlNet(room); Object.assign(PVL,{on:true,role:'host',room,net,name,uids,team:pvlSnap(uids),inq:[]}); PVL.rm={h:pvlMe(),g:null,hr:false,gr:false};
+  net.on((t,d)=>{ const r=PVL.rm;
+    if(t==='join'){ if(PVL.started||r.g) return net.send('reject',{msg:'房间里已经有对手了'}); if(!d||d.ver!==PVL_VER) return net.send('reject',{msg:'两边的游戏版本不一样，先更新到最新版'}); if(!d.team||!d.team.length) return net.send('reject',{msg:'对方没有可以出战的宝可梦'});
+      r.g={name:d.name,hero:d.hero,team:d.team}; r.hr=r.gr=false; PVL.gid=d.id; return pvlRoomSync(); }
+    if(!PVL.started){ if(t==='ready'&&r.g){ r.gr=!!(d&&d.v); return pvlRoomSync(); } if((t==='leave'||t==='bye')&&r.g){ r.g=null; r.hr=r.gr=false; toast('对手离开了房间'); return pvlRoomSync(); } return; }
     if(t==='act') return pvlHostMsg(t,d); PVL.inq.push([t,d]); });
-  pvlLobby(`房间号 ${room}：等对手加入……（在另一个分页的「真人对战」输入这个房间号）`); }
+  pvlLobby(`已创建对战房，房间号 ${room}`); pvlRoomRender(); }
 function pvlJoin(name,room){ if(PVL.on) return; room=String(room||'').trim(); if(!/^\d{4}$/.test(room)) return toast('房间号是 4 位数字'); const uids=pvlUids(); if(!uids.length) return toast('先在队伍里放宝可梦');
   const net=pvlNet(room), team=pvlSnap(uids); Object.assign(PVL,{on:true,role:'guest',room,net,name,uids,team,inq:[],mySeq:0});
-  net.on((t,d)=>{ if(t==='start'){ if(PVL.tm) clearTimeout(PVL.tm); return pvlGuestStart(d); } if(t==='reject'){ toast(d&&d.msg||'加入失败'); return pvlClose(); }
+  net.on((t,d)=>{ if(t==='start'){ if(PVL.tm) clearTimeout(PVL.tm); return pvlGuestStart(d); } if(t==='reject'){ toast(d&&d.msg||'加入失败'); pvlClose(); return render(); }
+    if(t==='room'&&!PVL.started){ if(PVL.tm){ clearTimeout(PVL.tm); PVL.tm=0; } PVL.rm={h:d.h,g:pvlMe(),hr:!!d.hr,gr:!!d.gr}; PVL.seen=Date.now(); pvlLobby(`已进入对战房 ${room}`); return pvlRoomRender(); }
     if(t==='pkt'){ if(PVL.started) PVL.inq.push(d); return; }
-    if(t==='bye'&&PVL.started){ const b=PVL.b; if(pvlOn(b)&&!b.over){ b.log.push('对方离开了对战。'); b.over='end'; b.__pvWait=0; b.pick=false; bRender(); } } });
-  net.send('join',{name,team,ver:PVL_VER}); pvlLobby(`正在加入房间 ${room}……`);
-  PVL.tm=setTimeout(()=>{ if(PVL.on&&!PVL.started){ toast(`找不到房间 ${room}`); pvlClose(); } },5000); }
+    if(t==='bye'){ if(!PVL.started){ toast('房主解散了房间'); pvlClose(); return render(); } const b=PVL.b; if(pvlOn(b)&&!b.over){ b.log.push('对方离开了对战。'); b.over='end'; b.__pvWait=0; b.pick=false; bRender(); } } });
+  net.send('join',{name,hero:S.hero||'',team,ver:PVL_VER}); pvlLobby(`正在进入对战房 ${room}……`);
+  PVL.tm=setTimeout(()=>{ if(PVL.on&&!PVL.started&&!PVL.rm){ toast(`找不到对战房 ${room}`); pvlClose(); render(); } },5000); }
+/* 在房间里时对战框被别的东西关掉了：当作离开房间 */
+setInterval(()=>{ try{ if(PVL.on&&!PVL.started&&PVL.rm&&$('#modal').hidden){ pvlClose(); if(tab==='arena') render(); } }catch(e){} },500);
 /* 「对战」页最上面的入口（开发者模式；第二阶段接上服务器后才开放给所有人） */
 function pvlCard(){ const ms=pvlUids().map(mon).filter(Boolean), P=S.pvp||{}, nm=(()=>{ try{ return localStorage.getItem(KEY+'-pvlnm')||ghUser||'玩家'; }catch(e){ return ghUser||'玩家'; } })();
   return `<div class="card" id="pvlcard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2><span class="muted">开发者模式</span></div>
-  <div class="muted" style="margin:4px 0 8px">同一个浏览器开两个分页：一边开房，另一边输入房间号加入，各自操作自己的宝可梦。双方都选好招式才开始这个回合；不能用道具；对战不会改动牧场里的宝可梦，也没有奖励。两个分页用的是同一份存档。</div>
+  <div class="muted" style="margin:4px 0 8px">同一个浏览器开两个分页：一边创建对战房，另一边输入房间号进入，双方都按「准备」就开始，各自操作自己的宝可梦。双方都选好招式才开始这个回合；不能用道具；对战不会改动牧场里的宝可梦，也没有奖励。两个分页用的是同一份存档。</div>
   <div class="muted">出战：${P.locked&&P.team&&P.team.length?'我的对战阵容':'目前的队伍'}（${ms.length} 只）${ms.map(m=>`<img src="${spfM(m,m.shiny)}" alt="" style="width:32px;height:32px;image-rendering:pixelated;vertical-align:middle">`).join('')}</div>
-  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${nm.replace(/"/g,'&quot;')}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit">
-    <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>开房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>加入</button><button class="btn alt" id="pvlcancel" ${PVL.on&&!PVL.started?'':'hidden'}>取消</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${pvlEscH(nm)}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit">
+    <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>创建对战房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>进入房间</button></div>
   <div class="muted" id="pvlst" style="margin-top:6px;font-weight:600">${PVL_LOBBY}</div></div>`; }
 function pvlBind(){ const g=id=>document.getElementById(id); if(!g('pvlcard')) return; const nm=()=>{ const v=(g('pvlnm').value||'').trim()||'玩家'; try{ localStorage.setItem(KEY+'-pvlnm',v); }catch(e){} return v; };
-  g('pvlhost').onclick=()=>{ pvlHost(nm()); rerender(); }; g('pvljoin').onclick=()=>{ pvlJoin(nm(),g('pvlroom').value); rerender(); }; g('pvlcancel').onclick=()=>{ pvlClose(); rerender(); };
-  const rerender=()=>{ if(tab==='arena'||document.getElementById('pvlcard')) render(); }; }
+  g('pvlhost').onclick=()=>{ pvlHost(nm()); }; g('pvljoin').onclick=()=>{ pvlJoin(nm(),g('pvlroom').value); }; }
 { const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ if(DEVALL()){ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('pvlcard')){ sec.insertAdjacentHTML('afterbegin',pvlCard()); pvlBind(); } } }catch(e){ console.warn(e); } return r; }; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-m="done"]'); if(x&&PVL.on&&PVL.b&&PVL.b===B) setTimeout(()=>{ pvlClose(); },0); },true);
 /* ===== 真人对战 · 第一阶段 结束 ===== */
