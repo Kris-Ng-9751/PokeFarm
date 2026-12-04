@@ -18698,6 +18698,175 @@ function dgTamerPage(){ const L=DG_TM.map((t,i)=>[t,i]).filter(([t])=>!DGTM.s||t
 
 
 
+/* ---------- 特性补全（第四批，Kris 2026-12-04）：真人对战准备阶段能选的特性里，原本只显示说明、对战里没效果的补上 ----------
+   伤害：活力、斗争心、狙击手、超幸运、不仁不义、软弱、中毒激升、受热激升、分析、蹲守、钢能力者、搬岩、庞克摇滚、湿润之声、一般皮肤、大将、古代活性、夸克充能、
+         神奇鳞片、毛茸茸、草之毛皮、风力发电、慢启动、纯朴、无关天气、乘风、心灵感应、蓄电池、能量点
+   命中：活力、蹒跚、锐利目光、纯朴、奇迹皮肤；先制：疾风之翼、先行治疗；挡先制招式：女王的威严、鲜艳之躯、尾甲
+   能力：怪力钳、健壮胸肌、锐利目光、单纯、镜甲、跟风、同台共演、花幕；异常状态：叶子防守、绝对睡眠、甜幕、花幕、腐蚀；变化招式：黄金之躯、芳香幕、吸盘
+   行动：懒惰、早起；回合结束：蜕皮、湿润之躯；速度：飞毛腿、轻装、慢启动、冲浪之尾、古代活性、夸克充能、无关天气
+   被打中：诅咒之躯、木乃伊、游魂、甩不掉的气味、灭亡之躯、愤怒甲壳、棉絮、吐沙、掉出种子、风力发电、乘风、毒满地、污泥浆；打倒对手：异兽提升
+   出场：危险预知、预知梦、察觉、紧张感、无关天气、除障、款待、变身者、化学变化气体、看门犬、磁力、沙穴、青草制造者、精神制造者，以及所有天气特性（日照、扬沙、降雪……不再只看宝可梦种类）
+   螺旋尾鳍、坚毅（无视吸引招式）：这个游戏没有「吸引招式」，本来就照规则。还做不到 / 原作在对战里就没效果的，准备阶段会标「对战无效果」（见 AB_NOFX） ---------- */
+const AB4_K={atk:5,def:6,spa:8,spd:9,spe:7};
+const ab4Snd=sh=>!!sh&&/(声|歌|吼|叫|嚎|鸣|音|唱|喊|啸|噪|呐)/.test((MV[sh.id]||[''])[0]);
+const ab4Wind=sh=>!!sh&&/风/.test((MV[sh.id]||[''])[0])&&sh.id!==366;   /* 顺风不算攻击，但原作也算风招式：乘风照样吸收；366 顺风让它照常生效 */
+const ab4Top=o=>Object.keys(AB4_K).reduce((b,k)=>stat(o,AB4_K[k])>stat(o,AB4_K[b])?k:b,'atk');
+const ab4Ter=()=>{ const f=XF(); return f&&f.ter; };
+const ab4Pdx=o=>{ const a=abOf(o); return (a===281&&['sun','hsun'].includes(wxNow()))||(a===282&&ab4Ter()==='ele')?ab4Top(o):null; };   /* 古代活性 / 夸克充能：最高的那项能力提高 */
+const ab4Cloud=()=>fcActive().some(o=>abOf(o)===13);   /* 无关天气：天气的影响消失 */
+const ab4Side=o=>{ const b=fcSt(); if(!b) return []; if(b===B) return [o]; const mine=fcMine(o); return mine?dAlive('m').map(([pi])=>D.party[pi].me):dAlive('f').map(([fi])=>D.foes[fi]); };
+const ab4Ally=o=>ab4Side(o).filter(x=>x!==o);
+const ab4Fainted=o=>{ const b=fcSt(); if(!b) return 0; const mine=fcMine(o); return b===B?(mine?B.party.filter(p=>p.mh<=0).length:B.foes.filter(f=>f.fh<=0).length):(mine?D.party.filter(p=>p.mh<=0).length:D.foes.filter(f=>f.fh<=0).length); };
+const AB4_HEAL=new Set([105,135,208,234,235,236,256,303,355,361,456,461,505,666,312,215,273,456,659,668,577,141,202,409,532,570,577,613,668,795]);   /* 先行治疗：回复类招式（含吸取） */
+/* 准备阶段标「对战无效果」：原作在对战里就没效果（冒险用）、要带道具 / 树果才会发动（对战里不能带）、还做不到的 */
+const AB_NOFX={53:'冒险用',118:'冒险用',237:'冒险用',222:'冒险用',50:'冒险用',35:'冒险用',
+  82:'要带树果',167:'要带树果',247:'要带树果',139:'要带树果',127:'影响树果',124:'要带道具',180:'要带道具',60:'要带道具',103:'要带道具',
+  149:'暂未生效',193:'暂未生效',194:'暂未生效',216:'暂未生效',223:'暂未生效'};
+
+/* 伤害 */
+{ const _dm=dmg; dmg=function(a,d,sh){ if(!a||!d||!sh||sh._ab4||!sh.pow) return _dm.apply(this,arguments);
+    const aa=abOf(a), da=abOf(d), sp=SPECIAL.has(sh.id), est=!!window.__est; let s={...sh,_ab4:1}, k=1;
+    if(da===274&&ab4Wind(s)) return {d:0,m:0,ab:274};   /* 乘风：风招式无效 */
+    if(da===140&&ab4Ally(d).includes(a)) return {d:0,m:0,ab:140};   /* 心灵感应：同伴的招式打不到 */
+    if(aa===96&&s.type!=='一般'){ s.type='一般'; s._sk=1; }   /* 一般皮肤 */
+    if(aa===204&&ab4Snd(s)) s.type='水';   /* 湿润之声 */
+    if(aa===55&&!sp) k*=1.5;
+    if(aa===79&&a.g&&d.g&&a.g!=='N'&&d.g!=='N') k*=a.g===d.g?1.25:.75;
+    if(aa===129&&hpR(a)<=.5) k*=.5;
+    if(aa===137&&!sp&&(a.sta==='psn'||a.sta==='tox')) k*=1.5; if(aa===138&&sp&&a.sta==='brn') k*=1.5;
+    if(aa===148&&d._actT===XT) k*=1.3; if(aa===198&&d._entT===XT) k*=2;
+    if(aa===200&&s.type==='钢') k*=1.5; if(aa===276&&s.type==='岩石') k*=1.5;
+    if(aa===244&&ab4Snd(s)) k*=1.3; if(da===244&&ab4Snd(s)) k*=.5;
+    if(aa===293) k*=1+.1*Math.min(5,ab4Fainted(a));
+    { const t=ab4Pdx(a); if(t===(sp?'spa':'atk')) k*=1.3; const u=ab4Pdx(d); if(u===(sp?'spd':'def')) k/=1.3; }
+    if(da===63&&d.sta&&!sp) k/=1.5;
+    if(da===218){ if(abContact(s,sp)) k*=.5; if(s.type==='火') k*=2; }
+    if(da===179&&!sp&&ab4Ter()==='grass') k/=1.5;
+    if(a._chg277&&s.type==='电'){ k*=2; if(!est) a._chg277=0; }
+    if(aa===112&&!sp&&XT-(a._entT||0)<5) k*=.5;
+    ab4Ally(a).forEach(x=>{ const xa=abOf(x); if(xa===217&&sp) k*=1.3; if(xa===249) k*=1.3; });
+    /* 纯朴：无视对手的能力变化；无关天气：算伤害时当作没有天气 */
+    const sv=[]; const z=(o,ks)=>{ if(o.stg&&ks.some(x=>o.stg[x])){ sv.push([o,o.stg]); o.stg={...o.stg}; ks.forEach(x=>{ o.stg[x]=0; }); } };
+    if(aa===109) z(d,['def','spd']); if(da===109) z(a,['atk','spa']);
+    const fb=fcSt(), wx0=fb&&fb.wx, cl=wx0&&ab4Cloud(); if(cl) fb.wx=null;
+    let r; try{ r=_dm.call(this,a,d,s); } finally{ sv.forEach(([o,st])=>{ o.stg=st; }); if(cl) fb.wx=wx0; }
+    if(r.d>0&&!r.crit&&![4,75].includes(da)&&((aa===196&&(d.sta==='psn'||d.sta==='tox'))||(aa===105&&Math.random()<.125))) r={...r,d:Math.floor(r.d*1.5),crit:true};
+    if(r.d>0&&r.crit&&aa===97) r={...r,d:Math.floor(r.d*1.5)};
+    if(k!==1&&r.d>0) r={...r,d:Math.max(1,Math.floor(r.d*k))};
+    return r; }; }
+/* 远隔：招式不算接触（abContact 是常量，借 NOCONTACT 暂时把这一招算成不接触） */
+const ab4NoCt=(att,sh,fn)=>{ const n=att&&abOf(att)===203&&sh&&(MV[sh.id]||[''])[0]; if(!n||NOCONTACT.has(n)) return fn(); const sp=SPCONTACT.has(n); NOCONTACT.add(n); if(sp) SPCONTACT.delete(n); try{ return fn(); } finally{ NOCONTACT.delete(n); if(sp) SPCONTACT.add(n); } };
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh){ const a=arguments; return ab4NoCt(att,sh,()=>_ah.apply(this,a)); }; }
+{ const _dm=dmg; dmg=function(a,d,sh){ const x=arguments; return ab4NoCt(a,sh,()=>_dm.apply(this,x)); }; }
+/* 命中、挡先制招式 */
+function ab4Hit(orig,isD){ return function(att,def,sh,mine,nm){ if(!att||!def||!sh) return orig.apply(this,arguments); const C=isD?SC2:SC1, L=isD?D.log:B.log, an=isD?nm:(mine?'':'对方的 ')+SP[att.id][0];
+  if(prioOf(sh)>0&&fcMine(att)!==fcMine(def)){ const q=ab4Side(def).find(o=>[214,219,296].includes(abOf(o))); if(q){ L.push(`${an} 使用了 ${sh.name}，但是 ${abNm(C,q)} 的${abName(abOf(q))}让它没法使出先制招式`); if(!isD) beat(mine,0); return 0; } }
+  const aa=abOf(att), da=abOf(def); let s=sh; if(s.acc<=100){ let f=1; if(aa===55&&!SPECIAL.has(s.id)) f*=.8; if(da===77&&def.cnf>0) f*=.5; if(f!==1) s={...s,acc:s.acc*f}; }
+  const sv=[]; const z=(o,ks,pos)=>{ if(o.stg&&ks.some(x=>pos?o.stg[x]>0:o.stg[x])){ sv.push([o,o.stg]); o.stg={...o.stg}; ks.forEach(x=>{ if(!pos||o.stg[x]>0) o.stg[x]=0; }); } };
+  if(aa===51) z(def,['eva'],true); if(aa===109) z(def,['eva']); if(da===109) z(att,['acc']);
+  try{ return orig.call(this,att,def,s,mine,nm); } finally{ sv.forEach(([o,st])=>{ o.stg=st; }); } }; }
+hitBy=ab4Hit(hitBy,false); dHit=ab4Hit(dHit,true);
+/* 先制：疾风之翼（HP 全满时飞行招式 +1）、先行治疗（回复招式 +3）：跟恶作剧之心一样，这回合开始前改先制度，回合结束还原 */
+function ab4Prio(list){ const add=[]; list.forEach(([o,mv,full])=>{ const a=o&&abOf(o); if(a!==177&&a!==205) return; (mv||[]).forEach(id=>{ if(!MV[id]) return; if(a===177&&full&&MV[id][1]==='飞行') add.push([id,1]); if(a===205&&(AB4_HEAL.has(+id)||(SEC[id]&&SEC[id].dr>0)||(MVS[id]&&MVS[id].k==='heal'))) add.push([id,3]); }); });
+  const old={}; add.forEach(([id,n])=>{ if(!(id in old)) old[id]=PRIO[id]; PRIO[id]=(PRIO[id]||0)+n; }); return ()=>Object.keys(old).forEach(id=>{ if(old[id]===undefined) delete PRIO[id]; else PRIO[id]=old[id]; }); }
+{ const _bt=bTurn; bTurn=function(){ const b=B; const undo=b&&b.me?ab4Prio([[b.me,b.mvs,b.mh>=b.mx],[b.foe,b.fmv,b.fh>=b.fx]]):()=>{}; try{ return _bt.apply(this,arguments); } finally{ undo(); } }; }
+{ const _dt=dTurn; dTurn=function(){ const d=D; const undo=d&&d.party?ab4Prio([...d.party.map(p=>[p.me,p.mvs,p.mh>=p.mx]),...d.foes.map(f=>[f,f.fmv,f.fh>=f.fx])]):()=>{}; try{ return _dt.apply(this,arguments); } finally{ undo(); } }; }
+/* 速度 */
+{ const _sf=xSpdF; xSpdF=function(o,v){ if(!o) return _sf.apply(this,arguments); const a=abOf(o), w=wxNow();
+    if(ab4Cloud()&&((a===34&&(w==='sun'||w==='hsun'))||(a===33&&(w==='rain'||w==='hrain'))||(a===146&&w==='sand')||(a===202&&w==='hail'))) v/=2;
+    if(a===95&&o.sta) v*=o.sta==='par'?3:1.5;   /* 飞毛腿（也不受麻痹减半） */
+    if(a===84&&o.gemUsed) v*=2;   /* 轻装：宝石用掉之后 */
+    if(a===112&&XT-(o._entT||0)<5) v*=.5; if(a===207&&ab4Ter()==='ele') v*=2; if(ab4Pdx(o)==='spe') v*=1.5;
+    return _sf.call(this,o,v); }; }
+/* 能力变化 */
+{ const _st=stgText; stgText=function(C,o,sm){ if(!o||!sm||sm.__ab4) return _st.apply(this,arguments); const a=abOf(o), src=AB_SRC, by=src&&src!==o&&fcMine(src)!==fcMine(o);
+    let x={...sm}, why=0; const keep=(k,w)=>{ delete x[k]; why=why||w; };
+    if(by){ if(a===52&&x.atk<0) keep('atk',52); if(a===145&&x.def<0) keep('def',145); if(a===51&&x.acc<0) keep('acc',51);
+      if(ab4Side(o).some(q=>abOf(q)===166)&&hasTy(o,'草')) Object.keys(x).forEach(k=>{ if(x[k]<0) keep(k,166); });
+      if(a===240&&src&&C.hp(src)>0){ const ref={}; Object.keys(x).forEach(k=>{ if(x[k]<0){ ref[k]=x[k]; keep(k); } }); if(Object.keys(ref).length){ const t=_st.call(this,C,src,Object.defineProperty({...ref},'__ab4',{value:1})); x.__mir=`${abNm(C,o)} 的特性：镜甲！把能力下降反弹回去了！${t}`; } } }
+    const blocked=Object.keys(sm).filter(k=>!(k in x));
+    if(a===86) Object.keys(x).forEach(k=>{ x[k]*=2; });   /* 单纯 */
+    const mir=x.__mir; delete x.__mir; let r=Object.keys(x).length?_st.call(this,C,o,Object.defineProperty(x,'__ab4',{value:1})):''; if(mir) r=r?r+'。'+mir:mir;
+    if(blocked.length&&why) r=(r?r+'，':'')+`${abNm(C,o)} 的${abName(why)}让能力没有降低`;
+    /* 跟风：对手提升能力时，自己也一样提升 */
+    const ups={}; Object.keys(x).forEach(k=>{ if(x[k]>0) ups[k]=sm[k]; }); if(Object.keys(ups).length&&!sm.__op){ const b=fcSt(); const opp=b===B?[fcMine(o)?B.foe:B.me]:(fcMine(o)?dAlive('f').map(([fi])=>D.foes[fi]):dAlive('m').map(([pi])=>D.party[pi].me));
+      opp.filter(q=>q&&abOf(q)===290&&C.hp(q)>0).forEach(q=>{ const t=_st.call(this,C,q,Object.defineProperty({...ups},'__op',{value:1})); r+=`。${abNm(C,q)} 的特性：跟风！${t}`; }); }
+    return r; }; }
+/* 异常状态 */
+{ const _im=ailImmune; ailImmune=function(T,a){ if(!T) return _im.apply(this,arguments); const ab=abOf(T), st=/^(slp|par|brn|psn|tox|frz)$/.test(a);
+    if(st&&(ab===213||(ab===102&&['sun','hsun'].includes(wxNow())&&!ab4Cloud()))) return true;
+    if(a==='slp'&&ab4Side(T).some(q=>abOf(q)===175)) return true;
+    if(st&&hasTy(T,'草')&&ab4Side(T).some(q=>abOf(q)===166)) return true;
+    if((a==='psn'||a==='tox')&&AB_SRC&&AB_SRC!==T&&abOf(AB_SRC)===212&&ab!==17&&!isDgId(T.id)) return false;   /* 腐蚀：钢、毒属性也能中毒 */
+    return _im.apply(this,arguments); }; }
+/* 变化招式：黄金之躯、奇迹皮肤、芳香幕、吸盘 */
+const AB4_AROMA=new Set([269,227,50,213,259,377]);
+{ const _u=useStatus; useStatus=function(C,A,T,sh,mine){ const e=sh&&MVS[sh.id]; if(!e||!T||T===A||fcMine(A)===fcMine(T)) return _u.apply(this,arguments);
+    const foeTg=e.k==='ail'||e.k==='swag'||(e.k==='stat'&&e.w===1)||AB4_AROMA.has(+sh.id)||[18,46].includes(+sh.id), head=`${abNm(C,A)} 使用了 ${sh.name}`;
+    if(foeTg&&abOf(T)===283){ C.log(`${head}，但是 ${abNm(C,T)} 的黄金之躯让变化招式没有效果`); C.beat(A,0); return; }
+    if(AB4_AROMA.has(+sh.id)){ const q=ab4Side(T).find(o=>abOf(o)===165); if(q){ C.log(`${head}，但是 ${abNm(C,q)} 的芳香幕保护了 ${abNm(C,T)}`); C.beat(A,0); return; } }
+    if([18,46].includes(+sh.id)&&abOf(T)===21){ C.log(`${head}，但是 ${abNm(C,T)} 用吸盘牢牢贴住了地面`); C.beat(A,0); return; }
+    const a=[...arguments]; if(foeTg&&abOf(T)===147&&sh.acc>50) a[3]={...sh,acc:50}; return _u.apply(this,a); }; }
+/* 行动前：懒惰、早起；记下这回合谁已经行动过（分析） */
+{ const _ca=canAct; canAct=function(C,o){ if(!o) return _ca.apply(this,arguments); const a=abOf(o), n=abNm(C,o);
+    if(a===54&&o._loaf){ o._loaf=0; C.log(`${n} 正在偷懒`); C.beat(o,0); o._actT=XT; return false; }
+    if(a===48&&o.sta==='slp'&&o.slpT>0) o.slpT=Math.max(0,o.slpT-1);
+    const r=_ca.apply(this,arguments); o._actT=XT; if(r&&a===54) o._loaf=1; return r; }; }
+/* 回合结束：蜕皮、湿润之躯；化学变化气体的主人不在场了，别人的特性恢复 */
+function ab4End(C,list){ list.forEach(o=>{ if(!o||C.hp(o)<=0||!o.sta) return; const a=abOf(o);
+    if((a===61&&Math.random()<.3)||(a===93&&['rain','hrain'].includes(wxNow())&&!ab4Cloud())){ const t=o.sta; o.sta=''; abSay(C,o,`治好了${{slp:'睡眠',par:'麻痹',brn:'灼伤',psn:'中毒',tox:'剧毒',frz:'冰冻'}[t]||'异常状态'}`); } });
+  ab4GasFix(); list.forEach(o=>{ if(o&&abOf(o)===112&&XT-(o._entT||0)===4&&C.hp(o)>0) abSay(C,o,'终于发挥出真正的实力了'); }); }
+{ const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over) ab4End(SC1,[B.me,B.foe]); }catch(e){ console.warn(e); } return r; }; }
+{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) ab4End(SC2,[...dAlive('m').map(([pi])=>D.party[pi].me),...dAlive('f').map(([fi])=>D.foes[fi])]); }catch(e){ console.warn(e); } return r; }; }
+/* 化学变化气体：在场时其他宝可梦的特性都没效果（先把它们的特性记下来、改成没有；它不在场了再还原） */
+function ab4GasFix(){ const act=fcActive(), on=act.some(o=>o.abO!==0&&abOf(o)===256&&!o.__gas);
+  act.forEach(o=>{ if(on&&abOf(o)!==256&&!o.__gas){ o.__gas={has:'abO' in o,v:o.abO}; o.abO=0; } if(!on&&o.__gas){ if(o.__gas.has) o.abO=o.__gas.v; else delete o.abO; delete o.__gas; } });
+  const b=fcSt(); if(b) [...(b===B?[...B.party.map(p=>p.me),...B.foes]:[...D.party.map(p=>p.me),...D.foes])].forEach(o=>{ if(o&&o.__gas&&!act.includes(o)){ if(o.__gas.has) o.abO=o.__gas.v; else delete o.abO; delete o.__gas; } }); }
+/* 被打中之后 */
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ const hp0=C.hp(def)+((r&&r.d)||0); _ah.apply(this,arguments); if(!sh||!r) return; const da=abOf(def), aa=abOf(att), sp=SPECIAL.has(sh.id), ct=r.d>0&&abContact(sh,sp), mx=C.mx(def);
+    if(r.ab===274) abUp(C,def,{atk:1});
+    if(!(r.d>0)) return;
+    if(alive){
+      if(da===130&&C.hp(att)>0&&!att.dis&&Math.random()<.3){ att.dis={id:+sh.id,t:4}; abSay(C,def,`${abNm(C,att)} 的 ${sh.name} 被封住了（4 回合）`); }
+      if(da===271&&hp0>mx/2&&C.hp(def)<=mx/2) abUp(C,def,{atk:1,spa:1,spe:1,def:-1,spd:-1});
+      if(da===238){ const L=fcActive().filter(o=>o!==def&&C.hp(o)>0&&o!==null); const k=AB_SRC; AB_SRC=def; const t=L.map(o=>stgText(C,o,{spe:-1})).join('，'); AB_SRC=k; if(t) abSay(C,def,t); }
+      if(da===245){ const b=fcSt(); if(b&&b.wx!=='sand'&&!WX_STRONG.includes(b.wx)){ b.wx='sand'; b.wxT=5; b.wxBy=null; abSay(C,def,WXN.sand[2]); } }
+      if(da===269){ const f=XF(); if(f&&f.ter!=='grass'){ f.ter='grass'; f.terT=5; abSay(C,def,'脚下长满了青草（5 回合）'); } }
+      if(da===277&&ab4Wind(sh)&&!def._chg277){ def._chg277=1; abSay(C,def,'充满了电（下一次电属性招式威力 ×2）'); }
+      if(da===295&&!sp){ const f=XF(), S2=f&&f[xSd(att)]; if(S2&&(S2.ts||0)<2){ S2.ts=(S2.ts||0)+1; abSay(C,def,`对手脚下撒满了毒菱（${S2.ts} 层）`); } } }
+    if(ct&&C.hp(att)>0){
+      if(da===152&&aa!==152&&!AB_NOCOPY.has(aa)){ att.abO=152; abSay(C,def,`${abNm(C,att)} 的特性变成了木乃伊`); }
+      if(da===268&&aa!==268&&!AB_NOCOPY.has(aa)){ att.abO=268; abSay(C,def,`${abNm(C,att)} 的特性变成了甩不掉的气味`); }
+      if(da===254&&alive&&!AB_NOCOPY.has(aa)){ att.abO=254; def.abO=aa; abSay(C,def,`和 ${abNm(C,att)} 交换了特性`); }
+      if(da===253&&!(att.perish>0)){ att.perish=4; if(!(def.perish>0)&&alive) def.perish=4; abSay(C,def,`3 回合后双方都会倒下`); } }
+    if(!alive&&aa===224&&C.hp(att)>0) abUp(C,att,{[ab4Top(att)]:1}); }; }
+/* 污泥浆：吸取类招式反过来伤到自己 */
+{ const _as=applySec; applySec=function(C,att,def,sh,d){ const e=sh&&SEC[sh.id]; if(e&&e.dr>0&&def&&abOf(def)===64&&d>0){ const sv=SEC[sh.id]; SEC[sh.id]={...sv,dr:-sv.dr}; try{ C.log(`${abNm(C,att)} 吸到了污泥浆！`); return _as.apply(this,arguments); } finally{ SEC[sh.id]=sv; } } return _as.apply(this,arguments); }; }
+/* 出场 */
+const ABWX={}; Object.keys(WXID).forEach(w=>{ if(!WX_STRONG.includes(w)) ABWX[WXID[w]]=w; });
+{ const _we=wxEnter; wxEnter=function(id,mine,o){ const w=o&&!WXAB[id]&&ABWX[abOf(o)]; if(w){ WXAB[id]=w; try{ return _we.apply(this,arguments); } finally{ delete WXAB[id]; } } return _we.apply(this,arguments); }; }   /* 天气特性：看特性，不再只看宝可梦种类 */
+{ const _ae=abEnter; abEnter=function(o,mine){ const b=B||D; if(!o||!b) return _ae.apply(this,arguments); o._entT=XT; o._loaf=0; delete o._chg277;
+    const C=abCtx(), a=abOf(o), opp=b===B?[mine?B.foe:B.me].filter(Boolean):(mine?dAlive('f').map(([fi])=>D.foes[fi]):dAlive('m').map(([pi])=>D.party[pi].me)), n0=b.log.length;
+    _ae.apply(this,arguments);
+    if(a===22&&b===B) opp.forEach(t=>{ if(abOf(t)===52){ const j=b.log.length-1; if(j>=n0&&b.log[j].includes(`${SP[t.id][0]} 的攻击降低了`)){ t.stg.atk=Math.min(6,(t.stg.atk||0)+1); b.log[j]=b.log[j].replace(`${SP[t.id][0]} 的攻击降低了`,`但是 ${SP[t.id][0]} 的怪力钳让攻击没有降低`); } } });
+    if(a===22) opp.forEach(t=>{ if(abOf(t)===275){ t.stg=t.stg||{}; t.stg.atk=Math.min(6,(t.stg.atk||0)+2); const j=b.log.length-1; if(j>=n0&&/攻击降低了/.test(b.log[j])) b.log[j]=b.log[j].replace(new RegExp(`${SP[t.id][0]} 的攻击降低了`),`${SP[t.id][0]} 的特性：看门犬！攻击反而提升了`); } });
+    const say=t=>b.log.push(`${abNm(C,o)} 的特性：${abName(a)}！${t}`);
+    if(a===107&&opp.some(t=>(t.fmv||(b===B&&t===B.me?B.mvs:[])||[]).some(m=>MV[m]&&MV[m][2]>0&&typeMultM(MV[m][1],o)>1))) say('感觉到了危险，全身发抖');
+    if(a===108&&opp.length){ const t=opp[0], L=(t.fmv||(b===B?B.mvs:[])||[]).filter(m=>MV[m]); if(L.length){ const m=L.reduce((x,y)=>MV[y][2]>MV[x][2]?y:x); say(`看穿了 ${abNm(C,t)} 的 ${MV[m][0]}`); } }
+    if(a===119&&opp.some(t=>t.held&&ITEMS[t.held])) say(opp.filter(t=>t.held&&ITEMS[t.held]).map(t=>`${abNm(C,t)} 带着 ${ITEMS[t.held][0]}`).join('，'));
+    if(a===127) say('对手紧张得吃不下树果');
+    if(a===13) say('天气的影响消失了');
+    if(a===251){ const f=XF(); if(b.scr) b.scr={me:{},foe:{}}; if(f) ['me','foe'].forEach(s=>{ if(f[s]){ delete f[s].ref; delete f[s].ls; delete f[s].av; } }); say('双方的光墙、反射壁都消失了'); }
+    if(a===301) ab4Ally(o).forEach(x=>{ const mx=C.mx(x), hp=C.hp(x); if(hp>0&&hp<mx){ const g=Math.min(mx-hp,Math.floor(mx/4)); C.set(x,hp+g); say(`招待了 ${abNm(C,x)}，回复了 ${g} HP`); } });
+    if(a===294){ const x=ab4Ally(o)[0]; if(x&&x.stg&&Object.values(x.stg).some(Boolean)){ o.stg={...x.stg}; say(`复制了 ${abNm(C,x)} 的能力变化`); } }
+    if(a===150&&opp.length&&!o._oid){ const T=opp[0]; if(T&&!T._oid&&!isDgId(T.id)){ o._oid=o.id; o.id=T.id; o.stg={...(T.stg||{})}; o.tyO=monTypes(T).slice(); o.abO=abOf(T); const L=(T.fmv||(b===B?B.mvs:[])||[]).filter(m=>MV[m]).slice(0,4); if(b===B&&L.length){ if(o===B.me){ B._tfMv={mvs:B.mvs,pp:B.pp}; B.mvs=L.slice(); B.pp=L.map(()=>5); } else { B.fmv=L.slice(); B.foe.fmv=B.fmv; } } say(`变身成了 ${SP[T.id][0]}`); } }
+    if(a===256){ say('周围充满了化学变化气体，其他宝可梦的特性都没有效果了'); ab4GasFix(); }
+    if(a===42||a===71){ const L=opp.filter(t=>t&&(a===42?hasTy(t,'钢'):xGround(t))&&!hasTy(t,'幽灵')); if(L.length){ L.forEach(t=>{ t.trap=99; }); say(`${L.map(t=>abNm(C,t)).join('、')} 不能逃走、不能替换了`); } }
+    if(a===229||a===227){ const f=XF(); const t=a===229?'grass':'psy'; if(f&&f.ter!==t){ f.ter=t; f.terT=5; say(a===229?'脚下长满了青草！草属性招式威力提高，每回合回复一点 HP（5 回合）':'脚下充满了奇妙的感觉！超能力属性招式威力提高，先制招式打不中（5 回合）'); } }
+    if(abOf(o)!==256) ab4GasFix(); }; }
+/* 准备阶段：特性后面标「对战无效果」 */
+const abNoFx=a=>AB_NOFX[a]||'';
+
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
@@ -18772,7 +18941,7 @@ function pvlGMove(b,g){ if(g.i==='s') return plain(33); const i=+g.i, id=b.fmv[i
   if(!isDgMv(id)&&PVL.fpp[b.fcur]) PVL.fpp[b.fcur][i]=Math.max(0,PVL.fpp[b.fcur][i]-1);
   let sh=plain(id); if(g.z&&!pvlSideUsed(PVL.gUsed)&&sh.pow>0){ const f=b.foe, z=ZC[zcOf(f)]; if(z&&z.t===sh.type&&(!z.sp||z.sp.includes(f.id))){ sh=z.sp?{...sh,name:z.mv,pow:z.pw,acc:101,tag:'Z招式'}:{...sh,name:ZN[sh.type],pow:zPow(sh.pow),acc:101,tag:'Z招式'}; PVL.gUsed[b.fcur]='z'; PVL.gZ=1; } }
   return sh; }
-function pvlFoeSwitch(b,i){ const f=b.foe, nf=b.foes[i]; if(!nf||nf.fh<=0||i===b.fcur) return false; const old=SP[f.id][0];
+function pvlFoeSwitch(b,i){ const f=b.foe, nf=b.foes[i]; if(!nf||nf.fh<=0||i===b.fcur||((f.trap>0||f.ingr)&&b.fh>0)) return false;   /* 被困住（踩影、磁力、沙穴、扎根……）不能换 */ const old=SP[f.id][0];
   if(f.dyn>0){ f.dyn=0; b.fx=f.fx=maxhp(f); b.fh=Math.min(b.fx,Math.ceil(b.fh/1.5)); }
   Object.assign(f,{stg:{},cnf:0,inf:0,seed:0,prot:0,protLast:0,endure:0}); delete f._chg; saveActive(); b.fcur=i; loadActive();
   b.log.push(`对方收回了 ${old}，派出了 ${SP[b.foe.id][0]}！`); wxEnter(b.foe.id,false,b.foe); return true; }
@@ -18834,6 +19003,7 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
       if(b.busy||b.__pvWait||b.__fWait) return; PVL.hAct={t:'sw',i}; b.__pvWait=1; b.__pgim=null; b.menu='main'; return bRender(); }
     if(b.busy||b.__pvWait) return; const seq=PVL.mySeq=(PVL.mySeq||0)+1;
     if(b.pick){ PVL.net.send('next',{seq,i}); b.pick=false; b.__pvWait=1; b.menu='main'; return bRender(); }
+    if((b.me.trap>0||b.me.ingr)&&b.mh>0) return toast(`${SP[b.me.id][0]} 被困住了，不能换下场`);
     PVL.net.send('act',{seq,t:'sw',i}); b.__pgim=null; b.zOn=false; b.__pvWait=1; b.menu='main'; bRender(); };
   bGimmick=function(m){ const b=B; if(pvlOn(b)&&m==='z'&&pvlSideUsed(b.gu)) return; if(!pvlOn(b)||PVL.inGim||m==='z') return _bG.apply(this,arguments);   /* Z 招式照旧是开关；Mega / 极巨化 / 太晶化先记着，出招那一下才发动 */
     if(b.over||b.pick||b.__pvWait) return; if(pvlSideUsed(b.gu)) return toast('Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次'); b.__pgim=b.__pgim===m?null:m; b.zOn=false; b.menu='fight'; bRender(); };
@@ -19062,7 +19232,7 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
     <div class="pvltabs">${T.map((x,i)=>`<button class="pvltab ${i===k?'on':''}" data-pvs="${i}"><img src="${spf(x.id,x.shiny)}" alt=""><small>${SP[x.id][0].replace(/（.*）/,'')}</small></button>`).join('')}</div>
     <div class="pvlform"><div class="pvlpv"><img src="${spf(t.id,t.shiny)}" alt=""><div class="tys">${[s[2],s[8]].filter(Boolean).map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div></div>
       <div class="pvlfields"><label>宝可梦<button class="btn alt pvlspb" data-pvopen="1">#${t.id} ${pvlEscH(s[0])} · 更换</button></label><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label>
-        <label>特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}</option>`).join('')}</select></label>
+        <label>特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}${abNoFx(a)?`（对战无效果·${abNoFx(a)}）`:''}</option>`).join('')}</select><small class="pvlabd">${(()=>{ const x=(abOpt.find(([i])=>i===t.ab)||abOpt[0]||[0,0])[1]; return pvlEscH(abDesc(x))+(abNoFx(x)?` <b style="color:var(--red,#c0392b)">对战无效果（${abNoFx(x)}）</b>`:''); })()}</small></label>
         ${[0,1,2,3].map(j=>`<label>招式 ${j+1}<select data-pve="mv${j}">${mvOpt(t.mv[j])}</select></label>`).join('')}
         <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label>${sub?`<label>${t.gim==='mega'?'形态':t.gim==='z'?'Z 纯晶':'太晶属性'}${sub}</label>`:''}</div></div>`;
   const r=PVL.rm, myR=r&&(PVL.role==='host'?r.hr:r.gr); el.classList.toggle('lock',!!myR); el.querySelectorAll('input,select,button').forEach(x=>x.disabled=!!myR);
@@ -19094,7 +19264,7 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 .pvltab img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}.pvltab small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pvlform{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
 .pvlpv{display:grid;justify-items:center;gap:4px}.pvlpv img{width:110px;height:110px;object-fit:contain;image-rendering:pixelated}
-.pvlfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.pvlfields label{display:grid;gap:3px;font-size:13px;color:var(--muted,#666)}
+.pvlfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.pvlfields label{display:grid;gap:3px;align-content:start;font-size:13px;color:var(--muted,#666)}
 .pvlfields input:not([type=checkbox]),.pvlfields select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;background:var(--card,#fff);color:var(--ink,inherit);min-width:0;width:100%}
 .pvlspb{justify-content:flex-start;text-align:left;padding:6px 10px;font-size:15px;width:100%}
 .pvlpick input#pvlpq{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:16px;width:170px;max-width:100%}.pvlpick select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:var(--card,#fff);color:inherit}
@@ -19102,6 +19272,7 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 .pvlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:52vh;overflow:auto;padding:2px}
 .pvlpm{border:2px solid var(--line);border-radius:10px;background:var(--card,#fff);padding:4px 2px;display:grid;justify-items:center;cursor:pointer;font:inherit;color:inherit}.pvlpm:hover,.pvlpm:focus-visible{border-color:var(--leaf,#2f8f3a)}.pvlpm.on{border-color:var(--leaf,#2f8f3a);background:color-mix(in srgb,var(--leaf,#2f8f3a) 12%,transparent)}
 .pvlpm img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}.pvlpm small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvlabd{font-size:12px;line-height:1.4;color:var(--muted,#666)}
 .pvlfields .pvlck{display:flex;align-items:center;gap:6px;align-self:end;padding-bottom:6px;font-size:15px;color:inherit}
 .pvldots i{animation:pvldot 1.2s infinite;font-style:normal}.pvldots i:nth-child(2){animation-delay:.2s}.pvldots i:nth-child(3){animation-delay:.4s}
 .pvlinvpop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:var(--card,#fff);border:2px solid var(--leaf,#2f8f3a);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px)}
