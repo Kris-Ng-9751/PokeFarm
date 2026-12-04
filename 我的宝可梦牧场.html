@@ -19035,26 +19035,42 @@ function pvlRoomRender(){ if(!PVL.on||PVL.started||!PVL.rm) return; if(!document
   document.querySelectorAll('[data-pvm]').forEach(b=>b.onclick=()=>{ if(!host||r.hr||r.gr) return; r.mode=b.dataset.pvm; pvlRoomSync(); });
   document.querySelectorAll('[data-pvinv]').forEach(b=>b.onclick=()=>pvlInvite(b.dataset.pvinv)); }
 /* 准备阶段：自己的队伍编辑（对手看不到） */
-function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.spec) return; const T=PVL.spec, k=Math.max(0,Math.min(5,PVL.sel||0)), t=T[k], s=SP[t.id], L=pvlLearn(t.id), abs=abList(t.id), hid=abHid(t.id);
+/* 选宝可梦（Kris 2026-12-04）：像图鉴一样直接看、直接点；可以按名字 / 编号搜索、按世代、属性筛选。传说、幻之宝可梦和数码宝贝不在里面 */
+function pvlPickHtml(){ const P=PVL.pk, q=P.q.trim().toLowerCase(), L=pvlSpList().filter(id=>{ const s=SP[id]; if(P.g!=='0'&&String(s[9])!==P.g) return false; if(P.t!=='0'&&s[2]!==P.t&&s[8]!==P.t) return false; return !q||s[0].toLowerCase().includes(q)||String(id)===q.replace(/^#?0*/,''); }), sh=L.slice(0,P.n), cur=PVL.spec[PVL.sel].id;
+  return `<div class="pvlpick"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>选第 ${PVL.sel+1} 只宝可梦</b><input id="pvlpq" placeholder="搜索名字 / 编号" value="${pvlEscH(P.q)}" autocomplete="off">
+      <select id="pvlpg"><option value="0">全部世代</option>${[1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}" ${P.g===String(g)?'selected':''}>第 ${g} 世代</option>`).join('')}</select>
+      <select id="pvlpt"><option value="0">全部属性</option>${Object.keys(CHART).map(t=>`<option ${P.t===t?'selected':''}>${t}</option>`).join('')}</select>
+      <label class="pvlck"><input type="checkbox" id="pvlps" ${P.sh?'checked':''}>异色</label><button class="btn alt" id="pvlpx">取消</button></div>
+    <div class="muted" style="margin:6px 0">共 ${L.length} 只可以选（传说、幻之宝可梦和数码宝贝不能上场）</div>
+    <div class="pvlgrid">${sh.map(id=>`<button class="pvlpm ${id===cur?'on':''}" data-pvpk="${id}" title="#${id} ${SP[id][0]}"><img loading="lazy" src="${spf(id,P.sh)}" alt=""><small>${SP[id][0].replace(/（(.+)的样子）/,'·$1')}</small></button>`).join('')}</div>
+    ${L.length>P.n?`<div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" id="pvlpm">显示更多（还有 ${L.length-P.n} 只）</button></div>`:''}</div>`; }
+function pvlPickBind(el){ const P=PVL.pk, re=()=>{ const g=el.querySelector('.pvlgrid'), y=g?g.scrollTop:0; pvlEdRender(); const g2=document.querySelector('#pvled .pvlgrid'); if(g2) g2.scrollTop=y; };
+  const q=el.querySelector('#pvlpq'); q.oninput=()=>{ P.q=q.value; P.n=60; pvlEdRender(); const q2=document.getElementById('pvlpq'); if(q2){ q2.focus(); q2.setSelectionRange(q2.value.length,q2.value.length); } };
+  el.querySelector('#pvlpg').onchange=e=>{ P.g=e.target.value; P.n=60; pvlEdRender(); }; el.querySelector('#pvlpt').onchange=e=>{ P.t=e.target.value; P.n=60; pvlEdRender(); };
+  el.querySelector('#pvlps').onchange=e=>{ P.sh=e.target.checked; re(); }; el.querySelector('#pvlpx').onclick=()=>{ PVL.pk.open=0; pvlEdRender(); };
+  const m=el.querySelector('#pvlpm'); if(m) m.onclick=()=>{ P.n+=120; re(); };
+  el.querySelectorAll('[data-pvpk]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.pvpk, k=PVL.sel, t=PVL.spec[k]; PVL.pk.open=0; if(id!==t.id) PVL.spec[k]=pvlFix(pvlSpec(id,{shiny:P.sh})); else t.shiny=P.sh; pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }); }
+function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.spec) return; PVL.pk=PVL.pk||{q:'',g:'0',t:'0',n:60,sh:false,open:0}; const r0=PVL.rm, lk=r0&&(PVL.role==='host'?r0.hr:r0.gr); if(lk) PVL.pk.open=0;
+  if(PVL.pk.open){ el.classList.remove('lock'); el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到</span></div>`+pvlPickHtml(); return pvlPickBind(el); }
+  const T=PVL.spec, k=Math.max(0,Math.min(5,PVL.sel||0)), t=T[k], s=SP[t.id], L=pvlLearn(t.id), abs=abList(t.id), hid=abHid(t.id);
   const abOpt=[...abs.map((a,i)=>[i,a]),...(hid?[[2,hid]]:[])], mvOpt=sel=>`<option value="">—</option>`+L.map(m=>`<option value="${m}" ${+sel===m?'selected':''}>${MV[m][0]}（${MV[m][1]} · ${MV[m][2]>0?'威力 '+MV[m][2]:'变化'}）</option>`).join('');
   const gims=[['','不使用'],...(pvlMegaF(t.id).length?[['mega','Mega 进化']]:[]),['z','Z 招式'],...(NODYN.has(t.id)?[]:[['dyn','极巨化']]),['tera','太晶化']];
   const sub=t.gim==='mega'?`<select data-pve="mf">${pvlMegaF(t.id).map(f=>`<option value="${f}" ${t.mf===f?'selected':''}>${SP[f][0]}</option>`).join('')}</select>`
     :t.gim==='z'?`<select data-pve="zc">${pvlZcs(t.id).map(c=>`<option value="${c}" ${t.zc===c?'selected':''}>${ITEMS[c][0]}</option>`).join('')}</select>`
     :t.gim==='tera'?`<select data-pve="tt">${Object.keys(CHART).map(x=>`<option ${t.tt===x?'selected':''}>${x}</option>`).join('')}</select>`:'';
-  el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到 · 不能放传说 / 幻之宝可梦和数码宝贝</span></div>
+  el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到 · 再点一次选中的那一格可以更换宝可梦</span></div>
     <div class="pvltabs">${T.map((x,i)=>`<button class="pvltab ${i===k?'on':''}" data-pvs="${i}"><img src="${spf(x.id,x.shiny)}" alt=""><small>${SP[x.id][0].replace(/（.*）/,'')}</small></button>`).join('')}</div>
     <div class="pvlform"><div class="pvlpv"><img src="${spf(t.id,t.shiny)}" alt=""><div class="tys">${[s[2],s[8]].filter(Boolean).map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div></div>
-      <div class="pvlfields"><label>宝可梦<input list="pvldl" data-pve="sp" value="${pvlEscH(s[0])}" autocomplete="off"></label><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label>
+      <div class="pvlfields"><label>宝可梦<button class="btn alt pvlspb" data-pvopen="1">#${t.id} ${pvlEscH(s[0])} · 更换</button></label><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label>
         <label>特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}</option>`).join('')}</select></label>
         ${[0,1,2,3].map(j=>`<label>招式 ${j+1}<select data-pve="mv${j}">${mvOpt(t.mv[j])}</select></label>`).join('')}
         <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label>${sub?`<label>${t.gim==='mega'?'形态':t.gim==='z'?'Z 纯晶':'太晶属性'}${sub}</label>`:''}</div></div>`;
-  if(!document.getElementById('pvldl')){ const dl=document.createElement('datalist'); dl.id='pvldl'; dl.innerHTML=pvlSpList().map(id=>`<option value="${pvlEscH(SP[id][0])}">`).join(''); document.body.appendChild(dl); }
   const r=PVL.rm, myR=r&&(PVL.role==='host'?r.hr:r.gr); el.classList.toggle('lock',!!myR); el.querySelectorAll('input,select,button').forEach(x=>x.disabled=!!myR);
-  el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ PVL.sel=+b.dataset.pvs; pvlEdRender(); });
+  el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvs; if(i===PVL.sel&&!lk){ PVL.pk.open=1; PVL.pk.sh=!!T[i].shiny; PVL.pk.q=''; PVL.pk.n=60; } PVL.sel=i; pvlEdRender(); });   /* 再点一次已选的那一格：打开选宝可梦 */
+  el.querySelectorAll('[data-pvopen]').forEach(b=>b.onclick=()=>{ PVL.pk.open=1; PVL.pk.sh=!!t.shiny; PVL.pk.q=''; PVL.pk.n=60; pvlEdRender(); });
   el.querySelectorAll('[data-pve]').forEach(x=>x.onchange=()=>pvlEdit(k,x.dataset.pve,x.type==='checkbox'?x.checked:x.value)); }
 function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; const T=PVL.spec, t=T[k];
-  if(f==='sp'){ const id=pvlSpList().find(i=>SP[i][0]===String(v).trim()); if(!id){ toast('找不到这只宝可梦（传说 / 幻之宝可梦不能上场）'); return pvlEdRender(); } if(id!==t.id) T[k]=pvlFix(pvlSpec(id,{shiny:t.shiny})); }
-  else if(f==='shiny') t.shiny=!!v; else if(f==='ab') t.ab=+v;
+  if(f==='shiny') t.shiny=!!v; else if(f==='ab') t.ab=+v;
   else if(/^mv\d$/.test(f)){ const j=+f[2], m=+v||0, mv=t.mv.slice(); if(m&&mv.includes(m)&&mv[j]!==m){ toast('这个招式已经选了'); return pvlEdRender(); } mv[j]=m; t.mv=mv.filter(Boolean); }
   else if(f==='gim'){ t.gim=v; if(v==='mega') t.mf=pvlMegaF(t.id)[0]; if(v==='z'){ const own=pvlZcs(t.id).find(c=>ZC[c].sp)||pvlZcs(t.id).find(c=>t.mv.some(m=>MV[m][1]===ZC[c].t&&MV[m][2]>0)); t.zc=own||pvlZcs(t.id)[0]; } if(v==='tera') t.tt=t.tt||SP[t.id][2]; }
   else if(f==='mf') t.mf=+v; else if(f==='zc') t.zc=v; else if(f==='tt') t.tt=v;
@@ -19080,6 +19096,12 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 .pvlpv{display:grid;justify-items:center;gap:4px}.pvlpv img{width:110px;height:110px;object-fit:contain;image-rendering:pixelated}
 .pvlfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.pvlfields label{display:grid;gap:3px;font-size:13px;color:var(--muted,#666)}
 .pvlfields input:not([type=checkbox]),.pvlfields select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;background:var(--card,#fff);color:var(--ink,inherit);min-width:0;width:100%}
+.pvlspb{justify-content:flex-start;text-align:left;padding:6px 10px;font-size:15px;width:100%}
+.pvlpick input#pvlpq{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:16px;width:170px;max-width:100%}.pvlpick select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:var(--card,#fff);color:inherit}
+.pvlpick .pvlck{display:flex;align-items:center;gap:6px}
+.pvlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:52vh;overflow:auto;padding:2px}
+.pvlpm{border:2px solid var(--line);border-radius:10px;background:var(--card,#fff);padding:4px 2px;display:grid;justify-items:center;cursor:pointer;font:inherit;color:inherit}.pvlpm:hover,.pvlpm:focus-visible{border-color:var(--leaf,#2f8f3a)}.pvlpm.on{border-color:var(--leaf,#2f8f3a);background:color-mix(in srgb,var(--leaf,#2f8f3a) 12%,transparent)}
+.pvlpm img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}.pvlpm small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pvlfields .pvlck{display:flex;align-items:center;gap:6px;align-self:end;padding-bottom:6px;font-size:15px;color:inherit}
 .pvldots i{animation:pvldot 1.2s infinite;font-style:normal}.pvldots i:nth-child(2){animation-delay:.2s}.pvldots i:nth-child(3){animation-delay:.4s}
 .pvlinvpop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:var(--card,#fff);border:2px solid var(--leaf,#2f8f3a);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px)}
