@@ -9594,7 +9594,7 @@ const abUp=(C,o,sm)=>abSay(C,o,stgText(C,o,sm));
       if(da===195&&ty==='水') abUp(C,def,{def:2});
       if(da===243&&(ty==='火'||ty==='水')) abUp(C,def,{spe:6});
       if(da===83&&r.crit){ def.stg=def.stg||{}; def.stg.atk=6; abSay(C,def,`${abNm(C,def)} 的攻击提升到了最大`); }
-      if(da===201){ const mx=C.mx(def), now=C.hp(def); if(now<=mx/2&&now+r.d>mx/2) abUp(C,def,{spa:1}); } }
+      if(da===201){ const mx=C.mx(def), now=C.hp(def)-r.d; if(now<=mx/2&&now+r.d>mx/2) abUp(C,def,{spa:1}); } }   /* 这里 HP 还没扣（Kris 2026-12-05 修正） */
     if(r.d>0&&cont&&C.hp(att)>0){
       if((da===183||da===221)){ const k=AB_SRC; AB_SRC=def; abSay(C,def,abNoDrop(C,att,{spe:-1})||stgText(C,att,{spe:-1})); AB_SRC=k; }
       if(da===27&&Math.random()<.3&&!hasTy(att,'草')){ const t=ailApply(C,att,['par','psn','slp'][Math.floor(Math.random()*3)]); if(!/已经|没有效果/.test(t)) abSay(C,def,t); }
@@ -18823,12 +18823,12 @@ function ab4GasFix(){ const act=fcActive(), on=act.some(o=>o.abO!==0&&abOf(o)===
   act.forEach(o=>{ if(on&&abOf(o)!==256&&!o.__gas){ o.__gas={has:'abO' in o,v:o.abO}; o.abO=0; } if(!on&&o.__gas){ if(o.__gas.has) o.abO=o.__gas.v; else delete o.abO; delete o.__gas; } });
   const b=fcSt(); if(b) [...(b===B?[...B.party.map(p=>p.me),...B.foes]:[...D.party.map(p=>p.me),...D.foes])].forEach(o=>{ if(o&&o.__gas&&!act.includes(o)){ if(o.__gas.has) o.abO=o.__gas.v; else delete o.abO; delete o.__gas; } }); }
 /* 被打中之后 */
-{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ const hp0=C.hp(def)+((r&&r.d)||0); _ah.apply(this,arguments); if(!sh||!r) return; const da=abOf(def), aa=abOf(att), sp=SPECIAL.has(sh.id), ct=r.d>0&&abContact(sh,sp), mx=C.mx(def);
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ const hp0=C.hp(def), hp1=hp0-((r&&r.d)||0); _ah.apply(this,arguments); if(!sh||!r) return; const da=abOf(def), aa=abOf(att), sp=SPECIAL.has(sh.id), ct=r.d>0&&abContact(sh,sp), mx=C.mx(def);   /* 这里 HP 还没扣：hp0 是被打之前，hp1 是之后 */
     if(r.ab===274) abUp(C,def,{atk:1});
     if(!(r.d>0)) return;
     if(alive){
       if(da===130&&C.hp(att)>0&&!att.dis&&Math.random()<.3){ att.dis={id:+sh.id,t:4}; abSay(C,def,`${abNm(C,att)} 的 ${sh.name} 被封住了（4 回合）`); }
-      if(da===271&&hp0>mx/2&&C.hp(def)<=mx/2) abUp(C,def,{atk:1,spa:1,spe:1,def:-1,spd:-1});
+      if(da===271&&hp0>mx/2&&hp1<=mx/2) abUp(C,def,{atk:1,spa:1,spe:1,def:-1,spd:-1});
       if(da===238){ const L=fcActive().filter(o=>o!==def&&C.hp(o)>0&&o!==null); const k=AB_SRC; AB_SRC=def; const t=L.map(o=>stgText(C,o,{spe:-1})).join('，'); AB_SRC=k; if(t) abSay(C,def,t); }
       if(da===245){ const b=fcSt(); if(b&&b.wx!=='sand'&&!WX_STRONG.includes(b.wx)){ b.wx='sand'; b.wxT=5; b.wxBy=null; abSay(C,def,WXN.sand[2]); } }
       if(da===269){ const f=XF(); if(f&&f.ter!=='grass'){ f.ter='grass'; f.terT=5; abSay(C,def,'脚下长满了青草（5 回合）'); } }
@@ -18866,6 +18866,64 @@ const ABWX={}; Object.keys(WXID).forEach(w=>{ if(!WX_STRONG.includes(w)) ABWX[WX
     if(abOf(o)!==256) ab4GasFix(); }; }
 /* 准备阶段：特性后面标「对战无效果」 */
 const abNoFx=a=>AB_NOFX[a]||'';
+
+/* ---------- 特性补全（第五批，Kris 2026-12-05）：幻觉、跃跃欲逃、危险回避、舞者、化学之力 ----------
+   幻觉：出场时假扮成队伍里最后一只还能战斗的宝可梦（名字、图都换掉，记录里也是假扮的名字），受到招式伤害就现出原形。
+   跃跃欲逃 / 危险回避：被招式打到 HP 一半以下时想逃：这回合不再行动，回合结束回到同伴身边，由自己选下一只上场（真人对战里对方自己选）。
+   舞者：别的宝可梦使出跳舞的招式后，紧接着跳同样的舞。化学之力（双打）：同伴倒下时继承它的特性。 */
+const AB5_DANCE=new Set(Object.keys(MV).filter(k=>/^(剑舞|龙之舞|蝶舞|花瓣舞|羽毛舞|摇晃舞|摇摆舞|火之舞|觉醒之舞|新月舞|胜利之舞|流水旋舞)$/.test(MV[k][0])).map(Number));
+[149,193,194,216,223].forEach(a=>{ delete AB_NOFX[a]; });
+const ab5All=b=>b===B?[...B.party.map(p=>p.me),...B.foes]:b===D?[...D.party.map(p=>p.me),...D.foes]:[];
+const ab5Bench=o=>{ const b=fcSt(); if(!b) return []; const mine=fcMine(o);
+  if(b===B) return mine?B.party.map((p,i)=>i).filter(i=>i!==B.cur&&B.party[i].mh>0):B.foes.map((f,i)=>i).filter(i=>i!==B.fcur&&B.foes[i].fh>0);
+  return mine?D.party.map((p,i)=>i).filter(i=>D.party[i].mh>0&&!D.my.includes(i)):D.foes.map((f,i)=>i).filter(i=>D.foes[i].fh>0&&!D.fo.includes(i)); };
+/* 幻觉：假扮的对象 */
+function ab5Ill(o,mine){ const b=fcSt(); if(!b||!o) return; const L=b===B?(mine?B.party.map(p=>[p.me,p.mh]):B.foes.map(f=>[f,f.fh])):(mine?D.party.map(p=>[p.me,p.mh]):D.foes.map(f=>[f,f.fh]));
+  const t=L.slice().reverse().find(([x,h])=>x!==o&&h>0&&x.id!==o.id); if(!t){ delete o.__ill; return; } o.__ill=t[0].id; o.__ilB=!!t[0].shiny; o.__ilS=b.__ilN||0; o.__ilE=null; }
+/* 记录里假扮的名字：每次画面更新前，把新的几行里的真名字换成假扮的名字（现出原形那一行之后不换） */
+function ilFix(b){ if(!b||!b.log) return; const L=b.log; let i=b.__ilN||0; if(i>L.length) i=0; const ms=ab5All(b).filter(o=>o&&o.__ill&&SP[o.__ill]);
+  if(ms.length) for(let j=i;j<L.length;j++) ms.forEach(o=>{ if(j>=o.__ilS&&(o.__ilE==null||j<o.__ilE)){ const rn=SP[o.id][0], dn=SP[o.__ill][0]; if(rn!==dn&&L[j].includes(rn)) L[j]=L[j].split(rn).join(dn); } });
+  b.__ilN=L.length; }
+/* 画面：图和名字换成假扮的样子 */
+function ilDom(){ const b=fcSt(); if(!b) return; const sh=gfxShown(b), on=o=>o&&o.__ill&&SP[o.__ill]&&!(o.__ilE!=null&&sh>o.__ilE);
+  const swap=(o,sel,inf,back)=>{ if(!on(o)) return; const im=document.querySelector('#battle '+sel); if(im){ const bk=back&&spb(o.__ill,o.__ilB), src=bk||spf(o.__ill,o.__ilB); if(im.getAttribute('src')!==src){ im.setAttribute('src',src); if(back) im.classList.toggle('flip',!bk); } }
+    const box=document.querySelector('#battle '+inf); if(box){ const rn=SP[o.id][0], dn=SP[o.__ill][0], w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) if(n.nodeValue.includes(rn)) n.nodeValue=n.nodeValue.split(rn).join(dn); } };
+  if(b===B){ swap(B.foe,'#bfoe','.ginfo.f',false); swap(B.me,'#bme','.ginfo.m',true); }
+  else { D.fo.forEach((fi,k)=>{ if(fi>=0) swap(D.foes[fi],`.gsp.df${k} img`,`.ginfo.df${k}`,false); }); D.my.forEach((pi,k)=>{ if(pi>=0) swap(D.party[pi].me,`.gsp.dm${k} img`,`.ginfo.dm${k}`,true); }); } }
+{ const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); try{ ilDom(); }catch(e){} return r; }; }
+{ const _br=bRender; bRender=function(){ try{ ilFix(B); }catch(e){} return _br.apply(this,arguments); }; }
+{ const _dr=dRender; dRender=function(){ try{ ilFix(D); }catch(e){} return _dr.apply(this,arguments); }; }
+{ const _ae=abEnter; abEnter=function(o,mine){ if(o){ delete o.__esc; if(abOf(o)===149) ab5Ill(o,mine); else delete o.__ill; } return _ae.apply(this,arguments); }; }
+/* 被打中之后：幻觉现出原形；跃跃欲逃 / 危险回避；化学之力 */
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ const hp0=def?C.hp(def):0, hp1=hp0-((r&&r.d)||0); _ah.apply(this,arguments); if(!sh||!r||!(r.d>0)||!def) return; const b=fcSt();
+    if(def.__ill&&def.__ilE==null&&b){ b.log.push(`${abNm(C,def)} 的幻觉解除了！`); def.__ilE=b.log.length-1; }
+    const da=abOf(def), mx=C.mx(def);
+    if(alive&&(da===193||da===194)&&hp0>mx/2&&hp1<=mx/2&&!def.__esc&&ab5Bench(def).length){ def.__esc=1; abSay(C,def,'想要回到同伴身边'); }
+    if(!alive&&b===D) ab4Ally(def).forEach(x=>{ const xa=abOf(x), na=abOf(def); if(xa===223&&C.hp(x)>0&&na&&na!==223&&!AB_NOCOPY.has(na)){ x.abO=na; abSay(C,x,`继承了 ${abNm(C,def)} 的${abName(na)}`); } }); }; }
+/* 想逃的这回合不再行动 */
+{ const _ca=canAct; canAct=function(C,o){ if(o&&o.__esc) return false; return _ca.apply(this,arguments); }; }
+/* 回合结束：回到同伴身边、换下一只上场 */
+{ const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ const b=B; if(b&&!b.over){
+      if(b.me.__esc&&b.mh>0){ delete b.me.__esc; if(ab5Bench(b.me).length){ b.log.push(`${SP[b.me.id][0]} 回到了同伴身边！`); b.pick=true; } }
+      if(b.foe.__esc&&b.fh>0){ delete b.foe.__esc; const L=ab5Bench(b.foe); if(L.length){ const old=SP[b.foe.id][0];
+          if(typeof pvlOn==='function'&&pvlOn(b)&&PVL.role==='host'){ b.log.push(`对方的 ${old} 回到了同伴身边！`); b.__fWait=1; }
+          else { const k=L.find(i=>i>b.fcur)??L[0], f=b.foe; Object.assign(f,{stg:{},cnf:0,inf:0,seed:0,prot:0,protLast:0,endure:0}); saveActive(); b.fcur=k; loadActive(); b.log.push(`对方的 ${old} 回到了同伴身边！对方派出了 ${SP[b.foe.id][0]}！`); wxEnter(b.foe.id,false,b.foe); } } } } }catch(e){ console.warn(e); } return r; }; }
+{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ const d=D; if(d&&!d.over){
+      d.my.forEach((pi,sl)=>{ const p=pi>=0&&d.party[pi]; if(!p||!p.me.__esc) return; delete p.me.__esc; if(p.mh>0&&ab5Bench(p.me).length){ d.log.push(`${SP[p.me.id][0]} 回到了同伴身边！`); d.my[sl]=-1; (d.mneed=d.mneed||[]).includes(sl)||d.mneed.push(sl); } });
+      d.fo.forEach((fi,sl)=>{ const f=fi>=0&&d.foes[fi]; if(!f||!f.__esc) return; delete f.__esc; const live=typeof pvlOn==='function'&&pvlOn(d), ok=live?ab5Bench(f).length:d.nf<d.foes.length;
+        if(f.fh>0&&ok){ d.log.push(`对方的 ${SP[f.id][0]} 回到了同伴身边！`); Object.assign(f,{stg:{},cnf:0,inf:0,seed:0,prot:0,protLast:0,endure:0}); d.fo[sl]=-1; (d.need=d.need||[]).includes(sl)||d.need.push(sl); } }); } }catch(e){ console.warn(e); } return r; }; }
+/* 舞者：别人跳舞之后跟着跳 */
+let AB5_DANCING=0;
+function ab5Dance(user,sh){ if(AB5_DANCING||!user||!sh||sh.tag||!AB5_DANCE.has(+sh.id)) return; const b=fcSt(); if(!b||b.over) return; const C=b===B?SC1:SC2;
+  const ds=fcActive().filter(o=>o&&o!==user&&abOf(o)===216&&C.hp(o)>0&&!o.__esc); if(!ds.length) return; AB5_DANCING=1;
+  try{ ds.forEach(o=>{ const mine=fcMine(o), mv=plain(+sh.id); b.log.push(`${abNm(C,o)} 的特性：舞者！`);
+      const opp=b===B?(mine?B.foe:B.me):(mine?dAlive('f').map(([fi])=>D.foes[fi]):dAlive('m').map(([pi])=>D.party[pi].me))[0];
+      if(mv.pow>0){ const t=b===B?opp:(fcMine(user)!==mine&&C.hp(user)>0?user:opp); if(!t||C.hp(t)<=0) return; if(b===B) hitBy(o,t,mv,mine); else dHit(o,t,mv,mine,xNm(o)); }
+      else useStatus(C,o,b===B?opp:(opp||o),mv,mine); }); }
+  finally{ AB5_DANCING=0; } }
+{ const _h=hitBy; hitBy=function(att,def,sh){ const r=_h.apply(this,arguments); try{ ab5Dance(att,sh); }catch(e){ console.warn(e); } return r; }; }
+{ const _h=dHit; dHit=function(att,def,sh){ const r=_h.apply(this,arguments); try{ if(!sh||!sh._spr) ab5Dance(att,sh); }catch(e){ console.warn(e); } return r; }; }
+{ const _u=useStatus; useStatus=function(C,A,T,sh){ const r=_u.apply(this,arguments); try{ ab5Dance(A,sh); }catch(e){ console.warn(e); } return r; }; }
 
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
@@ -18907,7 +18965,7 @@ function pvlMirror(lines,hn,gn,opening){ const all=[...new Set([...hn,...gn])].f
     const sw={'极巨化结束了，变回原来的大小。':'对方的极巨化结束了。','对方的极巨化结束了。':'极巨化结束了，变回原来的大小。','你认输了。':'对方认输了。','对方认输了。':'你认输了。','请选择下一只宝可梦。':'对方正在选择下一只宝可梦……','队伍全部倒下了……眼前一片漆黑！':'对方的队伍全部倒下了！'};
     if(sw[t]) return sw[t];
     return re?t.replace(re,(x,a,b,o,str)=>a!=null?(/[\u4e00-\u9fff]/.test(str[o-1]||'')?' ':'')+a:(hn.has(b)?'对方的 '+b:b)):t; }); }
-const pvlNames=objs=>{ const s=new Set(); objs.forEach(o=>{ if(!o) return; [o.id,o._oid,...(MEGA[o.id]||[])].forEach(id=>{ if(id&&SP[id]) s.add(SP[id][0]); }); }); return s; };
+const pvlNames=objs=>{ const s=new Set(); objs.forEach(o=>{ if(!o) return; [o.id,o._oid,o.__ill,...(MEGA[o.id]||[])].forEach(id=>{ if(id&&SP[id]) s.add(SP[id][0]); }); }); return s; };
 const pvlMirBeat=e=>({...e,who:e.who==='me'?'foe':e.who==='foe'?'me':e.who,mh:e.fh,fh:e.mh,...(e.heal?{heal:e.heal==='m'?'f':'m'}:{})});
 
 /* ---------- 房主：打包这回合 ---------- */
@@ -18917,7 +18975,7 @@ function pvlPkt(b,full){ const n0=full?0:PVL.sentN;
     cur:b.cur,fcur:b.fcur,fpp:PVL.fpp,dyn:b.dyn||0,dynMx:b.dynMx,dynEndN:b.dynEndN,fDynMx:b.fDynMx,fDynEndN:b.fDynEndN,
     gu:b.party.map(p=>b.gu[p.real.uid]||null),gUsed:{...PVL.gUsed},
     g:{wx:b.wx||null,wxT:b.wxT,ter:b.ter||null,terT:b.terT,turns:b.turns||0,lgFldOn:b.lgFldOn},
-    over:b.over||null,res:b.__pvRes||null,pick:!!b.pick,fWait:!!b.__fWait,done:PVL.done||0};
+    over:b.over||null,res:b.__pvRes||null,pick:!!b.pick,fWait:!!b.__fWait,done:PVL.done||0,nx:PVL.nx||0};
   return {n0,log:b.log.slice(n0),beats:pvlO(b.beats||[]),bd0:b.bd0?{...b.bd0}:null,st}; }
 function pvlMaybeSend(b){ const pk=pvlPkt(b,false), key=JSON.stringify([pk.log,pk.beats.length,pk.st]); if(key===PVL.lastKey&&!pk.log.length) return; PVL.lastKey=key; PVL.sentN=b.log.length; PVL.net.send('pkt',pk); }
 
@@ -18928,7 +18986,7 @@ function pvlHostStart(g){ const me=PVL.team; PVL.gName=g.name; PVL.gTeam=g.team;
   const pk=pvlPkt(b,true); PVL.sentN=b.log.length; PVL.lastKey=JSON.stringify([[],pk.beats.length,pk.st]); PVL.net.send('start',{name:PVL.name,hero:S.hero||'',team:me,mode:'sgl',pkt:pk}); pvlLobby(''); bRender(); }
 function pvlHostMsg(t,d){ const b=PVL.b; if(!pvlOn(b)) return;
   if(t==='act'){ if(b.over||!d||d.seq<=PVL.done||PVL.gAct) return; PVL.gAct=d; return; }
-  if(t==='next'){ if(!b.__fWait||!d) return; const i=d.i, f=b.foes[i]; if(!f||f.fh<=0||i===b.fcur) return; saveActive(); b.fcur=i; loadActive(); b.__fWait=0; PVL.done=Math.max(PVL.done,d.seq||0);
+  if(t==='next'){ if(!b.__fWait||!d) return; const i=d.i, f=b.foes[i]; if(!f||f.fh<=0||i===b.fcur) return; saveActive(); b.fcur=i; loadActive(); b.__fWait=0; PVL.nx=Math.max(PVL.nx||0,d.seq||0);
     b.log.push(`对方派出了 ${SP[b.foe.id][0]}！`); wxEnter(b.foe.id,false,b.foe); return bRender(); }
   if(t==='resign'){ if(b.over) return; b.log.push('对方认输了。'); return pvlEnd(b,'host'); }
   if(t==='bye'){ if(b.over) return; b.log.push('对方离开了对战。'); return pvlEnd(b,'host'); } }
@@ -18948,7 +19006,7 @@ function pvlFoeSwitch(b,i){ const f=b.foe, nf=b.foes[i]; if(!nf||nf.fh<=0||i===b
 function pvlTryResolve(){ const b=PVL.b; if(!pvlOn(b)||PVL.role!=='host'||b.over) return;
   if(PVL.stage2){ if(!pvlIdle(b)) return; const s=PVL.stage2; PVL.stage2=null; return pvlRun(s); }
   const h=PVL.hAct, g=PVL.gAct; if(!h||!g||!pvlIdle(b)||b.pick||b.__fWait||b.shift) return;
-  PVL.hAct=PVL.gAct=null; b.__pvWait=0; PVL.done=g.seq;
+  PVL.hAct=PVL.gAct=null; b.__pvWait=0; PVL.done=Math.max(PVL.done||0,g.seq);
   if(h.gim&&!pvlSideUsed(b.gu)){ PVL.inGim=1; try{ PVLF.bGim(h.gim); }finally{ PVL.inGim=0; } PVL.stage2={h,g}; return; }   /* 房主的变身先放完特效，再出招 */
   pvlRun({h,g}); }
 function pvlRun({h,g}){ const b=PVL.b; if(!pvlOn(b)||b.over) return; PVL.resolving=1;
@@ -18972,7 +19030,7 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
   b.dyn=(b.me&&b.me.dyn)||0; if(b.foe) b.foe.dyn=st.dyn; b.dynMx=st.fDynMx; b.dynEndN=st.fDynEndN; b.fDynMx=st.dynMx; b.fDynEndN=st.dynEndN;
   b.gu={}; b.party.forEach((p,i)=>{ if(st.gUsed[i]) b.gu[p.real.uid]=st.gUsed[i]; }); b.__pvGu=st.gUsed; b.__pvHu=st.gu;
   Object.assign(b,st.g); b.over=st.over?'end':null; b.__pvRes=st.res;
-  b.__pvWait=!b.over&&(PVL.mySeq||0)>(st.done||0); b.pick=!b.over&&!!st.fWait&&!b.__pvWait; b.__hPick=!!st.pick;
+  b.__pvWait=!b.over&&(PVL.actSeq||0)>(st.done||0); b.pick=!b.over&&!!st.fWait&&!((PVL.nxSeq||0)>(st.nx||0));   /* 招式等房主算（act）、补位等房主收（next）分开算 */ b.__hPick=!!st.pick;
   /* 变身的特效：自己（房主那边是对手）的在下面放，对方的在上面放 */
   const gimLine=nm=>{ for(let j=b.log.length-1;j>=n0;j--){ const t=b.log[j]; if(/超级石在发光|宝珠在发光|太晶化了|巨大化了|超极巨化了|Z 力量/.test(t)&&t.includes(nm)) return j; } return -1; };
   const gi=b.cur, hi=b.fcur;
@@ -18995,16 +19053,16 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
     if(m!=='s'&&!isDgMv(b.mvs[m])&&!(b.pp[m]>0)) return;
     const gim=b.__pgim||null; b.__pgim=null; b.menu='main';
     if(PVL.role==='host'){ PVL.hAct={t:'mv',m,gim}; b.__pvWait=1; }
-    else { const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.net.send('act',{seq,t:'mv',i:m,gim,z:!!b.zOn}); b.zOn=false; b.__pvWait=1; }
+    else { const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.actSeq=seq; PVL.net.send('act',{seq,t:'mv',i:m,gim,z:!!b.zOn}); b.zOn=false; b.__pvWait=1; }
     bRender(); };
   bSwitch=function(i){ const b=B; if(!pvlOn(b)||PVL.resolving) return _bSw.apply(this,arguments);
     if(b.over) return; const p=b.party[i]; if(!p||i===b.cur||p.mh<=0) return;
     if(PVL.role==='host'){ if(b.pick||b.pivot||b.shift) return _bSw.apply(this,arguments);   /* 倒下后补上、快速折返：马上换 */
       if(b.busy||b.__pvWait||b.__fWait) return; PVL.hAct={t:'sw',i}; b.__pvWait=1; b.__pgim=null; b.menu='main'; return bRender(); }
     if(b.busy||b.__pvWait) return; const seq=PVL.mySeq=(PVL.mySeq||0)+1;
-    if(b.pick){ PVL.net.send('next',{seq,i}); b.pick=false; b.__pvWait=1; b.menu='main'; return bRender(); }
+    if(b.pick){ PVL.nxSeq=seq; PVL.net.send('next',{seq,i}); b.pick=false; b.__pvWait=1; b.menu='main'; return bRender(); }
     if((b.me.trap>0||b.me.ingr)&&b.mh>0) return toast(`${SP[b.me.id][0]} 被困住了，不能换下场`);
-    PVL.net.send('act',{seq,t:'sw',i}); b.__pgim=null; b.zOn=false; b.__pvWait=1; b.menu='main'; bRender(); };
+    PVL.actSeq=seq; PVL.net.send('act',{seq,t:'sw',i}); b.__pgim=null; b.zOn=false; b.__pvWait=1; b.menu='main'; bRender(); };
   bGimmick=function(m){ const b=B; if(pvlOn(b)&&m==='z'&&pvlSideUsed(b.gu)) return; if(!pvlOn(b)||PVL.inGim||m==='z') return _bG.apply(this,arguments);   /* Z 招式照旧是开关；Mega / 极巨化 / 太晶化先记着，出招那一下才发动 */
     if(b.over||b.pick||b.__pvWait) return; if(pvlSideUsed(b.gu)) return toast('Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次'); b.__pgim=b.__pgim===m?null:m; b.zOn=false; b.menu='fight'; bRender(); };
   foeChoose=function(){ const b=B; if(pvlOn(b)&&PVL.role==='host') return PVL.gMv||plain(33); return _fc.apply(this,arguments); };
@@ -19022,7 +19080,7 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
     const left=b.party.filter((p,i)=>i!==b.cur&&p.mh>0).length; if(!left) return pvlEnd(b,'guest');
     b.pick=true; if(left>1) b.log.push('请选择下一只宝可梦。'); bRender(); };
   bWin=function(){ const b=B; if(pvlOn(b)) return pvlEnd(b,'host'); return _bw.apply(this,arguments); };
-  bRender=function(){ const b=B; if(pvlOn(b)&&PVL.role==='host'&&PVL.started){ try{ pvlMaybeSend(b); }catch(e){ console.warn(e); } } const r=_br.apply(this,arguments); try{ pvlDeco(); }catch(e){} return r; }; }
+  bRender=function(){ const b=B; if(pvlOn(b)&&PVL.role==='host'&&PVL.started){ try{ ilFix(b); pvlMaybeSend(b); }catch(e){ console.warn(e); } } const r=_br.apply(this,arguments); try{ pvlDeco(); }catch(e){} return r; }; }
 /* 真人对战的画面补充：不能用背包；等对方时按钮变灰、显示「等待对手……」；选了变身的按钮亮着 */
 function pvlDeco(){ const b=B; if(!pvlOn(b)) return; const bt=document.querySelector('#battle'); if(!bt) return;
   const bag=bt.querySelector('[data-m="menu:bag"]'); if(bag) bag.disabled=true;
@@ -19060,14 +19118,14 @@ function pvlHostStartD(g){ const me=PVL.team;
 function pvlPktD(d,full){ const n0=full?0:PVL.sentN;
   const st={M:d.party.map(p=>({o:pvlO(p.me),h:p.mh,x:p.mx,mv:p.mvs.slice(),dyn:p.dyn||0,r:p.real.id})),F:d.foes.map(f=>({o:pvlO(f),h:f.fh,x:f.fx})),my:[...d.my],fo:[...d.fo],fpp:PVL.fpp,
     gu:d.party.map(p=>d.gu[p.real.uid]||null),gUsed:{...PVL.gUsed},g:{wx:d.wx||null,wxT:d.wxT,ter:d.ter||null,terT:d.terT,turns:d.turns||0},
-    over:d.over||null,res:d.__pvRes||null,mneed:(d.mneed||[]).slice(),fWait:(d.__fWait||[]).slice(),done:PVL.done||0};
+    over:d.over||null,res:d.__pvRes||null,mneed:(d.mneed||[]).slice(),fWait:(d.__fWait||[]).slice(),done:PVL.done||0,nx:PVL.nx||0};
   return {n0,log:d.log.slice(n0),beats:pvlO(d.beats||[]),hp0:d.hp0?pvlO(d.hp0):null,slot0:d.__slot0?pvlO(d.__slot0):null,st}; }
 function pvlMaybeSendD(d){ const pk=pvlPktD(d,false), key=JSON.stringify([pk.log,pk.beats.length,pk.st]); if(key===PVL.lastKey&&!pk.log.length) return; PVL.lastKey=key; PVL.sentN=d.log.length; PVL.net.send('pkt',pk); }
 function pvlEndD(d,w,lost){ d.over='end'; d.__pvRes=w; d.shift=null; d.__fWait=[]; d.__pvWait=0; d.mneed=[]; PVL.hAct=PVL.gAct=PVL.stage2=null;
   d.log.push(w==='draw'?'【对战结束】平手！':w==='host'?`【对战结束】你赢了！（对手：${PVL.gName}）`:`【对战结束】你输了……（对手：${PVL.gName}）`); if(!lost) dRender(); }
 function pvlHostMsgD(t,d0){ const d=PVL.b; if(!pvlOn(d)) return;
   if(t==='act'){ if(d.over||!d0||d0.seq<=PVL.done||PVL.gAct) return; PVL.gAct=d0; return; }
-  if(t==='next'){ const w=d.__fWait||[], sl=d0&&d0.slot, i=d0&&d0.i, f=d.foes[i]; if(!w.includes(sl)||!f||f.fh<=0||d.fo.includes(i)) return; d.fo[sl]=i; d.__fWait=w.filter(x=>x!==sl); PVL.done=Math.max(PVL.done,d0.seq||0);
+  if(t==='next'){ const w=d.__fWait||[], sl=d0&&d0.slot, i=d0&&d0.i, f=d.foes[i]; if(!w.includes(sl)||!f||f.fh<=0||d.fo.includes(i)) return; d.fo[sl]=i; d.__fWait=w.filter(x=>x!==sl); PVL.nx=Math.max(PVL.nx||0,d0.seq||0);
     d.log.push(`对方派出了 ${SP[f.id][0]}！`); wxEnter(f.id,false,f); pvlNfD(d); return dRender(); }
   if(t==='resign'){ if(d.over) return; d.log.push('对方认输了。'); return pvlEndD(d,'host'); }
   if(t==='bye'){ if(d.over) return; d.log.push('对方离开了对战。'); return pvlEndD(d,'host'); } }
@@ -19083,7 +19141,7 @@ function pvlTryResolveD(){ const d=PVL.b; if(!pvlOn(d)||PVL.role!=='host'||d.ove
   if(d.shift&&d.shift.step===0&&!d.busy){ d.shift=null; pvlNeedWait(d); return dRender(); }   /* 回合结束时引擎会问「要不要更换宝可梦应对」（回放完才出现）：真人对战不问，直接等对方选下一只 */
   if(PVL.stage2){ if(!pvlIdle(d)) return; const s=PVL.stage2; PVL.stage2=null; return pvlRunD(s); }
   const g=PVL.gAct; if(!PVL.hAct||!g||!pvlIdle(d)||d.shift||(d.__fWait&&d.__fWait.length)||(d.mneed&&d.mneed.length)) return;
-  PVL.hAct=PVL.gAct=null; d.__pvWait=0; PVL.done=g.seq;
+  PVL.hAct=PVL.gAct=null; d.__pvWait=0; PVL.done=Math.max(PVL.done||0,g.seq);
   const gx=d.sel.find(x=>x.sw==null&&!x.item&&d.party[d.my[x.slot]]&&d.party[d.my[x.slot]].__pgim);   /* 房主自己的变身：先变身、放完特效再出招 */
   if(gx&&!pvlSideUsed(d.gu)){ const p=d.party[d.my[gx.slot]], m=p.__pgim, sv=d.sel; p.__pgim=null; d.sel=sv.filter(x=>x.slot!==gx.slot); PVL.inGim=1; try{ PVLF.dGim(m); }finally{ PVL.inGim=0; d.sel=sv; } PVL.stage2={g}; return; }
   d.party.forEach(p=>{ p.__pgim=null; }); pvlRunD({g}); }
@@ -19092,7 +19150,7 @@ function pvlRunD({g}){ const d=PVL.b; if(!pvlOn(d)||d.over) return; PVL.gSel={};
     if(e.sw!=null){ if(pvlFoeSwD(d,e.slot,+e.sw)) PVL.gSel[+e.sw]={skip:1}; return; }
     const f=d.foes[fi]; if(e.gim) pvlFoeGimD(d,f,fi,e.gim); PVL.gSel[fi]={mv:+e.mv,tg:+e.tg||0,z:!!e.z}; });
   pvlNfD(d); PVL.resolving=1; try{ PVLF.dT(); }finally{ PVL.resolving=0; PVL.gSel=null; } }
-function pvlNeedWait(d){ const need=(d.need||[]).filter(s=>d.fo[s]<0); d.need=[]; const bench=d.foes.filter((f,i)=>f.fh>0&&!d.fo.includes(i)).length; d.__fWait=need.slice(0,bench); }
+function pvlNeedWait(d){ const need=[...new Set([...(d.__fWait||[]),...(d.need||[])])].filter(s=>d.fo[s]<0); d.need=[]; const bench=d.foes.filter((f,i)=>f.fh>0&&!d.fo.includes(i)).length; d.__fWait=need.slice(0,bench); }
 /* 加入的一方 */
 function pvlGuestStartD(d0){ PVL.hName=d0.name; PVL.hTeam=d0.team;
   startDouble(d0.name,pvlFoes(d0.team),null,undefined,null,null,null,{av:pvlAv({hero:d0.hero,name:d0.name},96),noPop:1,partyMons:pvlO(PVL.team),init:x=>{ x.live=1; x.__wo=1; }});
@@ -19108,7 +19166,7 @@ function pvlApplyD(pk,opening){ const d=PVL.b; if(!pvlOn(d)) return; const st=pk
   st.M.forEach((x,j)=>{ const o=x.o; o.fh=x.h; o.fx=x.x; o.fmv=x.mv; o.dyn=x.dyn; if(st.gu[j]) o.gm={k:st.gu[j],used:1}; d.foes[j]=o; });
   d.my=[...st.fo]; d.fo=[...st.my]; d.nf=d.foes.length; d.gu={}; d.party.forEach((p,i)=>{ if(st.gUsed[i]) d.gu[p.real.uid]=st.gUsed[i]; }); d.__pvGu=st.gUsed; d.__pvHu=st.gu;
   Object.assign(d,st.g); d.over=st.over?'end':null; d.__pvRes=st.res; d.shift=null; d.need=[];
-  d.__pvWait=!d.over&&(PVL.mySeq||0)>(st.done||0); if(!d.__pvWait){ d.sel=[]; d.pm=null; } d.mneed=!d.over&&!d.__pvWait?st.fWait.slice():[]; d.__hPick=!!st.mneed.length;
+  d.__pvWait=!d.over&&(PVL.actSeq||0)>(st.done||0); if(!d.__pvWait){ d.sel=[]; d.pm=null; } const sn=PVL.sentNext||{}; d.mneed=!d.over?st.fWait.filter(s=>!(sn[s]>(st.nx||0))):[];   /* 就算自己已经选好招式在等，也要先补上倒下的位置 */ d.__hPick=!!st.mneed.length;
   /* 变身的特效 */
   const gimLine=()=>{ for(let j=d.log.length-1;j>=n0;j--) if(/超级石在发光|宝珠在发光|太晶化了|巨大化了|超极巨化了|Z 力量/.test(d.log[j])) return j; return n0; };
   d.party.forEach((p,i)=>{ const k=st.gUsed[i]; if(!k||gu0[i]) return; const sl=d.my.indexOf(i); if(sl<0) return; const sel=`.gsp.dm${sl} img`; GFXQ.push(k==='z'?{k:'z',sel,n:gimLine(),bt:d}:{k:gfxKind(p.me.id,k),id:p.me.id,t:p.me.tera,sel,old:olds['dm'+sl],n:gimLine(),bt:d,info:`.ginfo.dm${sl}`,onm:SP[p.real.id][0]}); });
@@ -19122,7 +19180,7 @@ function pvlGuestBye(msg){ const b=PVL.b; if(!pvlOn(b)||b.over) return; b.log.pu
   dTurn=function(){ const d=D; if(!pvlOn(d)||PVL.resolving) return _dT.apply(this,arguments); if(d.over||d.__pvWait) return;
     if(PVL.role==='host'){ PVL.hAct=1; d.__pvWait=1; return dRender(); }
     const sel=d.sel.map(x=>{ const p=d.party[d.my[x.slot]]; return {slot:x.slot,mv:x.mv,tg:x.tg,z:!!x.z,sw:x.sw,gim:x.sw==null&&p&&p.__pgim||null}; }); d.party.forEach(p=>{ p.__pgim=null; p.zOn=false; });
-    const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.net.send('act',{seq,sel}); d.__pvWait=1; dRender(); };
+    const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.actSeq=seq; PVL.net.send('act',{seq,sel}); d.__pvWait=1; dRender(); };
   dGimmick=function(m){ const d=D; if(!pvlOn(d)||PVL.inGim) return _dG.apply(this,arguments); const c=dCur(); if(!c||d.over||d.__pvWait) return; const p=d.party[c[0]];
     if(pvlSideUsed(d.gu)||d.party.some(q=>q!==p&&(q.__pgim||q.zOn))) return toast('Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次');
     if(m==='z') return _dG.apply(this,arguments); p.__pgim=p.__pgim===m?null:m; p.zOn=false; d.menu='fight'; dRender(); };
@@ -19138,8 +19196,8 @@ function pvlGuestBye(msg){ const b=PVL.b; if(!pvlOn(b)||b.over) return; b.log.pu
   dWin=function(){ const d=D; if(pvlOn(d)) return pvlEndD(d,'host',true); return _dw.apply(this,arguments); };
   dSendFoes=function(){ const d=D; if(pvlOn(d)&&PVL.role==='host'){ d.shift=null; pvlNeedWait(d); d.sel=[]; d.pm=null; d.menu='main'; return dRender(); } return _dsf.apply(this,arguments); };
   dAfterFill=function(){ const d=D; if(pvlOn(d)&&PVL.role==='host'){ d.shift=null; if(!d.over&&d.need&&d.need.length) pvlNeedWait(d); return dRender(); } return _daf.apply(this,arguments); };
-  dMyGo=function(sl,ni){ const d=D; if(!(pvlOn(d)&&PVL.role==='guest')) return _dmg.apply(this,arguments); const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.net.send('next',{seq,slot:sl,i:ni}); d.my[sl]=ni; d.mneed=(d.mneed||[]).filter(x=>x!==sl); };
-  dRender=function(){ const d=D; if(pvlOn(d)&&PVL.role==='host'&&PVL.started){ try{ pvlMaybeSendD(d); }catch(e){ console.warn(e); } } const r=_dr.apply(this,arguments); try{ pvlDecoD(); }catch(e){} return r; }; }
+  dMyGo=function(sl,ni){ const d=D; if(!(pvlOn(d)&&PVL.role==='guest')) return _dmg.apply(this,arguments); const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.nxSeq=seq; PVL.net.send('next',{seq,slot:sl,i:ni}); (PVL.sentNext=PVL.sentNext||{})[sl]=seq; d.my[sl]=ni; d.mneed=(d.mneed||[]).filter(x=>x!==sl); };
+  dRender=function(){ const d=D; if(pvlOn(d)&&PVL.role==='host'&&PVL.started){ try{ if(!d.over&&d.need&&d.need.some(s=>d.fo[s]<0)) pvlNeedWait(d); /* 房主自己还在选下一只时，也先告诉对方要选 */ ilFix(d); pvlMaybeSendD(d); }catch(e){ console.warn(e); } } const r=_dr.apply(this,arguments); try{ pvlDecoD(); }catch(e){} return r; }; }
 /* 认输（双打的按钮直接在引擎里处理，这里先拦下来） */
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('#battle [data-d="run"]'); if(!x||!pvlOn(D)) return; e.stopPropagation(); e.preventDefault(); const d=D; if(d.over||d.busy) return;
   if(PVL.role==='host'){ d.log.push('你认输了。'); return pvlEndD(d,'guest'); } PVL.net.send('resign',{}); d.__pvWait=1; dRender(); },true);
