@@ -5872,7 +5872,7 @@ function dexDetail(id){
   const s=SP[id]; B=null; monOpen=false; dexOpen=true; dexCur=id; const dl=dexList(), di=dl.indexOf(id); const tf0=dexTfList(id).map(x=>x.id), sgF=Object.values(typeof SGFORM!=='undefined'?SGFORM:{}).map(m=>m[id]).filter(f=>f&&SP[f]&&SPR[f]), FL=[...new Set([id,...(FORMS[id]||[]),...sgF])].filter(f=>f===id||!tf0.includes(f));   /* 带专属道具才会变的形态（谢米天空形态、起源形态、灵兽形态、剑之王……）也列在形态按钮（Kris 2026-11-27） */ if(dexForm&&!FL.includes(dexForm)) dexForm=0;   /* 变身的样子（原始回归等）只放在「变身」按钮里，不再重复列在形态按钮（Kris 2026-11-27） */ const v=dexForm||id;
   const ch=chainOf(v).map(([i,d])=>{ const par=Object.keys(EVO).find(k=>EVO[k].some(e=>e.to===i)); const e=par&&EVO[par].find(x=>x.to===i); return `<div style="margin-left:${d*14}px;display:flex;gap:8px;align-items:center;${i===v?'font-weight:700':''}"><img src="${SPR[i]}" alt="" style="width:36px;height:36px;image-rendering:pixelated"> #${i} ${SP[i][0]}${e?` <span class="muted">← ${SP[par][0]}：${evoText(e).replace(/ ×\d+$/,'')}</span>`:''}</div>`}).join('');
   const T1=TYC[SP[v][2]]||'#7ac74c', T2=TYC[SP[v][8]||SP[v][2]]||T1, own=S.dex[v]||S.dex[id]; document.documentElement.style.setProperty('--pdc1',T1); document.documentElement.style.setProperty('--pdc2',T2);
-  const forms=FL.length>1?`<div class="row pd-forms" role="tablist" aria-label="形态">${FL.map(x=>`<button class="btn fchip ${x===v?'on':'alt'}" data-dform="${x}">${x===id?'普通':SP[x][0].replace(SP[id][0],'').replace(/[（）]/g,'')}${S.dex[x]?' ✓':''}</button>`).join('')}</div>`:'';   /* 形态按钮放在大图下面，不再显示样子的说明文字（Kris 2026-10-28） */
+  const forms=FL.length>1?`<div class="row pd-forms" role="tablist" aria-label="形态">${FL.map(x=>`<button class="btn fchip ${x===v?'on':'alt'}" data-dform="${x}">${x===id?'普通':(typeof REGFORM!=='undefined'&&REGFORM[x])?REGFORM[x]+'的样子':SP[x][0].replace(SP[id][0],'').replace(/[（）]/g,'')}${S.dex[x]?' ✓':''}</button>`).join('')}</div>`:'';   /* 形态按钮放在大图下面，不再显示样子的说明文字（Kris 2026-10-28） */
   if(dexTfFor!==v){ dexTf=0; dexTfFor=v; } const TFL=dexTfList(v), tf=dexTf>0?TFL[dexTf-1]:null, tfSrc=tf?(tf.img?tf.img[dexShiny?1:0]:tf.g?SPRG[tf.g][dexShiny?2:0]:spf(tf.id,dexShiny)):null;
   const shOwn=(S.dexS||{})[v]||(S.dexS||{})[id], shBtn=`<div class="row pd-forms" aria-label="异色和变身"><button class="btn fchip pd-shbtn ${dexShiny?'on':'alt'}" data-dshiny="1" aria-pressed="${dexShiny}">✦ 异色${shOwn?' ✓':''}</button>${TFL.length?`<button class="btn fchip ${tf?'on':'alt'}" data-dtf="1" aria-pressed="${!!tf}" title="${TFL.map(x=>x.nm).join(' / ')}">⚡ 变身${tf?`：${tf.k}${TFL.length>1?` ${dexTf}/${TFL.length}`:''}`:''}</button>`:''}</div>`;   /* 异色开关：打开后大图换成异色，角上的小图换成普通的 */
   const tv=tf&&tf.id&&SP[tf.id]?tf.id:v, tys=[SP[tv][2],SP[tv][8]].filter(Boolean).map(t=>`<span class="pd-ty big" style="--c:${TYC[t]||'#888'}"><i>${t}</i></span>`).join('');
@@ -6645,7 +6645,7 @@ function rLab0(){
   let list=E; if(labSec==='evo') list=E.filter(started); if(labSec==='fm') list=E.filter(e=>e.key.startsWith('fa')||started(e));   /* 地区样子一直显示；进化和 Mega 只显示开始了的 */
   const open=list.filter(e=>!cl(e)).sort((a,b)=>(b.tiers.some((t,i)=>labState(b,i)==='ready'))-(a.tiers.some((t,i)=>labState(a,i)==='ready'))), done=list.filter(cl);
   const evoStages=f=>{ const dep={}; f.forEach(i=>{ if(dep[i]===undefined) dep[i]=0; (EVO[i]||[]).forEach(x=>{ dep[x.to]=Math.max(dep[x.to]||0,dep[i]+1); }); }); const st=[]; f.forEach(i=>{ (st[dep[i]||0]=st[dep[i]||0]||[]).push(i); }); return st.filter(Boolean); };
-  const formTag=e=>{ const n=SP[e.ids[0]][0], m=n.match(/（(.+?)的样子）/); if(m) return m[1]; if(/^原始/.test(n)) return '原始'; if(/^超级/.test(n)) return 'Mega'+((n.match(/ ([XY])$/)||[])[1]?' '+n.match(/ ([XY])$/)[1]:''); return e.key.startsWith('fm')?'Mega':'样子'; };
+  const formTag=e=>{ const n=SP[e.ids[0]][0], m=n.match(/（(.+?)的样子）/); if(typeof REGFORM!=='undefined'&&REGFORM[e.ids[0]]) return REGFORM[e.ids[0]]; if(m) return m[1]; if(/^原始/.test(n)) return '原始'; if(/^超级/.test(n)) return 'Mega'+((n.match(/ ([XY])$/)||[])[1]?' '+n.match(/ ([XY])$/)[1]:''); return e.key.startsWith('fm')?'Mega':'样子'; };
   const gridSec=labSec==='evo'||labSec==='reg'||labSec==='sh'||labSec==='ty'||labSec==='fm', lbTitle=labSec==='evo'?'进化研究':labSec==='fm'?'样子研究':labSec==='reg'?'按地区研究':labSec==='sh'?'异色研究':labSec==='ty'?'按属性研究':'';
   const curT=e=>{ const k=e.tiers.findIndex((t,i)=>!labDone(e,i)); return k<0?e.tiers.length-1:k; };
   const rwl=(e,only)=>e.tiers.map((t,i)=>only!==undefined&&i!==only?'':`<span class="lrw">${t.lab}：${rtextH({...t.r,rare:0})}${t.r.rare?` <span class="rw">稀有道具 ${t.r.rare} 份</span>`:''}</span>`).join('');
@@ -19567,6 +19567,13 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
 .opk-none{display:inline-flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:6px;color:var(--muted,#888);font-size:12px;flex:none}
 .op-par>img.ii,.op-par>svg.ii,.op-par>.gmk,.op-par>.ii,.op-par>.ttic{display:none!important}.opb{min-width:170px}.opb .ii{flex:none;image-rendering:pixelated}.opb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opb:disabled{opacity:.7;cursor:default}`; document.head.appendChild(st);
 })();
+/* ---------- 地区的样子：名字不再带「（阿罗拉的样子）」这类后缀，太长了（Kris 2026-12-05）；是哪个地区记在 REGFORM，图鉴的形态按钮、研究所还照样显示 ---------- */
+const REGFORM={};
+Object.keys(SP).forEach(k=>{ const m=/^(.+)（(阿罗拉|伽勒尔|洗翠|帕底亚)的样子）$/.exec(SP[k][0]); if(m){ REGFORM[k]=m[2]; SP[k][0]=m[1]; } });
+/* ---------- 野外卡片的宝可梦图大小一致（Kris 2026-12-05）：样子这些图是 96×96 四周留很多空白，普通的图刚好裁到边，放在一起看起来特别小。
+   用对战画面原本的 spTrim（裁透明边）把卡片上的图也裁一下 ---------- */
+function sprTrimIn(root,sel){ (root||document).querySelectorAll(sel).forEach(img=>{ const go=()=>{ if(img.dataset.trim) return; img.dataset.trim=1; const t=spTrim(img); if(t) img.src=t; }; if(img.complete&&img.naturalWidth) go(); else img.addEventListener('load',go,{once:true}); }); }
+{ const _rw=rWild; rWild=function(){ const r=_rw.apply(this,arguments); try{ sprTrimIn(document.getElementById('main'),'.wcard img'); }catch(e){} return r; }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
@@ -19864,7 +19871,7 @@ const pvlAv=(o,sz)=>o&&o.hero&&TCIMG[o.hero]?`<img src="data:image/png;base64,${
 const pvlEscH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pvlName=()=>{ let v=''; try{ v=sessionStorage.getItem(KEY+'-pvlnm')||localStorage.getItem(KEY+'-pvlnm')||''; }catch(e){} return v||ghUser||'玩家'; };   /* 名字先看这个分页自己的（同一个浏览器开两个分页测试时，两边可以不同名） */
 /* 能上场的宝可梦：非传说、非幻（SP[10]≥2），不是数码宝贝；1～1025 加上地区的样子 */
-const pvlOK=id=>!!(SP[id]&&SP[id][10]<2&&!isDgId(+id)&&(+id<=1025||/的样子/.test(SP[id][0])));
+const pvlOK=id=>!!(SP[id]&&SP[id][10]<2&&!isDgId(+id)&&(+id<=1025||REGFORM[id]||/的样子/.test(SP[id][0])));
 let PVL_SPL=null; const pvlSpList=()=>PVL_SPL||(PVL_SPL=Object.keys(SP).map(Number).filter(pvlOK).sort((a,b)=>a-b));
 const PVL_LRN=new Map();
 function pvlLearn(id){ if(PVL_LRN.has(id)) return PVL_LRN.get(id); const s=new Set(); try{ lsOf(id).forEach(x=>s.add(x[1])); }catch(e){} Object.values(TMS).forEach(mv=>{ try{ if(MV[mv]&&tmOK({id},mv)) s.add(mv); }catch(e){} }); (SIGBY[id]||[]).forEach(m=>s.add(m)); initMoves(id,PVL_LV).forEach(m=>s.add(m));
