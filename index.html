@@ -144,7 +144,9 @@ html,body{height:100%;margin:0;background:#141a3c}
   ttlScene(document.getElementById('tsc'));
   var fitB=function(){ var b=document.getElementById('tbox'); if(b) document.getElementById('bw').style.setProperty('--tbh',b.offsetHeight+'px'); }; fitB(); addEventListener('resize',fitB);
 
-  var GAME='我的宝可梦牧场.html', fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
+  /* 游戏拆成 game.html + 5 个 js（Kris 2026-12-05：Cloudflare Pages 每个文件最多 25 MB，单文件版 46 MB 放不上去）；
+     进度条算这 6 个文件一起下载的进度。我的宝可梦牧场.html（单文件版）还留着，可以下载下来离线玩 */
+  var GAME='game.html', PART=['game.html','assets.js','cries.js','digi.js','music.js','music2.js'], fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
   var set=function(p,m){ fill.style.width=Math.max(4,Math.min(100,p))+'%'; if(m) msg.textContent=m; };
   var ready=function(){ if(done) return; done=true; set(100,'准备好了！点「开始游戏」进入牧场'); btn.setAttribute('aria-disabled','false'); bw.classList.add('ready'); try{ btn.focus({preventScroll:true}); }catch(e){} };
 
@@ -154,13 +156,11 @@ html,body{height:100%;margin:0;background:#141a3c}
     var t=setInterval(function(){ p+=6+Math.random()*10; if(p>=100){ clearInterval(t); ready(); return; } set(p, steps[Math.min(steps.length-1,Math.floor(p/26))]); },180); };
   if(location.protocol==='file:'||!window.fetch||!window.ReadableStream){ fake(); }
   else {
-    fetch(GAME,{cache:'force-cache'}).then(function(r){
-      if(!r.ok||!r.body) throw 0; var total=+r.headers.get('content-length')||0, got=0, rd=r.body.getReader();
-      if(!total) set(30,'正在下载游戏文件…');
-      return (function pump(){ return rd.read().then(function(x){ if(x.done){ ready(); return; } got+=x.value.length;
-        if(total) set(got/total*100,'正在下载游戏文件… '+(got/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB'); else set(Math.min(95,30+got/200000),'正在下载游戏文件… '+(got/1048576).toFixed(1)+' MB');
-        return pump(); }); })();
-    }).catch(function(){ fake(); });
+    var tot={}, gotA={}, show=function(){ var T=0,G=0,all=true; PART.forEach(function(f){ if(tot[f]) T+=tot[f]; else all=false; G+=gotA[f]||0; });
+        if(all&&T) set(G/T*100,'正在下载游戏文件… '+(G/1048576).toFixed(1)+' / '+(T/1048576).toFixed(1)+' MB'); else set(Math.min(95,10+G/500000),'正在下载游戏文件… '+(G/1048576).toFixed(1)+' MB'); };
+    Promise.all(PART.map(function(f){ return fetch(f,{cache:'force-cache'}).then(function(r){
+      if(!r.ok||!r.body) throw 0; tot[f]=+r.headers.get('content-length')||0; gotA[f]=0; var rd=r.body.getReader();
+      return (function pump(){ return rd.read().then(function(x){ if(x.done) return; gotA[f]+=x.value.length; show(); return pump(); }); })(); }); })).then(ready).catch(function(){ fake(); });
     setTimeout(function(){ if(!done){ btn.setAttribute('aria-disabled','false'); msg.textContent='网络有点慢，也可以直接点「开始游戏」'; } },15000);
   }
 
