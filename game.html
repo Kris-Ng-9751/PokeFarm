@@ -5602,7 +5602,7 @@ const LEG_SIGX={250:[221],386:[354],491:[464],716:[601],638:[533],639:[533],640:
 const legSig=id=>(LEG_SIGX[id]||Object.keys(SIG).filter(m=>SIG[m].includes(id)).map(Number)).filter(m=>MV[m]).slice(0,2);
 /* 传说宝可梦挑战带专属招式属性的宝石（Kris 2026-12-02）：招式里第一个有威力的专属招式；没有攻击型专属招式的才照原来（威力最高的招式） */
 const lgSigGem=(id,mv)=>{ if(LG_GEMX[id]) return LG_GEMX[id]; const sg=legSig(id).filter(m=>MV[m][2]>0&&(!mv||mv.includes(m))); return sg.length&&GEM_OF[MV[sg[0]][1]]||lgGem(id); };
-const LEG_MVFIX={384:[620,406,63,434]};   /* 指定招式（Kris 2026-11-30）：烈空坐 画龙点睛、龙之波动、破坏光线、流星群 */
+const LEG_MVFIX={384:[620,406,245,434]};   /* 指定招式（Kris 2026-11-30）：烈空坐 画龙点睛、龙之波动、神速、流星群（2026-12-06 破坏光线换成神速：破坏光线要休息一回合，太弱） */
 const legMoves=(id,lv)=>{ if(LEG_MVFIX[id]) return LEG_MVFIX[id].filter(m=>MV[m]); const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
 const lgcFoe=(id,lv)=>({id,lv,mv:legMoves(id,lv),...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
 /* 每只神兽 / 幻兽都有对应的变身（Kris 2026-11-26）：开场就变（和世界 Boss 一样）。
