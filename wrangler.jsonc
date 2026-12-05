@@ -1,0 +1,9 @@
+// Cloudflare 的设定（Kris 2026-12-05）：纯静态网站，只放 cf-build.sh 打包好的 dist/。
+// 建置命令：bash cf-build.sh；部署命令：npx wrangler deploy
+{
+  "name": "pokefarm",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
