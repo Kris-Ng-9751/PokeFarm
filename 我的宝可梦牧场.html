@@ -19239,6 +19239,46 @@ function dexTfStats(v,tf){ const tid=tf&&tf.id&&BASE6[tf.id]&&tf.id!==v?tf.id:0;
   const b0=BASE6[v]||[0,0,0,0,0,0], b=BASE6[tid], sum=bstOf(tid), d0=sum-bstOf(v), sg=n=>n>0?`<small class="pd-up">+${n}</small>`:n<0?`<small class="pd-dn">${n}</small>`:'';
   return `<div class="pd-colh">种族值（${tf.k}）<span class="muted">合计 ${sum}</span> ${sg(d0)}</div><div class="md-stats" aria-label="变身后的种族值">${b.map((x,i)=>`<div class="md-st"><span>${B6N[i]}</span><i><b style="width:${Math.min(100,Math.round(x/180*100))}%;background:${b6col(x)}"></b></i><em>${x}${sg(x-b0[i])}</em></div>`).join('')}</div><div class="muted" style="margin-top:6px">跟原本的 ${SP[v][0]} 比：${b.map((x,i)=>x!==b0[i]?`${B6N[i]} ${b0[i]}→${x}`:'').filter(Boolean).join('、')||'种族值一样'}</div>`; }
 { const st=document.createElement('style'); st.textContent='.pd-up{color:#1f9d55;font-weight:700;margin-left:3px;font-size:.8em}.pd-dn{color:#d8473a;font-weight:700;margin-left:3px;font-size:.8em}'; document.head.appendChild(st); }
+/* ---------- 对战里的变身数值弹窗（Kris 2026-12-05）：所有对战（单打、双打、真人对战）里，场上的宝可梦一变身
+   （Mega 进化、原始回归、究极爆发、群聚变形、羁绊变身、形态变化、变身招式……）就弹出变身前后的种族值，标出增减；
+   极巨化显示 HP 的变化，太晶化显示属性的变化。弹窗几秒后自己关掉，点一下也能马上关。换宝可梦上场不会弹 ---------- */
+const TFP={q:[],busy:0,seen:null};
+function tfpSlots(){ const L=[];
+  if(typeof B!=='undefined'&&B&&B.me&&B.foe){ L.push(['m'+B.cur,B.me,true,B.dyn>0,B.mx],['f'+B.fcur,B.foe,false,B.foe.dyn>0,B.fx]); return [B,L]; }
+  if(typeof D!=='undefined'&&D&&D.party){ (D.my||[]).forEach((pi,s)=>{ const p=pi>=0&&D.party[pi]; if(p&&p.me) L.push([`m${s}:${pi}`,p.me,true,p.dyn>0,p.mx]); }); (D.fo||[]).forEach((fi,s)=>{ const f=fi>=0&&D.foes[fi]; if(f) L.push([`f${s}:${fi}`,f,false,f.dyn>0,f.fx]); }); return [D,L]; }
+  return [null,L]; }
+function tfpCheck(){ try{ const [b,L]=tfpSlots(); if(!b||b.over){ if(!b) TFP.seen=null; return; }
+    if(!TFP.seen||TFP.seen.b!==b) TFP.seen={b,m:{}};
+    const M=TFP.seen.m; L.forEach(([k,o,mine,dyn,mx])=>{ const tera=o.tera||'', cur={id:o.id,dyn,tera,mx}, old=M[k]; M[k]=cur; if(!old||!SP[o.id]) return;
+      const who=(mine?'':'对方的 ');
+      if(old.id!==o.id&&SP[old.id]&&BASE6[old.id]&&BASE6[o.id]) TFP.q.push({who,from:old.id,to:o.id});
+      if(!old.dyn&&dyn) TFP.q.push({who,dyn:1,id:o.id,a:old.mx,b:mx});
+      if(!old.tera&&tera) TFP.q.push({who,tera,id:o.id}); });
+    if(TFP.q.length&&!TFP.busy&&!TFP.wait){ TFP.wait=1; setTimeout(()=>{ TFP.wait=0; tfpNext(); },1000); } }catch(e){ console.warn(e); } }   /* 等变身动画放完再弹 */
+function tfpNext(){ if(TFP.busy||!TFP.q.length) return; const x=TFP.q.shift(); TFP.busy=1;
+  const sg=n=>n>0?`<small class="pd-up">+${n}</small>`:n<0?`<small class="pd-dn">${n}</small>`:'';
+  let h='';
+  if(x.from){ const a=BASE6[x.from], b=BASE6[x.to], sa=bstOf(x.from), sb=bstOf(x.to);
+    h=`<div class="tfp-h">${x.who}${SP[x.from][0]} → <b>${SP[x.to][0]}</b></div><img class="tfp-img" src="${spf(x.to,false)}" alt="">
+     <div class="tfp-t">${b.map((v,i)=>`<div><span>${B6N[i]}</span><em>${a[i]}</em><i>→</i><b>${v}</b>${sg(v-a[i])}</div>`).join('')}<div class="tfp-sum"><span>合计</span><em>${sa}</em><i>→</i><b>${sb}</b>${sg(sb-sa)}</div></div>`; }
+  else if(x.dyn) h=`<div class="tfp-h">${x.who}${SP[x.id][0]} <b>${GMX[x.id]?'超极巨化':'极巨化'}了！</b></div><img class="tfp-img" src="${spf(x.id,false)}" alt=""><div class="tfp-t"><div><span>最大 HP</span><em>${x.a}</em><i>→</i><b>${x.b}</b>${sg(x.b-x.a)}</div></div><div class="muted" style="margin-top:4px">HP ×1.5，持续 3 回合；招式变成极巨招式</div>`;
+  else if(x.tera) h=`<div class="tfp-h">${x.who}${SP[x.id][0]} <b>太晶化了！</b></div><img class="tfp-img" src="${spf(x.id,false)}" alt=""><div class="tfp-t"><div><span>属性</span><em>${typeStr(x.id)}</em><i>→</i><b>${x.tera}</b></div></div><div class="muted" style="margin-top:4px">种族值不变；${x.tera}属性招式威力提高</div>`;
+  let el=document.getElementById('tfpop'); if(!el){ el=document.createElement('div'); el.id='tfpop'; el.setAttribute('role','status'); document.body.appendChild(el); }
+  el.innerHTML=`<div class="tfp-c">${h}<div class="tfp-bar"><i></i></div></div>`; el.hidden=false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+  let done=0; const close=()=>{ if(done) return; done=1; el.classList.remove('in'); el.classList.add('out'); setTimeout(()=>{ el.hidden=true; TFP.busy=0; tfpNext(); },250); };
+  el.onclick=close; setTimeout(close,3200); }
+{ const st=document.createElement('style'); st.textContent=`#tfpop{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:99999;pointer-events:auto;cursor:pointer}
+#tfpop .tfp-c{background:#fffdf3;border:3px solid #1f2a1c;border-radius:14px;box-shadow:0 8px 24px #0005;padding:12px 16px;min-width:240px;max-width:86vw;text-align:center;font-size:14px;color:#1f2a1c}
+#tfpop.in{animation:tfpin .25s ease-out both}#tfpop.out{animation:tfpout .25s ease-in both}
+@keyframes tfpin{from{opacity:0;transform:translate(-50%,-10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes tfpout{to{opacity:0;transform:translate(-50%,-8px) scale(.95)}}
+#tfpop .tfp-h{font-weight:700;margin-bottom:4px}#tfpop .tfp-img{width:84px;height:84px;object-fit:contain;image-rendering:pixelated}
+#tfpop .tfp-t{display:grid;gap:2px;margin-top:4px}#tfpop .tfp-t>div{display:grid;grid-template-columns:4.5em 3em 1.2em 3em 3.2em;align-items:center;justify-content:center;gap:2px}
+#tfpop .tfp-t span{text-align:left;color:#5b6658}#tfpop .tfp-t em{font-style:normal;color:#8a9186;text-align:right}#tfpop .tfp-t i{font-style:normal;color:#8a9186}#tfpop .tfp-t b{text-align:right}
+#tfpop .tfp-sum{border-top:1px dashed #c8c2a8;padding-top:3px;margin-top:2px}#tfpop .tfp-bar{height:3px;background:#e6e0c8;border-radius:2px;margin-top:8px;overflow:hidden}#tfpop .tfp-bar i{display:block;height:100%;background:#2e7d32;animation:tfpbar 3.2s linear both}
+@keyframes tfpbar{from{width:100%}to{width:0}}
+html.dark #tfpop .tfp-c{background:#22281f;color:#eee;border-color:#9fb38f}`; document.head.appendChild(st); }
+{ const _br=bRender; bRender=function(){ const r=_br.apply(this,arguments); tfpCheck(); return r; }; }
+{ const _dr=dRender; dRender=function(){ const r=_dr.apply(this,arguments); tfpCheck(); return r; }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
