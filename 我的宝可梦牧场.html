@@ -6549,7 +6549,7 @@ const SQ_G={champ:()=>champCount(),legend:()=>Object.keys(S.legendBeat||{}).leng
  ['dex',50,'图鉴捉到 50 种',{coins:1000,items:{candy:2}}],['dex',100,'图鉴捉到 100 种',{coins:2000,rare:1}],['dex',300,'图鉴捉到 300 种',{coins:4000,rare:2,items:{m_xp3:2}}],['dex',500,'图鉴捉到 500 种',{coins:8000,rare:3}],['dex',800,'图鉴捉到 800 种',{coins:15000,rare:4}],['dex',1025,'图鉴集齐 1025 种',{coins:60000,rare:8,items:{b_beast:10}}],
  ['badge',8,'集齐 8 枚徽章',{coins:1500,items:{b_great:5}}],['badge',32,'集齐 32 枚徽章',{coins:6000,rare:2}],['badge',68,'集齐全部 68 枚徽章',{coins:30000,rare:5}],
  ['f',1,'成为任意地区的冠军','champ',{coins:3000,rare:1}],['f',5,'成为 5 个地区的冠军','champ',{coins:10000,rare:3}],['f',9,'成为全部 9 个地区的冠军','champ',{coins:40000,rare:6}],
- ['f',1,'击败 1 位传奇训练家','legend',{coins:3000,rare:1}],['f',6,'击败 6 位传奇训练家','legend',{coins:10000,rare:3}],['f',12,'击败全部 12 位传奇训练家','legend',{coins:40000,rare:6}],
+ ['f',1,'击败 1 位传奇训练家','legend',{coins:3000,rare:1}],['f',6,'击败 6 位传奇训练家','legend',{coins:10000,rare:3}],['f',12,'击败 12 位传奇训练家','legend',{coins:40000,rare:6}],
  ['f',1,'拥有 1 只异色宝可梦','shiny',{coins:5000,rare:2}],['f',10,'集齐 10 只异色','shiny',{coins:15000,rare:3}],['f',50,'集齐 50 只异色','shiny',{coins:40000,rare:5}],['f',100,'集齐 100 只异色','shiny',{coins:80000,rare:8}],
  ['f',50,'累计捕捉 50 只','caught',{coins:1000,items:{b_ultra:3}}],['f',200,'累计捕捉 200 只','caught',{coins:3000,rare:1}],['f',1000,'累计捕捉 1000 只','caught',{coins:15000,rare:3}],
  ['f',50,'累计赢 50 场战斗','won',{coins:1500,items:{m_xp2:2}}],['f',200,'累计赢 200 场战斗','won',{coins:4000,rare:1}],['f',1000,'累计赢 1000 场战斗','won',{coins:20000,rare:3}],
@@ -10599,6 +10599,29 @@ GFX_SWAP.bond=1050; GFX_COL.bond=['#4ab8ff','#d8f6ff','#1a5ab8'];
   TR.legend.push({en:K,zh:'小智（卡洛斯）',type_zh:'',city_zh:'',badge_zh:'',tm_zh:'',team:[[25,100],[663,100],[701,100],[706,100],[715,100],[658,100]],game:'Anime: Pokémon XY&Z, Kalos League final vs Alain (Ash-Greninja)'});
   if(TRIMG.Ash) TRIMG[K]=TRIMG.Ash; LEG_REG[K]='动画';
   LEGC[K]={t:'成为卡洛斯冠军，并击败传奇训练家艾岚',ok:()=>!!S.champ[5]&&!!S.legendBeat['Alain'],pg:()=>`${S.champ[5]?'已是卡洛斯冠军':'还不是卡洛斯冠军'} · ${S.legendBeat['Alain']?'已击败艾岚':'还没击败艾岚'}`};
+})();
+/* ---------- 传奇训练家：每个地区的小智（Kris 2026-12-05）：动画里小智在各地区联盟用的队伍（按那一季最后的阵容 / 样子），全员 Lv100；
+   卡洛斯（甲贺忍蛙羁绊变身）在上面；原来的「小智」是世界锦标赛（伽勒尔）那一队。帕底亚、洗翠的动画小智没去过，所以没有。
+   解锁：拿下那个地区的冠军；橘子群岛（动画才有的地区）要先打赢小智（关都）。阿罗拉那一队会用 Z 招式（小智在阿罗拉拿到 Z 手环）；鬃岩狼人游戏里还没有黄昏的样子，先用一般的 ---------- */
+(function(){ const L=[
+   ['Ash-Kanto','小智（关都）',[[25,100],[18,100],[12,100],[1,100],[7,100],[6,100]],'Anime: Indigo League (Kanto)',0,''],
+   ['Ash-Orange','小智（橘子群岛）',[[25,100],[1,100],[7,100],[131,100],[128,100],[6,100]],'Anime: Orange League final vs Drake',-1,''],
+   ['Ash-Johto','小智（城都）',[[25,100],[153,100],[156,100],[158,100],[214,100],[6,100]],'Anime: Silver Conference (Johto)',1,''],
+   ['Ash-Hoenn','小智（丰缘）',[[25,100],[277,100],[341,100],[324,100],[362,100],[254,100]],'Anime: Ever Grande Conference / Battle Frontier (Hoenn)',2,''],
+   ['Ash-Sinnoh','小智（神奥）',[[25,100],[398,100],[418,100],[472,100],[392,100],[389,100]],'Anime: Lily of the Valley Conference (Sinnoh)',3,''],
+   ['Ash-Unova','小智（合众）',[[25,100],[521,100],[495,100],[501,100],[553,100],[499,100]],'Anime: Vertress Conference (Unova)',4,''],
+   ['Ash-Alola','小智（阿罗拉）',[[25,100],[722,100],[745,100],[804,100],[809,100],[727,100]],'Anime: Manalo Conference champion (Alola)',6,'z']];
+  const RZ=['关都','城都','丰缘','神奥','合众','卡洛斯','阿罗拉','伽勒尔','帕底亚'];
+  L.forEach(([K,zh,team,game,ri,gk])=>{ if(TR.legend.some(o=>o.en===K)) return;
+    const o={en:K,zh,type_zh:'',city_zh:'',badge_zh:'',tm_zh:'',team,game};
+    TR.legend.push(o);
+    if(TRIMG.Ash) TRIMG[K]=TRIMG.Ash; LEG_REG[K]='动画'; if(gk) GM_LEGEND[K]=gk;
+    LEGC[K]=ri<0?{t:'打赢传奇训练家小智（关都）',ok:()=>!!S.legendBeat['Ash-Kanto'],pg:()=>S.legendBeat['Ash-Kanto']?'已击败小智（关都）':'还没击败小智（关都）'}
+      :{t:`成为${RZ[ri]}冠军`,ok:()=>!!S.champ[ri],pg:()=>S.champ[ri]?`已是${RZ[ri]}冠军`:`还不是${RZ[ri]}冠军`}; });
+  const w=TR.legend.find(o=>o.en==='Ash'); if(w) w.zh='小智（世界锦标赛）';
+  /* 「动画」那一组按地区顺序排：关都 → 橘子群岛 → 城都 → 丰缘 → 神奥 → 合众 → 卡洛斯 → 阿罗拉 → 世界锦标赛 */
+  const ORD=['Ash-Kanto','Ash-Orange','Ash-Johto','Ash-Hoenn','Ash-Sinnoh','Ash-Unova','Ash-Kalos','Ash-Alola','Ash'], pos=[];
+  TR.legend.forEach((o,i)=>{ if(ORD.includes(o.en)) pos.push(i); }); const ash=pos.map(i=>TR.legend[i]).sort((a,b)=>ORD.indexOf(a.en)-ORD.indexOf(b.en)); pos.forEach((i,k)=>{ TR.legend[i]=ash[k]; });
 })();
 { const _sb=startBattle; startBattle=function(cfg){   /* 出战前会先弹队伍确认窗，战斗是之后才开的：所以在战斗设定上就标好（Kris 2026-11-04） */
     if(cfg&&cfg.title===`传奇训练家 · 小智（卡洛斯）`&&cfg.foes) cfg.foes.forEach(f=>{ if(f.id===658){ f.bb=1; f.g='M'; f.bbFoe=1; } });
@@ -18925,11 +18948,25 @@ function ab5Dance(user,sh){ if(AB5_DANCING||!user||!sh||sh.tag||!AB5_DANCE.has(+
 { const _h=dHit; dHit=function(att,def,sh){ const r=_h.apply(this,arguments); try{ if(!sh||!sh._spr) ab5Dance(att,sh); }catch(e){ console.warn(e); } return r; }; }
 { const _u=useStatus; useStatus=function(C,A,T,sh){ const r=_u.apply(this,arguments); try{ ab5Dance(A,sh); }catch(e){ console.warn(e); } return r; }; }
 
+
+/* 跟携带道具有关的特性（Kris 2026-12-05，真人对战开放携带道具后补上）：
+   笨拙：带的道具没有效果（宝石、生命宝珠、火焰 / 剧毒宝珠、红线都不发动）；顺手牵羊：被接触类招式打中、自己没带东西时，抢走对手带的道具；
+   黏着：带的道具不会被抢走；共生（双打）：同伴用掉宝石后，把自己带的道具交给同伴。超级石、Z 纯晶不会被抢、也不会交出去 */
+[103,124,60,180].forEach(a=>{ delete AB_NOFX[a]; });
+const ab6Fixed=k=>!k||/^(ms_|zc_)/.test(k);
+const ab6Klutz=o=>{ if(!o) return; const a=abOf(o); if(a===103&&!o.__kz){ o.__kz={held:o.held,gem:o.gem}; if(!ab6Fixed(o.held)) delete o.held; delete o.gem; } else if(a!==103&&o.__kz){ const z=o.__kz; delete o.__kz; if(z.held&&!o.held) o.held=z.held; if(z.gem&&!o.gem) o.gem=z.gem; } };
+{ const _ae=abEnter; abEnter=function(o){ try{ ab6Klutz(o); }catch(e){} return _ae.apply(this,arguments); }; }
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ const g0=att&&att.gemUsed; _ah.apply(this,arguments); try{ if(!sh||!r||!att||!def) return;
+    if(r.d>0&&abOf(def)===124&&!def.held&&!def.gem&&C.hp(att)>0&&abContact(sh,SPECIAL.has(sh.id))&&abOf(att)!==60){ const k=att.gem&&!att.gemUsed?att.gem:(!ab6Fixed(att.held)?att.held:null);
+      if(k){ if(att.gem===k){ delete att.gem; } if(att.held===k) delete att.held; def.held=k; if(/^gm_/.test(k)){ def.gem=k; delete def.gemUsed; } abSay(C,def,`抢走了 ${abNm(C,att)} 的 ${ITEMS[k]?ITEMS[k][0]:'道具'}`); } }
+    if(!g0&&att.gemUsed&&fcSt()===D){ const g=ab4Ally(att).find(x=>abOf(x)===180&&C.hp(x)>0&&((x.gem&&!x.gemUsed)||!ab6Fixed(x.held))); if(g){ const k=g.gem&&!g.gemUsed?g.gem:g.held;
+        if(g.gem===k) delete g.gem; if(g.held===k) delete g.held; att.held=k; if(/^gm_/.test(k)){ att.gem=k; delete att.gemUsed; } abSay(C,g,`把 ${ITEMS[k]?ITEMS[k][0]:'道具'} 交给了 ${abNm(C,att)}`); } }
+  }catch(e){ console.warn(e); } }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
    通道（pvlNet）：第一阶段只有本地测试 —— 同一台电脑、同一个浏览器开两个分页（BroadcastChannel），第二阶段换成 OSE Console 的服务器。
-   规则（Kris 2026-12-04）：单打 / 双打，6 只全上，Lv50，队伍在准备阶段组（见下面「对战房」）；不能用道具；对战不改牧场里的宝可梦，没有奖励、没有段位分。
+   规则（Kris 2026-12-04）：单打 / 双打，6 只全上，Lv50，队伍在准备阶段组（见下面「对战房」）；可以携带道具，不能用背包里的道具；对战不改牧场里的宝可梦，没有奖励、没有段位分。
    双方都选好才开始这个回合；变身（Mega / 极巨化 / 太晶化）在出招那一下才发动，选的时候对方看不到；Z 招式照旧在出招时用；这四种每场只能用一种、用一次。
    入口：开发者模式下「对战」页最上面的「真人对战（本地测试）」：创建对战房 → 等对手进房（房间号 / 邀请）→ 准备阶段 → 双方都按「准备」才开始 */
 const PVL={on:false}, PVLF={};   /* PVLF：原本的对战函数（包之前的），结算回合时用 */
@@ -19048,7 +19085,7 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
   PVLF.bT=m=>_bT(m); PVLF.bSw=i=>_bSw(i); PVLF.bGim=m=>_bG(m);
   bTurn=function(m){ const b=B; if(!pvlOn(b)||PVL.resolving) return _bT.apply(this,arguments);
     if(m==='run'){ if(b.over) return; if(PVL.role==='host'){ b.log.push('你认输了。'); return pvlEnd(b,'guest'); } PVL.net.send('resign',{}); b.__pvWait=1; return bRender(); }
-    if(typeof m==='string'&&m!=='s'){ if(/^(i|pl):/.test(m)) toast('真人对战不能用道具'); return; }
+    if(typeof m==='string'&&m!=='s'){ if(/^(i|pl):/.test(m)) toast('真人对战不能用背包里的道具（携带道具照常生效）'); return; }
     if(b.over||b.pick||b.shift||b.busy||b.__pvWait||b.__fWait) return;
     if(m!=='s'&&!isDgMv(b.mvs[m])&&!(b.pp[m]>0)) return;
     const gim=b.__pgim||null; b.__pgim=null; b.menu='main';
@@ -19213,7 +19250,7 @@ function pvlDecoD(){ const d=D; if(!pvlOn(d)) return; const bt=document.querySel
   else if(w) w.remove(); }
 /* ---------- 对战房（Kris 2026-12-04）：创建对战房 → 显示自己的人物，等对手进来（输入房间号，或房主邀请在线玩家）→ 准备阶段 → 双方都按「准备」才开始对战 ----------
    规则：单打 / 双打（房主选），6 只全部上场，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次。
-   准备阶段：双方的队伍互相看不到；自己的队伍在这里随意组：所有非传说的宝可梦（包括异色、地区的样子）、特性、所有能学的招式（TM 全开）、战斗设定。
+   准备阶段：双方的队伍互相看不到；自己的队伍在这里随意组：所有非传说的宝可梦（包括异色、地区的样子）、特性、所有能学的招式（TM 全开）、携带道具、战斗设定。
    不用「我的对战阵容」，也不用牧场里的宝可梦；队伍按名字存在这个浏览器里，下次进房还在。没有奖励、没有段位分 */
 const PVL_LV=50;
 function pvlLobby(t){ PVL_LOBBY=t; const el=document.getElementById('pvlst'); if(el) el.textContent=t; }
@@ -19232,13 +19269,16 @@ const pvlMegaF=id=>(MEGA[id]||[]).filter(f=>!PRIMALF.has(f));
 const pvlZcs=id=>Object.keys(ZC).filter(k=>ITEMS[k]&&(!ZC[k].sp||ZC[k].sp.includes(id)));
 function pvlFix(t){ if(!t||!pvlOK(t.id)) return null; const L=pvlLearn(t.id); const mv=[...new Set((t.mv||[]).map(Number).filter(m=>L.includes(m)))].slice(0,4); const ab=[0,1,2].includes(t.ab)?t.ab:0;
   let gim=['','mega','z','dyn','tera'].includes(t.gim)?t.gim:''; if(gim==='mega'&&!pvlMegaF(t.id).includes(t.mf)) gim=''; if(gim==='z'&&!pvlZcs(t.id).includes(t.zc)) gim=''; if(gim==='dyn'&&NODYN.has(t.id)) gim='';
-  return {id:t.id,g:t.g||gRoll(t.id),shiny:!!t.shiny,ab,mv:mv.length?mv:initMoves(t.id,PVL_LV).slice(0,4),gim,mf:t.mf,zc:t.zc,tt:CHART[t.tt]?t.tt:SP[t.id][2]}; }
+  return {id:t.id,g:t.g||gRoll(t.id),shiny:!!t.shiny,ab,mv:mv.length?mv:initMoves(t.id,PVL_LV).slice(0,4),gim,mf:t.mf,zc:t.zc,tt:CHART[t.tt]?t.tt:SP[t.id][2],hd:pvlHolds().includes(t.hd)?t.hd:''}; }
+/* 携带道具（Kris 2026-12-05）：游戏里能带的都开放（宝石、火焰宝珠、剧毒宝珠、红线、生命宝珠……）；Mega 进化要带超级石、Z 招式要带 Z 纯晶，这两种就不能再带别的 */
+const pvlHolds=()=>[...Object.keys(HOLDI),...Object.keys(ITEMS).filter(k=>/^gm_/.test(k))].filter(k=>ITEMS[k]);
 function pvlDefTeam(){ const ids=[...new Set((S.team||[]).map(mon).filter(Boolean).map(m=>m.id).filter(pvlOK))], L=pvlSpList(); while(ids.length<6){ const id=L[Math.floor(Math.random()*L.length)]; if(!ids.includes(id)) ids.push(id); } return ids.slice(0,6).map(id=>pvlFix(pvlSpec(id))); }
 function pvlLoadTeam(name){ let t=null; try{ t=JSON.parse(localStorage.getItem(KEY+'-pvlteam-'+name)||'null'); }catch(e){} t=Array.isArray(t)?t.map(pvlFix).filter(Boolean):[]; const d=pvlDefTeam(); while(t.length<6) t.push(d[t.length]); return t.slice(0,6); }
 function pvlSaveTeam(){ try{ localStorage.setItem(KEY+'-pvlteam-'+PVL.name,JSON.stringify(PVL.spec)); }catch(e){} }
 /* 上场用的宝可梦：Lv50、照准备阶段的设定；Mega 自动带对应的超级石，Z 招式带选的 Z 纯晶 */
 function pvlBuild(t,i){ const m={uid:-(i+1),id:t.id,lv:PVL_LV,exp:0,g:t.g,shiny:!!t.shiny,ab:t.ab,mv:t.mv.slice(0,4)};
-  if(t.gim==='mega'){ m.gimmick='mega'; const st=FORM_STONE[t.mf]; if(st) m.held=st; } else if(t.gim==='z'){ m.gimmick='z'; m.held=t.zc; } else if(t.gim==='dyn') m.gimmick='dyn'; else if(t.gim==='tera'){ m.gimmick='tera'; m.tera=t.tt; }
+  if(t.gim==='mega'){ m.gimmick='mega'; const st=FORM_STONE[t.mf]; if(st) m.held=st; } else if(t.gim==='z'){ m.gimmick='z'; m.held=t.zc; } else { if(t.gim==='dyn') m.gimmick='dyn'; else if(t.gim==='tera'){ m.gimmick='tera'; m.tera=t.tt; }
+    if(t.hd){ m.held=t.hd; if(/^gm_/.test(t.hd)) m.gem=t.hd; } }   /* 宝石：引擎用 gem 记 */
   return m; }
 const pvlTeamErr=()=>{ const t=PVL.spec||[]; if(t.length<6) return '队伍要 6 只'; const bad=t.findIndex(x=>!x||!x.mv.length); return bad>=0?`第 ${bad+1} 只还没有招式`:''; };
 
@@ -19252,7 +19292,7 @@ function pvlRoomOpen(){ $('#battle').innerHTML=`<div class="pvlroom"><div id="pv
 function pvlRoomRender(){ if(!PVL.on||PVL.started||!PVL.rm) return; if(!document.getElementById('pvlrhead')) return pvlRoomOpen(); const r=PVL.rm, host=PVL.role==='host', me=host?r.h:r.g, op=host?r.g:r.h, myR=host?r.hr:r.gr, opR=host?r.gr:r.hr, both=!!(r.g&&r.hr&&r.gr), mode=r.mode||'sgl';
   const peers=host&&!op?pvlPeers():[];
   document.getElementById('pvlrhead').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">对战房 <span class="muted" style="font-size:15px">房间号 ${PVL.room}</span></h2>
-      <div class="row" style="gap:6px;align-items:center">${host?[['sgl','单打'],['dbl','双打']].map(([k,n])=>`<button class="btn fchip ${mode===k?'on':'alt'}" data-pvm="${k}" ${r.hr||r.gr?'disabled':''}>${n}</button>`).join(''):`<span class="tag r3">${mode==='dbl'?'双打':'单打'}</span>`}<span class="muted">6 只全上 · Lv50 · 不能用道具</span></div></div>
+      <div class="row" style="gap:6px;align-items:center">${host?[['sgl','单打'],['dbl','双打']].map(([k,n])=>`<button class="btn fchip ${mode===k?'on':'alt'}" data-pvm="${k}" ${r.hr||r.gr?'disabled':''}>${n}</button>`).join(''):`<span class="tag r3">${mode==='dbl'?'双打':'单打'}</span>`}<span class="muted">6 只全上 · Lv50 · 可以携带道具 · 不能用背包</span></div></div>
     <div class="pvlvs">${pvlSlot(me,1,myR,host,false)}<div class="pvlx">VS</div>${pvlSlot(op,0,opR,!host,true)}</div>
     ${host&&!op?`<div class="pvlinv"><b>邀请在线玩家</b>${peers.length?peers.map(p=>`<span class="pvlpeer">${pvlEscH(p.name)}<button class="btn alt" data-pvinv="${p.id}" ${p.busy?'disabled':''}>${p.busy?'对战中':PVL.invited&&PVL.invited[p.id]?'已邀请':'邀请'}</button></span>`).join(''):'<span class="muted">现在没有其他在线玩家（本地测试：在另一个分页打开「对战」页）</span>'}</div>`:''}`;
   const err=pvlTeamErr();
@@ -19292,6 +19332,7 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
       <div class="pvlfields"><label>宝可梦<button class="btn alt pvlspb" data-pvopen="1">#${t.id} ${pvlEscH(s[0])} · 更换</button></label><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label>
         <label>特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}${abNoFx(a)?`（对战无效果·${abNoFx(a)}）`:''}</option>`).join('')}</select><small class="pvlabd">${(()=>{ const x=(abOpt.find(([i])=>i===t.ab)||abOpt[0]||[0,0])[1]; return pvlEscH(abDesc(x))+(abNoFx(x)?` <b style="color:var(--red,#c0392b)">对战无效果（${abNoFx(x)}）</b>`:''); })()}</small></label>
         ${[0,1,2,3].map(j=>`<label>招式 ${j+1}<select data-pve="mv${j}">${mvOpt(t.mv[j])}</select></label>`).join('')}
+        <label>携带道具${(()=>{ const fx=t.gim==='mega'?FORM_STONE[t.mf]:t.gim==='z'?t.zc:null; return fx?`<select disabled style="opacity:.65;pointer-events:none"><option>${ITEMS[fx]?ITEMS[fx][0]:'超级石'}（${t.gim==='mega'?'Mega 进化要带':'Z 招式要带'}）</option></select>`:`<select data-pve="hd"><option value="">不携带</option>${pvlHolds().map(k=>`<option value="${k}" ${t.hd===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`; })()}<small class="pvlabd">${(()=>{ const k=t.gim==='mega'||t.gim==='z'?'':t.hd; return k&&ITEMS[k]?pvlEscH(ITEMS[k][1]||''):''; })()}</small></label>
         <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label>${sub?`<label>${t.gim==='mega'?'形态':t.gim==='z'?'Z 纯晶':'太晶属性'}${sub}</label>`:''}</div></div>`;
   const r=PVL.rm, myR=r&&(PVL.role==='host'?r.hr:r.gr); el.classList.toggle('lock',!!myR); el.querySelectorAll('input,select,button').forEach(x=>x.disabled=!!myR);
   el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvs; if(i===PVL.sel&&!lk){ PVL.pk.open=1; PVL.pk.sh=!!T[i].shiny; PVL.pk.q=''; PVL.pk.n=60; } PVL.sel=i; pvlEdRender(); });   /* 再点一次已选的那一格：打开选宝可梦 */
@@ -19301,7 +19342,7 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
   if(f==='shiny') t.shiny=!!v; else if(f==='ab') t.ab=+v;
   else if(/^mv\d$/.test(f)){ const j=+f[2], m=+v||0, mv=t.mv.slice(); if(m&&mv.includes(m)&&mv[j]!==m){ toast('这个招式已经选了'); return pvlEdRender(); } mv[j]=m; t.mv=mv.filter(Boolean); }
   else if(f==='gim'){ t.gim=v; if(v==='mega') t.mf=pvlMegaF(t.id)[0]; if(v==='z'){ const own=pvlZcs(t.id).find(c=>ZC[c].sp)||pvlZcs(t.id).find(c=>t.mv.some(m=>MV[m][1]===ZC[c].t&&MV[m][2]>0)); t.zc=own||pvlZcs(t.id)[0]; } if(v==='tera') t.tt=t.tt||SP[t.id][2]; }
-  else if(f==='mf') t.mf=+v; else if(f==='zc') t.zc=v; else if(f==='tt') t.tt=v;
+  else if(f==='mf') t.mf=+v; else if(f==='zc') t.zc=v; else if(f==='tt') t.tt=v; else if(f==='hd') t.hd=v;
   T[k]=pvlFix(T[k]); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }
 { const st=document.createElement('style'); st.textContent=`.pvlroom{padding:18px;display:grid;gap:14px;width:100%;max-width:820px;margin:0 auto;box-sizing:border-box}
 .pvlvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:10px}
@@ -19385,7 +19426,7 @@ function pvlInvPop(m){ document.querySelectorAll('.pvlinvpop').forEach(x=>x.remo
 /* 「对战」页最上面的入口（开发者模式；第二阶段接上服务器后才开放给所有人） */
 function pvlCard(){ const nm=pvlName();
   return `<div class="card" id="pvlcard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2><span class="muted">开发者模式</span></div>
-  <div class="muted" style="margin:4px 0 8px">创建对战房后，把房间号告诉对手，或在房间里邀请在线玩家。单打 / 双打，6 只全上，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次；不能用道具。队伍在准备阶段组，对手看不到；没有奖励和段位分。本地测试：同一个浏览器开两个分页。</div>
+  <div class="muted" style="margin:4px 0 8px">创建对战房后，把房间号告诉对手，或在房间里邀请在线玩家。单打 / 双打，6 只全上，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次；可以携带道具，不能用背包里的道具。队伍在准备阶段组，对手看不到；没有奖励和段位分。本地测试：同一个浏览器开两个分页。</div>
   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${pvlEscH(nm)}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit">
     <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>创建对战房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>进入房间</button></div>
   <div class="muted" id="pvlst" style="margin-top:6px;font-weight:600">${PVL_LOBBY}</div></div>`; }
