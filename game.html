@@ -17359,7 +17359,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
     setTimeout(()=>document.body.classList.remove('btwait'),2250);   /* 全黑了才换成对战画面 */
     setTimeout(()=>el.classList.add('open'),2350); setTimeout(()=>{ el.remove(); document.body.classList.remove('btwait'); },VSLEN+80);
     setTimeout(()=>{ if(window.__bgmSync) __bgmSync(); },0); }
-  const kindOf=cfg=>{ if(!cfg||cfg.kind==='wild'||(cfg.wildEnt&&!/^(世界 Boss|传说宝可梦挑战)/.test(cfg.tag||''))) return 'wild'; const t=cfg.tag||''; if(/^(道馆挑战|道馆重赛|四天王|冠军战|四天王重赛|传奇训练家|传奇训练家重赛)$/.test(t)) return cfg.av?'vs':'boss'; return /^(世界 Boss|传说宝可梦挑战)/.test(t)?'boss':'trainer'; };
+  const kindOf=cfg=>{ if(!cfg||cfg.kind==='wild'||(cfg.wildEnt&&!/^(世界 Boss|传说宝可梦挑战)/.test(cfg.tag||''))) return 'wild'; const t=cfg.tag||''; if(/^(道馆挑战|道馆重赛|四天王|冠军战|四天王重赛|传奇训练家|传奇训练家重赛|超级进化挑战)$/.test(t)) return cfg.av?'vs':'boss'; return /^(世界 Boss|传说宝可梦挑战)/.test(t)?'boss':'trainer'; };
   /* 转场要在真正开打时才播：有「出战队伍」窗的话，等玩家按「出战」才播（Kris 2026-11-18） */
   let pend=null;
   { const _tp=teamPop; teamPop=function(title,go,dbl){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); }catch(e){} return go.apply(this,arguments); },dbl); }; }
@@ -19542,7 +19542,7 @@ const MGC_RW_ALL={coins:50000,stars:300,items:{candy:20}};
 let mgcTab=0;
 const mgcList=()=>{ const seen=new Set(), L=[]; Object.keys(MEGA).map(Number).forEach(b=>(MEGA[b]||[]).forEach(f=>{ const k=b+':'+(FORM_STONE[f]||f); if(seen.has(k)) return; seen.add(k); L.push({f,b}); })); return L; };
 const mgcRegion=b=>Math.max(0,Math.min(TR.regions.length-1,(SP[b][9]||1)-1));
-const mgcLv=b=>SP[b][10]<2?80:75;
+const mgcLv=b=>SP[b][10]>=2?80:75;
 const mgcRec=f=>((S.mgc||{})[f])||{};
 const mgcAllDone=()=>mgcList().every(x=>mgcRec(x.f).c);
 const mgcRw=f=>{ const st=FORM_STONE[f]; return st&&ITEMS[st]?{items:{[st]:1}}:{coins:5000}; };
