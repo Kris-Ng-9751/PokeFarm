@@ -1760,7 +1760,7 @@ const BASE6={"1":[45,49,49,65,65,45],"2":[60,62,63,80,80,60],"3":[80,82,83,100,1
 const B6N=['HP','攻击','防御','特攻','特防','速度'];
 const b6col=v=>v<60?'#d8473a':v<90?'#e2a03a':v<120?'#7ac74c':'#3b82c4';
 function baseBars(id,ev=true){ const b=BASE6[id]; if(!b) return ''; const sum=b.reduce((a,x)=>a+x,0);
-  const ts=topStat(id); return `<div class="md-stats" aria-label="种族值">${b.map((v,i)=>`<div class="md-st"><span>${B6N[i]}${ev&&EVIDX[i]===ts?' ★':''}</span><i><b style="width:${Math.min(100,Math.round(v/180*100))}%;background:${b6col(v)}"></b></i><em>${v}</em></div>`).join('')}</div>${ev?`<div class="muted" style="margin-top:6px">★ 刷努力值：打倒它，出场的宝可梦 <b>${STN[ts]}</b> 加努力值（Lv50 以上 +4，Lv25 以上 +2，其它 +1）。常见区域：${evAreas(id)}</div>`:''}`; }   /* 宝可梦详情里不显示这一行（ev=false），图鉴里显示（Kris 2026-11-04） */
+  const ts=topStat(id); return `<div class="md-stats" aria-label="种族值">${b.map((v,i)=>`<div class="md-st"><span${ev&&EVIDX[i]===ts?' class="md-evst" title="打倒它会加这项努力值"':''}>${B6N[i]}</span><i><b style="width:${Math.min(100,Math.round(v/180*100))}%;background:${b6col(v)}"></b></i><em>${v}</em></div>`).join('')}</div>${ev?`<div class="muted" style="margin-top:6px">刷努力值：打倒它，出场的宝可梦 <b class="md-evst">${STN[ts]}</b> 加努力值（Lv50 以上 +4，Lv25 以上 +2，其它 +1）。常见区域：${evAreas(id)}</div>`:''}`; }   /* 宝可梦详情里不显示这一行（ev=false），图鉴里显示（Kris 2026-11-04） */
 const baseSec=id=>`<div class="md-sec"><div class="md-h">种族值 <span class="muted">合计 ${(BASE6[id]||[]).reduce((a,x)=>a+x,0)}</span></div>${baseBars(id)}</div>`;
 const ctxLabel=()=>tab==='team'?'队伍':tab==='box'?'我的宝可梦':'全部宝可梦';
 function mdStats(m){ const st=[['HP',maxhp(m)],['攻击',stat(m,5)],['防御',stat(m,6)],['特攻',stat(m,8)],['特防',stat(m,9)],['速度',stat(m,7)]], top=Math.max(...st.map(x=>x[1])), mx=top*1.08;
@@ -19574,6 +19574,8 @@ Object.keys(SP).forEach(k=>{ const m=/^(.+)（(阿罗拉|伽勒尔|洗翠|帕底
    用对战画面原本的 spTrim（裁透明边）把卡片上的图也裁一下 ---------- */
 function sprTrimIn(root,sel){ (root||document).querySelectorAll(sel).forEach(img=>{ const go=()=>{ if(img.dataset.trim) return; img.dataset.trim=1; const t=spTrim(img); if(t) img.src=t; }; if(img.complete&&img.naturalWidth) go(); else img.addEventListener('load',go,{once:true}); }); }
 { const _rw=rWild; rWild=function(){ const r=_rw.apply(this,arguments); try{ sprTrimIn(document.getElementById('main'),'.wcard img'); }catch(e){} return r; }; }
+/* 种族值里会加努力值的那项：不用星星，字换颜色（Kris 2026-12-05） */
+{ const st=document.createElement('style'); st.textContent='.md-evst{color:#e0752d!important;font-weight:700}html.dark .md-evst{color:#ffb070!important}'; document.head.appendChild(st); }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
