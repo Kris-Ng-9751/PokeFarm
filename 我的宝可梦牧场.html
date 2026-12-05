@@ -2955,7 +2955,7 @@ function abTurnEnd(C,o,b,n){ const a=abOf(o), w=b.wx, mx=C.mx(o), hp=C.hp(o); if
 function statEnd1(){ const b=B; if(b.over) return;
   [[b.me,true],[b.foe,false]].forEach(([o,mine])=>{ const C=SC1, hp=C.hp(o); if(hp<=0) return; const mx=C.mx(o), n=(mine?'':'对方的 ')+SP[o.id][0]; let x=0,t='';
     if(o.sta==='brn'){ x=Math.max(1,Math.floor(mx/16)); t='灼伤'; } else if(o.sta==='psn'){ x=Math.max(1,Math.floor(mx/8)); t='中毒'; } else if(o.sta==='tox'){ o.toxN=Math.min(15,(o.toxN||0)+1); x=Math.max(1,Math.floor(mx*o.toxN/16)); t='剧毒'; }
-    const ab=abOf(o); if(ab===98) x=0; abTurnEnd(C,o,b,n);
+    const ab=abOf(o); if(ab===98) x=0; if(ab===90&&(o.sta==='psn'||o.sta==='tox')){ x=0; const g=Math.min(mx-C.hp(o),Math.max(1,Math.floor(mx/8))); if(g>0&&!(o.hblk>0)){ C.set(o,C.hp(o)+g); b.log.push(`${n} 的特性：毒疗！回复了 ${g} HP`); C.beat(o,-g); } }   /* 毒疗（Kris 2026-12-05） */ abTurnEnd(C,o,b,n);
     if(x){ C.set(o,Math.max(0,C.hp(o)-x)); b.log.push(`${n} 受到${t}的伤害（-${x}）`); C.beat(o,x); }
     if(o.seed&&C.hp(o)>0){ const y=Math.max(1,Math.floor(mx/8)), oth=mine?b.foe:b.me; C.set(o,Math.max(0,C.hp(o)-y)); b.log.push(`${n} 的体力被寄生种子吸走了（-${y}）`); C.beat(o,y); if(C.hp(oth)>0){ C.set(oth,Math.min(C.mx(oth),C.hp(oth)+y)); C.beat(oth,-y); } }
     if(o.bind>0&&C.hp(o)>0&&abOf(o)!==98){ o.bind--; const y=Math.max(1,Math.floor(mx/8)); C.set(o,Math.max(0,C.hp(o)-y)); b.log.push(`${n} 受到${o.bindN||'束缚'}的伤害（-${y}）`); C.beat(o,y); if(!o.bind) b.log.push(`${n} 摆脱了${o.bindN||'束缚'}`); }
@@ -2964,7 +2964,7 @@ function statEnd1(){ const b=B; if(b.over) return;
 function statEnd2(){ const d=D;
   [...dAlive('m').map(([pi])=>d.party[pi]),...dAlive('f').map(([fi])=>d.foes[fi])].forEach(h=>{ const isP=d.party.includes(h), o=isP?h.me:h, C=SC2, mx=C.mx(o), n=(isP?'':'对方的 ')+SP[o.id][0]; let x=0,t='';   /* 双打里异常状态的伤害最多把 HP 扣到 1，不会因此倒下 */
     if(o.sta==='brn'){ x=Math.max(1,Math.floor(mx/16)); t='灼伤'; } else if(o.sta==='psn'){ x=Math.max(1,Math.floor(mx/8)); t='中毒'; } else if(o.sta==='tox'){ o.toxN=Math.min(15,(o.toxN||0)+1); x=Math.max(1,Math.floor(mx*o.toxN/16)); t='剧毒'; }
-    if(abOf(o)===98) x=0; abTurnEnd(C,o,d,n);
+    if(abOf(o)===98) x=0; if(abOf(o)===90&&(o.sta==='psn'||o.sta==='tox')){ x=0; const g=Math.min(mx-C.hp(o),Math.max(1,Math.floor(mx/8))); if(g>0&&!(o.hblk>0)){ C.set(o,C.hp(o)+g); d.log.push(`${n} 的特性：毒疗！回复了 ${g} HP`); C.beat(o,-g); } }   /* 毒疗 */ abTurnEnd(C,o,d,n);
     if(x){ C.set(o,C.hp(o)-x); d.log.push(`${n} 受到${t}的伤害（-${x}）`); }
     if(o.bind>0){ o.bind--; const y=Math.max(1,Math.floor(mx/8)); C.set(o,C.hp(o)-y); d.log.push(`${n} 受到${o.bindN||'束缚'}的伤害（-${y}）`); if(!o.bind) d.log.push(`${n} 摆脱了${o.bindN||'束缚'}`); }
     o.fl=0; o.protLast=o.prot||0; o.prot=0; o.endure=0; });
@@ -5894,7 +5894,7 @@ function dexDetail(id){
       <div class="muted" style="margin-top:10px">进化路线</div>${pdChain(v)}
     </div>
     <div class="pd-right">
-      <div class="pd-colh">种族值 <span class="muted">合计 ${bstOf(v)}</span></div>${baseBars(v)}
+      ${dexTfStats(v,tf)}
     </div>
    </div>
    <div class="pd-panels">
@@ -6679,7 +6679,7 @@ function rLab0(){
   $('#laball').onclick=()=>{ const n=labEntries(labSec).reduce((a,e)=>a+e.tiers.filter((t,i)=>labState(e,i)==='ready').length,0); if(!n) return; rwRun(`一键领取 ${n} 个研究奖励`,()=>{ const msgs=[]; labEntries(labSec).forEach(e=>e.tiers.forEach((t,i)=>{ const m=labClaim(e,i); if(m) msgs.push(m); })); msgs.push(tgain(15*msgs.length)); return msgs; }); save(); render(); };
 }
 /* ---------- 紧急任务（Kris 2026-11-17 重做）：宝可梦相关的紧急任务，每天 5 个，隔天 0 点刷新。
-   三种：平息暴走（打一场对战，赢了可以抓）、派宝可梦去处理（要对的属性，过一段时间领奖励）、交东西（道具或一只指定属性的宝可梦）。
+   四种：平息暴走（打一场对战，赢了可以抓）、派宝可梦去处理（要对的属性，过一段时间领奖励）、交道具、寻找帮手（借一只指定属性、等级够的宝可梦，马上完成、宝可梦会回来；2026-12-05 起不再交出宝可梦）。
    5 个都完成再给一份全勤奖励。原来的公司事件答题整个拿掉了。 ---------- */
 const URG_DAY=5;
 const URG_SEND=[
@@ -6702,22 +6702,25 @@ const URG_GIVE=[
   {t:'研究所缺精灵球',d:'研究所要去野外调查，精灵球不够用了。',k:'ball',n:[5,10]},
   {t:'救援队补给',d:'救援队要出发去雪山，需要文柚果当补给。',k:'br_sitrus',n:[2,4]},
   {t:'训练营缺超级球',d:'新手训练营要带学员捕捉宝可梦，需要一些超级球。',k:'b_great',n:[3,5]}];
-const URG_MON=[
-  {t:'宝可梦中心招帮手',d:'宝可梦中心人手不够，想找一只{ty}系宝可梦长期帮忙。',ty:['妖精','一般','超能力']},
-  {t:'牧场需要守卫',d:'附近牧场常有野生宝可梦来捣乱，想要一只{ty}系宝可梦看守。',ty:['格斗','恶','钢']},
-  {t:'灯塔需要照明',d:'海边灯塔的灯坏了，想找一只{ty}系宝可梦帮忙照明。',ty:['电','火']},
-  {t:'花园需要园丁',d:'城里的花园没人照顾，想找一只{ty}系宝可梦当园丁。',ty:['草','虫']}];
+const URG_MON=[   /* 寻找帮手（Kris 2026-12-05 改）：不再交出宝可梦，改成「借一只够强的宝可梦帮一下忙」，马上完成、宝可梦会回来，还会得到经验 */
+  {t:'宝可梦中心招帮手',d:'宝可梦中心今天特别忙，想借一只 Lv{lv} 以上的{ty}系宝可梦帮忙照顾病患。',ty:['妖精','一般','超能力']},
+  {t:'牧场需要守卫',d:'附近牧场常有野生宝可梦来捣乱，想借一只 Lv{lv} 以上的{ty}系宝可梦守一晚。',ty:['格斗','恶','钢']},
+  {t:'灯塔需要照明',d:'海边灯塔的灯坏了，修好之前想借一只 Lv{lv} 以上的{ty}系宝可梦帮忙照明。',ty:['电','火']},
+  {t:'花园需要园丁',d:'城里的花园没人照顾，想借一只 Lv{lv} 以上的{ty}系宝可梦整理一下。',ty:['草','虫']},
+  {t:'港口搬货',d:'港口的货船到了，想借一只 Lv{lv} 以上的{ty}系宝可梦帮忙搬货。',ty:['格斗','水','地面']},
+  {t:'夜间巡逻',d:'最近夜里不太平，警察想借一只 Lv{lv} 以上的{ty}系宝可梦一起巡逻。',ty:['恶','幽灵','超能力']}];
 const urgBase=()=>{ const L=S.tl||1; return {coins:200+L*15,stars:6+Math.floor(L/4)}; };
-const urgRw=(k)=>{ const b=urgBase(), f={battle:1.3,send:1,give:1,mon:1.6}[k]||1, r={coins:Math.round(b.coins*f),stars:Math.round(b.stars*f)}; if(k==='battle') r.items={m_xp1:1}; if(k==='mon') r.rare=1; return r; };
+const urgRw=(k)=>{ const b=urgBase(), f={battle:1.3,send:1,give:1,mon:1.2}[k]||1, r={coins:Math.round(b.coins*f),stars:Math.round(b.stars*f)}; if(k==='battle') r.items={m_xp1:1}; return r; };
 const urgPick=a=>a[Math.floor(Math.random()*a.length)];
 function urgMake(kind,used){ const L=S.tl||1;
   if(kind==='battle'){ const A=urgPick(WILD_AREAS), pool=Object.keys(SP).map(Number).filter(id=>id<=1025&&SP[id][3]>=2&&SP[id][3]<=3&&(SP[id][10]||0)<2&&(A.ty.includes(SP[id][2])||A.ty.includes(SP[id][8]))&&!used.has('b'+id)); const id=pool.length?urgPick(pool):6; used.add('b'+id);
     return {k:'battle',t:`平息暴走的${SP[id][0]}`,d:`暴走的${SP[id][0]}在${A.n}横冲直撞，附近的训练家都被吓跑了！打赢它就能让它冷静下来，还可以试着捕捉。`,a:A.k,sp:id,lv:Math.min(100,L+3),r:urgRw('battle')}; }
   if(kind==='send'){ const c=URG_SEND.filter(x=>!used.has(x.t)), x=urgPick(c.length?c:URG_SEND); used.add(x.t); return {k:'send',t:x.t,d:x.d,ty:x.ty,a:x.a,min:urgPick([30,45,60]),r:urgRw('send')}; }
   if(kind==='give'){ const c=URG_GIVE.filter(x=>!used.has(x.t)&&ITEMS[x.k]), x=urgPick(c.length?c:URG_GIVE); used.add(x.t); const n=x.n[0]+Math.floor(Math.random()*(x.n[1]-x.n[0]+1)), r=urgRw('give'); r.coins+=Math.round((PRICE2&&PRICE2[x.k]||100)*n*.6); return {k:'give',t:x.t,d:x.d,it:x.k,n,r}; }
-  const c=URG_MON.filter(x=>!used.has(x.t)), x=urgPick(c.length?c:URG_MON), ty=urgPick(x.ty); used.add(x.t); return {k:'mon',t:x.t,d:x.d.replace('{ty}',ty),ty,r:urgRw('mon')}; }
+  const c=URG_MON.filter(x=>!used.has(x.t)), x=urgPick(c.length?c:URG_MON), ty=urgPick(x.ty), lv=Math.max(5,Math.min(80,L)); used.add(x.t); return {k:'mon',t:x.t,d:x.d.replace('{ty}',ty).replace('{lv}',lv),ty,lv,r:urgRw('mon')}; }
 const UG=()=>{ const u=(S.urg=S.urg||{});
   if(u.v!==2){ for(const k in u) delete u[k]; u.v=2; u.total=0; u.day=''; }   /* 旧版（公司事件答题）的存档整份清掉 */
+  (u.list||[]).forEach((q,i)=>{ if(q.k==='mon'&&q.st==='open'&&!q.lv){ u.list[i]={...urgMake('mon',new Set(u.list.map(x=>x.t))),st:'open'}; } });   /* 旧的「交出宝可梦」任务换成新的 */
   if(u.day!==today()){ u.day=today(); u.bonus=0; const used=new Set(), kinds=['battle','send','give',Math.random()<.5?'mon':'battle',urgPick(['send','give','battle'])]; u.list=urgShuffle(kinds).map(k=>({...urgMake(k,used),st:'open'})); }
   return u; };
 const urgShuffle=a=>{ const o=a.slice(); for(let i=o.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; } return o; };
@@ -6736,16 +6739,16 @@ function urgAct(i){ const u=UG(), q=u.list[i]; if(!q) return; const now=Date.now
     monPop(free,`派去处理「${q.t}」（1–3 只，至少 1 只是 ${q.ty.join(' / ')} 系）`,us=>{ const L=[].concat(us).map(mon).filter(Boolean).slice(0,3); if(!L.length) return; if(!L.some(m=>urgTyOk(m,q.ty))) return toast(`至少要有 1 只 ${q.ty.join(' / ')} 系`); q.mons=L.map(m=>m.uid); q.st='going'; q.ready=Date.now()+q.min*60000; toast(`派出 ${L.map(nameOf).join('、')}，${q.min} 分钟后回来`); save(); rUrg(); renderShell(); },m=>urgTyOk(m,q.ty)?`${q.ty.filter(t=>t===SP[m.id][2]||t===SP[m.id][8]).join('/')}系 ✓`:'',{multi:3}); return; }
   if(q.k==='send'&&q.st==='going'){ if(q.ready>now) return; rwRun(`紧急任务完成：${q.t}`,()=>{ const ms=(q.mons||[]).map(mon).filter(Boolean); ms.forEach(m=>{ addExp(m,100+(S.tl||1)*5); bond(m,5); }); q.mons=[]; return urgDone(q,`${ms.map(nameOf).join('、')} 回来了，各 +${100+(S.tl||1)*5} 经验`); }); rUrg(); renderShell(); return; }
   if(q.k==='give'&&q.st==='open'){ if((S.items[q.it]||0)<q.n) return toast(`${ITEMS[q.it][0]} 不够（要 ${q.n} 个，你有 ${S.items[q.it]||0} 个）`); rwRun(`紧急任务完成：${q.t}`,()=>{ S.items[q.it]-=q.n; return urgDone(q,`交出 ${ITEMS[q.it][0]} ×${q.n}`); }); rUrg(); renderShell(); return; }
-  if(q.k==='mon'&&q.st==='open'){ const c=S.mons.filter(m=>urgTyOk(m,[q.ty])&&!isBusy(m)&&!inAnyTeam(m.uid)&&!m.fav&&!m.shiny).sort((a,b)=>a.lv-b.lv);
-    if(!c.length) return toast(`没有可以交出去的 ${q.ty} 系宝可梦（队伍里、最爱、异色、派遣中的不能交）`);
-    monPop(c,`交一只 ${q.ty} 系宝可梦给「${q.t}」（交出去就不会回来了）`,uid=>{ const m=mon([].concat(uid)[0]); if(!m) return; if(!confirm(`确定把 ${nameOf(m)} Lv${m.lv} 交出去吗？交出去就不会回来了。`)) return; rwRun(`紧急任务完成：${q.t}`,()=>{ const nm=nameOf(m); removeMons([m.uid]); return urgDone(q,`${nm} 去新的地方帮忙了`); }); rUrg(); renderShell(); }); return; } }
+  if(q.k==='mon'&&q.st==='open'){ const c=S.mons.filter(m=>urgTyOk(m,[q.ty])&&m.lv>=(q.lv||1)&&!isBusy(m)).sort((a,b)=>b.lv-a.lv);
+    if(!c.length) return toast(`没有 Lv${q.lv||1} 以上、可以出门的 ${q.ty} 系宝可梦（派遣中的不行）`);
+    monPop(c,`借一只 Lv${q.lv||1} 以上的 ${q.ty} 系宝可梦给「${q.t}」（帮完马上回来，还会得到经验）`,uid=>{ const m=mon([].concat(uid)[0]); if(!m) return; rwRun(`紧急任务完成：${q.t}`,()=>{ addExp(m,100+(S.tl||1)*5); m.fr=Math.min(255,(m.fr||0)+5); return urgDone(q,`${nameOf(m)} 帮完忙回来了，得到了经验`); }); rUrg(); renderShell(); }); return; } }
 const URG_KIND={battle:['平息暴走','#d8473a'],send:['派遣处理','#3b82c4'],give:['紧急补给','#c9962f'],mon:['寻找帮手','#7b5ba8']};
 function rUrg(){ const u=UG(), now=Date.now(), done=u.list.filter(q=>q.st==='done').length;
   const icon=q=>q.k==='battle'?`<img src="${spf(q.sp,false)}" alt="">`:q.k==='give'?iImg(q.it,44):`<span class="ugty" style="background:${TYC[[].concat(q.ty)[0]]||'#888'}">${tyIcon([].concat(q.ty)[0],34)}</span>`;
-  const need=q=>q.k==='battle'?`对手：${SP[q.sp][0]} Lv${q.lv}`:q.k==='send'?`需要 ${q.ty.join(' / ')} 系 · 派 1–3 只 · ${q.min} 分钟`:q.k==='give'?`交出 ${ITEMS[q.it][0]} ×${q.n}（你有 ${S.items[q.it]||0}）`:`交出 1 只 ${q.ty} 系宝可梦`;
+  const need=q=>q.k==='battle'?`对手：${SP[q.sp][0]} Lv${q.lv}`:q.k==='send'?`需要 ${q.ty.join(' / ')} 系 · 派 1–3 只 · ${q.min} 分钟`:q.k==='give'?`交出 ${ITEMS[q.it][0]} ×${q.n}（你有 ${S.items[q.it]||0}）`:`借 1 只 Lv${q.lv||1} 以上的 ${q.ty} 系宝可梦（会回来）`;
   const btn=(q,i)=>{ if(q.st==='done') return '<span class="ugok">✓ 已完成</span>';
     if(q.st==='going') return q.ready<=now?`<button class="btn" data-ug="${i}">领取奖励</button>`:`<button class="btn alt" disabled><span data-ugt="${q.ready}">还要 ${fmtT(q.ready-now)}</span></button>`;
-    return `<button class="btn ${q.k==='battle'?'red':''}" data-ug="${i}">${q.k==='battle'?'出战':q.k==='send'?'派宝可梦':q.k==='give'?'交出道具':'选宝可梦'}</button>`; };
+    return `<button class="btn ${q.k==='battle'?'red':''}" data-ug="${i}">${q.k==='battle'?'出战':q.k==='send'?'派宝可梦':q.k==='give'?'交出道具':'借宝可梦'}</button>`; };
   const card=(q,i)=>{ const K=URG_KIND[q.k]; return `<div class="ugc ${q.st}"><div class="ugi">${icon(q)}</div><div class="ugb"><div class="ugh"><span class="ugk" style="--c:${K[1]}">${K[0]}</span><b>${q.t}</b></div><div class="muted">${q.d}</div><div class="ugn">${need(q)}${q.st==='going'?` · 派出：${(q.mons||[]).map(mon).filter(Boolean).map(nameOf).join('、')}`:''}</div></div><div class="ugr"><div class="ugrw">${rtext(q.r).replace(/^道具：/,'')}${q.r.rare?' · 稀有道具 ×1':''}</div>${btn(q,i)}</div></div>`; };
   $('#main').innerHTML=`<section class="panel"><div class="card xhero ckh"><div class="xart" style="background-image:url(${XART.daily})"></div><div class="xin"><h2 class="xt"><span class="xi"><svg viewBox="0 0 64 56" width="32" height="28" aria-hidden="true"><path d="M32 4L60 52H4z" fill="#d6332b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M32 20v16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="44" r="3.6" fill="#fff"/></svg></span>联盟紧急事件</h2><div class="muted">各地出现了需要训练家帮忙的状况！每天 ${URG_DAY} 个，明天 0 点刷新。</div></div></div>
   <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="chip">今天完成 <b>${done} / ${u.list.length}</b></span><span class="chip">累计完成 <b>${u.total||0}</b></span><span class="muted">${u.bonus?'今天的全勤奖励已经领了。':`${URG_DAY} 个全部完成，额外送金币、星尘、经验糖果 M ×2 和一份稀有道具。`}</span></div><div class="bar" style="margin-top:8px"><i style="width:${u.list.length?done/u.list.length*100:0}%"></i></div></div>
@@ -7808,7 +7811,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('每日任务'),`<p>每天 6 条：前 3 条是<b>保底</b>的简单任务（喂食、赢战斗、捕捉），后 3 条是随训练家等级变难的<b>进阶</b>任务，次数和奖励都会增加。SGT 0 点刷新。</p>`),
   gBox(gH('每周任务、每月任务'),`<p>在「每日 → 签到 / 任务」里，和每日任务共用同一套统计（赢战斗、捕捉、喂食、完成每日任务、签到、抽卡、挖矿、打世界 Boss 等）。<b>每周一 0 点</b>、<b>每月 1 号 0 点</b>刷新，奖励随训练家等级提高。每条完成后单独领奖励；全部完成再领一份大奖：</p>`+gTable(['','全部完成大奖'],[['每周',rtext(PBONUS.w())],['每月',rtext({coins:20000,stars:250,items:{m_xp4:2}})+'，再随机送 1 个粘糕']])+`<p class="muted">每月任务里有一条是「每周任务全部完成 3 次」。</p>`),
   gBox(gH('委托任务'),`<p>在<b>每日 → 委托任务</b>里。${LIVE()?'今天每有一条新的 TO（Status 是 Ongoing Task 或 Ongoing Email）就随机来一条委托，一天最多 6 条。SGT 0 点清空。':'每天 SGT 0、4、8、12、16、20 点各来一条委托（任务和邮件交替），一天最多 6 条，0 点清空；难度不超过训练家等级，生成后不能改。做完去领奖励。'}</p>`),
-  gBox(gH('紧急任务'),`<p>「每日 → 紧急任务」：每天 ${URG_DAY} 个和宝可梦有关的紧急状况，明天 0 点全部刷新。有四种：<b>平息暴走</b>（打赢暴走的宝可梦，赢了还能试着捕捉）、<b>派遣处理</b>（派 1–3 只、至少 1 只是指定属性的宝可梦，时间到了领奖励，派出去的宝可梦各得经验）、<b>紧急补给</b>（交出指定数量的道具）、<b>寻找帮手</b>（交出一只指定属性的宝可梦，交出去就不会回来；队伍里、最爱、异色的不能交）。奖励跟着训练家等级变多，${URG_DAY} 个全部完成再送全勤奖励。训练家 Lv${FEAT.urg} 开放。</p>`),
+  gBox(gH('紧急任务'),`<p>「每日 → 紧急任务」：每天 ${URG_DAY} 个和宝可梦有关的紧急状况，明天 0 点全部刷新。有四种：<b>平息暴走</b>（打赢暴走的宝可梦，赢了还能试着捕捉）、<b>派遣处理</b>（派 1–3 只、至少 1 只是指定属性的宝可梦，时间到了领奖励，派出去的宝可梦各得经验）、<b>紧急补给</b>（交出指定数量的道具）、<b>寻找帮手</b>（借一只指定属性、等级够的宝可梦去帮忙，马上完成，宝可梦会回来，还会得到经验和一点亲密度）。奖励跟着训练家等级变多，${URG_DAY} 个全部完成再送全勤奖励。训练家 Lv${FEAT.urg} 开放。</p>`),
   gBox(gH('特别任务'),`<p>击败指定的宝可梦，得到它的<b>第一形态</b>（击败喷火龙得小火龙）；提交物品拿稀有道具。<b>里程碑</b>单独放在「每日 → 里程碑」，有 ${SQ.filter(sqMile).length} 个，按进度一个个达成：训练家等级、图鉴数量、徽章、冠军、传奇训练家、异色、累计捕捉 / 对战 / 喂食、矿洞深度、钓点水深、化石复原、宝可梦数量，每个只能领一次，领完收进“已完成”，有“一键领取”。每<b>星期一随机</b>抽 4 个击败任务和 4 个提交任务，下周换一批；里程碑只能领一次。</p><div class="row" style="gap:4px">${[6,9,3,149,376].map(id=>gSp(id,44)).join('')}</div>`),
   gBox(gH('PR 奖励'),`<p>「每日 → PR 奖励」：在 OSE Console 的仓库里合并了 PR，就能来领奖励。</p><ul class="gul"><li><b>谁能领</b>：奖励发给 PR 作者。先在页面上绑定你的 GitHub 用户名（一个 GitHub 账号只能绑给一个 Console 账号，绑定后不能改），列表里「作者」是你的 PR 才能领；每个 PR 只能领一次，领完就从列表里消失。</li><li><b>多少</b>：经验 = 30 + min(70, 改动行数 ÷ 20) + min(20, 文件数 × 2)；金币 = (50 + 经验 ÷ 2) × 10；星尘 = (5 + 经验 ÷ 20) × 10；标题里有「修复」的送${gIt('potion')}伤药，其他送${gIt('berry')}树果。经验有上限，防止刷没意义的小 PR。</li><li><b>在 Console 里</b>：读的是真实的合并记录，只有最近 ${PR_DAYS} 天内合并的才能领，分「Console 仓库」和「个人仓库」两个标签（个人仓库要先设置）。原型里是示例数据，可以点「模拟：我刚合并了一个 PR」试一下。</li></ul>`),
   gBox(gH('日记'),`「每日 → 日记」：按时间记下奖励、对战、探索、拍卖、交易、段位、抽宝可梦、获得宝可梦、进化和花费，只保留最近 500 条，时间是 SGT。顶上显示今天的对战（胜几场）、探索、抽宝可梦、新宝可梦的次数，可以按类型筛选。想回头看「那只宝可梦是什么时候得到的」「钱花到哪去了」，来这里翻。`),
@@ -9879,7 +9882,7 @@ const xMoves=o=>{ if(B) return o===B.me?B.mvs:o===B.foe?B.fmv:[]; if(D){ const p
 const xActive=()=>{ if(B) return [B.me,B.foe].filter(o=>o&&SC1.hp(o)>0); if(D) return [...dAlive('m').map(([pi])=>D.party[pi].me),...dAlive('f').map(([fi])=>D.foes[fi])]; return []; };
 const xAlly=o=>xActive().find(x=>x!==o&&xSd(x)===xSd(o));
 const xRawSpd=o=>Math.max(1,stat(o,7)*stgMul(o,'spe')*(o.sta==='par'?.5:1)*(o.spdS||1));
-const xKg=o=>typeof wkKg==='function'?wkKg(o):100;
+const xKg=o=>(typeof wkKg==='function'?wkKg(o):100)*(abOf(o)===134?2:abOf(o)===135?.5:1);   /* 重金属 ×2、轻金属 ×0.5 */
 const xFr=o=>{ if(o.fr!==undefined) return Math.min(100,o.fr); if(B&&o===B.me&&B.mon) return Math.min(100,B.mon.fr||0); return 70; };
 const xHeal=(C,o,n)=>{ const mx=C.mx(o), hp=C.hp(o), g=Math.min(mx-hp,Math.max(1,Math.floor(n))); if(g<=0) return 0; C.set(o,hp+g); C.beat(o,-g); return g; };
 const xHurt=(C,o,n)=>{ const hp=C.hp(o), x=Math.min(hp,Math.max(1,Math.floor(n))); C.set(o,Math.max(0,hp-x)); C.beat(o,x); return x; };
@@ -10930,14 +10933,14 @@ const abMoveTy=sh=>sh.type||(MV[sh.id]&&MV[sh.id][1]);
     if(aa===310){ const w=(B||D||{}).wx; if(w!=='sun'&&w!=='hsun'){ const cur=wxMult(ty)||1; f*=(ty==='火'?1.5:ty==='水'?.5:1)/cur; } }
     if(aa===292&&SLICE.has(sh.id)) f*=1.5;
     if(aa===313&&ty==='火') f*=1.5;
-    if(ty==='妖精'&&(aa===187||da===187||fcActive().some(o=>abOf(o)===187))) f*=4/3;
+    { const au={妖精:187,恶:186}[ty]; if(au&&(aa===au||da===au||fcActive().some(o=>abOf(o)===au))) f*=(aa===188||da===188||fcActive().some(o=>abOf(o)===188))?3/4:4/3; }   /* 妖精气场、暗黑气场；气场破坏反过来 */
     if(da===314&&abContact(sh,sp)) f*=.5;
     return f; }; }
 /* 算伤害：破格、胆量、硬壳盔甲、亲子爱、连续攻击 */
 { const _dm=dmg; dmg=function(a,d,sh){ if(!sh||!a||!d||sh._ab3) return _dm.apply(this,arguments); const aa=abOf(a); let s2={...sh,_ab3:1};
     if(abOf(d)===75||abOf(d)===4){ s2._c=1; s2._hc=1; }   /* 硬壳盔甲（战斗盔甲也一样） */
-    let mb=null, ty=null; if(aa===104&&!('__mb' in d)){ mb={has:'abO' in d,v:d.abO}; d.abO=0; }
-    if(aa===113&&!d.tera&&(s2.type==='一般'||s2.type==='格斗')&&hasTy(d,'幽灵')){ const ts=monTypes(d).filter(t=>t!=='幽灵'); if(ts.length){ ty={has:'tyO' in d,v:d.tyO}; d.tyO=ts; } }
+    let mb=null, ty=null; if([104,163,164].includes(aa)&&!('__mb' in d)){   /* 涡轮火焰、兆级电压 = 破格 */ mb={has:'abO' in d,v:d.abO}; d.abO=0; }
+    if((aa===113||aa===299)&&!d.tera&&(s2.type==='一般'||s2.type==='格斗')&&hasTy(d,'幽灵'))   /* 心眼（299）也一样 */{ const ts=monTypes(d).filter(t=>t!=='幽灵'); if(ts.length){ ty={has:'tyO' in d,v:d.tyO}; d.tyO=ts; } }
     const h=MHIT[sh.id], sl=aa===92&&h&&h[1]===5; if(sl) MHIT[sh.id]=[5,5];
     try{ let r=_dm.call(this,a,d,s2);
       if(aa===185&&sh.pow>0&&!sh._1&&!(h||MULTIHIT[sh.id])&&r.d>0&&!r.ohko&&!r.gamble){ const r2=_dm.call(this,a,d,{...s2,_1:1}); r={...r,d:r.d+Math.max(1,Math.floor(r2.d/4)),hits:2}; }
@@ -10945,7 +10948,7 @@ const abMoveTy=sh=>sh.type||(MV[sh.id]&&MV[sh.id][1]);
     finally{ if(sl) MHIT[sh.id]=h; if(mb){ if(mb.has) d.abO=mb.v; else delete d.abO; } if(ty){ if(ty.has) d.tyO=ty.v; else delete d.tyO; } } }; }
 /* 出招前：变幻自如；无形拳 / 贯穿钻穿过守住 */
 function ab3Pre(C,att,def,sh,nm){ const aa=abOf(att), ty=abMoveTy(sh);
-  if(aa===168&&ty&&!att.tera&&!(monTypes(att).length===1&&monTypes(att)[0]===ty)){ att.tyO=[ty]; delete att.tyAdd; C.log(`${nm} 的特性：变幻自如！变成了${ty}属性！`); }
+  if((aa===168||aa===236)&&ty&&!att.tera&&!(monTypes(att).length===1&&monTypes(att)[0]===ty)){ att.tyO=[ty]; delete att.tyAdd; C.log(`${nm} 的特性：变幻自如！变成了${ty}属性！`); }
   if(def&&def.prot&&sh.pow>0&&(aa===260||aa===308)&&abContact(sh,SPECIAL.has(sh.id))){ C.log(`${nm} 的特性：${abName(aa)}！穿过了对手的守护！`); return {pierce:true,sh:aa===308?{...sh,pow:Math.max(1,Math.floor(sh.pow/4))}:sh}; }
   return {sh}; }
 { const _h=hitBy; hitBy=function(att,def,sh,mine){ if(!sh||!att) return _h.apply(this,arguments); const p=ab3Pre(SC1,att,def,sh,(mine?'':'对方的 ')+SP[att.id][0]);
@@ -18736,7 +18739,7 @@ const ab4Wind=sh=>!!sh&&/风/.test((MV[sh.id]||[''])[0])&&sh.id!==366;   /* 顺�
 const ab4Top=o=>Object.keys(AB4_K).reduce((b,k)=>stat(o,AB4_K[k])>stat(o,AB4_K[b])?k:b,'atk');
 const ab4Ter=()=>{ const f=XF(); return f&&f.ter; };
 const ab4Pdx=o=>{ const a=abOf(o); return (a===281&&(['sun','hsun'].includes(wxNow())||o.__bst))||(a===282&&(ab4Ter()==='ele'||o.__bst))?ab4Top(o):null; };   /* o.__bst：驱劲能量 */   /* 古代活性 / 夸克充能：最高的那项能力提高 */
-const ab4Cloud=()=>fcActive().some(o=>abOf(o)===13);   /* 无关天气：天气的影响消失 */
+const ab4Cloud=()=>fcActive().some(o=>abOf(o)===13||abOf(o)===76);   /* 气闸（76）和无关天气一样 */   /* 无关天气：天气的影响消失 */
 const ab4Side=o=>{ const b=fcSt(); if(!b) return []; if(b===B) return [o]; const mine=fcMine(o); return mine?dAlive('m').map(([pi])=>D.party[pi].me):dAlive('f').map(([fi])=>D.foes[fi]); };
 const ab4Ally=o=>ab4Side(o).filter(x=>x!==o);
 const ab4Fainted=o=>{ const b=fcSt(); if(!b) return 0; const mine=fcMine(o); return b===B?(mine?B.party.filter(p=>p.mh<=0).length:B.foes.filter(f=>f.fh<=0).length):(mine?D.party.filter(p=>p.mh<=0).length:D.foes.filter(f=>f.fh<=0).length); };
@@ -18878,7 +18881,7 @@ const ABWX={}; Object.keys(WXID).forEach(w=>{ if(!WX_STRONG.includes(w)) ABWX[WX
     if(a===108&&opp.length){ const t=opp[0], L=(t.fmv||(b===B?B.mvs:[])||[]).filter(m=>MV[m]); if(L.length){ const m=L.reduce((x,y)=>MV[y][2]>MV[x][2]?y:x); say(`看穿了 ${abNm(C,t)} 的 ${MV[m][0]}`); } }
     if(a===119&&opp.some(t=>t.held&&ITEMS[t.held])) say(opp.filter(t=>t.held&&ITEMS[t.held]).map(t=>`${abNm(C,t)} 带着 ${ITEMS[t.held][0]}`).join('，'));
     if(a===127) say('对手紧张得吃不下树果');
-    if(a===13) say('天气的影响消失了');
+    if(a===13||a===76) say('天气的影响消失了');
     if(a===251){ const f=XF(); if(b.scr) b.scr={me:{},foe:{}}; if(f) ['me','foe'].forEach(s=>{ if(f[s]){ delete f[s].ref; delete f[s].ls; delete f[s].av; } }); say('双方的光墙、反射壁都消失了'); }
     if(a===301) ab4Ally(o).forEach(x=>{ const mx=C.mx(x), hp=C.hp(x); if(hp>0&&hp<mx){ const g=Math.min(mx-hp,Math.floor(mx/4)); C.set(x,hp+g); say(`招待了 ${abNm(C,x)}，回复了 ${g} HP`); } });
     if(a===294){ const x=ab4Ally(o)[0]; if(x&&x.stg&&Object.values(x.stg).some(Boolean)){ o.stg={...x.stg}; say(`复制了 ${abNm(C,x)} 的能力变化`); } }
@@ -18975,6 +18978,7 @@ const HD1TY={"hd_t0": "一般", "hd_t1": "火", "hd_t2": "水", "hd_t3": "电", 
 const hdOn=(o,k)=>!!o&&o.held===k&&abOf(o)!==103&&!(typeof XF==='function'&&(XF()||{}).mr>0);   /* 笨拙、魔法空间：道具不起作用 */
 const hdC=o=>B&&(o===B.me||o===B.foe)?SC1:SC2;
 const HD_CH={hd_cband:'讲究头带',hd_cspecs:'讲究眼镜',hd_cscarf:'讲究围巾'};
+const hdLock=o=>!o?'':(HD_CH[o.held]&&abOf(o)!==103&&!((XF()||{}).mr>0))?HD_CH[o.held]:abOf(o)===255?'一猩一意':'';   /* 只能用同一招：讲究系列道具、特性一猩一意 */
 /* 伤害倍率（只算一次：连续攻击、击中要害会再叫 dmg，用 _hd 记号挡住） */
 { const _dm=dmg; dmg=function(a,d,sh){ if(!a||!d||!sh||!(sh.pow>0)||sh._hd) return _dm.apply(this,arguments);
     const sp=SPECIAL.has(sh.id); let k=1;
@@ -18989,18 +18993,18 @@ const HD_CH={hd_cband:'讲究头带',hd_cspecs:'讲究眼镜',hd_cscarf:'讲究�
 /* 讲究系列只能用同一招、突击背心不能用变化招式：出招前挡住（AI 也会避开），出场时解除 */
 { const _ae=abEnter; abEnter=function(o){ if(o) delete o.__ch; return _ae.apply(this,arguments); }; }
 { const _ca=canAct; canAct=function(C,o){ const nx=window.__nx, n=(C.mine(o)?'':'对方的 ')+SP[o.id][0];
-    if(nx&&o&&HD_CH[o.held]&&abOf(o)!==103&&o.__ch&&o.__ch!==nx.id&&!/极巨/.test(nx.tag||'')&&MV[o.__ch]){ C.log(`${n} 因为${HD_CH[o.held]}，只能使出 ${MV[o.__ch][0]}`); C.beat(o,0); return false; }
+    if(nx&&o&&hdLock(o)&&o.__ch&&o.__ch!==nx.id&&!/极巨/.test(nx.tag||'')&&MV[o.__ch]){ C.log(`${n} 因为${hdLock(o)}，只能使出 ${MV[o.__ch][0]}`); C.beat(o,0); return false; }
     if(nx&&hdOn(o,'hd_vest')&&!nx.pow&&MVS[nx.id]){ C.log(`${n} 因为突击背心，不能使用 ${nx.name}`); C.beat(o,0); return false; }
     const r=_ca.apply(this,arguments);
-    if(r&&nx&&o&&HD_CH[o.held]&&abOf(o)!==103&&!o.__ch&&!/极巨/.test(nx.tag||'')&&MV[nx.id]) o.__ch=nx.id;
+    if(r&&nx&&o&&hdLock(o)&&!o.__ch&&!/极巨/.test(nx.tag||'')&&MV[nx.id]) o.__ch=nx.id;
     return r; }; }
-const hdBad=(o,id)=>!!o&&!!MV[id]&&((HD_CH[o.held]&&abOf(o)!==103&&o.__ch&&o.__ch!==id)||(hdOn(o,'hd_vest')&&!MV[id][2]&&MVS[id]));
+const hdBad=(o,id)=>!!o&&!!MV[id]&&((hdLock(o)&&o.__ch&&o.__ch!==id)||(hdOn(o,'hd_vest')&&!MV[id][2]&&MVS[id]));
 { const _fc=foeChoose; foeChoose=function(){ const r=_fc.apply(this,arguments); const f=B&&B.foe; if(!f||!r||!hdBad(f,r.id)) return r;
     if(f.__ch&&B.fmv.includes(f.__ch)&&!hdBad(f,f.__ch)) return plain(f.__ch); const ok=B.fmv.filter(i=>!hdBad(f,i)&&MV[i][2]>0); return ok.length?plain(ok[0]):r; }; }
 { const _dc=dFoeChoose; dFoeChoose=function(f,al){ const r=_dc.apply(this,arguments); if(!f||!r||!hdBad(f,r.mv)) return r;
     if(f.__ch&&(f.fmv||[]).includes(f.__ch)&&!hdBad(f,f.__ch)) return {...r,mv:f.__ch}; const ok=(f.fmv||[]).filter(i=>!hdBad(f,i)&&MV[i]&&MV[i][2]>0); return ok.length?{...r,mv:ok[0]}:r; }; }
 /* 我方的招式按钮：不能用的变灰 */
-const hdBtn=(o,mvs,sel)=>{ if(!o||!mvs) return; document.querySelectorAll(sel).forEach(b=>{ const i=+String(b.dataset.m??b.dataset.d).replace('mv:',''); if(!isNaN(i)&&mvs[i]!=null&&hdBad(o,mvs[i])){ b.disabled=true; b.title=hdOn(o,'hd_vest')&&!MV[mvs[i]][2]?'突击背心：不能用变化招式':`${HD_CH[o.held]}：只能使出 ${MV[o.__ch][0]}`; } }); };
+const hdBtn=(o,mvs,sel)=>{ if(!o||!mvs) return; document.querySelectorAll(sel).forEach(b=>{ const i=+String(b.dataset.m??b.dataset.d).replace('mv:',''); if(!isNaN(i)&&mvs[i]!=null&&hdBad(o,mvs[i])){ b.disabled=true; b.title=hdOn(o,'hd_vest')&&!MV[mvs[i]][2]?'突击背心：不能用变化招式':`${hdLock(o)}：只能使出 ${MV[o.__ch][0]}`; } }); };
 { const _br=bRender; bRender=function(){ const r=_br.apply(this,arguments); try{ if(B&&!B.over) hdBtn(B.me,B.mvs,'#battle .gmoves [data-m]'); }catch(e){} return r; }; }
 { const _dr=dRender; dRender=function(){ const r=_dr.apply(this,arguments); try{ if(D&&!D.over){ const c=dCur(); if(c){ const p=D.party[c[0]]; hdBtn(p.me,p.mvs,'#battle .gmoves [data-d^="mv:"]'); } } }catch(e){} return r; }; }
 /* 弱点保险、凸凸头盔（打中以后；这时 HP 还没扣：挨完的 HP = C.hp(def) - r.d） */
@@ -19041,7 +19045,7 @@ const HDBR_STA={par:'麻痹',slp:'睡眠',psn:'中毒',tox:'剧毒',brn:'灼伤'
 /* 对手（紧张感用） */
 const hdOpp=o=>{ if(B&&(o===B.me||o===B.foe)) return [o===B.me?B.foe:B.me].filter(x=>x&&SC1.hp(x)>0);
   if(D){ const m=SC2.mine(o); return m?dAlive('f').map(([fi])=>D.foes[fi]):dAlive('m').map(([pi])=>D.party[pi].me); } return []; };
-const hdNerve=o=>hdOpp(o).some(x=>abOf(x)===127);
+const hdNerve=o=>hdOpp(o).some(x=>[127,266,267].includes(abOf(x)));   /* 紧张感、人马一体 */
 const hdBr=o=>!!o&&!!o.held&&!!HDBR[o.held]&&abOf(o)!==103&&!hdNerve(o)&&!((XF()||{}).mr>0);
 function hdEat(C,o,why){ const k=o.held, n=abNm(C,o), rip=abOf(o)===247?2:1; delete o.held; o.__berry=k; C.log(`${n} 吃掉了${ITEMS[k][0]}${why?'，'+why:''}`); if(rip>1) C.log(`${n} 的特性：熟成！树果的效果加倍了`);
   if(abOf(o)===167&&C.hp(o)>0&&C.hp(o)<C.mx(o)){ const g=Math.min(C.mx(o)-C.hp(o),Math.max(1,Math.floor(C.mx(o)/3))); C.set(o,C.hp(o)+g); abSay(C,o,`回复了 ${g} HP`); C.beat(o,-g); }
@@ -19088,7 +19092,7 @@ const hdClaw=(L,C)=>{ L.forEach(o=>{ if(o&&hdOn(o,'hd_qclaw')&&C.hp(o)>0&&Math.r
 { const _bt=bTurn; bTurn=function(m){ const b=B; let L=[]; try{ if(b&&b.me&&!b.over&&!b.pick&&typeof m==='number'){ L=[b.me,b.foe]; hdClaw(L,SC1); } }catch(e){} try{ return _bt.apply(this,arguments); } finally{ L.forEach(o=>{ if(o) delete o.__qc; }); } }; }
 { const _dt=dTurn; dTurn=function(){ const d=D; let L=[]; try{ if(d&&!d.over){ L=hdAct2(); hdClaw(L,SC2); } }catch(e){} try{ return _dt.apply(this,arguments); } finally{ L.forEach(o=>{ if(o) delete o.__qc; }); } }; }
 /* 命中：广角镜、光粉 */
-const hdAcc=(att,def,sh)=>{ if(!sh||!(sh.acc<=100)) return sh; let k=1; if(hdOn(att,'hd_wlens')) k*=1.1; if(def&&def!==att&&hdOn(def,'hd_bpowder')) k*=.9; return k===1?sh:{...sh,acc:Math.min(100,sh.acc*k)}; };
+const hdAcc=(att,def,sh)=>{ if(!sh||!(sh.acc<=100)) return sh; let k=1; if(att&&(abOf(att)===162||ab4Ally(att).some(x=>abOf(x)===162))) k*=1.1;   /* 胜利之星 */ if(hdOn(att,'hd_wlens')) k*=1.1; if(def&&def!==att&&hdOn(def,'hd_bpowder')) k*=.9; return k===1?sh:{...sh,acc:Math.min(100,sh.acc*k)}; };
 { const _h=hitBy; hitBy=function(att,def,sh,mine){ return _h.call(this,att,def,hdAcc(att,def,sh),mine); }; }
 { const _h=dHit; dHit=function(att,def,sh,mine,nm){ return _h.call(this,att,def,hdAcc(att,def,sh),mine,nm); }; }
 /* 焦点镜 */
@@ -19131,6 +19135,110 @@ function hdMiscCheck(C,list){ list.forEach(o=>{ try{ if(!o||C.hp(o)<=0||!o.held)
 { const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over) hdMiscCheck(SC1,hdAct1()); }catch(e){} return r; }; }
 { const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) hdMiscCheck(SC2,hdAct2()); }catch(e){} return r; }; }
 { const _ae=abEnter; abEnter=function(o){ if(o) delete o.__bst; return _ae.apply(this,arguments); }; }
+
+/* ---------- 特性补全（第六批，Kris 2026-12-05）：把所有宝可梦的特性逐个对过一遍，还没效果的全部补上 ----------
+   毒疗（中毒时每回合回复 1/8，不扣血）、恶臭（10% 畏缩）、湿气（场上不能用自爆类招式）、变色、同步、天恩（追加效果机率 ×2）、气闸（= 无关天气）、
+   慢出（同一先制度里最后出手）、梦魇（睡着的对手每回合扣 1/8）、友情防守（双打：同伴受到的伤害 ×0.75）、重金属 / 轻金属（体重 ×2 / ×0.5）、
+   胜利之星（自己和同伴命中 ×1.1）、涡轮火焰 / 兆级电压（= 破格）、魔术师（打中后拿走对手的道具）、暗黑气场、气场破坏、魂心（有宝可梦倒下时特攻 +1）、
+   薄雾制造者、脑核之力（效果拔群 ×1.25）、自由者（= 变幻自如）、拟态（属性跟着场地变）、钢之意志（自己和同伴的钢招式 ×1.5）、
+   一猩一意（攻击 ×1.5，但只能用同一招）、粉彩护幕（自己和同伴不会中毒）、速击（30% 先出手）、怪药（出场时清掉同伴的能力变化）、
+   电晶体（电 ×1.3）、龙颚（龙 ×1.5）、苍白嘶鸣 / 漆黑嘶鸣 / 人马一体（打倒对手时攻击或特攻 +1，人马一体还带紧张感）、
+   洁净之盐（不会异常状态、幽灵招式伤害减半）、发号施令（双打：米立龙和吃吼霸同时在场时，吃吼霸全能力 +2；米立龙躲进嘴里那部分先不做）、
+   电力转换（被打中后下一次电招式 ×2）、灾祸之鼎 / 剑 / 简 / 玉（场上其他宝可梦的特攻 / 防御 / 攻击 / 特防 ×0.75）、
+   绯红脉动（出场大晴天，晴天攻击 ×4/3）、强子引擎（出场电气场地，电气场地特攻 ×4/3）、反刍（吃掉的树果下回合结束再吃一次）、
+   菌丝之力（变化招式最后出手）、心眼（一般 / 格斗招式打得到幽灵）、甘露之蜜（出场时对手闪避率 -1）、毒锁链（30% 让对手中剧毒）、
+   太晶甲壳（HP 全满时，招式都变成效果不好）、毒傀儡（让对手中毒时也会混乱）。ＡＲ系统：游戏里没有记忆碟，标「对战无效果」 ---------- */
+AB_NOFX[225]='没有记忆碟';
+const ab6Act=()=>{ const b=fcSt(); if(!b) return []; return b===B?[B.me,B.foe].filter(Boolean):hdAct2(); };
+const ab6Has=(o,a)=>!!o&&(abOf(o)===a||ab4Ally(o).some(x=>abOf(x)===a));
+/* 伤害倍率 */
+{ const _dm=dmg; dmg=function(a,d,sh){ if(!a||!d||!sh||!(sh.pow>0)||sh._ab6) return _dm.apply(this,arguments); const r=_dm.call(this,a,d,{...sh,_ab6:1}); if(!r||!(r.d>0)) return r;
+    try{ const aa=abOf(a), da=abOf(d), sp=SPECIAL.has(sh.id), ty=sh.type, act=ab6Act(), others=o=>act.filter(x=>x&&x!==o); let k=1, x={};
+      if(aa===233&&r.m>1) k*=1.25;
+      if(aa===262&&ty==='电') k*=1.3; if(aa===263&&ty==='龙') k*=1.5;
+      if(ty==='钢'&&ab6Has(a,252)) k*=1.5;
+      if(aa===255&&!sp) k*=1.5;
+      if(aa===288&&!sp&&['sun','hsun'].includes(wxNow())) k*=4/3; if(aa===289&&sp&&ab4Ter()==='ele') k*=4/3;
+      if(a.__chg&&ty==='电') k*=2;
+      if(D&&!B&&ab4Ally(d).some(o=>abOf(o)===132)) k*=.75;
+      if(da===272&&ty==='幽灵') k*=.5;
+      if(!sp&&aa!==286&&others(a).some(o=>abOf(o)===286)) k*=.75; if(sp&&aa!==284&&others(a).some(o=>abOf(o)===284)) k*=.75;
+      if(!sp&&da!==285&&others(d).some(o=>abOf(o)===285)) k/=.75; if(sp&&da!==287&&others(d).some(o=>abOf(o)===287)) k/=.75;
+      if(da===305&&hpR(d)>=1&&r.m>=1){ k*=.5/r.m; x={m:.5,ts:1}; }
+      return k===1&&!x.ts?r:{...r,...x,d:Math.max(1,Math.floor(r.d*k))}; }catch(e){ console.warn(e); return r; } }; }
+/* 打中以后 */
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ _ah.apply(this,arguments); try{ if(!sh||!r||!att||!def||att===def) return; const aa=abOf(att), da=abOf(def), left=C.hp(def)-r.d;
+    if(r.ts) abSay(C,def,'甲壳发出光芒，招式变得效果不好了');
+    if(att.__chg&&sh.type==='电'&&r.d>0) delete att.__chg;
+    if(!(r.d>0)) return;
+    if(left>0){
+      if(aa===1&&!def.fl&&Math.random()<.1) def.fl=1;
+      if(da===16&&sh.type&&!def.tera&&!(monTypes(def).length===1&&monTypes(def)[0]===sh.type)){ def.tyO=[sh.type]; delete def.tyAdd; abSay(C,def,`变成了${sh.type}属性`); }
+      if(aa===302&&!def.sta&&Math.random()<.3){ const t=ailApply(C,def,'tox'); if(t&&!/已经|没有效果|不会/.test(t)) C.log(`${abNm(C,att)} 的毒锁链！${t}`); }
+      if(da===280&&!def.__chg){ def.__chg=1; abSay(C,def,'充电了！下一次电属性招式威力加倍'); }
+      if(aa===170&&!att.held&&!att.gem&&def.held&&!ab6Fixed(def.held)&&abOf(def)!==60&&C.hp(att)>0){ const k=def.gem&&!def.gemUsed?def.gem:def.held; if(def.gem===k) delete def.gem; if(def.held===k) delete def.held; att.held=k; if(/^gm_/.test(k)){ att.gem=k; delete att.gemUsed; } abSay(C,att,`拿走了 ${abNm(C,def)} 的 ${ITEMS[k]?ITEMS[k][0]:'道具'}`); }
+    } else {
+      if(C.hp(att)>0){ const up={264:'atk',266:'atk',265:'spa',267:'spa'}[aa]; if(up) abUp(C,att,{[up]:1}); }
+      ab6Act().forEach(o=>{ if(o!==def&&C.hp(o)>0&&abOf(o)===220) abUp(C,o,{spa:1}); });
+    }
+  }catch(e){ console.warn(e); } }; }
+/* 天恩：追加效果机率 ×2 */
+{ const _as=applySec; applySec=function(C,att,def,sh){ const sv=sh&&SEC[sh.id]; if(sv&&att&&abOf(att)===32){ SEC[sh.id]={...sv,ac:sv.ac?Math.min(100,sv.ac*2):sv.ac,fl:sv.fl?Math.min(100,sv.fl*2):sv.fl,sc:sv.sc?Math.min(100,sv.sc*2):sv.sc}; try{ return _as.apply(this,arguments); } finally{ SEC[sh.id]=sv; } } return _as.apply(this,arguments); }; }
+/* 同步、毒傀儡：谁让它陷入异常状态（AB_SRC 记着正在出招的宝可梦） */
+let AB6_SYNC=0;
+{ const _ai=ailApply; ailApply=function(C,T,a){ const s0=T&&T.sta, src=AB_SRC, r=_ai.apply(this,arguments);
+    try{ if(T&&src&&src!==T&&T.sta&&T.sta!==s0&&!AB6_SYNC){ const st=T.sta;
+        if(abOf(T)===28&&['brn','par','psn','tox'].includes(st)&&C.hp(src)>0&&!src.sta){ AB6_SYNC=1; try{ const t=_ai.call(this,C,src,st); if(t&&!/已经|没有效果|不会/.test(t)) C.log(`${abNm(C,T)} 的特性：同步！${t}`); } finally{ AB6_SYNC=0; } }
+        if(abOf(src)===307&&(st==='psn'||st==='tox')&&!(T.cnf>0)&&abOf(T)!==20){ T.cnf=2+Math.floor(Math.random()*4); C.log(`${abNm(C,src)} 的特性：毒傀儡！${abNm(C,T)} 混乱了`); } } }catch(e){ console.warn(e); }
+    return r; }; }
+/* 不会陷入异常状态：粉彩护幕（中毒）、洁净之盐（全部） */
+{ const _im=ailImmune; ailImmune=function(T,a){ if(T){ if((a==='psn'||a==='tox')&&ab6Has(T,257)) return true; if(abOf(T)===272&&/^(slp|par|brn|psn|tox|frz)$/.test(a)) return true; } return _im.apply(this,arguments); }; }
+/* 出招前：湿气挡自爆类；一猩一意记住第一招 */
+{ const _ca=canAct; canAct=function(C,o){ const nx=window.__nx;
+    if(nx&&o&&MV[nx.id]&&/自爆|大爆炸|薄雾炸裂|惊爆大头/.test(MV[nx.id][0])){ const w=ab6Act().find(x=>abOf(x)===6&&C.hp(x)>0); if(w){ C.log(`${abNm(C,o)} 想使用 ${MV[nx.id][0]}，但是 ${abNm(C,w)} 的湿气让它用不出来`); C.beat(o,0); return false; } }
+    const r=_ca.apply(this,arguments);
+    if(r&&nx&&o&&abOf(o)===255&&!hdLock(o).startsWith('讲究')&&!o.__ch&&!/极巨/.test(nx.tag||'')&&MV[nx.id]) o.__ch=nx.id;
+    return r; }; }
+/* 先后：慢出（全部招式）、菌丝之力（变化招式）放到同一先制度的最后；速击 30% 先出手 */
+function ab6Order(L,C){ const add=[]; L.forEach(([o,mv])=>{ const a=o&&abOf(o); if(a===100||a===298) (mv||[]).forEach(id=>{ if(MV[id]&&(a===100||!MV[id][2])) add.push(id); }); if(a===259&&C.hp(o)>0&&Math.random()<.3){ o.__qc=1; abSay(C,o,'抢先出手了'); } });
+  const old={}; add.forEach(id=>{ if(!(id in old)) old[id]=PRIO[id]; PRIO[id]=(PRIO[id]||0)-.1; });
+  return ()=>{ Object.keys(old).forEach(id=>{ if(old[id]===undefined) delete PRIO[id]; else PRIO[id]=old[id]; }); L.forEach(([o])=>{ if(o&&abOf(o)===259) delete o.__qc; }); }; }
+{ const _bt=bTurn; bTurn=function(m){ const b=B; let undo=()=>{}; try{ if(b&&b.me&&!b.over&&!b.pick&&typeof m==='number') undo=ab6Order([[b.me,b.mvs],[b.foe,b.fmv]],SC1); }catch(e){} try{ return _bt.apply(this,arguments); } finally{ undo(); } }; }
+{ const _dt=dTurn; dTurn=function(){ const d=D; let undo=()=>{}; try{ if(d&&!d.over) undo=ab6Order([...dAlive('m').map(([pi])=>[d.party[pi].me,d.party[pi].mvs]),...dAlive('f').map(([fi])=>[d.foes[fi],d.foes[fi].fmv])],SC2); }catch(e){} try{ return _dt.apply(this,arguments); } finally{ undo(); } }; }
+/* 回合结束：梦魇、拟态、反刍；出招前也看拟态 */
+const AB6_MIM={ele:'电',grass:'草',psy:'超能力',mist:'妖精'};
+function ab6Mim(C,L){ const t=ab4Ter(); L.forEach(o=>{ if(!o||abOf(o)!==250||C.hp(o)<=0||o.tera) return; if(t&&AB6_MIM[t]){ if(!(o.tyO&&o.tyO.length===1&&o.tyO[0]===AB6_MIM[t])){ o.tyO=[AB6_MIM[t]]; o.__mim=1; abSay(C,o,`变成了${AB6_MIM[t]}属性`); } } else if(o.__mim){ delete o.tyO; delete o.__mim; abSay(C,o,'变回了原本的属性'); } }); }
+function ab6End(C,L){ L.forEach(o=>{ if(!o||C.hp(o)<=0) return;
+    if(abOf(o)===123) hdOpp(o).forEach(t=>{ if(t.sta==='slp'&&C.hp(t)>0&&abOf(t)!==98){ const x=Math.max(1,Math.floor(C.mx(t)/8)); C.set(t,Math.max(0,C.hp(t)-x)); C.log(`${abNm(C,t)} 被梦魇折磨着（-${x}）`); C.beat(t,x); } });
+    if(o.__cud&&XT>o.__cud.t){ const k=o.__cud.k; delete o.__cud; abSay(C,o,`把${ITEMS[k][0]}拿出来又吃了一次`); ab6Berry(C,o,k); } });
+  ab6Mim(C,L); }
+function ab6Berry(C,o,k){ const e=HDBR[k]; if(!e) return; const mx=C.mx(o);
+  if(e.cure){ e.cure.forEach(s=>{ if(s==='cnf') o.cnf=0; else if(o.sta===s){ o.sta=''; delete o.slpT; delete o.toxN; } }); return; }
+  if(e.hp||e.hpP){ const g=Math.min(mx-C.hp(o),Math.max(1,Math.floor(e.hp||mx*e.hpP))); if(g>0&&!(o.hblk>0)){ C.set(o,C.hp(o)+g); C.log(`${abNm(C,o)} 回复了 ${g} HP`); C.beat(o,-g); } return; }
+  if(e.st){ const s=e.st==='rnd'?['atk','def','spa','spd','spe'][Math.floor(Math.random()*5)]:e.st; C.log(stgText(C,o,{[s]:e.st==='rnd'?2:1})); } }
+{ const _he=hdEat; hdEat=function(C,o){ const k=o&&o.held, r=_he.apply(this,arguments); try{ if(k&&abOf(o)===291&&!o.__cudDone){ o.__cud={k,t:XT}; o.__cudDone=1; } }catch(e){} return r; }; }
+{ const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over) ab6End(SC1,[B.me,B.foe]); }catch(e){ console.warn(e); } return r; }; }
+{ const _e2=statEnd2; statEnd2=function(){ const r=_e2.apply(this,arguments); try{ if(D&&!D.over) ab6End(SC2,hdAct2()); }catch(e){ console.warn(e); } return r; }; }
+{ const _ca=canAct; canAct=function(C,o){ try{ ab6Mim(C,C===SC1?(B?[B.me,B.foe]:[]):(D?hdAct2():[])); }catch(e){} return _ca.apply(this,arguments); }; }
+/* 出场 */
+{ const _ae=abEnter; abEnter=function(o,mine){ const b=B||D; if(o) delete o.__cudDone; const r=_ae.apply(this,arguments); if(!o||!b) return r;
+    try{ const C=abCtx(), a=abOf(o), say=t=>b.log.push(`${abNm(C,o)} 的特性：${abName(a)}！${t}`), f=XF();
+      if(a===163) say('散发着炽热的气场'); if(a===164) say('散发着迸发的气场'); if(a===186) say('散发着暗黑的气场'); if(a===188) say('气场被反转了');
+      if(a===266||a===267) say('对手紧张得吃不下树果');
+      if(a===228&&f&&f.ter!=='mist'){ f.ter='mist'; f.terT=5; say('脚下雾气缭绕！不会陷入异常状态，龙属性招式伤害减半（5 回合）'); }
+      if(a===289&&f&&f.ter!=='ele'){ f.ter='ele'; f.terT=5; say('展开了电气场地，驱动未来的机关（5 回合）'); }
+      if(a===288&&!WX_STRONG.includes(b.wx)&&b.wx!=='sun'){ b.wx='sun'; b.wxT=5; say('让阳光变得强烈，跳起了古代的脉动（5 回合）'); }
+      if(a===261) ab4Ally(o).forEach(x=>{ if(x.stg&&Object.values(x.stg).some(Boolean)){ x.stg={}; say(`${abNm(C,x)} 的能力变化恢复原状了`); } });
+      if(a===300&&!o.__syr){ o.__syr=1; hdOpp(o).forEach(t=>{ if(C.hp(t)>0) say(stgText(C,t,{eva:-1})); }); }
+      if(D&&!B){ const pair=[o,...ab4Ally(o)]; const tat=pair.find(x=>abOf(x)===279), don=pair.find(x=>x&&(x.id===977)); if(tat&&don&&!don.__cmd){ don.__cmd=1; b.log.push(`${abNm(C,tat)} 的特性：发号施令！躲进了 ${abNm(C,don)} 的嘴里发号施令`); b.log.push(stgText(C,don,{atk:2,def:2,spa:2,spd:2,spe:2})); } }
+      ab6Mim(C,[o]);
+    }catch(e){ console.warn(e); } return r; }; }
+/* 图鉴详情：按「变身」时，种族值也换成变身后的，并标出跟原本比的变化（Kris 2026-12-05） */
+function dexTfStats(v,tf){ const tid=tf&&tf.id&&BASE6[tf.id]&&tf.id!==v?tf.id:0;
+  if(!tid){ const note=tf&&tf.g?`<div class="muted" style="margin-top:6px">超极巨化：种族值不变，战斗里 HP 变成 1.5 倍（3 回合），招式变成超极巨招式。</div>`:''; return `<div class="pd-colh">种族值 <span class="muted">合计 ${bstOf(v)}</span></div>${baseBars(v)}${note}`; }
+  const b0=BASE6[v]||[0,0,0,0,0,0], b=BASE6[tid], sum=bstOf(tid), d0=sum-bstOf(v), sg=n=>n>0?`<small class="pd-up">+${n}</small>`:n<0?`<small class="pd-dn">${n}</small>`:'';
+  return `<div class="pd-colh">种族值（${tf.k}）<span class="muted">合计 ${sum}</span> ${sg(d0)}</div><div class="md-stats" aria-label="变身后的种族值">${b.map((x,i)=>`<div class="md-st"><span>${B6N[i]}</span><i><b style="width:${Math.min(100,Math.round(x/180*100))}%;background:${b6col(x)}"></b></i><em>${x}${sg(x-b0[i])}</em></div>`).join('')}</div><div class="muted" style="margin-top:6px">跟原本的 ${SP[v][0]} 比：${b.map((x,i)=>x!==b0[i]?`${B6N[i]} ${b0[i]}→${x}`:'').filter(Boolean).join('、')||'种族值一样'}</div>`; }
+{ const st=document.createElement('style'); st.textContent='.pd-up{color:#1f9d55;font-weight:700;margin-left:3px;font-size:.8em}.pd-dn{color:#d8473a;font-weight:700;margin-left:3px;font-size:.8em}'; document.head.appendChild(st); }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
