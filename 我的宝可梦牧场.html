@@ -16603,8 +16603,8 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
  const SEMI={19:'fly',291:'dive',91:'dig'};
  window.SEMI_MV=SEMI;
  /* 第 1 回合的提示、哪些招式打得中、伤害加倍（照原作） */
- const MSG={19:'飞上了高空！',291:'潜入了水中！',91:'钻进了地底！'}, WHERE={19:'在高空中',291:'在水中',91:'在地底下'};
- const CANHIT={19:new Set([16,239,87,327,479,542,614]),291:new Set([57,250]),91:new Set([89,222,90])}, DBL={19:new Set([16,239]),291:new Set([57,250]),91:new Set([89,222])};
+ const MSG=window.SEMI_MSG={19:'飞上了高空！',291:'潜入了水中！',91:'钻进了地底！'}, WHERE=window.SEMI_WHERE={19:'在高空中',291:'在水中',91:'在地底下'};
+ const CANHIT=window.SEMI_CANHIT={19:new Set([16,239,87,327,479,542,614]),291:new Set([57,250]),91:new Set([89,222,90])}, DBL=window.SEMI_DBL={19:new Set([16,239]),291:new Set([57,250]),91:new Set([89,222])};
  Object.keys(MSG).forEach(k=>{ TWOTURN[k]=MSG[k]; });
 
  /* ---- 身影：藏起来 / 露出来。semiVis 由特效控制（特效关掉时由回放直接设），渲染后套上 .semi ---- */
@@ -16687,8 +16687,8 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
     const nm=(mine?'':'对方的 ')+SP[att.id][0], dn=(mine?'对方的 ':'')+SP[def.id][0];
     /* 对手在天上 / 水里 / 地底：大多数招式打不中，几个例外打得中，有的伤害加倍 */
     const k=def._chg, real=att._chg&&MV[att._chg]?att._chg:sh.id;
-    if(SEMI[k]&&sh.pow>0&&!(att===def)){ if(!CANHIT[k].has(real)&&!isGim(sh)){ b.curMv=null; b.log.push(`${nm} 使用了 ${MV[real]?MV[real][0]:sh.name}，但是 ${dn} ${WHERE[k]}，没有打中！`); if(att._chg===real) att._chg=0; beat(mine,0); return 0; }
-      if(DBL[k].has(real)) sh={...sh,pow:sh.pow*2}; }
+    if(SEMI[k]&&CANHIT[k]&&sh.pow>0&&!(att===def)){ if(!CANHIT[k].has(real)&&!isGim(sh)){ b.curMv=null; b.log.push(`${nm} 使用了 ${MV[real]?MV[real][0]:sh.name}，但是 ${dn} ${WHERE[k]}，没有打中！`); if(att._chg===real) att._chg=0; beat(mine,0); return 0; }
+      if(DBL[k]&&DBL[k].has(real)) sh={...sh,pow:sh.pow*2}; }
     if(SEMI[sh.id]&&!isGim(sh)&&att._chg!==sh.id&&!(att._chg&&MV[att._chg])) b.curSemi='semi1:'+sh.id;   /* 第 1 回合：消失 */
     else if(att._chg&&SEMI[att._chg]) b.curSemi='semi2:'+att._chg;                         /* 第 2 回合：冲出来 */
     const d=_hb.apply(this,[att,def,sh,mine]); b.curSemi=null; return d; }; }
@@ -19320,6 +19320,153 @@ const left0=(C,o,r)=>C.hp(o)-(r&&r.d||0);
     if(id===278){ const k=A.__used||A.__berry||(A.gem&&A.gemUsed?A.gem:null)||(!A.held&&!A.__lost?A.__h0k:null); if(A.held&&!(A.gem&&A.gemUsed)||!k) return fail('但是没有可以回收的道具'); imGive(A,k); delete A.__used; delete A.__berry; return fin(`捡回了 ${imNm(k)}`); }
     if(id===752){ const L=ab6Act().filter(o=>o&&C.hp(o)>0&&o.held&&HDBR[o.held]); if(!L.length) return fail('但是没有树果可以吃'); C.log(head); C.beat(A,0); L.forEach(o=>{ const k=imTake(o); delete o.__lost; o.__berry=k; C.log(`${abNm(C,o)} 吃掉了 ${imNm(k)}`); ab6Berry(C,o,k); }); return; }
     if(id===747){ if(!(A.held&&HDBR[A.held])) return fail('但是没有带树果'); const k=imTake(A); delete A.__lost; A.__berry=k; fin(`吃掉了 ${imNm(k)}`); ab6Berry(C,A,k); C.log(stgText(C,A,{def:2})); return; } }; }
+
+/* ---------- 招式补全（Kris 2026-12-05）：拿 PokeAPI 的招式资料逐个对过，规则特殊、之前只当普通攻击的招式都补上 ----------
+   威力会变：硬撑、喷火、巨龙威能、气象球（跟天气换属性）、毒液冲击、祸不单行、群魔乱舞、毒千针、唤醒巴掌（会叫醒对手）、辅助力量、嚣张、
+     极巨炮、电力上升、大地波动（跟场地换属性）、薄雾炸裂、广域战力、精神剑、万有引力、杂技、扫墓、报复、以牙还牙、恶意追击、愤怒之拳、
+     电喙、鳃咬、滚动、连斩、回声、交错火焰 / 交错闪电、报仇、泄愤；
+   算法特殊：逐步击破 / 圣剑 / DD金勾臂（无视对手的防御变化）、精神冲击 / 精神击破 / 神秘之剑（打对手的防御）、欺诈（用对手的攻击）、扑击（用自己的防御）、
+     飞身重压（格斗 + 飞行）、太晶爆发（太晶后变成太晶属性）、觉醒之舞（变成自己的属性）、点到为止（留 1 HP）、同步干扰（属性不同就没效果）、巨剑突击（之后受到的伤害加倍）；
+   打中前后：劈瓦 / 精神之牙 / 怒牛（打破反射壁、光墙、极光幕）、佯攻 / 异次元洞 / 异次元猛攻（穿过守住）、暗影偷盗（偷走对手的能力提升）、灵骚（对手没道具就失败）、
+     清除之烟、致命针刺（打倒对手攻击 +3）、击落 / 千箭齐发（让对手掉到地上，地面招式打得中）、千波激荡 / 缝影 / 掷锚（对手不能逃走）、捕兽夹（束缚）、
+     地狱突刺（2 回合不能用声音招式）、盐腌（每回合扣 1/8，水 / 钢 1/4）、岩斧（撒隐形岩）、秘剑・千重涛（撒撒菱）、愤怒、等离子闪电拳、烈焰溅射（双打：溅到旁边）、花粉团（打同伴改成回复）、核心惩罚者；
+   出招条件：真气拳（这回合被打过就失败）、珍藏、打嗝、迎头一击、突袭 / 疾雷（对手已经出过招就失败）、陷阱甲壳（这回合没被物理招式打过就失败）、巨力锤（不能连续用）、
+     吵闹（3 回合内谁都不会睡着）、预知未来 / 破灭之愿（2 回合后才打中）；
+   两回合：旋风刀、火箭头锤（蓄力时防御 +1）、神鸟猛击、流星光束 / 电光束（蓄力时特攻 +1）；弹跳（跳到空中）、暗影潜袭 / 潜灵奇袭（消失，回来时穿过守住）。
+   轮唱（双打：同伴这回合先唱过，威力加倍）；还没做 / 简化：追打（这个引擎换人在回合一开始）、自由落体（简化成自己飞上去、下回合打中）、誓约组合技、鸟嘴加农炮的「加热」（打中接触它的宝可梦会灼伤：只在它这回合选了这招、还没出手前） ---------- */
+const MV7={};
+const mv7Turn=()=>((B||D||{}).turns||0);
+const mv7Dyn=o=>!!o&&(o.dyn>0||(B&&o===B.me&&B.dyn>0)||(D&&D.party&&D.party.some(p=>p.me===o&&p.dyn>0)));
+const mv7Side=o=>isMineMon(o)?'me':'foe';
+const mv7Boost=o=>Object.values(o.stg||{}).reduce((s,v)=>s+Math.max(0,v),0);
+const mv7Fnt=o=>{ if(B){ return isMineMon(o)?B.party.filter(p=>p.mh<=0).length:B.foes.filter(f=>f.fh!==undefined&&f.fh<=0).length; } if(D){ return isMineMon(o)?D.party.filter(p=>p.mh<=0).length:D.foes.filter(f=>f.fh<=0).length; } return 0; };
+/* 威力 */
+{ const _xp=xPow; xPow=function(a,d,sh){ const id=+sh.id, t=ab4Ter(), w=ab4Cloud()?null:wxNow();
+    switch(id){
+      case 263: return a.sta&&a.sta!=='slp'&&a.sta!=='frz'?(a.sta==='brn'&&abOf(a)!==62?280:140):70;
+      case 284: case 820: return Math.max(1,Math.floor(150*hpR(a)));
+      case 311: return w&&w!=='wind'?100:50;
+      case 474: return d.sta==='psn'||d.sta==='tox'?130:65;
+      case 506: return d.sta?130:65; case 844: return d.sta?120:60; case 839: return d.sta==='psn'||d.sta==='tox'?50:25;
+      case 358: return d.sta==='slp'?140:70;
+      case 500: case 681: return 20+20*mv7Boost(a);
+      case 744: return mv7Dyn(d)?200:100;
+      case 804: return t==='ele'&&xGround(d)?140:70;
+      case 805: return t&&xGround(a)?100:50;
+      case 802: return t==='mist'&&xGround(a)?150:100;
+      case 797: return t==='psy'&&xGround(a)?120:80;
+      case 875: return t==='ele'?120:80;
+      case 788: return (XF()||{}).grav>0?120:80;
+      case 512: return !imKey(a)&&!(a.held&&!(a.gem&&a.gemUsed))?110:55;
+      case 854: return 50+50*mv7Fnt(a);
+      case 279: return a._hitT!=null&&a._hitT===mv7Turn()?120:60;
+      case 371: return d._actT===XT?100:50;
+      case 372: return d._hitT!=null&&d._hitT===mv7Turn()?120:60;
+      case 889: return Math.min(350,50+50*(a.__rfN||0));
+      case 754: case 755: return d._actT===XT&&d._entT!==XT?85:170;
+      case 205: { const n=a._last===205?Math.min(4,(a._roll5||0)+1):0; if(!window.__est) a._roll5=n; return 30*Math.pow(2,n); }
+      case 210: { const n=a._last===210?Math.min(2,(a._fc||0)+1):0; if(!window.__est) a._fc=n; return 40*Math.pow(2,n); }
+      case 497: { const n=a._last===497?Math.min(4,(a._ev||0)+1):0; if(!window.__est) a._ev=n; return 40*(n+1); }
+      case 558: return MV7.last&&MV7.last.id===559&&MV7.last.t===XT?200:100;
+      case 559: return MV7.last&&MV7.last.id===558&&MV7.last.t===XT?200:100;
+      case 514: { const b=B||D; return b&&b.__fntT&&b.__fntT[mv7Side(a)]===XT-1?140:70; }
+      case 808: return a.__dropT===XT?150:75;
+      case 496: return MV7.last&&MV7.last.id===496&&MV7.last.t===XT&&MV7.last.side===mv7Side(a)?120:60;   /* 轮唱：同伴这回合先唱过 */
+    } return _xp.apply(this,arguments); }; }
+/* 算伤害：换属性、换能力、留 1 HP …… */
+const MV7_WXTY={sun:'火',hsun:'火',rain:'水',hrain:'水',sand:'岩石',hail:'冰'}, MV7_TERTY={ele:'电',grass:'草',psy:'超能力',mist:'妖精'};
+{ const _dm=dmg; dmg=function(a,d,sh){ if(!a||!d||!sh||sh._m7||!(sh.pow>0)) return _dm.apply(this,arguments); const id=+sh.id; let s={...sh,_m7:1}, k=1, undo=[];
+    try{
+      if(id===311){ const w=ab4Cloud()?null:wxNow(); if(MV7_WXTY[w]) s.type=MV7_WXTY[w]; }
+      if(id===805&&ab4Ter()&&xGround(a)) s.type=MV7_TERTY[ab4Ter()];
+      if(id===686) s.type=monTypes(a)[0];
+      if(id===851&&a.tera&&a.tera!=='星晶') s.type=a.tera;
+      if(id===485&&!monTypes(a).some(t=>hasTy(d,t))) return {d:0,m:0};
+      if([498,533,663].includes(id)&&d.stg){ const sv={...d.stg}; ['def','spd','eva'].forEach(x=>{ delete d.stg[x]; }); undo.push(()=>{ d.stg=sv; }); }
+      if([473,540,548].includes(id)) k*=(stat(d,9)*stgMul(d,'spd'))/Math.max(1,stat(d,6)*stgMul(d,'def'));
+      if(id===492) k*=(stat(d,5)*stgMul(d,'atk'))/Math.max(1,stat(a,5)*stgMul(a,'atk'));
+      if(id===776) k*=(stat(a,6)*stgMul(a,'def'))/Math.max(1,stat(a,5)*stgMul(a,'atk'));
+      if((d.__grd||id===614)&&s.type==='地面'&&(hasTy(d,'飞行')||abOf(d)===26||hdOn(d,'hd_balloon'))){ const t0={has:'tyO' in d,v:d.tyO}, a0={has:'abO' in d,v:d.abO}, h0=d.held; const ts=monTypes(d).filter(t=>t!=='飞行'); d.tyO=ts.length?ts:['一般']; if(abOf(d)===26) d.abO=0; if(h0==='hd_balloon') d.held='';
+        undo.push(()=>{ if(t0.has) d.tyO=t0.v; else delete d.tyO; if(a0.has) d.abO=a0.v; else delete d.abO; d.held=h0; }); }
+      let r=_dm.call(this,a,d,s); if(!r||!(r.d>0)) return r;
+      if(id===560){ const m2=typeMultM('飞行',d); k*=m2; r={...r,m:r.m*m2}; }
+      if(d.__glv!=null&&XT<=d.__glv) k*=2;
+      if(k!==1) r={...r,d:Math.max(1,Math.floor(r.d*k))};
+      if(id===206||id===610){ const C=hdC(d); if(r.d>=C.hp(d)) r={...r,d:Math.max(0,C.hp(d)-1)}; }
+      return r;
+    } finally{ undo.forEach(f=>f()); } }; }
+/* 打中之前：打破屏障、穿过守住、偷能力、灵骚 */
+function mv7Pre(C,att,def,sh,L){ const id=+sh.id, an=abNm(C,att), dn=abNm(C,def), b=B||D, f=XF();
+  if([280,706,873].includes(id)){ const sd=mv7Side(def); let x=0; if(b.scr&&b.scr[sd]&&(b.scr[sd].phys>0||b.scr[sd].spec>0)){ b.scr[sd]={}; x=1; } if(f&&f[sd]&&(f[sd].ref||f[sd].ls||f[sd].av)){ delete f[sd].ref; delete f[sd].ls; delete f[sd].av; x=1; } if(x) L.push(`${an} 打破了 ${sd==='me'?'我方':'对方'}的反射壁和光墙！`); }
+  if([364,593,621].includes(id)&&def.prot){ def.prot=0; L.push(`${an} 突破了 ${dn} 的守护！`); }
+  if((id===467||id===566)&&def.prot&&att._chg===id){ def.prot=0; L.push(`${an} 穿过了 ${dn} 的守护！`); }
+  if(id===712&&def.stg&&Object.values(def.stg).some(v=>v>0)){ const up={}; Object.keys(def.stg).forEach(k=>{ if(def.stg[k]>0){ up[k]=def.stg[k]; def.stg[k]=0; } }); att.stg=att.stg||{}; Object.keys(up).forEach(k=>{ att.stg[k]=Math.min(6,(att.stg[k]||0)+up[k]); }); L.push(`${an} 偷走了 ${dn} 的能力提升！`); }
+  if(id===809&&!def.held&&!def.gem){ L.push(`${an} 使用了 ${sh.name}，但是 ${dn} 没有带道具，失败了`); return 1; }
+  if(id===248||id===353){ if(sh._fs) return 0; const sd=mv7Side(def); b.__fs=b.__fs||{}; if(b.__fs[sd]){ L.push(`${an} 使用了 ${sh.name}，但是失败了`); return 1; } b.__fs[sd]={t:XT+2,att,sh:{...sh,_fs:1},nm:an}; L.push(`${an} 使用了 ${sh.name}，${id===248?'预知了未来的攻击':'许下了破灭之愿'}！`); return 1; }
+  return 0; }
+{ const _h=hitBy; hitBy=function(att,def,sh,mine){ if(!att||!def||!sh) return _h.apply(this,arguments); const c0=att._chg; if(mv7Pre(SC1,att,def,sh,B.log)){ SC1.beat(def,0); return 0; } const r=_h.apply(this,arguments); try{ mv7Chg(SC1,att,sh,c0); }catch(e){} return r; }; }
+{ const _h=dHit; dHit=function(att,def,sh,mine,nm){ if(!att||!def||!sh) return _h.apply(this,arguments);
+    if(+sh.id===676&&D&&!SC2.mine(att)===!SC2.mine(def)&&att!==def){ const mx=SC2.mx(def), g=Math.min(mx-SC2.hp(def),Math.floor(mx/2)); D.log.push(`${nm} 使用了 ${sh.name}，${abNm(SC2,def)} 回复了 ${g} HP`); if(g>0&&!(def.hblk>0)){ SC2.set(def,SC2.hp(def)+g); SC2.beat(def,-g); } return 0; }
+    if(mv7Pre(SC2,att,def,sh,D.log)) return 0; return _h.apply(this,arguments); }; }
+/* 两回合招式：蓄力那回合能力提升（单打） */
+function mv7Chg(C,att,sh,c0){ const id=+sh.id; if(att._chg===id&&c0!==id){ const up={130:{def:1},800:{spa:1},905:{spa:1}}[id]; if(up) C.log(stgText(C,att,up)); } }
+Object.assign(TWOTURN,{13:'制造出了旋风！',130:'缩起了头！',143:'被强烈的光芒包围了！',800:'充满了宇宙之力！',905:'把电力聚集起来了！'});
+if(window.SEMI_CANHIT){ window.SEMI_MV[340]='fly'; window.SEMI_CANHIT[340]=new Set([16,239,87,327,479,542,614]); window.SEMI_DBL[340]=new Set([16,239]); window.SEMI_WHERE[340]='在高空中'; window.SEMI_MSG[340]='高高地跳了起来！'; TWOTURN[340]='高高地跳了起来！';
+  [467,566].forEach(i=>{ window.SEMI_MV[i]='dig'; window.SEMI_CANHIT[i]=new Set(); window.SEMI_DBL[i]=new Set(); window.SEMI_WHERE[i]='消失了踪影'; window.SEMI_MSG[i]='消失了踪影！'; TWOTURN[i]='消失了踪影！'; }); }
+[507].forEach(i=>{ if(window.SEMI_CANHIT){ window.SEMI_MV[i]='fly'; window.SEMI_CANHIT[i]=window.SEMI_CANHIT[340]; window.SEMI_DBL[i]=window.SEMI_DBL[340]; window.SEMI_WHERE[i]='在高空中'; window.SEMI_MSG[i]='飞上了高空！'; } TWOTURN[i]='飞上了高空！'; });   /* 自由落体：简化成自己飞上去、下回合摔下来打中（对手不会被带走） */
+DSEMI[507]=['飞上了高空！','在高空中',new Set([16,239,87,327,479,542,614]),new Set([16,239])];
+DSEMI[340]=['高高地跳了起来！','在高空中',new Set([16,239,87,327,479,542,614]),new Set([16,239])]; DSEMI[467]=['消失了踪影！','消失了踪影',new Set(),new Set()]; DSEMI[566]=DSEMI[467];
+/* 打中之后 */
+{ const _ah=abAfterHit; abAfterHit=function(C,att,def,sh,r,alive){ _ah.apply(this,arguments); try{ if(!sh||!r||!att||!def||att===def) return; const id=+sh.id, an=abNm(C,att), dn=abNm(C,def), left=C.hp(def)-r.d, f=XF();
+    MV7.last={id,t:XT,side:mv7Side(att)};
+    if(r.d>0){ def.__rfN=(def.__rfN||0)+1; if(!SPECIAL.has(id)) def.__physT=XT;
+      if(def.__rage&&left>0) C.log(`${dn} 的怒气上升了，`+stgText(C,def,{atk:1}));
+      if(def.__beak===XT&&def._actT!==XT&&abContact(sh,SPECIAL.has(id))&&!att.sta){ const t=ailApply(C,att,'brn'); if(t) C.log(t); } }
+    att.__rage=id===99?1:0;
+    if(!(r.d>0)) return;
+    if(left<=0){ if(id===565&&C.hp(att)>0) C.log(`${an} 打倒了对手，`+stgText(C,att,{atk:3})); const b=B||D; (b.__fntT=b.__fntT||{})[mv7Side(def)]=XT; return; }
+    if(id===358&&def.sta==='slp'){ def.sta=''; delete def.slpT; C.log(`${dn} 被拍醒了！`); }
+    if(id===499&&def.stg&&Object.values(def.stg).some(Boolean)){ def.stg={}; C.log(`${dn} 的能力变化恢复原状了`); }
+    if((id===479||id===614)&&!def.__grd&&(hasTy(def,'飞行')||abOf(def)===26||def.mr>0||def.tk>0||hdOn(def,'hd_balloon'))){ def.__grd=1; def.mr=0; def.tk=0; C.log(`${dn} 掉到地上了！`); }
+    if([615,662,677].includes(id)&&!hasTy(def,'幽灵')&&!(def.trap>0)){ def.trap=99; C.log(`${dn} 不能逃走了！`); }
+    if(id===779&&!def.bind){ def.bind=4+Math.floor(Math.random()*2); def.bindN=sh.name; C.log(`${dn} 被捕兽夹夹住了！`); }
+    if(id===675){ def.__thr=XT+2; C.log(`${dn} 喉咙受伤了，2 回合内不能用声音招式`); }
+    if(id===864&&!def.__salt){ def.__salt=1; C.log(`${dn} 被盐腌了！`); }
+    if((id===830||id===845)&&f){ const sd=mv7Side(def), S2=f[sd]=f[sd]||{}; if(id===830&&!S2.sr){ S2.sr=1; C.log(`${dn} 周围浮起了尖锐的岩石`); } if(id===845&&(S2.sp||0)<3){ S2.sp=(S2.sp||0)+1; C.log(`${dn} 脚下散落着撒菱`); } }
+    if(id===721&&f){ f.ion=XT; C.log('等离子雨倾盆而下！这回合一般属性招式变成电属性'); }
+    if(id===481&&D){ ab4Ally(def).forEach(x=>{ if(C.hp(x)>0&&abOf(x)!==98){ const y=Math.max(1,Math.floor(C.mx(x)/16)); C.set(x,Math.max(0,C.hp(x)-y)); C.log(`火星溅到了 ${abNm(C,x)}（-${y}）`); C.beat(x,y); } }); }
+    if(id===687&&def._actT===XT&&abOf(def)&&!def.__gas){ def.abO=0; C.log(`${dn} 的特性失效了！`); }
+    if(id===862) att.__glv=XT+1;
+  }catch(e){ console.warn(e); } }; }
+/* 出招前的条件 */
+{ const _ca=canAct; canAct=function(C,o){ const nx=window.__nx; if(!nx||!o||!MV[nx.id]) return _ca.apply(this,arguments); const id=+nx.id, n=abNm(C,o), no=t=>{ C.log(`${n} 使用了 ${nx.name}，${t}`); C.beat(o,0); o._actT=XT; return false; };
+    if(o.__thr>=XT&&ab4Snd(nx)) return no('但是喉咙受伤了，用不出来');
+    if(id===264&&o._hitT!=null&&o._hitT===mv7Turn()) return no('但是失去了集中力，用不出来');
+    if(id===387){ const L=xMoves(o).filter(m=>m!==387); if(!L.length||L.some(m=>!(o.__usedMv||[]).includes(m))) return no('但是失败了'); }
+    if(id===562&&!o.__berry) return no('但是没有吃过树果，打不出嗝');
+    if(id===660&&o._entT!==XT) return no('但是只有出场后第一次行动才能用');
+    if(id===893&&o._last===893) return no('但是不能连续使用');
+    if(id===704&&o.__physT!==XT) return no('但是陷阱甲壳没有发动');
+    if((id===389||id===909)&&B){ const t=o===B.me?B.foe:B.me; const pl=MV7.plan&&MV7.plan.get(t); if(t&&(t._actT===XT||(pl&&MV[pl]&&!(MV[pl][2]>0)))) return no('但是失败了'); }
+    const r=_ca.apply(this,arguments);
+    if(r){ (o.__usedMv=o.__usedMv||[]).includes(id)||o.__usedMv.push(id); if(id===253){ const f=XF(); if(f){ f.__upr=XT+2; C.log(`${n} 吵闹了起来！3 回合内谁都睡不着`); } } }
+    return r; }; }
+/* 吵闹：谁都睡不着 */
+{ const _im=ailImmune; ailImmune=function(T,a){ if(a==='slp'){ const f=typeof XF==='function'&&XF(); if(f&&f.__upr>=XT) return true; } return _im.apply(this,arguments); }; }
+/* 泄愤：记下这回合能力被降低 */
+{ const _st=stgText; stgText=function(C,o,sm){ if(o&&sm&&Object.values(sm).some(v=>v<0)) o.__dropT=XT; return _st.apply(this,arguments); }; }
+/* 这回合要用的招式（突袭、鸟嘴加农炮用） */
+MV7.plan=new Map();
+{ const _bt=bTurn; bTurn=function(m){ try{ if(B&&typeof m==='number'&&B.mvs){ MV7.plan.set(B.me,B.mvs[m]); if(B.mvs[m]===690&&!B.over) B.me.__beak=XT; } }catch(e){} return _bt.apply(this,arguments); }; }
+{ const _fc=foeChoose; foeChoose=function(){ const r=_fc.apply(this,arguments); try{ if(B&&r){ MV7.plan.set(B.foe,+r.id); if(+r.id===690){ B.foe.__beak=XT; B.log.push(`对方的 ${SP[B.foe.id][0]} 开始加热鸟嘴了！`); } } }catch(e){} return r; }; }
+{ const _dc=dFoeChoose; dFoeChoose=function(f){ const r=_dc.apply(this,arguments); try{ if(f&&r){ MV7.plan.set(f,+r.mv); if(+r.mv===690) f.__beak=XT; } }catch(e){} return r; }; }
+/* 回合结束：盐腌、预知未来 */
+function mv7End(C,list){ list.forEach(o=>{ if(!o||C.hp(o)<=0||!o.__salt||abOf(o)===98) return; const x=Math.max(1,Math.floor(C.mx(o)/(hasTy(o,'水')||hasTy(o,'钢')?4:8))); C.set(o,Math.max(0,C.hp(o)-x)); C.log(`${abNm(C,o)} 受到盐腌的伤害（-${x}）`); C.beat(o,x); });
+  const b=B||D; if(b&&b.__fs) ['me','foe'].forEach(sd=>{ const q=b.__fs[sd]; if(!q||q.t>XT) return; delete b.__fs[sd]; const T=list.find(o=>o&&mv7Side(o)===sd&&C.hp(o)>0); if(!T) return; const r=dmg(q.att,T,q.sh), x=Math.min(C.hp(T),r.d||0); C.set(T,C.hp(T)-x); C.log(`${abNm(C,T)} 受到了${q.sh.name}的攻击（-${x}）${r.m>1?'（效果拔群！）':r.m>0&&r.m<1?'（效果不好）':''}`); C.beat(T,x); }); }
+{ const _e1=statEnd1; statEnd1=function(){ try{ if(B&&!B.over) mv7End(SC1,[B.me,B.foe]); }catch(e){ console.warn(e); } return _e1.apply(this,arguments); }; }
+{ const _e2=statEnd2; statEnd2=function(){ try{ if(D&&!D.over) mv7End(SC2,hdAct2()); }catch(e){ console.warn(e); } return _e2.apply(this,arguments); }; }
+/* 换下场：盐腌、怒气、掉到地上这些跟着清掉 */
+{ const _ae=abEnter; abEnter=function(o){ if(o){ delete o.__salt; delete o.__rage; delete o.__grd; delete o.__thr; delete o.__glv; } return _ae.apply(this,arguments); }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
