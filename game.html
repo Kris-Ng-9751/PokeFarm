@@ -19580,6 +19580,7 @@ function pvlNet(room){ const id=Math.random().toString(36).slice(2), key='pf-liv
   const onSt=e=>{ if(e.key===key&&e.newValue) try{ got(JSON.parse(e.newValue)); }catch(x){} }; if(!ch) addEventListener('storage',onSt);
   return {id,send(t,d){ const m={from:id,t,d:pvlO(d===undefined?null:d),k:Math.random()}; try{ if(ch) ch.postMessage(m); else localStorage.setItem(key,JSON.stringify(m)); }catch(e){ console.warn(e); } },
     on(f){ fn=f; }, close(){ fn=null; try{ if(ch) ch.close(); else removeEventListener('storage',onSt); }catch(e){} }}; }
+{ const _eg=evGain; evGain=function(b){ if(pvlOn(b)) return; return _eg.apply(this,arguments); }; }   /* 真人对战不加努力值：打倒对方不会加，能力值不会在对战中变（Kris 2026-12-06） */
 const pvlFoes=team=>team.map((m,i)=>{ const f={...pvlO(m),uid:'f'+i}; f.__tt=f.tera; delete f.tera; return f; });
 
 /* ---------- 记录换成对方的视角 ---------- */
