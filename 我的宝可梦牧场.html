@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v684';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v685';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5684,7 +5684,8 @@ const legSig=id=>(LEG_SIGX[id]||Object.keys(SIG).filter(m=>SIG[m].includes(id)).
 const lgSigGem=(id,mv)=>{ if(LG_GEMX[id]) return LG_GEMX[id]; const sg=legSig(id).filter(m=>MV[m][2]>0&&(!mv||mv.includes(m))); return sg.length&&GEM_OF[MV[sg[0]][1]]||lgGem(id); };
 const LEG_MVFIX={384:[620,406,245,434]};   /* 指定招式（Kris 2026-11-30）：烈空坐 画龙点睛、龙之波动、神速、流星群（2026-12-06 破坏光线换成神速：破坏光线要休息一回合，太弱） */
 const LEG_MVSWAP={150:{54:421,247:421,133:101,97:396}};   /* 超梦（关都大 Boss，Kris 2026-12-09）：白雾 → 暗影爪（原本暗影球，Kris 同日改暗影爪）、瞬间失忆 → 黑夜魔影、高速移动 → 波导弹 */
-let legMoves=(id,lv)=>{ const sw=LEG_MVSWAP[id]; if(sw) return legMoves0(id,lv).map(m=>sw[m]||m).filter((m,i,a)=>a.indexOf(m)===i); return legMoves0(id,lv); };
+const LEG_MVSWAP100={150:{347:421,396:105}};   /* 超梦 地狱 / 梦魇（Lv100，Kris 2026-12-10）：冥想 → 暗影爪、波导弹 → 自我再生 */
+let legMoves=(id,lv)=>{ const sw=LEG_MVSWAP[id]; if(sw){ const s2=lv>=100&&LEG_MVSWAP100[id]||{}; return legMoves0(id,lv).map(m=>sw[m]||m).map(m=>s2[m]||m).filter((m,i,a)=>a.indexOf(m)===i); } return legMoves0(id,lv); };
 const legMoves0=(id,lv)=>{ if(LEG_MVFIX[id]) return LEG_MVFIX[id].filter(m=>MV[m]); const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
 const lgcFoe=(id,lv)=>({id,lv,mv:legMoves(id,lv),...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
 /* 每只神兽 / 幻兽都有对应的变身（Kris 2026-11-26）：开场就变（和世界 Boss 一样）。
