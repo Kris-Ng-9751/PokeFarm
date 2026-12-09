@@ -1275,7 +1275,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v678';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v679';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -11005,7 +11005,7 @@ function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.n
 function nmArm2(f){ if(!f||!f.nmPh||f.nmPh.length<2||f.__nmArm) return; f.__nmArm=1; let hp=f.fh;
   Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D&&!D.busy){   /* 回放（busy）时只是把血量摆回那一拍，不要再换阶段 */ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; f.__nmLock=1; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
 /* 每回合结束自动强化（不占回合） */
-function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; f.__nmC=(f.__nmC||0)+1; if(f.__nmC<2||(f.nmEvery&&f.__nmC%f.nmEvery)) return;   /* 梦魇：第 2 回合起每回合；地狱：每两回合（第 2、4、6……回合结束，Kris 2026-12-09） */   /* 第一回合不自动强化，从第二回合开始（Kris 2026-12-01） */ const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了 ${f.nmBo}！${t}`); return true; }
+function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; f.__nmC=(f.__nmC||0)+1; if(f.__nmC<2||(f.nmEvery&&f.__nmC%f.nmEvery)) return; { const st=f.stg||{}; if(Object.keys(NM_BO[f.nmBo]).every(k=>(st[k]||0)>=6)) return; }   /* 要提升的能力都 +6 了就不再发动（Kris 2026-12-09） */   /* 梦魇：第 2 回合起每回合；地狱：每两回合（第 2、4、6……回合结束，Kris 2026-12-09） */   /* 第一回合不自动强化，从第二回合开始（Kris 2026-12-01） */ const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了 ${f.nmBo}！${t}`); return true; }
 /* 阿尔宙斯（梦魇，Kris 2026-11-30）：第 2 阶段起按对手的宝可梦换成克制它的属性（换石板，审判跟着变）；第 3 阶段每回合自动剑舞后再看一次对手，换属性不算回合 */
 function arcFoesOf(f){ if(typeof B!=='undefined'&&B&&B.foe===f) return B.mh>0?[B.me]:[]; if(typeof D!=='undefined'&&D&&D.party) return D.my.filter(i=>i>=0&&D.party[i]&&D.party[i].mh>0).map(i=>D.party[i].me); return []; }
 function arcCounter(f,C,force){ const opp=arcFoesOf(f); if(!opp.length) return; const sc=t=>opp.reduce((a,o)=>a+typeMultM(t,o),0), best=Math.max(...NM_TY.map(sc)), L=NM_TY.filter(t=>sc(t)===best);
