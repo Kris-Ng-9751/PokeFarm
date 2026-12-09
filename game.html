@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v689';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v690';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5736,9 +5736,9 @@ const LGX_XRW={x:1,m:2}, LGX_MC=['mc_hp','mc_atk','mc_def','mc_spa','mc_spd','mc
 function lgxExtra(dk,ids){ const n=LGX_XRW[dk]*(ids.length||1); if(!LGX_XRW[dk]) return null;   /* 组合挑战按宝可梦数量加倍（Kris 2026-11-30） */ const it={}; for(let i=0;i<n;i++){ const m=LGX_MC[Math.floor(Math.random()*LGX_MC.length)]; it[m]=(it[m]||0)+1; const gid=ids.length>1?ids[i%ids.length]:ids[0], g=lgSigGem(gid,legMoves(gid,100));   /* 组合：每只各给一份；单挑照第一属性（指定的照指定） */   /* 对应属性 = 这只宝可梦的（第一）属性 */ it[g]=(it[g]||0)+1; } return it; }
 function lgxSettle(k,dk,R,label,ids){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); const ex=ids&&lgxExtra(dk,ids); if(ex) R={...R,first:{...R.first,items:{...(R.first.items||{})}}}, Object.entries(ex).forEach(([a,v])=>{ R.first.items[a]=(R.first.items[a]||0)+v; }); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，奖励已经领过了，只能领一次）`; save(); return t; }
 function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; const isB0=LGC_BOSS[ri]===id; if(!lgxOK(ri,k,dk,(isB0||LGC_NM.has(id))?LGX_SB:LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=isB0, arm=isB&&id===150, nm=(isB||LGC_NM.has(id))&&dk==='m';
-  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fmo=(LGX_FM[id]||{})[dk], fm=fmo||lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id); if(dk==='x') hellBo(f,id);
+  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fmo=(LGX_FM[id]||{})[dk], fm=fmo||lgcForm(id); if(nm) nmSetup(f,id);   /* 2026-12-10：普通、困难也开场就变身（用 bossFm，不再等对手自己决定） */ if(dk==='x') hellBo(f,id);
   const R=lgxRW(LGC_RW[isB?'b':'n'],D0.rw);
-  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:fmo||(arm||!D0.now||nm?null:fm),fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0],[id])}); }
+  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:fmo||(arm||nm?null:fm),fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0],[id])}); }
 /* 不双打的组合（Kris 2026-11-28）：超古代宝可梦的梦魇也是一只接一只单打，每只一出场就变身 */
 const LGX_NODBL=new Set(['超古代宝可梦']);
 /* 传说宝可梦单挑（地狱、梦魇）和梦魇组合：开场就有对应的天气 / 场地，整场不会自己消失（Kris 2026-11-29）。按属性配：
@@ -5760,7 +5760,7 @@ function lgxGrpFight(ri,gi,dk){ const [nm,L]=LGC_GRP[ri][gi], k='g'+lgcGrpKey(ri
       foes.forEach(f=>{ if(G&&can(f)) f.gm=G==='tera'?{k:'tera',t:lgcTera(f.id)}:{k:G,t:null}; else rest.push(f); });
       rest.sort(()=>Math.random()-.5).forEach((f,i)=>{ const dy=i%2===1&&!NODYN.has(f.id); f.gm=dy?{k:'dyn',t:null}:{k:'tera',t:lgcTera(f.id)}; });
       if(rest.length>=2&&!rest.some(f=>f.gm.k==='dyn')){ const x=rest.find(f=>!NODYN.has(f.id)); if(x) x.gm={k:'dyn',t:null}; } } nmNoGim(); startDouble(`传说组合（${D0.nm} · 双打） · ${nm}`,foes,null,undefined,win,undefined,undefined,{wild:1,init:d=>{ d.gimNow=1; d.wildEnt=1; d.bgk='boss';   /* 组合挑战用世界 Boss 的背景（Kris 2026-11-29） */ d.foes.forEach(nmArm2); if(dk==='m'){ d.lgFldOn=1; d.fo.forEach(i=>{ const o=d.foes[i], f=o&&lgFld(o.id); if(f) lgFldApply(d,f,o); }); } if(d.log[0]) d.log[0]=d.log[0].replace(/ 想要对战！$/,' 出现了！'); }}); return; }
-  nmNoGim(); startBattle({kind:'npc',tag:'传说宝可梦挑战',bg:'boss',gimNow:!!D0.now,fldAll:dk==='m',title:`传说组合（${D0.nm}） · ${nm}`,foe:{...foes[0]},foes,reward:null,onWin:win}); }
+  nmNoGim(); startBattle({kind:'npc',tag:'传说宝可梦挑战',bg:'boss',gimNow:true,fldAll:dk==='m',title:`传说组合（${D0.nm}） · ${nm}`,foe:{...foes[0]},foes,reward:null,onWin:win}); }
 /* 双打（梦魇）：对方每只一上场就变身 */
 setInterval(()=>{ const d=typeof D!=='undefined'?D:null; if(!d||!d.gimNow||d.over||d.busy||(d.beats&&d.beats.length)||entWait()>0) return; if(window.__opening||window.__openHold||document.body.classList.contains('btwait')||$('#modal').hidden||!document.querySelector('#battle .garena.dbl')) return;
   const f=(d.fo||[]).map(i=>i>=0?d.foes[i]:null).find(f=>f&&f.fh>0&&f.gm&&!f.gm.used&&f.gm.k!=='z'); if(!f) return; try{ dFoeGim(f); dRender(); }catch(e){ console.warn(e); }   /* 双打不能叫 saveActive（那是单打的，会出错，画面就不会重画，要等玩家点按钮才看到变身） */ },150);
@@ -19659,7 +19659,7 @@ function lgiPlan(id,dk,grp,f){   /* 这个难度怎么变身（资料视窗用�
   if(f.nmPh&&f.nmPh.length>1) return {how:'分阶段变身（HP 打空就进入下一阶段，HP 回满）：'+f.nmPh.map((p,i)=>`第 ${i+1} 阶段 ${SP[p][0]}`).join(' → '),forms:f.nmPh.slice(1).map((p,i)=>({k:'ph',nm:`第 ${i+2} 阶段`,id:p}))};
   if(f.id===ARMOR_ID) return {how:'盔甲超梦：盔甲碎掉后变回超梦，再 Mega 进化（X / Y 随机一种）',forms:[{k:'ph',nm:'盔甲碎掉',id:150},...(MEGA[150]||[]).map(x=>({k:'mega',nm:'Mega 进化',id:x}))]};
   if(grp&&dk==='m'){ const G=EV_GIM[lgcRegion(id)]; return {how:`梦魇双打：一出场就变身——${G?`这个地区优先 ${LGI_GIM[G]}，用不了的`:''}随机太晶化或极巨化`,forms:[]}; }
-  const fm=(!grp&&(LGX_FM[id]||{})[dk])||lgcForm(id), when=dk==='b'?'开场就':grp?(LGX[dk]&&!LGX[dk].now?'战斗中会':'一出场就'):(dk==='n'||dk==='h')?'战斗中会':'开场就';
+  const fm=(!grp&&(LGX_FM[id]||{})[dk])||lgcForm(id), when=grp&&dk!=='b'?'一出场就':'开场就';
   if(fm.k==='mega') return {how:when+((id===382||id===383)?'原始回归':'Mega 进化')+((MEGA[id]||[]).length>1?'（随机一种）':''),forms:(MEGA[id]||[]).map(x=>({k:'mega',nm:(id===382||id===383)?'原始回归':'Mega 进化',id:x}))};
   if(fm.k==='etm') return {how:when+'无极巨化',forms:[{k:'mega',nm:'无极巨化',id:10190}]};
   if(fm.k==='dyn') return {how:when+(GMX&&GMX[id]?'超极巨化':'巨大化')+'（HP ×1.5，招式变极巨招式）',forms:[{k:'dyn',nm:'巨大化',id}]};
