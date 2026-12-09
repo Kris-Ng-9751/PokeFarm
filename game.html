@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v692';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v693';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -7820,7 +7820,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('道馆、四天王、传奇训练家'),`<ul class="gul"><li><b>道馆</b>：每个地区有自己的一组馆主，第一次打赢得徽章、TM、金币和星尘，之后只给少量金币。集齐一个地区的徽章去挑战<b>四天王</b>，打赢冠军就成为那个地区的冠军。</li><li><b>道馆重赛</b>：集齐一个地区的徽章后，在「道馆」标题旁边点「重赛」，每位馆主都有普通（Lv60）、困难（Lv80）、地狱（Lv100）三个难度，先连战馆员再打馆主；通关前一个难度才开放下一个。</li><li><b>传奇训练家重赛</b>：打赢过的传奇训练家，在「传奇训练家」标题旁边点「重赛」。三个难度全员 Lv100：普通 努力值每项 25% + 粘糕 +10，困难 50% + 粘糕 +20，地狱 100% + 粘糕 +30，每只都带宝石；通关前一个难度才开放下一个。</li><li><b>四天王重赛</b>：成为该地区冠军后，在「四天王」标题旁边点「重赛」，普通 / 困难 / 地狱，连续打四天王和冠军。</li><li>重赛中间 HP 不回复；对手每位都带 6 只，王牌会 Mega / 太晶 / 极巨化（地狱难度的王牌一出场就变身），还会用回复道具；每场开场有天气。</li><li><b>星级评价</b>（每场最多 3 星）：① 打完还剩 3 只以上没倒下 ② 最后一击用效果拔群的招式 ③ 队伍里有 3 只以上克制对手属性的宝可梦。同一位馆主三个难度合计 9 星送 1 个粘糕。</li><li><b>传奇训练家</b>：游戏里最强的几位，队伍固定、等级很高，每位有特定条件。</li></ul>`),
   gBox(gH('周挑战'),`<p>「对战 → 周挑战」每周一个属性主题，分几档难度，对手越多、等级越高奖励越好；通关得赛季积分，<b>赛季每月重置</b>。训练家 Lv${FEAT.wk} 开放。</p>`),
     gBox(gH('超级进化挑战'),`<p>「对战 → 超级进化挑战」：每一种超级进化（含原始回归）一关，对手是游戏或动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。第一次打赢送那只宝可梦的超级石（原始回归送宝珠）；全部打赢再送大奖励和称号「超级进化大师」。</p>`),
-    gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。</p>`),
+    gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。</p>`),
     gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
   ].join('')};
 function rGuide(){
@@ -16687,6 +16687,16 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
        const r=fw*.06+fw*.14*q, pul=1+.08*Math.sin(t/60); g.save(); g.globalAlpha=.22*out; c.disc(fx,fy,r*1.6*pul,SUN[1]); g.globalAlpha=.35*out; c.disc(fx,fy,r*pul,SUN[2]); g.globalAlpha=.7*out; c.disc(fx,fy,r*.35,SUN[3]); g.restore();   /* 身上越来越亮 */
        if(t>950&&t<1150){ const k=(t-950)/200; g.save(); g.globalAlpha=1-k; c.ring(fx,fy,fw*(.4+k*.6),SUN[3],3); g.restore(); } }; };
    [76,669].forEach(id=>{ FXF['chg:'+id]=(h,f,t)=>G.gRun(h,f,t,TOT,chg); FXDUR['chg:'+id]={hit:TOT-100,total:TOT}; }); }
+/* 神鸟猛击 第 1 回合「被强烈的光芒包围了！」（Kris 2026-12-10）：身体四周冒出白金色的光芒，光柱一道道往外射、光点往上飘，光越来越强，最后一闪 */
+ { const SKY=['#8a6a20','#ffe680','#fff6c8','#ffffff'], TOT=1300;
+   const chg=c=>{ const {fw,fh}=c, fx=c.fx+(c.ux>=0?0:fw*.3), fy=c.fy+fh*.05, R=Math.max(fw,fh)*.55, P=[...Array(18)].map((_,i)=>({x:((i*41)%100)/100-.5,t0:(i*67)%800,s:2+(i%3)}));
+     return t=>{ const g=c.g, q=cl(t/1000), out=t>1100?cl((TOT-t)/200):1;
+       g.save(); g.globalAlpha=.22*q*out; c.r(0,0,g.canvas.width,g.canvas.height,SKY[2]); g.restore();   /* 画面被光照亮 */
+       for(let i=0;i<10;i++){ const a=i*Math.PI/5+t/700, l=R*(.5+.7*q)*(1+.15*Math.sin(t/80+i)); g.save(); g.globalAlpha=(.25+.35*q)*out; c.line(fx+Math.cos(a)*R*.35,fy+Math.sin(a)*R*.3,fx+Math.cos(a)*l,fy+Math.sin(a)*l*.85,i%2?3:5,i%2?SKY[2]:SKY[1]); g.restore(); }   /* 往外射的光柱 */
+       const r=R*(.45+.35*q), pul=1+.1*Math.sin(t/55); g.save(); g.globalAlpha=.25*out; c.disc(fx,fy,r*1.3*pul,SKY[1]); g.globalAlpha=.4*out; c.disc(fx,fy,r*.85*pul,SKY[2]); g.globalAlpha=.75*q*out; c.disc(fx,fy,r*.4,SKY[3]); g.restore();   /* 全身的光芒 */
+       P.forEach(p=>{ const k=((t-p.t0)%800)/800; if(t<p.t0||t>1150) return; const x=fx+p.x*fw*1.1+Math.sin(k*6+p.t0)*4, y=fy+fh*.4-k*fh*1.2; g.save(); g.globalAlpha=(1-k)*out; c.r(x-p.s/2,y-p.s/2,p.s,p.s,k<.5?SKY[3]:SKY[2]); g.restore(); });   /* 光点往上飘 */
+       if(t>1000&&t<1250){ const k=(t-1000)/250; g.save(); g.globalAlpha=1-k; c.ring(fx,fy,fw*(.45+k*.8),SKY[3],4); c.ring(fx,fy,fw*(.3+k*.6),SKY[1],2); g.restore(); } }; };
+   FXF['chg:143']=(h,f,t)=>G.gRun(h,f,t,TOT,chg); FXDUR['chg:143']={hit:TOT-100,total:TOT}; }
 })();
 /* ===== 第十三阶段 · 两回合招式结束 ===== */
 /* ===== 第十三阶段 · 阴晴不定（Kris 2026-11-16）：漂浮泡泡跟着天气变身 —— 日照 / 大日照 → 太阳的样子（火属性），下雨 / 大雨 → 雨水的样子（水属性），冰雹 / 下雪 → 雪云的样子（冰属性），天气没了变回原来的样子（一般属性）。
@@ -19672,7 +19682,7 @@ function lgiFoes(id,grp){ const isB=LGC_BOSS.includes(id)||LGC_NM.has(id), L=[],
 function lgiCard(id,nm,f,fld,plan){ const forms=plan?plan.forms:lgiForms(id), st=lgiStats(f), ev=LGI_ST.map(([i])=>(f.ev||{})[i]||0), bp=LGI_ST.map(([i])=>(f.bp||{})[i]||0);
   const row=(lab,arr,hl)=>`<tr><th>${lab}</th>${arr.map((v,j)=>`<td${hl&&hl[j]!==undefined&&hl[j]!==v?' class="lgichg"':''}>${v}</td>`).join('')}</tr>`;
   return `<div class="lgic"><div class="row" style="gap:8px;align-items:center"><img src="${spf(f.id,false)}" alt="" style="width:56px;height:56px;object-fit:contain;image-rendering:pixelated"><div><b>${nm}</b> · ${SP[f.id][0]} Lv${f.lv}<div class="muted">特性：${lgiAb(f)}${f.gem&&ITEMS[f.gem]?` · 携带：${ITEMS[f.gem][0]}`:''}${fld?` · 场地：${fld.wx?WXN[fld.wx][0]:LG_TER_N[fld.ter]}（整场）`:''}${f.stRes?` · 抵挡异常状态 ${Math.round(f.stRes*100)}%`:''}${f.nmBo?` · 自动${f.nmBo}（${f.nmEvery?'每两回合':'第 2 回合起每回合'}，回合结束时）`:''}</div></div></div>
-    ${plan?`<div class="lgihow"><b>变身：</b>${plan.how}</div>`:''}<div class="lgimv">${(f.mv||[]).map(m=>`<span><b>${MV[m][0]}</b> ${MV[m][1]} · ${catName(m)}${MV[m][2]?` · 威力 ${MV[m][2]}`:''} · 命中 ${MV[m][3]>100?'—':MV[m][3]} · PP ${MV[m][4]}</span>`).join('')}</div>
+    ${plan?`<div class="lgihow"><b>变身：</b>${plan.how}</div>`:''}<div class="lgimv">${(f.mv||[]).map(m=>`<span><b>${MV[m][0]}</b> ${MV[m][1]} · ${catName(m)}${MV[m][2]?` · 威力 ${MV[m][2]}`:''} · 命中 ${MV[m][3]>100?'—':MV[m][3]} · PP ${lgPPMx(m)}</span>`).join('')}</div>
     <table class="lgit"><tr><th></th>${LGI_ST.map(([,n])=>`<th>${n}</th>`).join('')}</tr>${row('能力值',st)}${row('努力值',ev)}${row('粘糕',bp)}
     ${forms.map(F=>{ const o={...f,id:F.id}, s2=F.k==='dyn'?st.map((v,j)=>j?v:Math.floor(v*1.5)):lgiStats(o); return row(`${F.nm}${F.id!==id?`：${SP[F.id][0]}`:''}<div class="muted" style="font-weight:400">特性 ${lgiAb(o)}</div>`,s2,st); }).join('')}</table></div>`; }
 function lgiOpen(ids,title,grp){ const old=document.getElementById('lgipop'); if(old) old.remove(); const el=document.createElement('div'); el.id='lgipop'; el.className='plpop';
@@ -19712,7 +19722,7 @@ const LEG_MVPOST={144:{61:57,36:58},145:{36:804},146:{36:284},249:{247:248,324:3
 /* 阿尔宙斯（Kris 2026-12-10）：只有制裁光砾、守住、自我再生三招，第 4 招是现在石板属性的大招（换石板就跟着换） */
 const ARC_BIG={一般:245,火:126,水:56,电:87,草:437,冰:59,格斗:370,毒:441,地面:89,飞行:542,超能力:94,虫:405,岩石:444,幽灵:247,龙:434,恶:399,钢:430,妖精:585};
 const arcMoves=t=>[449,182,105,ARC_BIG[t]||245];
-{ const _lm=legMoves; legMoves=function(id,lv){ if(id===493) return arcMoves('一般'); const b=_lm.apply(this,arguments); if(LEG_MVFIX[id]||LEG_MVSWAP[id]) return b; let r=b; try{ r=legCover(id,lv,b); }catch(e){ console.warn(e); } const p=LEG_MVPOST[id]; if(p) r=r.map(m=>p[m]||m).filter((m,i,a)=>a.indexOf(m)===i); return legNoNormal(id,lv,r); }; }
+{ const _lm=legMoves; legMoves=function(id,lv){ if(id===493) return arcMoves('一般'); const b=_lm.apply(this,arguments); if(LEG_MVFIX[id]||LEG_MVSWAP[id]) return b; let r=b; try{ r=legCover(id,lv,b); }catch(e){ console.warn(e); } const p=LEG_MVPOST[id]; if(p) r=r.map(m=>p[m]||m).filter((m,i,a)=>a.indexOf(m)===i); return legNoNormal(id,lv,r).map(m=>m===413?143:m).filter((m,i,a)=>a.indexOf(m)===i); }; }   /* 传说宝可梦挑战：所有勇鸟猛攻 → 神鸟猛击（Kris 2026-12-10） */
 /* 传说宝可梦挑战不带一般系招式（Kris 2026-12-10）：一般属性的神兽 / 幻兽（阿尔宙斯、雷吉奇卡斯、美洛耶塔、属性：空、银伴战兽、太乐巴戈斯……）除外；专属招式保留。空出来的位置补能学的最强非一般招式 */
 function legNoNormal(id,lv,r){ const tys=[SP[id][2],SP[id][8]]; if(tys.includes('一般')) return r; const sig=legSig(id); const keep=r.filter(m=>MV[m][1]!=='一般'||sig.includes(m)); if(keep.length===r.length) return r;
   const pool=new Set(lsOf(id).filter(x=>x[0]<=lv).map(x=>x[1])); Object.values(TMS).forEach(m=>{ try{ if(MV[m]&&tmOK({id},m)) pool.add(m); }catch(e){} }); const atkPh=SP[id][5]>=SP[id][7];
@@ -19731,6 +19741,27 @@ function legNoNormal(id,lv,r){ const tys=[SP[id][2],SP[id][8]]; if(tys.includes(
 const NM_MV={386:[[354,276,282,85],[354,370,282,58],[94,105,92,243],[354,247,86,105]]};
 { const _ns=nmSetup; nmSetup=function(f,id){ const r=_ns.apply(this,arguments); if(NM_MV[id]){ f.nmMv=NM_MV[id]; f.mv=f.nmMv[0].slice(); delete f.gm; } return r; }; }
 { const _nn=nmNext; nmNext=function(f,C,mine){ const r=_nn.apply(this,arguments); try{ if(f.nmMv&&f.nmMv[f.nmI]){ const L=f.nmMv[f.nmI].slice(); if(B&&B.foe===f) B.fmv=L; f.fmv=L; f.mv=L; } }catch(e){ console.warn(e); } return r; }; }
+/* 传说宝可梦挑战：对手（神兽 / 幻兽）也有 PP（Kris 2026-12-10）：每个招式都是最大上限（用过 3 次点数强化，原本的 1.6 倍），
+   用了才扣（畏缩、麻痹、睡着没能行动不扣；两回合招式只在第 1 回合扣）；某个招式 PP 用完就不会再选它，全部用完只能「挣扎」。
+   单打、组合（一只接一只）、梦魇双打都算；分阶段换了新招式的，新招式是满的 PP */
+const lgPPMx=id=>{ const b=(MV[id]&&MV[id][4])||5; return b+Math.floor(b/5)*3; };
+const lgPPOnB=()=>!!(B&&B.cfg&&B.cfg.tag==='传说宝可梦挑战'), lgPPOnD=()=>!!(D&&/^传说组合/.test(D.title||''));
+const lgPPLeft=(f,id)=>{ f.__pp=f.__pp||{}; if(f.__pp[id]==null) f.__pp[id]=lgPPMx(id); return f.__pp[id]; };
+{ const _fc=foeChoose; foeChoose=function(){ if(!lgPPOnB()) return _fc.apply(this,arguments); const b=B, f=b.foe, all=b.fmv||[];
+    const ok=all.filter(m=>MV[m]&&lgPPLeft(f,m)>0); let r;
+    if(!ok.length&&all.length) r=plain(165);
+    else if(ok.length<all.length){ b.fmv=ok; try{ r=_fc.apply(this,arguments); } finally{ b.fmv=all; } }
+    else r=_fc.apply(this,arguments);
+    f.__ppPend=f._chg?0:r?+r.id:0; return r; }; }
+{ const _dc=dFoeChoose; dFoeChoose=function(f,al){ if(!lgPPOnD()||!f) return _dc.apply(this,arguments); const all=f.fmv||[];
+    const ok=all.filter(m=>MV[m]&&lgPPLeft(f,m)>0); let r;
+    if(!ok.length&&all.length) r={mv:165,tg:al[Math.floor(Math.random()*al.length)][1]};
+    else if(ok.length<all.length){ f.fmv=ok; try{ r=_dc.apply(this,arguments); } finally{ f.fmv=all; } }
+    else r=_dc.apply(this,arguments);
+    f.__ppPend=f._chg?0:r?+r.mv:0; return r; }; }
+{ const _ca=canAct; canAct=function(C,o){ const r=_ca.apply(this,arguments); if(o&&o.__ppPend){ const id=o.__ppPend; o.__ppPend=0;
+    if(r){ if(id===165) C.log(`对方的 ${SP[o.id][0]} 已经没有可以使用的招式了！`); else if(MV[id]){ const l=lgPPLeft(o,id); o.__pp[id]=Math.max(0,l-1); } } }
+  return r; }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
