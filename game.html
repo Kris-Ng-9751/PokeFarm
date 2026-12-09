@@ -1275,7 +1275,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v674';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v675';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -19613,6 +19613,33 @@ function zStApply(C,A,sh,mine){ const k=ZST[sh.id], b=C===SC1?B:D, nm=(mine?'':'
 /* Z 临别礼物 / Z 抛下狠话：下一只上场的 HP 完全回复（状态不变） */
 { const _xe=xEnter; xEnter=function(o){ const f=XF(), S2=f&&o?f[xSd(o)]:null, go=S2&&S2.zhp&&!o._xin; const r=_xe.apply(this,arguments);
   try{ if(go&&o._xin){ S2.zhp=0; const C=xC(), mx=C.mx(o), g=mx-C.hp(o); if(g>0){ C.set(o,mx); C.beat(o,-g); } xLog(`${xNm(o)} 的 HP 完全回复了`); } }catch(e){ console.warn(e); } return r; }; }
+/* ===== 开发者：看传说宝可梦挑战的对手资料（Kris 2026-12-09）：每只 / 每个组合旁边多一个「资料」，看各难度的等级、特性、携带、招式、能力值、努力值 / 粘糕、变身（Mega / 原始回归 / 极巨化 / 无极巨化 / 太晶）、场地 ===== */
+const LGI_ST=[[4,'HP'],[5,'攻击'],[6,'防御'],[8,'特攻'],[9,'特防'],[7,'速度']];
+const lgiAb=o=>{ const a=abOf(o); return a&&ABN[a]?ABN[a][0]:'—'; };
+const lgiStats=o=>LGI_ST.map(([i])=>i===4?maxhp(o):stat(o,i));
+function lgiForms(id){ if(id===890) return [{k:'etm',nm:'无极巨化',id:10190}]; const fs=MEGA[id]; if(fs&&fs.length) return fs.map(f=>({k:'mega',nm:(id===382||id===383)?'原始回归':'Mega 进化',id:f}));
+  if(SP[id][9]===8&&!NODYN.has(id)) return [{k:'dyn',nm:'极巨化（HP ×2，招式变极巨招式）',id}]; return [{k:'tera',nm:'太晶化 · '+lgcTera(id)+' 属性',id}]; }
+function lgiFoes(id,grp){ const isB=LGC_BOSS.includes(id), L=[], base=grp?lgcFoe(id,lgcGrpLv(id)):id===150&&isB?armorFoe(LGC_LV.b,{mv:legMoves(150,LGC_LV.b)}):lgcFoe(id,LGC_LV[isB?'b':'n']); L.push(['基础',base,null]);
+  (grp?LGX_G:isB?LGX_SB:LGX_S).forEach(dk=>{ const f=lgxFoe(id,dk); if(dk==='m'&&grp) nmSetup(f,id); L.push([LGX[dk].nm+(dk==='m'&&grp?'（双打）':''),f,LGX[dk].now?lgFld(id):null]); }); return L; }
+function lgiCard(id,nm,f,fld){ const forms=f.id===ARMOR_ID?[]:f.nmPh&&f.nmPh.length>1?f.nmPh.slice(1).map((p,i)=>({k:'ph',nm:`梦魇第 ${i+2} 阶段`,id:p})):lgiForms(id), st=lgiStats(f), ev=LGI_ST.map(([i])=>(f.ev||{})[i]||0), bp=LGI_ST.map(([i])=>(f.bp||{})[i]||0);
+  const row=(lab,arr,hl)=>`<tr><th>${lab}</th>${arr.map((v,j)=>`<td${hl&&hl[j]!==undefined&&hl[j]!==v?' class="lgichg"':''}>${v}</td>`).join('')}</tr>`;
+  return `<div class="lgic"><div class="row" style="gap:8px;align-items:center"><img src="${spf(f.id,false)}" alt="" style="width:56px;height:56px;object-fit:contain;image-rendering:pixelated"><div><b>${nm}</b> · ${SP[f.id][0]} Lv${f.lv}<div class="muted">特性：${lgiAb(f)}${f.gem&&ITEMS[f.gem]?` · 携带：${ITEMS[f.gem][0]}`:''}${fld?` · 场地：${fld.wx?WXN[fld.wx][0]:LG_TER_N[fld.ter]}（整场）`:''}</div></div></div>
+    <div class="lgimv">${(f.mv||[]).map(m=>`<span><b>${MV[m][0]}</b> ${MV[m][1]} · ${catName(m)}${MV[m][2]?` · 威力 ${MV[m][2]}`:''} · 命中 ${MV[m][3]>100?'—':MV[m][3]} · PP ${MV[m][4]}</span>`).join('')}</div>
+    <table class="lgit"><tr><th></th>${LGI_ST.map(([,n])=>`<th>${n}</th>`).join('')}</tr>${row('能力值',st)}${row('努力值',ev)}${row('粘糕',bp)}
+    ${forms.map(F=>{ const o={...f,id:F.id}, s2=F.k==='dyn'?st.map((v,j)=>j?v:v*2):lgiStats(o); return row(`${F.nm}${F.id!==id?`：${SP[F.id][0]}`:''}<div class="muted" style="font-weight:400">特性 ${lgiAb(o)}</div>`,s2,st); }).join('')}</table></div>`; }
+function lgiOpen(ids,title,grp){ const old=document.getElementById('lgipop'); if(old) old.remove(); const el=document.createElement('div'); el.id='lgipop'; el.className='plpop';
+  const tabs=lgiFoes(ids[0],grp).map(x=>x[0]); let cur=0;
+  const draw=()=>{ el.innerHTML=`<div class="plbox lgibox" role="dialog" aria-label="${title} 资料"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:16px var(--pix)">${title} · 对手资料（开发者）</b><button class="btn alt" data-lgix>关闭</button></div>
+    <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${tabs.map((t,i)=>`<button class="btn fchip ${i===cur?'on':'alt'}" data-lgit="${i}">${t}</button>`).join('')}</div>
+    ${ids.map(id=>{ const L=lgiFoes(id,grp), x=L[Math.min(cur,L.length-1)]; return lgiCard(id,SP[id][0],x[1],x[2]); }).join('')}
+    <div class="muted" style="margin-top:6px">能力值照满个体、无性格修正算；Mega 有多种的（超梦、喷火龙……）开战时随机选一种；梦魇组合有分阶段变身的，列出每个阶段。变身那一行标色的是数值有变的。</div></div>`; };
+  draw(); document.body.appendChild(el); el.onclick=e=>{ const t=e.target.closest('[data-lgit]'); if(t){ cur=+t.dataset.lgit; draw(); return; } if(e.target.closest('[data-lgix]')||e.target===el) el.remove(); }; }
+{ const _r=rLgc; rLgc=function(){ const r=_r.apply(this,arguments); try{ if(!DEVALL()) return r; const ri=lgcTab;
+    document.querySelectorAll('#main [data-lgc]').forEach(b=>{ const id=+b.dataset.lgc, x=document.createElement('button'); x.className='btn alt'; x.style.cssText='padding:3px 10px;font-size:12px;margin-left:6px'; x.textContent='资料'; x.onclick=()=>lgiOpen([id],SP[id][0]); b.after(x); });
+    document.querySelectorAll('#main [data-lgcg]').forEach(b=>{ const gi=+b.dataset.lgcg, [nm,G]=LGC_GRP[ri][gi], x=document.createElement('button'); x.className='btn alt'; x.style.cssText='padding:3px 10px;font-size:12px;margin-left:6px'; x.textContent='资料'; x.onclick=()=>lgiOpen(G,nm,1); b.after(x); }); }catch(e){ console.warn(e); } return r; }; }
+{ const st=document.createElement('style'); st.textContent=`.lgibox{max-width:760px;width:96vw;max-height:88vh;overflow:auto}.lgic{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.lgimv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:8px 0;font-size:13px}.lgit{width:100%;border-collapse:collapse;font-size:13px}.lgit th,.lgit td{border-top:1px solid var(--line);padding:4px 6px;text-align:center}.lgit th:first-child{text-align:left;white-space:nowrap}.lgit .lgichg{color:#c0392b;font-weight:700}
+@media(max-width:640px){.lgimv{grid-template-columns:1fr}}`; document.head.appendChild(st); }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
