@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v695';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v696';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2349,7 +2349,7 @@ function rCM(){
   <div class="card cmnote">${LIVE()?`<div class="cmn gold"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="#f2b632" stroke="#c98f12" stroke-width="1.5" stroke-linejoin="round"><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/></svg></span><span><b>全局奖励：</b>任何一位成员完成某条委托，所有成员都能领到奖励（每人每条一次），在下面「全员奖励」里领取。</span></div>`:''}<div class="cmn"><span><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#3a8fe0"/><path d="M12 11v6" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><circle cx="12" cy="7.500" r="1.500" fill="#fff"/></svg></span><span class="muted">${LIVE()?`每有一条新的 TO（Ongoing Task / Ongoing Email）就随机来一条委托，一天最多 ${CM_MAX} 条，0 点清空。今天已出现 ${n} 条。`:`每天 0、4、8、12、16、20 点（SGT）各来一条，一天最多 ${CM_MAX} 条，0 点清空。难度不超过训练家等级。`}${CMV.err?` <span class="tag r2">${CMV.err}</span>`:''}</span></div></div>
   ${L.length?L.map((q,i)=>cmRow(q,i,false)).join(''):`<div class="card"><div class="muted">${!LIVE()?'下一条委托马上就来。':CMV.rows===null?'读取中…':'今天还没有新的 TO。'}</div></div>`}
   ${(()=>{ const T=S.cm.team; return T.length?`<div class="card" style="margin-top:6px"><h2>全员奖励</h2><div class="muted">别的成员完成了委托，奖励大家都有份。</div></div>${T.map((x,i)=>cmRow(x,i,true)).join('')}`:''; })()}</section>`;
-  document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ const q=S.cm.list[b.dataset.cm]; if(!q||q.c||q.h<q.n) return; q.c=1; S.cm.team.forEach(x=>{ if(x.key===q.key) x.c=1; }); if(LIVE()) sharedPost('complete',{kind:'cm',key:q.key,snap:{k:q.k,n:q.n,t:q.t,r:q.r,cl:q.cl,kind:q.kind}}).then(()=>sharedLoad(true)); rwRun('领取委托奖励',()=>{ give(q.r); return '委托奖励：'+rtext(q.r)+(LIVE()?'；全体成员也都能领到这份奖励；':'；')+tgain(15+5*Math.floor(q.cl/10)); }); render(); });
+  document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ const q=S.cm.list[b.dataset.cm]; if(!q||q.c||q.h<q.n) return; q.c=1; lifeAdd('cm'); S.cm.team.forEach(x=>{ if(x.key===q.key) x.c=1; }); if(LIVE()) sharedPost('complete',{kind:'cm',key:q.key,snap:{k:q.k,n:q.n,t:q.t,r:q.r,cl:q.cl,kind:q.kind}}).then(()=>sharedLoad(true)); rwRun('领取委托奖励',()=>{ give(q.r); return '委托奖励：'+rtext(q.r)+(LIVE()?'；全体成员也都能领到这份奖励；':'；')+tgain(15+5*Math.floor(q.cl/10)); }); render(); });
   document.querySelectorAll('[data-cmt]').forEach(b=>b.onclick=()=>{ const x=S.cm.team[b.dataset.cmt]; if(!x||x.c) return;
     const go2=()=>{ if(x.c) return; x.c=1; S.cm.list.forEach(q=>{ if(q.key===x.key) q.c=1; }); rwRun('领取全员委托奖励',()=>{ give(x.r); return `${x.by} 完成的委托奖励：`+rtext(x.r)+'；'+tgain(10+5*Math.floor(x.cl/10)); }); render(); };
     if(LIVE()) return sharedPost('claim',{kind:'cm',key:x.key}).then(r=>{ if(!r.ok){ sharedLoad(true); return sharedErr(r); } go2(); });
@@ -16906,7 +16906,27 @@ nav#subnav [data-tab="map"]{display:none!important}
     ['ttmall','岛之霸者','霸主宝可梦挑战 12 只全部打赢',()=>TTM.every(t=>((S.ttm||{})[t[0]]||{}).c),3],
     ['ev1','正义使者','讨伐战打赢任何一个组织',()=>EVORG.some(o=>evDone(o,0)),1],
     ['evall','邪恶克星','讨伐战全部组织都讨伐成功',()=>EVORG.every(o=>evDone(o,0)),3],
-    ['evx','终极制裁者','讨伐战全部组织的地狱难度都讨伐成功',()=>EVORG.every(o=>evDone(o,2)),4]];
+    ['evx','终极制裁者','讨伐战全部组织的地狱难度都讨伐成功',()=>EVORG.every(o=>evDone(o,2)),4],
+    /* 更多玩法的称号（Kris 2026-12-10）。以前没有记录的次数（收成、抽卡、签到、闪光孵化、委托、变身、周挑战）从 v696 开始记 */
+    ['boss10','Boss 讨伐队','累计参加 10 次世界 Boss',()=>ttlL('boss')>=10,2],
+    ['boss50','Boss 杀手','累计打赢 50 次世界 Boss',()=>ttlL('bossW')>=50,3],
+    ['wk4','每周挑战王','连续 4 周把周挑战三档全部通关',()=>wkStreak()>=4,3],
+    ['e4all','四天王克星','全部地区的四天王重赛都打赢',()=>TR.regions.every((r,ri)=>Object.values((S.e4R||{})[ri]||{}).some(x=>x&&x.c)),3],
+    ['fish100','钓鱼大师','钓鱼池累计钓 100 次',()=>((S.fish&&S.fish.cast)||0)>=100,1],
+    ['mine100','矿工','矿洞累计挖 100 次',()=>((S.mine&&S.mine.dug)||0)>=100,1],
+    ['fos','化石博士','全部 '+FOS_LIST.length+' 种化石宝可梦都复原过',()=>FOS_LIST.every(id=>((S.fos&&S.fos.rev)||{})[id]),2],
+    ['harv100','农场主','农场累计收成 100 次',()=>ttlL('p_harvest')>=100,1],
+    ['egg100','培育专家','培育中心累计孵出 100 只',()=>ttlL('egg')>=100,2],
+    ['eggS','闪光培育家','培育中心孵出异色宝可梦',()=>ttlL('eggS')>=1,3],
+    ['mlv100','百级训练家','有 1 只宝可梦达到 Lv100',()=>ttlF('lv100'),2],
+    ['team100','顶尖队伍','队伍 6 只都是 Lv100',()=>ttlF('team100'),3],
+    ['ev510','努力家','有 1 只宝可梦努力值练满 510',()=>ttlF('ev510'),2],
+    ['pull100','寻宝人','珍宝阁累计抽 100 次（宝可梦、道具都算）',()=>ttlL('p_pull')>=100,1],
+    ['rich','大富翁','持有 100 万金币',()=>ttlF('rich'),3],
+    ['tmall','招式学习器收藏家','收集全部招式学习器',()=>ttlF('tmall'),4],
+    ['gim4','全能训练家','Mega 进化、Z 招式、极巨化、太晶化都用过',()=>['mega','z','dyn','tera'].every(k=>((S.life||{}).gm||{})[k]),2],
+    ['ck100','忠实玩家','累计签到 100 天',()=>Math.max(ttlL('p_checkin'),(S.checkin&&S.checkin.streak)||0)>=100,3],
+    ['cm50','委托达人','委托任务和特别任务累计完成 50 个',()=>ttlL('cm')+ttlL('sq')>=50,2]];
   const ttlLg=()=>[...new Set(TR.regions.flatMap((r,ri)=>[LGC_BOSS[ri],...lgcList(ri)]).filter(Boolean))], ttlGrp=()=>LGC_GRP.flatMap((G,ri)=>(G||[]).map((g,gi)=>lgcGrpKey(ri,gi)));
   const TT={}; TITLES.forEach(t=>TT[t[0]]=t);
   const TCOL=['','#6b8f5e','#3b82c4','#8a5ac0','#c9900f'];
@@ -19813,6 +19833,24 @@ function unformFx(sp,o,done){ const img=sp&&sp.querySelector('img'), host=docume
       const bk=base&&s==='m'?spb(base,sh):null; sp.classList.remove('dn'); left++;
       unformFx(sp,{id:o0.id,tera:o0.tera,base,src:base?(bk||spf(base,sh)):null,flip:s==='m'&&!bk},go); });
     if(!left) _df.apply(this,args); }; }
+/* 称号用的累计次数和「达成过」的记录（Kris 2026-12-10）：放在 S.life。
+   p_xxx：每日 / 每周任务的进度事件（收成、抽卡、签到……）累计；eggS 孵出异色；sq 特别任务；gm 用过的变身；wkAll 三档全通的周；
+   rich / lv100 / team100 / ev510 / tmall 达成过一次就一直算（之后花掉金币、放生宝可梦也不会掉称号） */
+const ttlL=k=>((S.life||{})[k])||0, ttlF=k=>!!(S.life&&S.life[k]);
+function wkStreak(){ const A=Object.keys((S.life&&S.life.wkAll)||{}).sort(); let best=0, run=0, prev=null;
+  A.forEach(k=>{ const t=Date.parse(k+'T00:00:00Z'); run=prev!=null&&t-prev===7*86400000?run+1:1; prev=t; best=Math.max(best,run); }); return best; }
+function ttlPoll(){ if(!S||!S.chosen||S.mons.some(m=>m.test)) return; const L=S.life=S.life||{};
+  if((S.coins||0)>=1000000) L.rich=1;
+  if(S.mons.some(m=>m.lv>=100)) L.lv100=1;
+  { const T=(S.team||[]).map(mon).filter(Boolean); if(T.length>=6&&T.slice(0,6).every(m=>m.lv>=100)) L.team100=1; }
+  if(S.mons.some(m=>evTotal(m)>=510)) L.ev510=1;
+  if(Object.keys(TMS).every(k=>(S.tm||{})[k])) L.tmall=1;
+  try{ const W=S.wk; if(W&&W.key&&new Set(W.clear||[]).size>=WK_TIERS.length) (L.wkAll=L.wkAll||{})[W.key]=1; }catch(e){}
+  for(const x of [typeof B!=='undefined'?B:null,typeof D!=='undefined'?D:null]) if(x&&x.gu) Object.values(x.gu).forEach(k=>{ if(['mega','z','dyn','tera'].includes(k)) (L.gm=L.gm||{})[k]=1; }); }
+setInterval(()=>{ try{ ttlPoll(); }catch(e){} },1500);
+{ const _pp=progP; progP=function(k,n){ try{ if(['harvest','pull','checkin'].includes(k)&&!S.mons.some(m=>m.test)) lifeAdd('p_'+k,n||1); }catch(e){} return _pp.apply(this,arguments); }; }
+{ const _nc=nurCollect; nurCollect=function(){ const n0=S.mons.length, r=_nc.apply(this,arguments); try{ if(S.mons.length>n0&&S.mons.slice(n0).some(m=>m.shiny)) lifeAdd('eggS'); }catch(e){} return r; }; }
+{ const _sr=sqReward; sqReward=function(q){ const r=_sr.apply(this,arguments); try{ if(q&&!sqMile(q)) lifeAdd('sq'); }catch(e){} return r; }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
