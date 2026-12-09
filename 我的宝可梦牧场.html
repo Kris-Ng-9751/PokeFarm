@@ -72,6 +72,13 @@
 #main .gcpick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-bottom:8px}#main .gcpb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid transparent;border-radius:10px;background:#fff;cursor:pointer;font:inherit}#main .gcpb small{font-size:11px}#main .gcpb.on{border-color:#3a8ee8;background:#e6f2ff}
 #main .gcsel{margin:6px 0 8px;font-weight:700}#main .gcrow{display:flex;align-items:center;gap:10px;margin:6px 0}#main .gcrow>b{min-width:96px;font-size:13px}#main .gcone summary{cursor:pointer;color:var(--muted);font-size:13px;margin:6px 0}
 @media(max-width:700px){#main .gcpick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#main .gfwrap{overflow:auto;max-width:100%}#main table.gfull{border-collapse:separate;border-spacing:3px;margin:0 auto;font-size:13px}#main table.gfull{width:auto!important}#main .gfull tr,#main .gfull tbody th{background:none!important;border:0!important}#main .gfull th,#main .gfull td{border:0!important}#main .gfull .gfr{width:54px;min-width:54px}
+#main .gfull th,#main .gfull td{padding:0;text-align:center;vertical-align:middle}#main .gfull td{width:34px;height:34px;border-radius:7px;font-weight:800;color:#fff}
+#main .gfull th small{display:block;font-size:10px;color:var(--muted);font-weight:500;line-height:1.2}#main .gfull .gfh,#main .gfull .gfr{padding:2px}#main .gfull .gfr{padding-right:6px}
+#main .gfull thead th{position:sticky;top:0;background:var(--card,#fffdf5);z-index:1}#main .gfull .gfx0{font-size:10px;color:var(--muted);line-height:1.4}#main .gfull .gfx0 span{display:block}
+#main .gfull td.gf2,#main .gfleg .gf2{background:#43a047}#main .gfull td.gfh,#main .gfleg .gfh{background:#e57373}#main .gfull td.gf0,#main .gfleg .gf0{background:#37474f}#main .gfull td.gf1,#main .gfleg .gf1{background:rgba(0,0,0,.05)}
+#main .gfull thead th.gfh{background:var(--card,#fffdf5)}#main .gfull tr.gfon td,#main .gfull td.gfon{box-shadow:0 0 0 2px #3a8ee8 inset}#main .gfull th.gfon{background:#e6f2ff}
+#main .gfleg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:8px;font-size:13px}#main .gfleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 #main .gcnone{color:var(--muted);font-size:13px}
 @media(max-width:900px){#main .gcgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#main .gcgrid{grid-template-columns:1fr}}
 #main table.gchart{width:auto!important;margin:0 auto;font-size:13px}
@@ -1287,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v683';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v684';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -7736,9 +7743,11 @@ function gcCombo(){ const sel=gcSel.filter(Boolean), mul=a=>sel.reduce((x,d)=>{ 
   <div class="gcsel">${sel.length?sel.map(t=>`<span class="gty" style="background:${TYC[t]}">${t}</span>`).join(' + '):'<span class="muted">还没选属性</span>'}</div>
   ${sel.length?`<div class="gcres">${G.filter(([m])=>by[m]&&by[m].length&&m!==1).map(([m,n,c])=>`<div class="gcrow"><b style="color:${c}">${n}</b><div class="gcr">${by[m].map(t=>`<span class="gct">${gcCirc(t,30)}<small>${t}</small></span>`).join('')}</div></div>`).join('')}<details class="gcone"><summary>×1 一般（${(by[1]||[]).length} 种）</summary><div class="gcr">${(by[1]||[]).map(t=>`<span class="gct">${gcCirc(t,26)}<small>${t}</small></span>`).join('')}</div></details></div>`:''}`; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-gcp]'); if(!b) return; const t=b.dataset.gcp; if(gcSel.includes(t)) gcSel=gcSel.filter(x=>x!==t); else { gcSel=[...gcSel,t]; if(gcSel.length>2) gcSel=gcSel.slice(-2); } const body=b.closest('.gcbody'); if(body) body.innerHTML=gcCombo(); });
-function gChartFull(){ const abbr=t=>t==='超能力'?'超':t==='一般'?'普':t[0]; const hd=`<tr><th class="gc0">攻击↓ 防守→</th>${TYPES.map(t=>`<th><span class="gty s" style="background:${TYC[t]}" title="${t}">${abbr(t)}</span></th>`).join('')}</tr>`;
-  const rows=TYPES.map(a=>`<tr><th class="gc0"><span class="gty" style="background:${TYC[a]}">${a}</span></th>${TYPES.map(d=>{ const v=(CHART[a]||{})[d]; const c=v===undefined?'':v===2?'<td class="g2">2</td>':v===0?'<td class="g0">0</td>':'<td class="gh5">½</td>'; return c||'<td></td>'; }).join('')}</tr>`).join('');
-  return `<div class="scroll"><table class="gchart"><thead>${hd}</thead><tbody>${rows}</tbody></table></div><div class="pz-legend" style="margin-top:6px"><span><i style="background:#7ac74c"></i>2 = 效果拔群（伤害 ×2）</span><span><i style="background:#e2a03a"></i>½ = 效果不好（×0.5）</span><span><i style="background:#555"></i>0 = 没有效果</span><span>空白 = 正常（×1）</span></div>`; }
+function gChartFull(){   /* 完整倍率表（Kris 2026-12-09 改版）：两边都用属性图标，格子上色，滑过会标出那一行 / 那一列 */
+  const hd=`<tr><th class="gfx0"><span>防守 →</span><span>攻击 ↓</span></th>${TYPES.map((t,j)=>`<th class="gfh" data-gfc="${j}" title="${t}">${gcCirc(t,26)}<small>${t}</small></th>`).join('')}</tr>`;
+  const rows=TYPES.map(a=>`<tr><th class="gfr" title="${a}">${gcCirc(a,26)}<small>${a}</small></th>${TYPES.map((d,j)=>{ const v=(CHART[a]||{})[d]; return v===2?`<td class="gf2" data-gfc="${j}" title="${a} → ${d}：×2 效果拔群">2</td>`:v===0?`<td class="gf0" data-gfc="${j}" title="${a} → ${d}：×0 没有效果">0</td>`:v===.5?`<td class="gfh" data-gfc="${j}" title="${a} → ${d}：×½ 效果不好">½</td>`:`<td class="gf1" data-gfc="${j}" title="${a} → ${d}：×1"></td>`; }).join('')}</tr>`).join('');
+  return `<div class="gfwrap"><table class="gfull"><thead>${hd}</thead><tbody>${rows}</tbody></table></div><div class="gfleg"><span><i class="gf2"></i>×2 效果拔群</span><span><i class="gfh"></i>×½ 效果不好</span><span><i class="gf0"></i>×0 没有效果</span><span><i class="gf1"></i>×1 一般</span></div>`; }
+document.addEventListener('mouseover',e=>{ const c=e.target.closest&&e.target.closest('.gfull td,.gfull th'); const t=e.target.closest&&e.target.closest('.gfull'); if(!t) return; t.querySelectorAll('.gfon').forEach(x=>x.classList.remove('gfon')); if(!c) return; const tr=c.parentElement; if(c.tagName==='TD') tr.classList.add('gfon'); const j=c.dataset.gfc; if(j!=null) t.querySelectorAll(`[data-gfc="${j}"]`).forEach(x=>x.classList.add('gfon')); });
 const GSEC={
  start:()=>[
   gBox(gH('这是什么'),`<p>我的宝可梦牧场是一个小游戏：养宝可梦、打道馆、探索、种树果，打赢可以升<b>训练家等级</b>，等级越高开放的功能越多。每日签到和任务都能得到奖励。</p><div class="row" style="gap:4px">${[1,4,7,25,133].map(id=>gSp(id,56)).join('')}</div>`),
