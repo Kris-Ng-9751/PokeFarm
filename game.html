@@ -1275,7 +1275,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v675';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v676';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5645,7 +5645,9 @@ const legSig=id=>(LEG_SIGX[id]||Object.keys(SIG).filter(m=>SIG[m].includes(id)).
 /* 传说宝可梦挑战带专属招式属性的宝石（Kris 2026-12-02）：招式里第一个有威力的专属招式；没有攻击型专属招式的才照原来（威力最高的招式） */
 const lgSigGem=(id,mv)=>{ if(LG_GEMX[id]) return LG_GEMX[id]; const sg=legSig(id).filter(m=>MV[m][2]>0&&(!mv||mv.includes(m))); return sg.length&&GEM_OF[MV[sg[0]][1]]||lgGem(id); };
 const LEG_MVFIX={384:[620,406,245,434]};   /* 指定招式（Kris 2026-11-30）：烈空坐 画龙点睛、龙之波动、神速、流星群（2026-12-06 破坏光线换成神速：破坏光线要休息一回合，太弱） */
-const legMoves=(id,lv)=>{ if(LEG_MVFIX[id]) return LEG_MVFIX[id].filter(m=>MV[m]); const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
+const LEG_MVSWAP={150:{54:247,133:101,97:396}};   /* 超梦（关都大 Boss，Kris 2026-12-09）：白雾 → 暗影球、瞬间失忆 → 黑夜魔影、高速移动 → 波导弹 */
+const legMoves=(id,lv)=>{ const sw=LEG_MVSWAP[id]; if(sw) return legMoves0(id,lv).map(m=>sw[m]||m).filter((m,i,a)=>a.indexOf(m)===i); return legMoves0(id,lv); };
+const legMoves0=(id,lv)=>{ if(LEG_MVFIX[id]) return LEG_MVFIX[id].filter(m=>MV[m]); const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
 const lgcFoe=(id,lv)=>({id,lv,mv:legMoves(id,lv),...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
 /* 每只神兽 / 幻兽都有对应的变身（Kris 2026-11-26）：开场就变（和世界 Boss 一样）。
    有 Mega（含原始回归）的就 Mega（超梦随机 X / Y）；无极汰那 无极巨化；伽勒尔能极巨化的就极巨化；其余太晶化（属性挑能抵消自己弱点的） */
@@ -5703,7 +5705,7 @@ const LGX_XRW={x:1,m:2}, LGX_MC=['mc_hp','mc_atk','mc_def','mc_spa','mc_spd','mc
 function lgxExtra(dk,ids){ const n=LGX_XRW[dk]*(ids.length||1); if(!LGX_XRW[dk]) return null;   /* 组合挑战按宝可梦数量加倍（Kris 2026-11-30） */ const it={}; for(let i=0;i<n;i++){ const m=LGX_MC[Math.floor(Math.random()*LGX_MC.length)]; it[m]=(it[m]||0)+1; const gid=ids.length>1?ids[i%ids.length]:ids[0], g=lgSigGem(gid,legMoves(gid,100));   /* 组合：每只各给一份；单挑照第一属性（指定的照指定） */   /* 对应属性 = 这只宝可梦的（第一）属性 */ it[g]=(it[g]||0)+1; } return it; }
 function lgxSettle(k,dk,R,label,ids){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); const ex=ids&&lgxExtra(dk,ids); if(ex) R={...R,first:{...R.first,items:{...(R.first.items||{})}}}, Object.entries(ex).forEach(([a,v])=>{ R.first.items[a]=(R.first.items[a]||0)+v; }); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，奖励已经领过了，只能领一次）`; save(); return t; }
 function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; const isB0=LGC_BOSS[ri]===id; if(!lgxOK(ri,k,dk,isB0?LGX_SB:LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=isB0, arm=isB&&id===150, nm=isB&&dk==='m';
-  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fm=lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id);
+  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fm=lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id); if(dk==='x') hellBo(f,id);
   const R=lgxRW(LGC_RW[isB?'b':'n'],D0.rw);
   startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:arm||!D0.now||nm?null:fm,fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0],[id])}); }
 /* 不双打的组合（Kris 2026-11-28）：超古代宝可梦的梦魇也是一只接一只单打，每只一出场就变身 */
@@ -5720,7 +5722,7 @@ const LG_TER_N={ele:'电气场地',grass:'青草场地',psy:'精神场地',mist:
 function lgFldApply(b,f,o){ const n=`对方的 ${SP[(o||b.foe).id][0]}`; if(f.wx&&WXN[f.wx]&&b.wx!==f.wx){ b.wx=f.wx; b.wxT=0; b.log.push(`${n} 召来了${WXN[f.wx][0]}！${WXN[f.wx][2]}`); }
   if(f.ter&&b.ter!==f.ter){ b.ter=f.ter; b.terT=0; b.log.push(`${n} 展开了${LG_TER_N[f.ter]}！`); } }
 function lgxGrpFight(ri,gi,dk){ const [nm,L]=LGC_GRP[ri][gi], k='g'+lgcGrpKey(ri,gi); if(!lgxOK(ri,k,dk,LGX_G)) return toast('这个难度还没开放'); const left=lgcGrpLeft(L); if(left.length) return toast(`先单独打赢：${left.map(id=>SP[id][0]).join('、')}`);
-  const D0=LGX[dk], R=lgxRW(lgcGrpRW(L.length),D0.rw), foes=L.map(id=>{ const f=lgxFoe(id,dk), fm=lgcForm(id); f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(dk==='m') nmSetup(f,id); return f; }), win=()=>lgxSettle(k,dk,R,`「${nm}」`,L), nmNoGim=()=>foes.forEach(f=>{ if(f.nmPh&&f.nmPh.length>1) delete f.gm; });   /* 梦魇：有形态的不在开场变身，改成分阶段 */
+  const D0=LGX[dk], R=lgxRW(lgcGrpRW(L.length),D0.rw), foes=L.map(id=>{ const f=lgxFoe(id,dk), fm=lgcForm(id); f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(dk==='m') nmSetup(f,id); if(dk==='x') hellBo(f,id); return f; }), win=()=>lgxSettle(k,dk,R,`「${nm}」`,L), nmNoGim=()=>foes.forEach(f=>{ if(f.nmPh&&f.nmPh.length>1) delete f.gm; });   /* 梦魇：有形态的不在开场变身，改成分阶段 */
   if(D0.dbl&&!LGX_NODBL.has(nm)){ if(foes.length<2) return toast('这个组合不能双打');
     /* 梦魇双打的变身（Kris 2026-11-28）：优先用这个地区的变身（丰缘、卡洛斯 Mega，阿罗拉 Z，伽勒尔极巨化，帕底亚太晶化），用不了的随机一半太晶化、一半极巨化 */
     { const G=EV_GIM[ri], can=f=>G==='mega'?!!(MEGA[f.id]&&MEGA[f.id].length):G==='dyn'?!NODYN.has(f.id):!!G, rest=[];
@@ -5744,7 +5746,7 @@ setInterval(()=>{ const P=gimPendNow(); document.body.classList.toggle('gimlock'
     else if(P.k==='armor'){ }
     else if(P.k==='now'){ foeGim(); saveActive(); bRender(); s.__gimUntil=Math.max(GFXEND,performance.now()+300); }
     else { dFoeGim(P.f); dRender(); } }catch(e){ console.warn(e); } },150);
-const lgxBtns=(ri,k,keys,fn,nodbl)=>lgxOpen(ri)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${keys.map(dk=>{ const ok=lgxOK(ri,k,dk,keys), c=(lgxRec(k)[dk]||{}).c; return `<button class="btn ${ok?'':'alt'}" style="padding:3px 10px;font-size:12px" ${ok?`data-lgx="${fn}:${dk}"`:'disabled'} title="Lv${LGX[dk].lv}${LGX[dk].dbl&&!nodbl?' · 双打':''}${dk==='m'&&nodbl===true?' · 分阶段、每回合自动强化':''}${LGX_XRW[dk]?` · 第一次通关另送随机粘糕 ×${LGX_XRW[dk]}、对应属性的宝石 ×${LGX_XRW[dk]}${String(fn).startsWith('s:')?'':'（组合按每只宝可梦各一份）'}`:''}">${c?'✓ ':ok?'':'🔒 '}${LGX[dk].nm}</button>`; }).join('')}</div>`:'';
+const lgxBtns=(ri,k,keys,fn,nodbl)=>lgxOpen(ri)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${keys.map(dk=>{ const ok=lgxOK(ri,k,dk,keys), c=(lgxRec(k)[dk]||{}).c; return `<button class="btn ${ok?'':'alt'}" style="padding:3px 10px;font-size:12px" ${ok?`data-lgx="${fn}:${dk}"`:'disabled'} title="Lv${LGX[dk].lv}${LGX[dk].dbl&&!nodbl?' · 双打':''}${dk==='m'&&nodbl===true?' · 分阶段、每回合自动强化':''}${dk==='x'?' · 每两回合自动强化（回合结束时）':''}${LGX_XRW[dk]?` · 第一次通关另送随机粘糕 ×${LGX_XRW[dk]}、对应属性的宝石 ×${LGX_XRW[dk]}${String(fn).startsWith('s:')?'':'（组合按每只宝可梦各一份）'}`:''}">${c?'✓ ':ok?'':'🔒 '}${LGX[dk].nm}</button>`; }).join('')}</div>`:'';
 function rLgc(){ const ri=lgcTab, R=TR.regions[ri], open=lgcOpen(ri), boss=LGC_BOSS[ri], L=lgcList(ri), rec=id=>(S.lgc||{})[id]||{}, beat=[boss,...L].filter(id=>rec(id).c).length;
   const left=lgcLeft(ri);
   const row=(id,isB)=>{ const r=rec(id), lv=LGC_LV[isB?'b':'n'], RW=LGC_RW[isB?'b':'n'], dd=r.c&&r.d===today(), ok=open&&!(isB&&left&&!DEVALL());
@@ -7768,7 +7770,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('道馆、四天王、传奇训练家'),`<ul class="gul"><li><b>道馆</b>：每个地区有自己的一组馆主，第一次打赢得徽章、TM、金币和星尘，之后只给少量金币。集齐一个地区的徽章去挑战<b>四天王</b>，打赢冠军就成为那个地区的冠军。</li><li><b>道馆重赛</b>：集齐一个地区的徽章后，在「道馆」标题旁边点「重赛」，每位馆主都有普通（Lv60）、困难（Lv80）、地狱（Lv100）三个难度，先连战馆员再打馆主；通关前一个难度才开放下一个。</li><li><b>传奇训练家重赛</b>：打赢过的传奇训练家，在「传奇训练家」标题旁边点「重赛」。三个难度全员 Lv100：普通 努力值每项 25% + 粘糕 +10，困难 50% + 粘糕 +20，地狱 100% + 粘糕 +30，每只都带宝石；通关前一个难度才开放下一个。</li><li><b>四天王重赛</b>：成为该地区冠军后，在「四天王」标题旁边点「重赛」，普通 / 困难 / 地狱，连续打四天王和冠军。</li><li>重赛中间 HP 不回复；对手每位都带 6 只，王牌会 Mega / 太晶 / 极巨化（地狱难度的王牌一出场就变身），还会用回复道具；每场开场有天气。</li><li><b>星级评价</b>（每场最多 3 星）：① 打完还剩 3 只以上没倒下 ② 最后一击用效果拔群的招式 ③ 队伍里有 3 只以上克制对手属性的宝可梦。同一位馆主三个难度合计 9 星送 1 个粘糕。</li><li><b>传奇训练家</b>：游戏里最强的几位，队伍固定、等级很高，每位有特定条件。</li></ul>`),
   gBox(gH('周挑战'),`<p>「对战 → 周挑战」每周一个属性主题，分几档难度，对手越多、等级越高奖励越好；通关得赛季积分，<b>赛季每月重置</b>。训练家 Lv${FEAT.wk} 开放。</p>`),
     gBox(gH('超级进化挑战'),`<p>「对战 → 超级进化挑战」：每一种超级进化（含原始回归）一关，对手是游戏或动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。第一次打赢送那只宝可梦的超级石（原始回归送宝珠）；全部打赢再送大奖励和称号「超级进化大师」。</p>`),
-    gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。</p>`),
+    gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。</p>`),
     gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
   ].join('')};
 function rGuide(){
@@ -10960,6 +10962,8 @@ function nmSetup(f,id){ const ph=(NM_PH[id]||[f.id]).slice(); f.nmPh=ph; f.nmI=0
   if(id===384){ f.nmGm=[null,{k:'tera',t:'妖精'},null]; f.nmShiny=[0,1,1]; }   /* 烈空坐：普通 → 闪光 + 太晶（妖精，Kris 2026-12-02）→ 闪光 Mega */
   if(id===718) f.nmZy=1;   /* 基格尔德：10%（半血群聚变形成 50%）→ 100% → Mega */
   f.nmBo=NM_BOSS_BO[id]||(stat(f,8)>=stat(f,5)?'冥想':'健美'); if(ph.length>1) delete f.gm; return f; }
+/* 地狱（Kris 2026-12-09）：也有自动强化，每两回合一次（回合结束时），强化的招式和梦魇一样 */
+function hellBo(f,id){ f.nmBo=NM_BOSS_BO[id]||(stat(f,8)>=stat(f,5)?'冥想':'健美'); f.nmEvery=2; return f; }
 /* 进入下一阶段：换形态、HP 回满、能力变化和异常状态清掉 */
 function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.nmPh.length; C.log(`对方的 ${old} 又站了起来！（第 ${i+1}/${n} 阶段）`);
   if(f.tera||f.dyn>0){ delete f.tera; f.dyn=0; if(B&&B.foe===f){ B.fDynMx=0; } }   /* 新阶段：上一阶段的太晶 / 极巨化结束 */
@@ -10977,7 +10981,7 @@ function nmNext(f,C,mine){ const i=++f.nmI, to=f.nmPh[i], old=SP[f.id][0], n=f.n
 function nmArm2(f){ if(!f||!f.nmPh||f.nmPh.length<2||f.__nmArm) return; f.__nmArm=1; let hp=f.fh;
   Object.defineProperty(f,'fh',{configurable:true,enumerable:true,get:()=>hp,set:v=>{ if(v<=0&&f.nmI<f.nmPh.length-1&&D&&!D.busy){   /* 回放（busy）时只是把血量摆回那一拍，不要再换阶段 */ const mx=nmNext(f,SC2,false); f.fx=mx; hp=mx; f.__nmLock=1; D.log.push(`对方的 ${SP[f.id][0]} 的 HP 回满了！`); return; } hp=v; }}); }
 /* 每回合结束自动强化（不占回合） */
-function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; if(!f.__nmT){ f.__nmT=1; return; }   /* 第一回合不自动强化，从第二回合开始（Kris 2026-12-01） */ const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了 ${f.nmBo}！${t}`); return true; }
+function nmBoost(C,f){ if(!f||!f.nmBo||C.hp(f)<=0) return; f.__nmC=(f.__nmC||0)+1; if(f.__nmC<2||(f.nmEvery&&f.__nmC%f.nmEvery)) return;   /* 梦魇：第 2 回合起每回合；地狱：每两回合（第 2、4、6……回合结束，Kris 2026-12-09） */   /* 第一回合不自动强化，从第二回合开始（Kris 2026-12-01） */ const t=stgText(C,f,NM_BO[f.nmBo]); C.log(`对方的 ${SP[f.id][0]} 自动使出了 ${f.nmBo}！${t}`); return true; }
 /* 阿尔宙斯（梦魇，Kris 2026-11-30）：第 2 阶段起按对手的宝可梦换成克制它的属性（换石板，审判跟着变）；第 3 阶段每回合自动剑舞后再看一次对手，换属性不算回合 */
 function arcFoesOf(f){ if(typeof B!=='undefined'&&B&&B.foe===f) return B.mh>0?[B.me]:[]; if(typeof D!=='undefined'&&D&&D.party) return D.my.filter(i=>i>=0&&D.party[i]&&D.party[i].mh>0).map(i=>D.party[i].me); return []; }
 function arcCounter(f,C,force){ const opp=arcFoesOf(f); if(!opp.length) return; const sc=t=>opp.reduce((a,o)=>a+typeMultM(t,o),0), best=Math.max(...NM_TY.map(sc)), L=NM_TY.filter(t=>sc(t)===best);
@@ -10985,8 +10989,8 @@ function arcCounter(f,C,force){ const opp=arcFoesOf(f); if(!opp.length) return; 
   if(t===cur) return; f.tyO=[t]; if(pk) f.plate=pk; C.log(`对方的 ${SP[f.id][0]} 切换成了${t}属性！`); }
 const nmMvId=n=>{ for(const k in MV){ if(+k<1000&&MV[k][0]===n) return +k; } return 0; };
 /* 梦魇的自动强化放在回合一开始、双方出招之前，带招式特效（Kris 2026-11-30：自动冥想完才轮到我方） */
-function nmBoostStart1(b){ if(!b||b.over||!(b.fh>0)||!b.foe||!b.foe.nmBo) return; const id=nmMvId(b.foe.nmBo); b.curMv=id||null; b.actWho='foe'; if(nmBoost(SC1,b.foe)){ beat(false,0); if(b.foe.nmTy&&b.foe.nmI>=2){ const n0=b.log.length; arcCounter(b.foe,SC1,false); if(b.log.length>n0) beat(false,0); } } else { b.curMv=null; b.actWho=null; } b.__nmDone=1; }
-function nmBoostStart2(d,f,fs){ if(!f||!f.nmBo||!(f.fh>0)) return; const ok=nmBoost(SC2,f); f.__nmDone=1; if(!ok) return;   /* 第一回合不强化，回合结束也不补 */ dBeat('f',fs,'f',fs); const e=d.beats&&d.beats[d.beats.length-1], id=nmMvId(f.nmBo); if(e&&id){ e.mv=id; e.cat='st'; e.tgs=[['f',fs,1]]; } if(f.nmTy&&f.nmI>=2){ const n0=d.log.length; arcCounter(f,SC2,false); if(d.log.length>n0) dBeat('f',fs,'f',fs); } }
+function nmBoostStart1(b){ return;   /* 2026-12-09：自动强化改成双方都出完招、回合结束时才发动（不在回合一开始） */ if(!b||b.over||!(b.fh>0)||!b.foe||!b.foe.nmBo) return; const id=nmMvId(b.foe.nmBo); b.curMv=id||null; b.actWho='foe'; if(nmBoost(SC1,b.foe)){ beat(false,0); if(b.foe.nmTy&&b.foe.nmI>=2){ const n0=b.log.length; arcCounter(b.foe,SC1,false); if(b.log.length>n0) beat(false,0); } } else { b.curMv=null; b.actWho=null; } b.__nmDone=1; }
+function nmBoostStart2(d,f,fs){ return; if(!f||!f.nmBo||!(f.fh>0)) return; const ok=nmBoost(SC2,f); f.__nmDone=1; if(!ok) return;   /* 第一回合不强化，回合结束也不补 */ dBeat('f',fs,'f',fs); const e=d.beats&&d.beats[d.beats.length-1], id=nmMvId(f.nmBo); if(e&&id){ e.mv=id; e.cat='st'; e.tgs=[['f',fs,1]]; } if(f.nmTy&&f.nmI>=2){ const n0=d.log.length; arcCounter(f,SC2,false); if(d.log.length>n0) dBeat('f',fs,'f',fs); } }
 function nmZyChk(C,f,hp,mx){ if(!f||!f.nmZy||f.nmI!==0||f.id!==10181||!(hp>0)||hp*2>mx) return false; const r=hp/mx; fcTo(f,718,`对方的 ${SP[10181][0]} 的群聚变形发动了！细胞们赶来支援，变成了 ${SP[718][0]}！`); return r; }   /* 梦魇基格尔德：第 1 阶段 10% 形态半血以下，回合结束变成 50% 形态（HP 比例不变） */
 { const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ const b=B; if(b&&!b.over&&b.foe){ const q=nmZyChk(SC1,b.foe,b.fh,b.fx); if(q){ b.fx=b.foe.fx=maxhp(b.foe); b.fh=b.foe.fh=Math.max(1,Math.round(q*b.fx)); if(b.bd) b.bd.f=b.fh; if(b.beats) healBeat(b,'f'); } } }catch(e){ console.warn(e); } return r; }; }
 { const _e1=statEnd1; statEnd1=function(){ const r=_e1.apply(this,arguments); try{ if(B&&!B.over&&!B.__nmDone) nmBoost(SC1,B.foe); if(B) B.__nmDone=0; }catch(e){ console.warn(e); } return r; }; }   /* 换宝可梦、用道具的回合：回合结束时才强化 */
@@ -19620,10 +19624,10 @@ const lgiStats=o=>LGI_ST.map(([i])=>i===4?maxhp(o):stat(o,i));
 function lgiForms(id){ if(id===890) return [{k:'etm',nm:'无极巨化',id:10190}]; const fs=MEGA[id]; if(fs&&fs.length) return fs.map(f=>({k:'mega',nm:(id===382||id===383)?'原始回归':'Mega 进化',id:f}));
   if(SP[id][9]===8&&!NODYN.has(id)) return [{k:'dyn',nm:'极巨化（HP ×2，招式变极巨招式）',id}]; return [{k:'tera',nm:'太晶化 · '+lgcTera(id)+' 属性',id}]; }
 function lgiFoes(id,grp){ const isB=LGC_BOSS.includes(id), L=[], base=grp?lgcFoe(id,lgcGrpLv(id)):id===150&&isB?armorFoe(LGC_LV.b,{mv:legMoves(150,LGC_LV.b)}):lgcFoe(id,LGC_LV[isB?'b':'n']); L.push(['基础',base,null]);
-  (grp?LGX_G:isB?LGX_SB:LGX_S).forEach(dk=>{ const f=lgxFoe(id,dk); if(dk==='m'&&grp) nmSetup(f,id); L.push([LGX[dk].nm+(dk==='m'&&grp?'（双打）':''),f,LGX[dk].now?lgFld(id):null]); }); return L; }
+  (grp?LGX_G:isB?LGX_SB:LGX_S).forEach(dk=>{ lgxArmor=!grp&&isB&&id===150; const f=lgxFoe(id,dk); lgxArmor=false; if(dk==='m') nmSetup(f,id); if(dk==='x') hellBo(f,id); L.push([LGX[dk].nm+(dk==='m'&&grp?'（双打）':''),f,LGX[dk].now?lgFld(id):null]); }); return L; }
 function lgiCard(id,nm,f,fld){ const forms=f.id===ARMOR_ID?[]:f.nmPh&&f.nmPh.length>1?f.nmPh.slice(1).map((p,i)=>({k:'ph',nm:`梦魇第 ${i+2} 阶段`,id:p})):lgiForms(id), st=lgiStats(f), ev=LGI_ST.map(([i])=>(f.ev||{})[i]||0), bp=LGI_ST.map(([i])=>(f.bp||{})[i]||0);
   const row=(lab,arr,hl)=>`<tr><th>${lab}</th>${arr.map((v,j)=>`<td${hl&&hl[j]!==undefined&&hl[j]!==v?' class="lgichg"':''}>${v}</td>`).join('')}</tr>`;
-  return `<div class="lgic"><div class="row" style="gap:8px;align-items:center"><img src="${spf(f.id,false)}" alt="" style="width:56px;height:56px;object-fit:contain;image-rendering:pixelated"><div><b>${nm}</b> · ${SP[f.id][0]} Lv${f.lv}<div class="muted">特性：${lgiAb(f)}${f.gem&&ITEMS[f.gem]?` · 携带：${ITEMS[f.gem][0]}`:''}${fld?` · 场地：${fld.wx?WXN[fld.wx][0]:LG_TER_N[fld.ter]}（整场）`:''}</div></div></div>
+  return `<div class="lgic"><div class="row" style="gap:8px;align-items:center"><img src="${spf(f.id,false)}" alt="" style="width:56px;height:56px;object-fit:contain;image-rendering:pixelated"><div><b>${nm}</b> · ${SP[f.id][0]} Lv${f.lv}<div class="muted">特性：${lgiAb(f)}${f.gem&&ITEMS[f.gem]?` · 携带：${ITEMS[f.gem][0]}`:''}${fld?` · 场地：${fld.wx?WXN[fld.wx][0]:LG_TER_N[fld.ter]}（整场）`:''}${f.nmBo?` · 自动${f.nmBo}（${f.nmEvery?'每两回合':'第 2 回合起每回合'}，回合结束时）`:''}</div></div></div>
     <div class="lgimv">${(f.mv||[]).map(m=>`<span><b>${MV[m][0]}</b> ${MV[m][1]} · ${catName(m)}${MV[m][2]?` · 威力 ${MV[m][2]}`:''} · 命中 ${MV[m][3]>100?'—':MV[m][3]} · PP ${MV[m][4]}</span>`).join('')}</div>
     <table class="lgit"><tr><th></th>${LGI_ST.map(([,n])=>`<th>${n}</th>`).join('')}</tr>${row('能力值',st)}${row('努力值',ev)}${row('粘糕',bp)}
     ${forms.map(F=>{ const o={...f,id:F.id}, s2=F.k==='dyn'?st.map((v,j)=>j?v:v*2):lgiStats(o); return row(`${F.nm}${F.id!==id?`：${SP[F.id][0]}`:''}<div class="muted" style="font-weight:400">特性 ${lgiAb(o)}</div>`,s2,st); }).join('')}</table></div>`; }
