@@ -1273,7 +1273,7 @@ let dayShift=0;
 const STARTERS=[1,4,7,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912];
 const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,ball:5,potion:3},START_ITEMS),mons:[],lead:0,team:[],nuid:1,chosen:false,lvMode:'mix',
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
-const APP_VER='v670';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v671';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -7724,7 +7724,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('宝可梦的状态和宝可梦中心','牧场 → 宝可梦中心'),`<p>打完一场，宝可梦的<b>HP、异常状态（中毒、麻痹、灼伤、睡眠、冰冻）、招式 PP</b> 都会带到下一场，不会自己恢复。到<b>「牧场 → 宝可梦中心」</b>免费、马上治好：可以点选队伍或牧场里要治疗的几只，也可以一次全部治好。</p><ul class="gul"><li>倒下的宝可梦不能出战；队伍页、出战确认窗会显示 HP 和状态。</li><li>队伍全部倒下（眼前一片漆黑）：关掉对战后会回到宝可梦中心、全部治好，掉一点金币（队伍最高等级 × 按徽章数 8～120 的倍数）。</li><li>剧毒在对战结束后变回普通中毒；抓到的宝可梦保持被抓时的 HP 和状态，用治愈球抓会回满。</li></ul>`),
   gBox(gH('道馆、四天王的等级要求'),`<p>每位馆主、四天王的训练家等级要求约为他们<b>平均等级的 55%</b>。比如小刚平均 Lv13，要求 Lv7。四天王还要先集齐该地区<b>全部徽章</b>。</p><div class="row" style="gap:6px">${TR.regions.map((r,ri)=>`<span class="chip">${bImg(ri,0,20)} ${r.region_zh} <b>${r.gyms.length}</b> 枚</span>`).join('')}</div>`),
   gBox(gH('战斗道具：通关才开放'),`<p>战斗里用的药品、强化、树果要<b>通关到一定程度</b>才能买、才能获得（没开放的，宝箱和奖励里也不会出）。</p>`+gTable(['条件','开放的道具'],[['赢下同一地区 3 个道馆',['potion','br_oran','m_xatk','m_xdef','br_sitrus']],['赢下同一地区 5 个道馆',['m_super','m_xspd','br_leppa','m_ether','br_liechi','br_ganlon','br_salac']],['集齐同一地区 8 个道馆',['m_revive','m_hyper','br_lum','m_elixir']],['拿下 1 个地区的冠军',['m_max','m_maxrevive']],['拿下 3 个地区的冠军',['m_full']]].map(([c,l])=>[c,l.map(k=>`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`).join(' ')]))),
-  gBox(gH('变身能力：极巨化、太晶化、Mega、Z 招式'),gTable(['能力','怎么开放','怎么用'],[['Mega 进化',`让宝可梦携带对应的超级石 ${gIt('ms_venusaurite')}，要超级手环`,'战斗里点一次'],['原始回归（盖欧卡、固拉多）',`带上专属道具蓝色 / 红色宝珠 ${gIt('ms_blue-orb')}${gIt('ms_red-orb')}（在宝可梦详情的「专属道具」里带，要超级手环）`,'开启强烈的大雨 / 大日照'],['Z 招式',`携带对应的 Z 纯晶 ${gIt('zc_electrium-z')}，要 Z 手环`,'对应属性的攻击招式变成 Z 招式；变化招式（剑舞、诅咒、挥指……）用通用 Z 纯晶会变成「Z 招式名」，先得到 Z 力量的追加效果（提高能力、复原被降低的能力、HP 回满、下一只上场回满 HP、容易击中要害、叫出的招式变 Z 招式等，照原作；治愈之愿、新月舞没有追加效果）再照常使用'],['极巨化','赢下伽勒尔 3 个道馆',`3 回合，HP ×1.5；有超极巨形态的 ${Object.keys(GMX).length} 种（喷火龙、皮卡丘、卡比兽……）会超极巨化，对应属性的招式变成专属超极巨招式；和原作一样，只有剑 / 盾里出现的宝可梦能极巨化（共 ${SWSH.size-3} 种，苍响、藏玛然特、无极汰那除外）`],['太晶化','赢下帕底亚 3 个道馆','变成太晶属性，该属性技能 ×2']])+`<p class="muted">训练家 Lv50 以后，对战 NPC 和 2v2 对手也会使用特殊形态（Mega、极巨化、太晶化），整场只用一次，在对方第一次出招时发动。</p><p class="muted"><b>Mega 进化、极巨化、太晶化每只宝可梦只能三选一</b>：在宝可梦详情的「战斗设定 → 特殊形态」里选好，战斗里这只就只能用选中的这一种；携带道具（超级石、Z 纯晶）不影响这个选择，Z 招式仍然看携带的 Z 纯晶。</p><p class="muted">四个手环 / 腕带默认各有 1 个，可以反复使用。一场战斗每种能力只能用一次。</p>`),
+  gBox(gH('变身能力：极巨化、太晶化、Mega、Z 招式'),gTable(['能力','怎么开放','怎么用'],[['Mega 进化',`让宝可梦携带对应的超级石 ${gIt('ms_venusaurite')}，要超级手环`,'战斗里点一次'],['原始回归（盖欧卡、固拉多）',`带上专属道具蓝色 / 红色宝珠 ${gIt('ms_blue-orb')}${gIt('ms_red-orb')}（在宝可梦详情的「专属道具」里带，要超级手环）`,'开启强烈的大雨 / 大日照'],['Z 招式',`携带对应的 Z 纯晶 ${gIt('zc_electrium-z')}，要 Z 手环`,'对应属性的攻击招式变成 Z 招式；变化招式（剑舞、诅咒、挥指……）用通用 Z 纯晶会变成「Z 招式名」，先得到 Z 力量的追加效果（提高能力、复原被降低的能力、HP 回满、下一只上场回满 HP、容易击中要害、叫出的招式变 Z 招式等，照原作；治愈之愿、新月舞没有追加效果）再照常使用'],['极巨化','赢下伽勒尔 3 个道馆',`3 回合，HP ×1.5；有超极巨形态的 ${Object.keys(GMX).length} 种（喷火龙、皮卡丘、卡比兽……）会超极巨化，对应属性的招式变成专属超极巨招式；和原作一样，只有剑 / 盾里出现的宝可梦能极巨化（共 ${SWSH.size-3} 种，苍响、藏玛然特、无极汰那除外）`],['太晶化','赢下帕底亚 3 个道馆','变成太晶属性，该属性技能 ×2']])+`<p class="muted">训练家 Lv50 以后，对战 NPC 和 2v2 对手也会使用特殊形态（Mega、极巨化、太晶化），整场只用一次，在对方第一次出招时发动。</p><p class="muted"><b>Mega 进化、极巨化、太晶化每只宝可梦只能三选一</b>：在宝可梦详情的「战斗设定 → 特殊形态」里选好，战斗里这只就只能用选中的这一种；选 Mega / Z 招式 / 太晶化时，超级石、Z 纯晶、太晶属性放在「战斗设定 → 特殊道具」，下面的「携带道具」可以同时带一般的携带道具（吃剩的东西、讲究围巾等）。</p><p class="muted">四个手环 / 腕带默认各有 1 个，可以反复使用。一场战斗每种能力只能用一次。</p>`),
   gBox(gH('特殊开放'),`<ul class="gul"><li><b>神兽世界 Boss</b>：卡片要 1 星。</li><li><b>传奇训练家</b>：各自的特定条件，比如成为对应地区的冠军。</li></ul>`)].join(''),
  type:()=>[
   gBox(gH('属性克制表'),`<p>攻击方的技能属性（左边）打防守方的属性（上面）。有两种属性的宝可梦，倍率相乘。</p>`+gChart()),
@@ -11145,7 +11145,7 @@ function sigLock(m){ if(!m||!m.sig) return null; const k=m.sig, base=(typeof SGB
   if(m.id===646&&(k==='sg_dstone'||k==='sg_lstone'||k==='sg_dna')) return {k:'',t:k==='sg_dna'?'闇黑酋雷姆 / 焰白酋雷姆':`${k==='sg_dstone'?'闇黑':'焰白'}酋雷姆`};
   if((k==='ms_blue-orb'&&m.id===382)||(k==='ms_red-orb'&&m.id===383)) return {k:'mega',t:'原始回归'};
   return null; }
-{ const _ms=mdBattleSet; mdBattleSet=function(m){ let h=_ms.apply(this,arguments); const L=sigLock(m); if(!L) return h; if(m.id===1024) h=h.replace(/<label class="k" for="tt\d+">太晶属性<\/label><div class="v">[\s\S]*?<\/select>[\s\S]*?<\/div>/,'');
+{ const _ms=mdBattleSet; mdBattleSet=function(m){ let h=_ms.apply(this,arguments); const L=sigLock(m); if(!L) return h; if(m.id===1024) h=h.replace(/<label class="k" for="tt\d+">(?:太晶属性|太晶|特殊道具)<\/label><div class="v">[\s\S]*?<\/select>[\s\S]*?<\/div>/,'');
   return h.replace(/<select id="gm\d+" data-gm="\d+">[\s\S]*?<\/select><span class="gmk">[\s\S]*?<\/span>/,`<b>${L.t}</b>`); }; }
 
 
@@ -11239,22 +11239,23 @@ function msFix(){ try{ (S.mons||[]).forEach(m=>{ if(isMS(m.held)){ const k=m.hel
 setTimeout(msFix,1200);
 document.addEventListener('change',e=>{ const s=e.target.closest('[data-msel]'); if(!s) return; const m=mon(+s.dataset.msel); if(!m) return; equipMS(m,s.value||null); toast(m.ms?`${SP[m.id][0]} 携带了 ${ITEMS[m.ms][0]}`:'已取下'); showMon(m.uid); });
 /* ---------- 「携带道具」跟着特殊形态变（Kris 2026-11-05）：Mega → 超级石、Z 招式 → Z 纯晶、太晶化 → 太晶（选太晶属性）、
-   极巨化 / 不使用 → 普通携带道具（不含超级石、Z 纯晶）。选 Mega / Z / 太晶化时不能带普通道具。特殊形态固定的（专属道具变身、羁绊变身）照常带普通道具 ---------- */
+   极巨化 / 不使用 → 普通携带道具（不含超级石、Z 纯晶）。2026-12-09 起 Mega / Z / 太晶化的放在「特殊道具」一行，也能同时带普通携带道具。特殊形态固定的（专属道具变身、羁绊变身）照常带普通道具 ---------- */
 const slotMode=m=>fixLock(m)?'held':(()=>{ const g=gimSel(m); return g==='mega'||g==='z'||g==='tera'?g:'held'; })();
-function slotHtml(m,g,ho){ const md=slotMode(m);
-  if(md==='tera'){ const t=m.tera||SP[m.id][2]; return `<label class="k" for="tt${m.uid}">太晶</label><div class="v"><select id="tt${m.uid}" data-tera="${m.uid}">${TYPES.map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')}</select>${teraIc(t,22,'ttic')}</div>`; }
+/* 2026-12-09：Mega / Z 招式 / 太晶化也能同时带普通携带道具——超级石 / Z 纯晶 / 太晶属性放在「特殊道具」这一行，下面照常有「携带道具」 */
+const heldRow=(m,ho)=>`<label class="k" for="hd${m.uid}">携带道具</label><div class="v"><select id="hd${m.uid}" data-held="${m.uid}"><option value="">（没有）</option>${(ho||heldOpts(m)).map(k=>`<option value="${k}" ${m.held===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>${m.held?iImg(m.held,22):''}</div>`;
+function slotHtml(m,g,ho){ const md=slotMode(m); return md==='held'?heldRow(m,ho):slotSpHtml(m,md)+heldRow(m,ho); }
+function slotSpHtml(m,md){
+  if(md==='tera'){ const t=m.tera||SP[m.id][2]; return `<label class="k" for="tt${m.uid}">特殊道具</label><div class="v"><select id="tt${m.uid}" data-tera="${m.uid}">${TYPES.map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')}</select>${teraIc(t,22,'ttic')}</div>`; }
   if(md==='mega'||md==='z'){ const L=msOpts(m).filter(k=>md==='mega'?k.startsWith('ms_'):k.startsWith('zc_')), nm=md==='mega'?'超级石':'Z纯晶';
-    return `<label class="k" for="zs${m.uid}">${nm}</label><div class="v"><select id="zs${m.uid}" data-msel="${m.uid}"><option value="">（没有）</option>${L.map(k=>`<option value="${k}" ${m.ms===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>${m.ms?iImg(m.ms,22):''}${L.length?'':`<span class="muted">还没有${nm}</span>`}</div>`; }
-  return `<label class="k" for="hd${m.uid}">携带道具</label><div class="v"><select id="hd${m.uid}" data-held="${m.uid}"><option value="">（没有）</option>${(ho||heldOpts(m)).map(k=>`<option value="${k}" ${m.held===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>${m.held?iImg(m.held,22):''}</div>`; }
+    return `<label class="k" for="zs${m.uid}">特殊道具</label><div class="v"><select id="zs${m.uid}" data-msel="${m.uid}"><option value="">（没有${nm}）</option>${L.map(k=>`<option value="${k}" ${m.ms===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>${m.ms?iImg(m.ms,22):''}${L.length?'':`<span class="muted">还没有${nm}</span>`}</div>`; }
+  return ''; }
 /* 按特殊形态整理：不该带的放回背包 */
 function slotFix(m){ const back=k=>{ if(k) S.items[k]=(S.items[k]||0)+1; };
   const md=slotMode(m);
-  if(md!=='held'&&m.held){ back(m.held); delete m.held; }
   if(m.ms&&!(md==='mega'&&STONES[m.ms]||md==='z'&&ZC[m.ms])){ back(m.ms); delete m.ms; } }
 /* 旧存档只整理一次：超级石 / Z 纯晶原来带在携带道具里、特殊形态是「不使用」的，自动改成 Mega / Z 招式。之后玩家选「不使用」就照选的来 */
 { const _mf=msFix; msFix=function(){ _mf.apply(this,arguments); try{ if(!S.slotMig){ (S.mons||[]).forEach(m=>{ if(!fixLock(m)&&!m.gimmick&&m.ms){ if(ZC[m.ms]) m.gimmick='z'; else if(STONES[m.ms]&&MEGA[m.id]) m.gimmick='mega'; } }); S.slotMig=1; save(); } (S.mons||[]).forEach(slotFix); }catch(e){} }; }
 { const _em=equipMS; equipMS=function(m,k){ if(k&&!fixLock(m)) m.gimmick=ZC[k]?'z':'mega'; const r=_em.apply(this,arguments); slotFix(m); save(); return r; }; }
-{ const _eq=equip; equip=function(m,k){ if(k&&!isMS(k)&&slotMode(m)!=='held'){ const g=(GIMS.find(x=>x[0]===m.gimmick)||[])[1]; return toast(`${SP[m.id][0]} 的特殊形态是「${g}」，不能带普通道具；改成极巨化或不使用才能带`); } return _eq.apply(this,arguments); }; }
 { const _zu=zUsable; zUsable=function(b){ if(!b||!b.mon) return false; if(!NECZ.includes(b.mon.id)&&gimSel(b.mon)!=='z') return false; return _zu.apply(this,arguments); }; }
 /* 战斗设定「特殊形态」右边：换成对应的关键道具图（超级手环 / Z 手环 / 极巨腕带 / 太晶珠），还没有的变灰（Kris 2026-11-05） */
 function gimKeyIc(g){ const k={mega:'megaring',z:'zring',dyn:'dynaband',tera:'teraorb'}[g]; if(!k||!ITEMS[k]) return ''; const own=(S.items[k]||0)>0;
@@ -19931,8 +19932,8 @@ function pvlLoadTeam(name){ let t=null; try{ t=JSON.parse(localStorage.getItem(K
 function pvlSaveTeam(){ try{ localStorage.setItem(KEY+'-pvlteam-'+PVL.name,JSON.stringify(PVL.spec)); }catch(e){} }
 /* 上场用的宝可梦：Lv50、照准备阶段的设定；Mega 自动带对应的超级石，Z 招式带选的 Z 纯晶 */
 function pvlBuild(t,i){ const m={uid:-(i+1),id:t.id,lv:PVL_LV,exp:0,g:t.g,shiny:!!t.shiny,ab:t.ab,mv:t.mv.slice(0,4)};
-  if(t.gim==='mega'){ m.gimmick='mega'; const st=FORM_STONE[t.mf]; if(st) m.held=st; } else if(t.gim==='z'){ m.gimmick='z'; m.held=t.zc; } else { if(t.gim==='dyn') m.gimmick='dyn'; else if(t.gim==='tera'){ m.gimmick='tera'; m.tera=t.tt; }
-    if(t.hd){ m.held=t.hd; if(/^gm_/.test(t.hd)) m.gem=t.hd; } }   /* 宝石：引擎用 gem 记 */
+  if(t.gim==='mega'){ m.gimmick='mega'; const st=FORM_STONE[t.mf]; if(st) m.ms=st; } else if(t.gim==='z'){ m.gimmick='z'; m.ms=t.zc; } else if(t.gim==='dyn') m.gimmick='dyn'; else if(t.gim==='tera'){ m.gimmick='tera'; m.tera=t.tt; }
+  if(t.hd){ m.held=t.hd; if(/^gm_/.test(t.hd)) m.gem=t.hd; }   /* 宝石：引擎用 gem 记；超级石 / Z 纯晶放 ms，跟普通携带道具一起带（2026-12-09） */
   return m; }
 const pvlTeamErr=()=>{ const t=PVL.spec||[]; if(t.length<6) return '队伍要 6 只'; const bad=t.findIndex(x=>!x||!x.mv.length); return bad>=0?`第 ${bad+1} 只还没有招式`:''; };
 
@@ -19986,7 +19987,7 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
       <div class="pvlfields"><label>宝可梦<button class="btn alt pvlspb" data-pvopen="1">#${t.id} ${pvlEscH(s[0])} · 更换</button></label><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label>
         <label>特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}${abNoFx(a)?`（对战无效果·${abNoFx(a)}）`:''}</option>`).join('')}</select><small class="pvlabd">${(()=>{ const x=(abOpt.find(([i])=>i===t.ab)||abOpt[0]||[0,0])[1]; return pvlEscH(abDesc(x))+(abNoFx(x)?` <b style="color:var(--red,#c0392b)">对战无效果（${abNoFx(x)}）</b>`:''); })()}</small></label>
         ${[0,1,2,3].map(j=>`<label>招式 ${j+1}<select data-pve="mv${j}">${mvOpt(t.mv[j])}</select></label>`).join('')}
-        <label>携带道具${(()=>{ const fx=t.gim==='mega'?FORM_STONE[t.mf]:t.gim==='z'?t.zc:null; return fx?`<select disabled style="opacity:.65;pointer-events:none"><option>${ITEMS[fx]?ITEMS[fx][0]:'超级石'}（${t.gim==='mega'?'Mega 进化要带':'Z 招式要带'}）</option></select>`:`<select data-pve="hd"><option value="">不携带</option>${pvlHolds().map(k=>`<option value="${k}" ${t.hd===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`; })()}<small class="pvlabd">${(()=>{ const k=t.gim==='mega'||t.gim==='z'?'':t.hd; return k&&ITEMS[k]?pvlEscH(ITEMS[k][1]||''):''; })()}</small></label>
+        <label>携带道具${(()=>{ return `<select data-pve="hd"><option value="">不携带</option>${pvlHolds().map(k=>`<option value="${k}" ${t.hd===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`; })()}<small class="pvlabd">${(()=>{ const k=t.hd; return k&&ITEMS[k]?pvlEscH(ITEMS[k][1]||''):''; })()}</small></label>
         <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label>${sub?`<label>${t.gim==='mega'?'形态':t.gim==='z'?'Z 纯晶':'太晶属性'}${sub}</label>`:''}</div></div>`;
   const r=PVL.rm, myR=r&&(PVL.role==='host'?r.hr:r.gr); el.classList.toggle('lock',!!myR); el.querySelectorAll('input,select,button').forEach(x=>x.disabled=!!myR);
   el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvs; if(i===PVL.sel&&!lk){ PVL.pk.open=1; PVL.pk.sh=!!T[i].shiny; PVL.pk.q=''; PVL.pk.n=60; } PVL.sel=i; pvlEdRender(); });   /* 再点一次已选的那一格：打开选宝可梦 */
