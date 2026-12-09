@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v693';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v694';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2793,7 +2793,7 @@ function bRender(){
     `<button class="btn g ${b.zOn?'':'alt'}" data-m="z" ${!b.gu[b.mon.uid]&&!(b.dyn>0)&&has('zring')&&zUsable(b)&&!bbIs(b.mon)?'':'disabled'}${gimTt(b.gu[b.mon.uid]==='z'?'这场已经用过了':b.gu[b.mon.uid]?'这只已经变身了':!zUsable(b)?'要携带对应 Z 纯晶':'开启后，下一个对应属性的招式变成 Z 招式')}>${b.gu[b.mon.uid]==='z'?'Z 已用':b.zOn?'Z 已开启':'Z 招式'}</button>`].join(''):'';
   const bgk=bt?'':bw?'boss':battleBg(b), arena=`<div class="garena ${b.wx?'wx-'+b.wx:''} ${bw?'bw':''} ${bt?'bt':''} ${bgk?'bg-'+bgk:''}"><div class="gplat f"></div><div class="gplat m"></div>${bt?'<div class="gplat c"></div>':''}
    <div class="gsp foe ${b.__fntShow===b.fcur+':'+b.foe.id?'fntd':''} ${fdynV(b)?'dyn':''} ${b.foe.tera?'tera':''}"><img class="gs" data-k="${bt?1.9:1.62}" ${bt?'data-th=".36"':''} id="bfoe" src="${spfM(b.foe,b.foe.shiny)}" alt=""></div>
-   <div class="gsp me ${b.me&&b.mh<=0&&b.__mfntShow===b.cur+':'+b.me.id?'fntd':''} ${dynV(b)?'dyn':''} ${b.me.tera?'tera':''}"><img class="gs ${myBack?'':'flip'}" data-k="${bt?1.7:2.32}" ${bt?'data-th=".27"':''} id="bme" src="${myBack||spfM(b.me,b.me.shiny)}" alt=""></div>${bt?btAllies(b):''}
+   <div class="gsp me ${b.me&&b.mh<=0&&b.__mfntShow===b.cur+':'+b.me.id?'fntd':''} ${dynV(b)||(b.__koDyn===b.cur&&b.mh<=0)?'dyn':''} ${b.me.tera?'tera':''}"><img class="gs ${myBack?'':'flip'}" data-k="${bt?1.7:2.32}" ${bt?'data-th=".27"':''} id="bme" src="${myBack||spfM(b.me,b.me.shiny)}" alt=""></div>${bt?btAllies(b):''}
    <div class="ginfo f ${b.__fntShow===b.fcur+':'+b.foe.id?'fntinfo':''}"><div class="gn"><b class="gnm">${SP[(b.__evoNm&&b.stg&&b.stg.n<b.__evoNm.n)?b.__evoNm.id:fcNameId(b,b.foe,"#bfoe")][0]}${gSym(b.foe.g)}${S.dex&&S.dex[b.foe.id]?`<span class="cmark" title="已经捕获过">${iImg('ball',14)}</span>`:''}<span class="gmi"><span class="tag" title="打倒它后，出场的宝可梦在这一项上加努力值（Lv50 以上 +4，Lv25 以上 +2，其它 +1）">打倒后：${evHint(b.foe.id,b.foe.lv)}</span>${b.foe.shiny?'<span class="tag r4">异色</span>':''}${b.foe.tera?`<span class="tag r3">${teraIc(b.foe.tera,14)}太晶 ${b.foe.tera}</span>`:''}${b.foe.dyn>0?`<span class="tag r4">${GMX[b.foe.id]?'超极巨化':'极巨化'}${b.foe.dyn>100?'':' '+b.foe.dyn}</span>`:''}${b.foe.gm&&b.foe.gm.used&&b.foe.gm.k==='mega'?'<span class="tag r3">Mega</span>':''}${(b.foe.id===10077||b.foe.id===10078)&&!(b.foe.gm&&b.foe.gm.k==='mega')?'<span class="tag r3">原始回归</span>':''}${b.foe.id===10117?'<span class="tag r3">羁绊变身</span>':''}${b.foe.id===10277?`<span class="tag r4">${teraIc('星晶',14)}星晶形态</span>`:''}${b.foe.gm&&!b.foe.gm.used&&b.cfg.kind!=='pvp'?`<span class="tag" title="这只会用 ${GMN[b.foe.gm.k]}">王牌：${GMN[b.foe.gm.k]}</span>`:''}${stTags(b.foe)}</span></b><span>Lv${b.foe.lv}</span></div><div class="ghp"><i class="${hc(fp)}" style="width:${fp}%"></i></div>${foeDots?`<div class="gm">${foeDots}</div>`:''}</div>
    <div class="ginfo m ${b.me&&b.mh<=0&&b.__mfntShow===b.cur+':'+b.me.id?'fntinfo':''}"><div class="gn"><b class="gnm">${SP[b.me.id][0]}${gSym(b.me.g)}<span class="gmi">${tags}${stTags(b.me)}</span>${b.me.id===493?`<button class="pltag" data-m="plpop" ${b.over||b.pick||b.shift||!PL_ORDER.some(plOwned)?'disabled':''} title="点一下换石板（用掉 1 回合）">${b.me.plate?iImg(b.me.plate,16)+ITEMS[b.me.plate][0]:'无石板 · 一般'}</button>`:''}</b><span>Lv${b.me.lv}</span></div><div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${hc(mp)}" style="width:${mp}%"></i></div></div><div class="gn small"><span></span><span>${MH} / ${mxV(b)}</span></div><div class="gxp"><i style="width:${xp}%"></i></div></div></div>`;
   const textbox=`<div class="gtext" id="blog"><div class="gsc">${LOG.map(l=>`<div>${colorLog(l)}</div>`).join('')}</div></div>`;
@@ -19762,6 +19762,45 @@ const lgPPLeft=(f,id)=>{ f.__pp=f.__pp||{}; if(f.__pp[id]==null) f.__pp[id]=lgPP
 { const _ca=canAct; canAct=function(C,o){ const r=_ca.apply(this,arguments); if(o&&o.__ppPend){ const id=o.__ppPend; o.__ppPend=0;
     if(r){ if(id===165) C.log(`对方的 ${SP[o.id][0]} 已经没有可以使用的招式了！`); else if(MV[id]){ const l=lgPPLeft(o,id); o.__pp[id]=Math.max(0,l-1); } } }
   return r; }; }
+/* 变身状态被打倒：先解除变身（特效），变回原本的样子，再倒下（Kris 2026-12-10）。
+   Mega / 原始回归 / 究极爆发 / 无极巨化 / 羁绊变身 / 群聚变形 / 星晶形态 换回原本的图；太晶化去掉太晶的光；极巨化缩回原本大小。单打、双打、我方、对方都一样 */
+const UNF_BASE=(()=>{ const r={}; for(const k in MEGA) (MEGA[k]||[]).forEach(f=>{ r[f]=+k; }); Object.assign(r,{10190:890,10117:658,10277:10276,10157:800,10182:718}); return r; })();
+const unfBase=(id,real)=>{ if(UNF_BASE[id]==null) return null; if(real&&real!==id&&(id===10157||id===10182)) return real; return UNF_BASE[id]; };
+{ const _pd=bPlayerDown; bPlayerDown=function(){ const b=B; if(b) b.__koDyn=b.dyn>0?b.cur:null; return _pd.apply(this,arguments); }; }
+function unformFx(sp,o,done){ const img=sp&&sp.querySelector('img'), host=document.querySelector('#battle .garena');
+  if(!img||!host||!fxOn()||!o) return done(); const dyn=sp.classList.contains('dyn'), tera=sp.classList.contains('tera')||!!o.tera, base=o.base;
+  if(!dyn&&!tera&&!base) return done();
+  const col=tera?[TYC[o.tera]||'#8fe8ff','#e8fbff','#ffffff']:dyn?['#ff4a7a','#ffb0c8','#ffffff']:(o.id===10077||o.id===10078)?(o.id===10078?['#ff6a1a','#ffd060','#ffffff']:['#3aa8ff','#b8ecff','#ffffff']):['#c8a8ff','#ffe6ff','#ffffff'];
+  const SW=650, TOT=1250; let fin=false; const end=()=>{ if(fin) return; fin=true; done(); };
+  try{ img.animate([{filter:'none'},{filter:'brightness(2.2) saturate(.6)',offset:.35},{filter:'brightness(4) saturate(0)',offset:.52},{filter:'brightness(4) saturate(0)',offset:.6},{filter:'brightness(1.4)',offset:.8},{filter:'none'}],{duration:TOT-100,easing:'ease-in-out'}); }catch(e){}
+  const R=gfxRect(host,img);
+  try{ fxRun(host,R,R,TOT,c=>{ fxGapless(c); const {tx,ty,th,tw}=c, rn=c.rnd, ph=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))), M=Math.max(tw,th),
+      sh=Array.from({length:tera?18:22},(_,i)=>({a:i/(tera?18:22)*6.283+rn(-.2,.2),v:rn(.7,1.3),d:rn(0,200),s:rn(1.5,3)}));
+    return t=>{ const g=c.g, k=ph(t,0,SW);   /* 身上的光越聚越亮 */
+      g.globalAlpha=.35*k*(1-ph(t,SW,SW+250)); c.disc(tx,ty,M*(.25+.2*k),col[0]); g.globalAlpha=.55*k*(1-ph(t,SW,SW+250)); c.disc(tx,ty,M*(.12+.12*k),col[2]); g.globalAlpha=1;
+      sh.forEach(p=>{ const q=ph(t,SW-120+p.d*.5,SW+500+p.d); if(q<=0||q>=1) return; const r=M*(.3+q*p.v*.9), x=tx+Math.cos(p.a)*r, y=ty+Math.sin(p.a)*r*.85+q*q*M*.25; g.globalAlpha=1-q;   /* 解除那一下：变身的光（太晶的碎片 / 极巨的红光 / Mega 的光）四散掉落 */
+        if(tera){ c.line(x,y,x+Math.cos(p.a+1.2)*p.s*1.6,y+Math.sin(p.a+1.2)*p.s*1.6,p.s,col[0]); c.px(x,y,1.5,col[2]); } else { c.disc(x,y,p.s*(1-q*.5),col[q<.4?2:0]); } g.globalAlpha=1; });
+      const s2=ph(t,SW,SW+450); if(s2>0&&s2<1){ g.globalAlpha=1-s2; c.ring(tx,ty,M*(.25+s2*.75),2.5,col[1]); c.ring(tx,ty,M*(.15+s2*.5),1.5,'#ffffff'); g.globalAlpha=1; }   /* 光环往外扩，然后消失 */
+    }; }); }catch(e){ console.warn(e); }
+  setTimeout(()=>{ if(!img.isConnected) return end(); try{ if(base&&o.src){ img.dataset.tr=''; img.src=o.src; img.classList.toggle('flip',!!o.flip); }
+      if(dyn){ img.style.transition='transform .35s ease-in'; sp.classList.remove('dyn'); setTimeout(()=>{ img.style.transition=''; },400); } sp.classList.remove('tera');
+      if(base&&o.nameSel){ const n=document.querySelector(o.nameSel); const tn=n&&[...n.childNodes].find(x=>x.nodeType===3&&x.textContent.trim()); if(tn) tn.textContent=SP[base][0]; }
+      sizeSprites(); }catch(e){ console.warn(e); } },SW);
+  setTimeout(end,TOT+150); setTimeout(end,4000); }
+{ const _ff=foeFaint; foeFaint=function(b,done){ const sp=document.querySelector('#battle .gsp.foe'), f=b&&b.foe; if(!sp||!f||!fxOn()) return _ff.apply(this,arguments); const base=unfBase(f.id), args=arguments;
+    const o={id:f.id,tera:f.tera,base,src:base?spfM({...f,id:base},f.shiny):null,flip:false,nameSel:'#battle .ginfo.f .gnm'};
+    unformFx(sp,o,()=>{ if(B!==b) return done(); _ff.apply(this,args); }); }; }
+{ const _mf=meFaint; meFaint=function(b,done){ const sp=document.querySelector('#battle .gsp.me'), m=b&&b.me; if(!sp||!m||!fxOn()) return _mf.apply(this,arguments); const base=b.mon&&m.id!==b.mon.id?unfBase(m.id,b.mon.id):null, args=arguments;
+    const bk=base?spbM({...m,id:base},m.shiny):null, o={id:m.id,tera:m.tera,base,src:base?(bk||spfM({...m,id:base},m.shiny)):null,flip:!bk,nameSel:'#battle .ginfo.m .gnm'};
+    unformFx(sp,o,()=>{ b.__koDyn=null; if(B!==b) return done(); _mf.apply(this,args); }); }; }
+{ const _df=dFaint; dFaint=function(kos,done){ const d=D; if(!d||!fxOn()||!kos||!kos.length) return _df.apply(this,arguments); const args=arguments; let left=0;
+    const go=()=>{ if(--left<=0) _df.apply(this,args); };
+    kos.forEach(([s,sl,kid])=>{ const sp=document.querySelector(`#battle .gsp.d${s}${sl}`), i=(s==='m'?d.my:d.fo)[sl], P=(s==='m'?d.party.find(p=>p.me&&p.me.id===kid&&p.mh<=0):d.foes.find(f=>f.id===kid&&f.fh<=0))||(i>=0?(s==='m'?d.party[i]:d.foes[i]):null); if(!sp||!P) return;   /* 倒下那一刻 d.my / d.fo 可能已经换成 -1：用倒下的那只的编号找 */
+      const o0=s==='m'?P.me:P, real=s==='m'?P.real&&P.real.id:null, base=s==='m'?(real&&o0.id!==real?unfBase(o0.id,real):null):unfBase(o0.id), sh=s==='m'?P.real&&P.real.shiny:P.shiny;
+      if(!base&&!o0.tera&&!sp.classList.contains('dyn')) return;
+      const bk=base&&s==='m'?spb(base,sh):null; sp.classList.remove('dn'); left++;
+      unformFx(sp,{id:o0.id,tera:o0.tera,base,src:base?(bk||spf(base,sh)):null,flip:s==='m'&&!bk},go); });
+    if(!left) _df.apply(this,args); }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
