@@ -1273,7 +1273,9 @@ let dayShift=0;
 const STARTERS=[1,4,7,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912];
 const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,ball:5,potion:3},START_ITEMS),mons:[],lead:0,team:[],nuid:1,chosen:false,lvMode:'mix',
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
-const APP_VER='v672';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+/* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
+document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
+const APP_VER='v673';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5881,7 +5883,7 @@ function rDex(){
   <div class="row" style="margin:10px 0"><input id="dq" placeholder="搜索名字 / 编号" value="${dexF.q}" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;width:170px"><select id="dg" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit"><option value="0">全部世代</option>${[1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}" ${dexF.g==g?'selected':''}>第 ${g} 代</option>`).join('')}</select><select id="dt" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit">${dexTypeOpts()}</select><select id="do" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit"><option value="0">全部</option><option value="1" ${dexF.o==='1'?'selected':''}>已拥有</option><option value="2" ${dexF.o==='2'?'selected':''}>未拥有</option><option value="3" ${dexF.o==='3'?'selected':''}>神兽 / 幻兽</option><option value="4" ${dexF.o==='4'?'selected':''}>已有异色</option><option value="5" ${dexF.o==='5'?'selected':''}>会变身</option></select><select id="de" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit" aria-label="刷努力值"><option value="0">刷努力值：全部</option>${[4,5,6,8,9,7].map(i=>`<option value="${i}" ${dexF.e==i?'selected':''}>刷 ${STN[i]}</option>`).join('')}</select><span class="muted" id="dcount"></span>${window.__POKEFARM_SYNC?'':'<button class="btn red" id="dall">全开（测试）</button><button class="btn alt" id="dnone">还原</button>'}</div>
   <div class="pulls" id="dgrid"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="dmore">再显示 60 只</button></div></div></section>`;
   dexGrid();
-  $('#dt').onchange=e=>{dexF.t=e.target.value;dexN=60;dexGrid()}; $('#dq').oninput=e=>{dexF.q=e.target.value;dexN=60;dexGrid()}; $('#dg').onchange=e=>{dexF.g=e.target.value;dexN=60;dexGrid()}; $('#do').onchange=e=>{dexF.o=e.target.value;dexN=60;dexGrid()}; $('#de').onchange=e=>{dexF.e=e.target.value;dexN=60;dexGrid()};
+  $('#dt').onchange=e=>{dexF.t=e.target.value;dexN=60;dexGrid()}; $('#dq').oninput=e=>{if(e.isComposing)return;dexF.q=e.target.value;dexN=60;dexGrid()}; $('#dg').onchange=e=>{dexF.g=e.target.value;dexN=60;dexGrid()}; $('#do').onchange=e=>{dexF.o=e.target.value;dexN=60;dexGrid()}; $('#de').onchange=e=>{dexF.e=e.target.value;dexN=60;dexGrid()};
   $('#dmore').onclick=()=>{dexN+=60;dexGrid()};
   // 图鉴格子放在固定高度的框里滚动，快到底时自动再载入 60 只，不用一直按按钮（Kris 2026-10-24）
   $('#dgrid').addEventListener('scroll',e=>{ const el=e.target; if(el.scrollTop+el.clientHeight>el.scrollHeight-260&&!$('#dmore').hidden){ const y=el.scrollTop; dexN+=60; dexGrid(); el.scrollTop=y; } },{passive:true});
@@ -7642,7 +7644,7 @@ function dexTfList(v){ const L=[], add=(id,k)=>{ if(SP[id]&&SPR[id]&&!L.some(x=>
     pop.innerHTML=`<div class="mpc"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">选择宝可梦</b><button class="btn alt" data-mpx="1">关闭</button></div>
      <div class="row" style="margin:8px 0"><input id="mpq" placeholder="搜索名字或编号" value="${q}" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;width:180px"><select id="mpt" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit"><option value="">全部属性</option>${TYPES.map(t=>`<option ${ty===t?'selected':''}>${t}</option>`).join('')}</select><span class="muted">${items.length} 只</span>${em?`<button class="btn alt" data-mpv="">${em.textContent.replace(/（.*$/,'')||'清空'}（不选）</button>`:''}</div>
      <div class="mpg">${items.map(m=>`<button class="mpm ${String(m.uid)===sel.value?'on':''}" data-mpv="${m.uid}" title="${SP[m.id][0]} Lv${m.lv}"><img src="${spfM(m,m.shiny)}" alt=""><b>${SP[m.id][0]} ${gSym(gOf(m))}</b><small>Lv${m.lv}${m.shiny?' · 异色':''}</small><small class="muted">${typeStr(m.id)}${inAnyTeam(m.uid)?' · 队伍':''}</small></button>`).join('')||'<div class="muted">没有符合条件的宝可梦</div>'}</div></div>`;
-    const qi=$('#mpq'); if(qi){ qi.oninput=e=>{ q=e.target.value.trim(); const pos=e.target.selectionStart; draw(); const n=$('#mpq'); n.focus(); n.setSelectionRange(pos,pos); }; }
+    const qi=$('#mpq'); if(qi){ qi.oninput=e=>{ if(e.isComposing) return; q=e.target.value.trim(); const pos=e.target.selectionStart; draw(); const n=$('#mpq'); n.focus(); n.setSelectionRange(pos,pos); }; }
     const tt=$('#mpt'); if(tt) tt.onchange=e=>{ ty=e.target.value; draw(); }; }
   pop.addEventListener('click',e=>{ if(e.target===pop||e.target.closest('[data-mpx]')) return close(); const b=e.target.closest('[data-mpv]'); if(b&&cur){ const sel=cur; close(); sel.value=b.dataset.mpv; sel.dispatchEvent(new Event('change',{bubbles:true})); } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pop.hidden) close(); });
@@ -8145,7 +8147,7 @@ function rDevFx(){ const types=['火','水','草','电','冰','格斗','毒','�
     <div class="card"><h2>Z招式 <span class="muted">带上 Z 纯晶、开启 Z 力量后的攻击招式（Kris 2026-11-06）</span></h2><div class="muted" style="margin-bottom:8px">点一个，进一场战斗：你的宝可梦带好对应的 Z 纯晶，开场自动开启 Z 力量，只带一个对应属性的攻击招式，选「战斗」→第一个技能就会使出这个 Z 招式。通用 Z 招式每个属性一个；专属 Z 招式会用对应的宝可梦。</div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${Object.keys(ZC).filter(k=>!ZC[k].sp).map(k=>{ const t=ZC[k].t, c=TYC[t]||'#888'; return `<button class="btn fxb" data-fxz="${k}" style="background:${c};border-color:${c};color:${lum(c)>150?'#1f2a1c':'#fff'}" title="${t}系 · ${ZC[k].n}">${ZN[t]||ZC[k].n}</button>`; }).join('')}</div>
       <div class="muted" style="margin-bottom:6px">专属 Z 招式（${Object.keys(ZC).filter(k=>ZC[k].sp).length} 个）</div><div class="row" style="gap:6px;flex-wrap:wrap">${Object.keys(ZC).filter(k=>ZC[k].sp).map(k=>`<button class="btn alt fxb" data-fxz="${k}" title="${ZC[k].sp.map(i=>SP[i]?SP[i][0]:i).join('、')} · ${ZC[k].t}系 · ${ZC[k].n}" style="border-color:${TYC[ZC[k].t]||'#888'}">${ZC[k].mv}</button>`).join('')}</div></div></section>`;
-  $('#fxq').oninput=e=>{ fxF.q=e.target.value; const p=e.target.selectionStart; rDevFx(); const el=$('#fxq'); el.focus(); try{ el.setSelectionRange(p,p); }catch(x){} };
+  $('#fxq').oninput=e=>{ if(e.isComposing) return; fxF.q=e.target.value; const p=e.target.selectionStart; rDevFx(); const el=$('#fxq'); el.focus(); try{ el.setSelectionRange(p,p); }catch(x){} };
   $('#fxc').onchange=e=>{ fxF.cat=e.target.value; rDevFx(); };
   $('#fxo').onchange=e=>{ fxF.only=e.target.checked; rDevFx(); };
   $('#main').querySelectorAll('[data-fxz]').forEach(b=>b.onclick=()=>fxTestZ(b.dataset.fxz));
@@ -9769,7 +9771,7 @@ function pkShow(keepFocus){ showRes({title:`自选${RARN[pkR]}宝可梦`,sub:`${
 function pkGive(){ const r=pkR, k=PKT[r].k; if(!pkSel||!(S[k]>0)) return; if(monCnt()>=MON_CAP) return toast(capMsg()); const id=pkSel; S[k]--; const sh=rollShiny(), lv=pkLv(id,r)||rollLv(id,'pull'), g=gRoll(id); S.mons.push({uid:S.nuid++,id,lv,exp:0,shiny:sh,g}); pkSel=0; save(); render();
   showRes({title:'自选成功',sub:`剩余：${[1,2,3].map(x=>`${PKT[x].n} ×${S[PKT[x].k]||0}`).join(' · ')}`,body:`<div class="pulls fixed"><div class="pull dc rv tf r${r}" style="--i:0;${tyFrame(id)}"><img src="${spf(id,sh)}" alt=""><div class="nm"><b>${SP[id][0]}</b>${gSym(g)}</div><div class="muted">Lv${lv}</div>${sh?'<div><span class="tag r4">异色</span></div>':''}</div></div>`,actions:S[k]>0?[['再选一只',()=>pkOpen(r)]]:[]}); }
 document.addEventListener('click',e=>{ const pb=e.target.closest('[data-pkpick]'); if(pb) return pkOpen(pb.dataset.pkpick); const c=e.target.closest('#gpop [data-pk]'); if(c){ pkSel=+c.dataset.pk; const sc=$('#gpop .pkgrid')?.scrollTop||0; pkShow(); const g=$('#gpop .pkgrid'); if(g) g.scrollTop=sc; } });
-document.addEventListener('input',e=>{ if(e.target.id==='pkq'){ pkQ=e.target.value; pkShow(true); } });
+document.addEventListener('input',e=>{ if(e.isComposing) return; if(e.target.id==='pkq'){ pkQ=e.target.value; pkShow(true); } });
 document.addEventListener('change',e=>{ if(e.target.id==='pkt'){ pkT=e.target.value; pkShow(); } if(e.target.id==='pko'){ pkO=e.target.value; pkShow(); } });
 
 
@@ -9800,7 +9802,7 @@ function ipkShow(keepFocus){ const cur=ipkList(ipkR).find(x=>x[0]===ipkSel);
 function ipkGive(){ const r=ipkR, kk=IPKT[r].k, cur=ipkList(r).find(x=>x[0]===ipkSel); if(!cur||!(S[kk]>0)) return; S[kk]--; const rw={items:{[cur[0]]:cur[1]}}; give(rw); ipkSel=''; save(); render();
   showRes({title:'自选成功',sub:`剩余：${[1,2,3].map(x=>`${IPKT[x].n} ×${S[IPKT[x].k]||0}`).join(' · ')}`,body:`<div class="pulls fixed"><div class="pull dc rv r${r}" style="--i:0">${iImg(cur[0],56)}<div class="nm"><b>${ITEMS[cur[0]][0]} ×${cur[1]}</b></div><div class="tg"><span class="tag r${r}">${RARN[r]}</span></div></div></div>`,actions:S[kk]>0?[['再选一个',()=>ipkOpen(r)]]:[]}); }
 document.addEventListener('click',e=>{ const pb=e.target.closest('[data-ipkpick]'); if(pb) return ipkOpen(pb.dataset.ipkpick); const c=e.target.closest('#gpop [data-ipk]'); if(c){ ipkSel=c.dataset.ipk; const sc=$('#gpop .pkgrid')?.scrollTop||0; ipkShow(); const g=$('#gpop .pkgrid'); if(g) g.scrollTop=sc; } });
-document.addEventListener('input',e=>{ if(e.target.id==='ipkq'){ ipkQ=e.target.value; ipkShow(true); } });
+document.addEventListener('input',e=>{ if(e.isComposing) return; if(e.target.id==='ipkq'){ ipkQ=e.target.value; ipkShow(true); } });
 document.addEventListener('change',e=>{ if(e.target.id==='ipko'){ ipkO=e.target.value; ipkShow(); } });
 
 /* ---------- 补全招式（Kris 2026-11-04）：把原作第 1～9 代还缺的 218 个招式全部加上（不算 Z 招式、极巨招式）。
@@ -17707,7 +17709,7 @@ function dgDex(){ const gens=Object.keys(DG_GEN).map(Number).filter(g=>DIGI.some
     <div class="card"><div class="pulls dgg" id="dggrid"></div></div></section>`;
   dgGrid(); dgTabBind();
   $('#dgg').onchange=e=>{ DGF.g=e.target.value; dgGrid(); }; $('#dgs').onchange=e=>{ DGF.st=e.target.value; dgGrid(); }; $('#dga').onchange=e=>{ DGF.at=e.target.value; dgGrid(); }; $('#dgc2').onchange=e=>{ DGF.c=e.target.value; dgGrid(); };
-  $('#dgq').oninput=e=>{ DGF.q=e.target.value; dgGrid(); };
+  $('#dgq').oninput=e=>{ if(e.isComposing) return; DGF.q=e.target.value; dgGrid(); };
   $('#dggrid').onclick=e=>{ const c=e.target.closest('[data-dg]'); if(c) dgDetail(c.dataset.dg); };
   $('#dggrid').onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.dataset.dg){ e.preventDefault(); dgDetail(e.target.dataset.dg); } }; }
 function dgGrid(){ const L=dgList();
@@ -19529,7 +19531,7 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
     pop.innerHTML=`<div class="mpc"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title(sel)}</b><button class="btn alt" data-opx="1">关闭</button></div>
       ${sel.options.length>12?`<div class="row" style="margin:8px 0"><input id="opq" placeholder="搜索名字或效果" value="${q.replace(/"/g,'&quot;')}" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;width:200px"><span class="muted">${ops.length} 个</span></div>`:'<div style="height:8px"></div>'}
       <div class="opg">${ops.map(o=>`<button class="opm ${o.value===sel.value?'on':''}" data-opv="${o.value.replace(/"/g,'&quot;')}" ${o.disabled?'disabled':''}>${ic(sel,o.value,40)}<b>${o.textContent.trim()}</b><small class="muted">${desc(sel,o.value,o)}</small></button>`).join('')||'<div class="muted">没有符合的</div>'}</div></div>`;
-    const qi=pop.querySelector('#opq'); if(qi){ qi.oninput=e=>{ q=e.target.value.trim(); const p=e.target.selectionStart; draw(); const n=pop.querySelector('#opq'); if(n){ n.focus(); n.setSelectionRange(p,p); } }; } }
+    const qi=pop.querySelector('#opq'); if(qi){ qi.oninput=e=>{ if(e.isComposing) return; q=e.target.value.trim(); const p=e.target.selectionStart; draw(); const n=pop.querySelector('#opq'); if(n){ n.focus(); n.setSelectionRange(p,p); } }; } }
   pop.addEventListener('click',e=>{ if(e.target===pop||e.target.closest('[data-opx]')) return close(); const b=e.target.closest('[data-opv]'); if(b&&cur&&!b.disabled){ const sel=cur; close(); if(sel.value!==b.dataset.opv){ sel.value=b.dataset.opv; sel.dispatchEvent(new Event('change',{bubbles:true})); } } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pop.hidden) close(); });
   function enhance(){ document.querySelectorAll(SEL).forEach(sel=>{ if(sel.dataset.op) return; sel.dataset.op='1'; sel.classList.add('mp-hid'); sel.tabIndex=-1;
@@ -19970,7 +19972,7 @@ function pvlPickHtml(){ const P=PVL.pk, q=P.q.trim().toLowerCase(), L=pvlSpList(
     <div class="pvlgrid">${sh.map(id=>`<button class="pvlpm ${id===cur?'on':''}" data-pvpk="${id}" title="#${id} ${SP[id][0]}"><img loading="lazy" src="${spf(id,P.sh)}" alt=""><small>${SP[id][0].replace(/（(.+)的样子）/,'·$1')}</small></button>`).join('')}</div>
     ${L.length>P.n?`<div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" id="pvlpm">显示更多（还有 ${L.length-P.n} 只）</button></div>`:''}</div>`; }
 function pvlPickBind(el){ const P=PVL.pk, re=()=>{ const g=el.querySelector('.pvlgrid'), y=g?g.scrollTop:0; pvlEdRender(); const g2=document.querySelector('#pvled .pvlgrid'); if(g2) g2.scrollTop=y; };
-  const q=el.querySelector('#pvlpq'); q.oninput=()=>{ P.q=q.value; P.n=60; pvlEdRender(); const q2=document.getElementById('pvlpq'); if(q2){ q2.focus(); q2.setSelectionRange(q2.value.length,q2.value.length); } };
+  const q=el.querySelector('#pvlpq'); q.oninput=e=>{ if(e&&e.isComposing) return; P.q=q.value; P.n=60; pvlEdRender(); const q2=document.getElementById('pvlpq'); if(q2){ q2.focus(); q2.setSelectionRange(q2.value.length,q2.value.length); } };
   el.querySelector('#pvlpg').onchange=e=>{ P.g=e.target.value; P.n=60; pvlEdRender(); }; el.querySelector('#pvlpt').onchange=e=>{ P.t=e.target.value; P.n=60; pvlEdRender(); };
   el.querySelector('#pvlps').onchange=e=>{ P.sh=e.target.checked; re(); }; el.querySelector('#pvlpx').onclick=()=>{ PVL.pk.open=0; pvlEdRender(); };
   const m=el.querySelector('#pvlpm'); if(m) m.onclick=()=>{ P.n+=120; re(); };
