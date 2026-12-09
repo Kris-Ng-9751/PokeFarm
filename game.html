@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v696';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v697';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -17040,7 +17040,7 @@ nav#subnav [data-tab="map"]{display:none!important}
     gBox(gH('排行榜','排行榜'),`<p>可以按<b>段位、图鉴、异色、对战塔最高层、本周紧急任务</b>排名。本周紧急任务每周一重新算。</p>`)].join(''); }   /* 原本的章节是字串，接在后面（Kris 2026-11-18：之前用 ... 展开把字拆成一个一个，指南变乱码） */
   const st=document.createElement('style'); st.textContent=`
 .ttl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font:700 12.5px var(--sans);color:#fff;background:var(--tc);box-shadow:inset 0 -2px 0 #0002;white-space:nowrap;vertical-align:middle}.ttl::before{content:"★";font-size:11px;opacity:.85}.ttl.s{padding:1px 8px;font-size:11.5px}
-.ttlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.ttlc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--tc);border-radius:12px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}.ttlc b{color:var(--tc);font-size:14px}.ttlc small{color:var(--muted);font-size:12px}.ttlc.on{background:color-mix(in srgb,var(--tc) 14%,#fff)}.ttlc em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;font-weight:800;color:var(--tc)}.ttlc.lock{border-color:var(--line);opacity:.55;cursor:default}.ttlc.lock b{color:var(--ink2)}
+.ttlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));grid-auto-rows:1fr;gap:8px}.ttlc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;height:100%;box-sizing:border-box;gap:2px;text-align:left;border:2px solid var(--tc);border-radius:12px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}.ttlc b{color:var(--tc);font-size:14px}.ttlc small{color:var(--muted);font-size:12px}.ttlc.on{background:color-mix(in srgb,var(--tc) 14%,#fff)}.ttlc em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;font-weight:800;color:var(--tc)}.ttlc.lock{border-color:var(--line);opacity:.55;cursor:default}.ttlc.lock b{color:var(--ink2)}
 .hmttl{margin:2px 0 3px}
 .twpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.twm{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px;cursor:pointer;font:inherit;color:inherit}.twm img{width:64px;height:64px;image-rendering:pixelated}.twm small{color:var(--muted)}.twm.on{border-color:var(--leaf);background:#eef6e6}.twm:disabled{opacity:.45;cursor:default}
 .twmile{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.twmile .chip.on{background:#e6f3dd;border-color:var(--leaf);color:var(--leaf)}
