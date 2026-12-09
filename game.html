@@ -1275,7 +1275,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v679';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v680';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5654,7 +5654,7 @@ const legSig=id=>(LEG_SIGX[id]||Object.keys(SIG).filter(m=>SIG[m].includes(id)).
 /* 传说宝可梦挑战带专属招式属性的宝石（Kris 2026-12-02）：招式里第一个有威力的专属招式；没有攻击型专属招式的才照原来（威力最高的招式） */
 const lgSigGem=(id,mv)=>{ if(LG_GEMX[id]) return LG_GEMX[id]; const sg=legSig(id).filter(m=>MV[m][2]>0&&(!mv||mv.includes(m))); return sg.length&&GEM_OF[MV[sg[0]][1]]||lgGem(id); };
 const LEG_MVFIX={384:[620,406,245,434]};   /* 指定招式（Kris 2026-11-30）：烈空坐 画龙点睛、龙之波动、神速、流星群（2026-12-06 破坏光线换成神速：破坏光线要休息一回合，太弱） */
-const LEG_MVSWAP={150:{54:247,133:101,97:396}};   /* 超梦（关都大 Boss，Kris 2026-12-09）：白雾 → 暗影球、瞬间失忆 → 黑夜魔影、高速移动 → 波导弹 */
+const LEG_MVSWAP={150:{54:421,247:421,133:101,97:396}};   /* 超梦（关都大 Boss，Kris 2026-12-09）：白雾 → 暗影爪（原本暗影球，Kris 同日改暗影爪）、瞬间失忆 → 黑夜魔影、高速移动 → 波导弹 */
 let legMoves=(id,lv)=>{ const sw=LEG_MVSWAP[id]; if(sw) return legMoves0(id,lv).map(m=>sw[m]||m).filter((m,i,a)=>a.indexOf(m)===i); return legMoves0(id,lv); };
 const legMoves0=(id,lv)=>{ if(LEG_MVFIX[id]) return LEG_MVFIX[id].filter(m=>MV[m]); const sig=legSig(id), base=initMoves(id,lv).filter(m=>!sig.includes(m)), atk=base.filter(m=>MV[m][2]>0), st=base.filter(m=>!(MV[m][2]>0)); return [...sig,...atk,...st].slice(0,4); };   /* 专属招式先放，其余攻击招式优先 */
 const lgcFoe=(id,lv)=>({id,lv,mv:legMoves(id,lv),...(abHid(id)?{ab:2}:{})});   /* 有隐藏特性的默认用隐藏特性（Kris 2026-11-26） */
@@ -19658,7 +19658,7 @@ function lgiOpen(ids,title,grp){ const old=document.getElementById('lgipop'); if
    做法：先看这只宝可梦怕哪些属性（弱点），再从它能学的招式（升级到这个等级为止 + 能学的 TM）里挑：
    专属招式全留 → 至少一个本系攻击招式 → 用最少的招式打到最多种「克制自己的属性」（效果绝佳），威力 × 命中 × 物攻 / 特攻配合越好越优先 → 还有空位就补原本的招式。
    不挑：要休息的（破坏光线类）、会自己倒下的（大爆炸类）、要蓄力 / 飞上天的两回合招式、威力 60 以下、命中 70 以下。指定招式的（烈空坐）照指定，超梦照指定的替换 ===== */
-const LEGC_BAN=new Set([63,416,307,308,338,439,459,460,711,795,153,120,262,515,13,19,91,130,143,291,340,467,566,601,800,905,507,76,669,553,554,264,798,562,387,138,485,363,374,255,704,796,720,802,794,216,218,179,175,8000]);   /* 报恩、迁怒、起死回生、抓狂：威力不稳定，不挑 */
+const LEGC_BAN=new Set([63,416,307,308,338,439,459,460,711,795,153,120,262,515,13,19,91,130,143,291,340,467,566,601,800,905,507,76,669,553,554,264,798,562,387,138,485,363,374,255,704,796,720,802,794,216,218,179,175,38,8000]);   /* 舍身冲撞：传说宝可梦全部不学（Kris 2026-12-09） */   /* 报恩、迁怒、起死回生、抓狂：威力不稳定，不挑 */
 function legCover(id,lv,base){ const sig=legSig(id).filter(m=>MV[m]), tys=[SP[id][2],SP[id][8]].filter(Boolean), atkPh=SP[id][5]>=SP[id][7];
   const weak=TYPES.filter(a=>tys.reduce((x,d)=>x*tm1(a,d),1)>1); if(!weak.length) return base;
   const pool=new Set(lsOf(id).filter(x=>x[0]<=lv).map(x=>x[1])); Object.values(TMS).forEach(m=>{ try{ if(MV[m]&&tmOK({id},m)) pool.add(m); }catch(e){} });
@@ -19674,7 +19674,8 @@ function legCover(id,lv,base){ const sig=legSig(id).filter(m=>MV[m]), tys=[SP[id
   for(const m of base){ if(out.length>=4) break; if(!out.includes(m)&&!LEGC_BAN.has(+m)) out.push(m); }
   return out.slice(0,4); }
 
-{ const _lm=legMoves; legMoves=function(id,lv){ const b=_lm.apply(this,arguments); if(LEG_MVFIX[id]||LEG_MVSWAP[id]) return b; try{ return legCover(id,lv,b); }catch(e){ console.warn(e); return b; } }; }
+const LEG_MVPOST={144:{61:57}};   /* 挑完招式后再指定替换（Kris 2026-12-09）：急冻鸟 泡沫光线 → 冲浪 */
+{ const _lm=legMoves; legMoves=function(id,lv){ const b=_lm.apply(this,arguments); if(LEG_MVFIX[id]||LEG_MVSWAP[id]) return b; let r=b; try{ r=legCover(id,lv,b); }catch(e){ console.warn(e); } const p=LEG_MVPOST[id]; return p?r.map(m=>p[m]||m).filter((m,i,a)=>a.indexOf(m)===i):r; }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
