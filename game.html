@@ -1294,7 +1294,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v688';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v689';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5721,7 +5721,8 @@ function lgcGrpFight(ri,gi){ const [nm,L]=LGC_GRP[ri][gi]; if(!lgcOpen(ri)) retu
    地狱、梦魇开场直接变身，普通、困难在第一次出招时才变身。奖励 = 原本的 ×1.5 / ×2 / ×3 / ×4 ---------- */
 const LGX={n:{nm:'普通',lv:80,bp:10,ev:25,now:0,rw:1.5,sr:.2},h:{nm:'困难',lv:90,bp:20,ev:50,now:0,rw:2,sr:.4},x:{nm:'地狱',lv:100,bp:30,ev:75,now:1,rw:3,sr:.6},m:{nm:'梦魇',lv:100,bp:30,ev:100,now:1,rw:4,dbl:1,sr:.8}};   /* sr：抵挡异常状态的机率（Kris 2026-12-09：难度越高越难陷入异常状态） */
 const LGX_S=['n','h','x'], LGX_G=['n','h','x','m'], LGX_SB=['n','h','x','m'];
-const LGC_NM=new Set([249]);   /* 不是大 Boss 也有梦魇难度、排在大 Boss 下面的（Kris 2026-12-10：洛奇亚，排在凤王下面） */   /* 地区大 Boss 单挑也有梦魇（Kris 2026-11-29） */
+const LGC_NM=new Set([249]);
+const LGX_FM={249:{x:{k:'dyn'},m:{k:'dyn'}}};   /* 指定某难度开场的变身（Kris 2026-12-10：洛奇亚 地狱 / 梦魇 巨大化，场地是精神场地） */   /* 不是大 Boss 也有梦魇难度、排在大 Boss 下面的（Kris 2026-12-10：洛奇亚，排在凤王下面） */   /* 地区大 Boss 单挑也有梦魇（Kris 2026-11-29） */
 const lgxOpen=ri=>DEVALL()||!!(((S.lgc||{})[LGC_BOSS[ri]])||{}).c;
 const lgxRec=k=>(S.lgcd||{})[k]||{};
 const lgxOK=(ri,k,dk,keys)=>{ if(DEVALL()) return true; const i=keys.indexOf(dk); return lgxOpen(ri)&&(i===0||!!(lgxRec(k)[keys[i-1]]||{}).c); };
@@ -5735,16 +5736,16 @@ const LGX_XRW={x:1,m:2}, LGX_MC=['mc_hp','mc_atk','mc_def','mc_spa','mc_spd','mc
 function lgxExtra(dk,ids){ const n=LGX_XRW[dk]*(ids.length||1); if(!LGX_XRW[dk]) return null;   /* 组合挑战按宝可梦数量加倍（Kris 2026-11-30） */ const it={}; for(let i=0;i<n;i++){ const m=LGX_MC[Math.floor(Math.random()*LGX_MC.length)]; it[m]=(it[m]||0)+1; const gid=ids.length>1?ids[i%ids.length]:ids[0], g=lgSigGem(gid,legMoves(gid,100));   /* 组合：每只各给一份；单挑照第一属性（指定的照指定） */   /* 对应属性 = 这只宝可梦的（第一）属性 */ it[g]=(it[g]||0)+1; } return it; }
 function lgxSettle(k,dk,R,label,ids){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); const ex=ids&&lgxExtra(dk,ids); if(ex) R={...R,first:{...R.first,items:{...(R.first.items||{})}}}, Object.entries(ex).forEach(([a,v])=>{ R.first.items[a]=(R.first.items[a]||0)+v; }); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，奖励已经领过了，只能领一次）`; save(); return t; }
 function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; const isB0=LGC_BOSS[ri]===id; if(!lgxOK(ri,k,dk,(isB0||LGC_NM.has(id))?LGX_SB:LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=isB0, arm=isB&&id===150, nm=(isB||LGC_NM.has(id))&&dk==='m';
-  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fm=lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id); if(dk==='x') hellBo(f,id);
+  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fmo=(LGX_FM[id]||{})[dk], fm=fmo||lgcForm(id); if(!arm&&!D0.now) f.gm=fm.k==='etm'?{k:'dyn'}:{k:fm.k,t:fm.t||null}; if(nm) nmSetup(f,id); if(dk==='x') hellBo(f,id);
   const R=lgxRW(LGC_RW[isB?'b':'n'],D0.rw);
-  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:arm||!D0.now||nm?null:fm,fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0],[id])}); }
+  startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:fmo||(arm||!D0.now||nm?null:fm),fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0],[id])}); }
 /* 不双打的组合（Kris 2026-11-28）：超古代宝可梦的梦魇也是一只接一只单打，每只一出场就变身 */
 const LGX_NODBL=new Set(['超古代宝可梦']);
 /* 传说宝可梦单挑（地狱、梦魇）和梦魇组合：开场就有对应的天气 / 场地，整场不会自己消失（Kris 2026-11-29）。按属性配：
    冰→冰雹、电→电气场地、火→大晴天、水→下雨、草→青草场地、超能力→精神场地、妖精→薄雾场地、岩石 / 地面 / 钢→沙暴；第一属性配不到就看第二属性。
    本来特性就会开天气的（盖欧卡、固拉多、烈空坐……）不另外加 */
 const LG_FLD_TY={冰:{wx:'hail'},电:{ter:'ele'},火:{wx:'sun'},水:{wx:'rain'},草:{ter:'grass'},超能力:{ter:'psy'},妖精:{ter:'mist'},岩石:{wx:'sand'},地面:{wx:'sand'},钢:{wx:'sand'}};
-const LG_FLD_X={249:{wx:'rain'},385:{ter:'psy'},641:{wx:'rain'}};   /* 按设定改的：洛奇亚、龙卷云带来暴风雨，基拉祈是许愿的超能力 */
+const LG_FLD_X={249:{ter:'psy'},385:{ter:'psy'},641:{wx:'rain'}};   /* 按设定改的：洛奇亚、龙卷云带来暴风雨，基拉祈是许愿的超能力 */
 const lgFld=id=>{ if(WXAB[id]) return null; if(LG_FLD_X[id]) return LG_FLD_X[id]; for(const t of [SP[id][2],SP[id][8]]) if(t&&LG_FLD_TY[t]) return LG_FLD_TY[t]; return null; };
 const LG_TER_N={ele:'电气场地',grass:'青草场地',psy:'精神场地',mist:'薄雾场地'};
 /* 梦魇组合：每只上场（开场、补位、下一只）都会带出自己的天气 / 场地 */
@@ -19653,26 +19654,37 @@ const lgiAb=o=>{ const a=abOf(o); return a&&ABN[a]?ABN[a][0]:'—'; };
 const lgiStats=o=>LGI_ST.map(([i])=>i===4?maxhp(o):stat(o,i));
 function lgiForms(id){ if(id===890) return [{k:'etm',nm:'无极巨化',id:10190}]; const fs=MEGA[id]; if(fs&&fs.length) return fs.map(f=>({k:'mega',nm:(id===382||id===383)?'原始回归':'Mega 进化',id:f}));
   if(SP[id][9]===8&&!NODYN.has(id)) return [{k:'dyn',nm:'极巨化（HP ×2，招式变极巨招式）',id}]; return [{k:'tera',nm:'太晶化 · '+lgcTera(id)+' 属性',id}]; }
-function lgiFoes(id,grp){ const isB=LGC_BOSS.includes(id), L=[], base=grp?lgcFoe(id,lgcGrpLv(id)):id===150&&isB?armorFoe(LGC_LV.b,{mv:legMoves(150,LGC_LV.b),ev:{}}):lgcFoe(id,LGC_LV[isB?'b':'n']); L.push(['基础',base,null]);
-  (grp?LGX_G:(isB||LGC_NM.has(id))?LGX_SB:LGX_S).forEach(dk=>{ lgxArmor=!grp&&isB&&id===150; const f=lgxFoe(id,dk); lgxArmor=false; if(dk==='m') nmSetup(f,id); if(dk==='x') hellBo(f,id); L.push([LGX[dk].nm+(dk==='m'&&grp?'（双打）':''),f,LGX[dk].now?lgFld(id):null]); }); return L; }
-function lgiCard(id,nm,f,fld){ const forms=f.id===ARMOR_ID?[]:f.nmPh&&f.nmPh.length>1?f.nmPh.slice(1).map((p,i)=>({k:'ph',nm:`梦魇第 ${i+2} 阶段`,id:p})):lgiForms(id), st=lgiStats(f), ev=LGI_ST.map(([i])=>(f.ev||{})[i]||0), bp=LGI_ST.map(([i])=>(f.bp||{})[i]||0);
+const LGI_GIM={mega:'Mega 进化',dyn:'极巨化',tera:'太晶化',z:'Z 招式'};
+function lgiPlan(id,dk,grp,f){   /* 这个难度怎么变身（资料视窗用，Kris 2026-12-10：把所有阶段变化都列出来） */
+  if(f.nmPh&&f.nmPh.length>1) return {how:'分阶段变身（HP 打空就进入下一阶段，HP 回满）：'+f.nmPh.map((p,i)=>`第 ${i+1} 阶段 ${SP[p][0]}`).join(' → '),forms:f.nmPh.slice(1).map((p,i)=>({k:'ph',nm:`第 ${i+2} 阶段`,id:p}))};
+  if(f.id===ARMOR_ID) return {how:'盔甲超梦：盔甲碎掉后变回超梦，再 Mega 进化（X / Y 随机一种）',forms:[{k:'ph',nm:'盔甲碎掉',id:150},...(MEGA[150]||[]).map(x=>({k:'mega',nm:'Mega 进化',id:x}))]};
+  if(grp&&dk==='m'){ const G=EV_GIM[lgcRegion(id)]; return {how:`梦魇双打：一出场就变身——${G?`这个地区优先 ${LGI_GIM[G]}，用不了的`:''}随机太晶化或极巨化`,forms:[]}; }
+  const fm=(!grp&&(LGX_FM[id]||{})[dk])||lgcForm(id), when=dk==='b'?'开场就':grp?(LGX[dk]&&!LGX[dk].now?'战斗中会':'一出场就'):(dk==='n'||dk==='h')?'战斗中会':'开场就';
+  if(fm.k==='mega') return {how:when+((id===382||id===383)?'原始回归':'Mega 进化')+((MEGA[id]||[]).length>1?'（随机一种）':''),forms:(MEGA[id]||[]).map(x=>({k:'mega',nm:(id===382||id===383)?'原始回归':'Mega 进化',id:x}))};
+  if(fm.k==='etm') return {how:when+'无极巨化',forms:[{k:'mega',nm:'无极巨化',id:10190}]};
+  if(fm.k==='dyn') return {how:when+(GMX&&GMX[id]?'超极巨化':'巨大化')+'（HP ×1.5，招式变极巨招式）',forms:[{k:'dyn',nm:'巨大化',id}]};
+  if(fm.k==='tera'){ const t=fm.t||lgcTera(id); return {how:`${when}太晶化（${t} 属性）`,forms:[{k:'tera',nm:`太晶化 · ${t}`,id}]}; }
+  return {how:when+(LGI_GIM[fm.k]||fm.k),forms:[]}; }
+function lgiFoes(id,grp){ const isB=LGC_BOSS.includes(id), L=[], base=grp?lgcFoe(id,lgcGrpLv(id)):id===150&&isB?armorFoe(LGC_LV.b,{mv:legMoves(150,LGC_LV.b),ev:{}}):lgcFoe(id,LGC_LV[isB?'b':'n']); L.push(['基础',base,null,lgiPlan(id,'b',grp,base)]);
+  (grp?LGX_G:(isB||LGC_NM.has(id))?LGX_SB:LGX_S).forEach(dk=>{ lgxArmor=!grp&&isB&&id===150; const f=lgxFoe(id,dk); lgxArmor=false; if(dk==='m') nmSetup(f,id); if(dk==='x') hellBo(f,id); L.push([LGX[dk].nm+(dk==='m'&&grp?'（双打）':''),f,LGX[dk].now?lgFld(id):null,lgiPlan(id,dk,grp,f)]); }); return L; }
+function lgiCard(id,nm,f,fld,plan){ const forms=plan?plan.forms:lgiForms(id), st=lgiStats(f), ev=LGI_ST.map(([i])=>(f.ev||{})[i]||0), bp=LGI_ST.map(([i])=>(f.bp||{})[i]||0);
   const row=(lab,arr,hl)=>`<tr><th>${lab}</th>${arr.map((v,j)=>`<td${hl&&hl[j]!==undefined&&hl[j]!==v?' class="lgichg"':''}>${v}</td>`).join('')}</tr>`;
   return `<div class="lgic"><div class="row" style="gap:8px;align-items:center"><img src="${spf(f.id,false)}" alt="" style="width:56px;height:56px;object-fit:contain;image-rendering:pixelated"><div><b>${nm}</b> · ${SP[f.id][0]} Lv${f.lv}<div class="muted">特性：${lgiAb(f)}${f.gem&&ITEMS[f.gem]?` · 携带：${ITEMS[f.gem][0]}`:''}${fld?` · 场地：${fld.wx?WXN[fld.wx][0]:LG_TER_N[fld.ter]}（整场）`:''}${f.stRes?` · 抵挡异常状态 ${Math.round(f.stRes*100)}%`:''}${f.nmBo?` · 自动${f.nmBo}（${f.nmEvery?'每两回合':'第 2 回合起每回合'}，回合结束时）`:''}</div></div></div>
-    <div class="lgimv">${(f.mv||[]).map(m=>`<span><b>${MV[m][0]}</b> ${MV[m][1]} · ${catName(m)}${MV[m][2]?` · 威力 ${MV[m][2]}`:''} · 命中 ${MV[m][3]>100?'—':MV[m][3]} · PP ${MV[m][4]}</span>`).join('')}</div>
+    ${plan?`<div class="lgihow"><b>变身：</b>${plan.how}</div>`:''}<div class="lgimv">${(f.mv||[]).map(m=>`<span><b>${MV[m][0]}</b> ${MV[m][1]} · ${catName(m)}${MV[m][2]?` · 威力 ${MV[m][2]}`:''} · 命中 ${MV[m][3]>100?'—':MV[m][3]} · PP ${MV[m][4]}</span>`).join('')}</div>
     <table class="lgit"><tr><th></th>${LGI_ST.map(([,n])=>`<th>${n}</th>`).join('')}</tr>${row('能力值',st)}${row('努力值',ev)}${row('粘糕',bp)}
-    ${forms.map(F=>{ const o={...f,id:F.id}, s2=F.k==='dyn'?st.map((v,j)=>j?v:v*2):lgiStats(o); return row(`${F.nm}${F.id!==id?`：${SP[F.id][0]}`:''}<div class="muted" style="font-weight:400">特性 ${lgiAb(o)}</div>`,s2,st); }).join('')}</table></div>`; }
+    ${forms.map(F=>{ const o={...f,id:F.id}, s2=F.k==='dyn'?st.map((v,j)=>j?v:Math.floor(v*1.5)):lgiStats(o); return row(`${F.nm}${F.id!==id?`：${SP[F.id][0]}`:''}<div class="muted" style="font-weight:400">特性 ${lgiAb(o)}</div>`,s2,st); }).join('')}</table></div>`; }
 function lgiOpen(ids,title,grp){ const old=document.getElementById('lgipop'); if(old) old.remove(); const el=document.createElement('div'); el.id='lgipop'; el.className='plpop';
   const tabs=lgiFoes(ids[0],grp).map(x=>x[0]); let cur=0;
   const draw=()=>{ el.innerHTML=`<div class="plbox lgibox" role="dialog" aria-label="${title} 资料"><div class="row" style="justify-content:space-between;align-items:center"><b style="font:16px var(--pix)">${title} · 对手资料（开发者）</b><button class="btn alt" data-lgix>关闭</button></div>
     <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${tabs.map((t,i)=>`<button class="btn fchip ${i===cur?'on':'alt'}" data-lgit="${i}">${t}</button>`).join('')}</div>
-    ${ids.map(id=>{ const L=lgiFoes(id,grp), x=L[Math.min(cur,L.length-1)]; return lgiCard(id,SP[id][0],x[1],x[2]); }).join('')}
-    <div class="muted" style="margin-top:6px">能力值照满个体、无性格修正算；Mega 有多种的（超梦、喷火龙……）开战时随机选一种；梦魇组合有分阶段变身的，列出每个阶段。变身那一行标色的是数值有变的。</div></div>`; };
+    ${ids.map(id=>{ const L=lgiFoes(id,grp), x=L[Math.min(cur,L.length-1)]; return lgiCard(id,SP[id][0],x[1],x[2],x[3]); }).join('')}
+    <div class="muted" style="margin-top:6px">能力值照满个体、无性格修正算；Mega 有多种的（超梦、喷火龙……）开战时随机选一种；每个难度的变身方式和所有阶段都列在「变身」那一行和表格里。变身那一行标色的是数值有变的。</div></div>`; };
   draw(); document.body.appendChild(el); el.onclick=e=>{ const t=e.target.closest('[data-lgit]'); if(t){ cur=+t.dataset.lgit; draw(); return; } if(e.target.closest('[data-lgix]')||e.target===el) el.remove(); }; }
 { const _r=rLgc; rLgc=function(){ const r=_r.apply(this,arguments); try{ if(!DEVALL()) return r; const ri=lgcTab;
     document.querySelectorAll('#main [data-lgc]').forEach(b=>{ const id=+b.dataset.lgc, x=document.createElement('button'); x.className='btn alt'; x.style.cssText='padding:3px 10px;font-size:12px;margin-left:6px'; x.textContent='资料'; x.onclick=()=>lgiOpen([id],SP[id][0]); b.after(x); });
     document.querySelectorAll('#main [data-lgcg]').forEach(b=>{ const gi=+b.dataset.lgcg, [nm,G]=LGC_GRP[ri][gi], x=document.createElement('button'); x.className='btn alt'; x.style.cssText='padding:3px 10px;font-size:12px;margin-left:6px'; x.textContent='资料'; x.onclick=()=>lgiOpen(G,nm,1); b.after(x); }); }catch(e){ console.warn(e); } return r; }; }
 { const st=document.createElement('style'); st.textContent=`.lgibox{max-width:760px;width:96vw;max-height:88vh;overflow:auto}.lgic{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fff}
-.lgimv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:8px 0;font-size:13px}.lgit{width:100%;border-collapse:collapse;font-size:13px}.lgit th,.lgit td{border-top:1px solid var(--line);padding:4px 6px;text-align:center}.lgit th:first-child{text-align:left;white-space:nowrap}.lgit .lgichg{color:#c0392b;font-weight:700}
+.lgimv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:8px 0;font-size:13px}.lgit{width:100%;border-collapse:collapse;font-size:13px}.lgit th,.lgit td{border-top:1px solid var(--line);padding:4px 6px;text-align:center}.lgit th:first-child{text-align:left;white-space:nowrap}.lgit .lgichg{color:#c0392b;font-weight:700}.lgihow{margin:6px 0 2px;font-size:13px;padding:5px 8px;border-radius:6px;background:#f3eefc}
 @media(max-width:640px){.lgimv{grid-template-columns:1fr}}`; document.head.appendChild(st); }
 /* ===== 传说宝可梦挑战的招式（Kris 2026-12-09）：保留专属招式；其余位置换成「能打到克制自己的属性」的攻击招式。
    做法：先看这只宝可梦怕哪些属性（弱点），再从它能学的招式（升级到这个等级为止 + 能学的 TM）里挑：
