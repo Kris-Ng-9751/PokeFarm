@@ -1295,7 +1295,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v699';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v700';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5697,7 +5697,7 @@ const lgcLeft=ri=>lgcList(ri).filter(id=>!LGC_NM.has(id)&&!((S.lgc||{})[id]||{})
 const LG2PH={800:[10155,10156]}; const lg2ph=(f,id)=>{ const L=LG2PH[id]; if(!L) return false; f.nmPh=[f.id,L[Math.floor(Math.random()*L.length)]]; f.nmI=0; f.nmRnd=L; delete f.gm; return true; };
 function lgcFight(id){ const ri=lgcRegion(id); if(!lgcOpen(ri)) return toast(`先成为${TR.regions[ri].region_zh}冠军`); const isB=LGC_BOSS[ri]===id||LGC_NM.has(id); if(isB&&lgcLeft(ri)&&!DEVALL()) return toast(`先打赢这个地区其他 ${lgcLeft(ri)} 只传说宝可梦`); const R=LGC_RW[isB?'b':'n'], lv=LGC_LV[isB?'b':'n'];
   S.lgc=S.lgc||{}; const rec=S.lgc[id]||{}, first=!rec.c, dly=!first&&rec.d!==today();
-  const arm=isB&&id===150, fo=arm?armorFoe(lv,{mv:legMoves(150,lv),ev:{}}):lgcFoe(id,lv)   /* 基础难度的盔甲超梦不加攻击 / 速度 252 努力值（Kris 2026-12-10） */; const ph2=!arm&&lg2ph(fo,id);   /* 关都大 Boss 是盔甲超梦 */
+  const arm=isB&&id===150, fo=arm?armorFoe(lv,{mv:legMoves(150,lv),ev:{}}):lgcFoe(id,lv)   /* 基础难度的盔甲超梦不加攻击 / 速度 252 努力值（Kris 2026-12-10） */; const ph2=!arm&&lg2ph(fo,id); if(isB) fo.__seal=1;   /* 关都大 Boss 是盔甲超梦 */
   startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'} · ${SP[fo.id][0]}`,foe:{...fo},foes:[fo],reward:null,bossFmLate:arm||ph2?null:lgcForm(id),   /* 基础难度：开场不变身，第二回合才变身（Kris 2026-12-10） */
     onWin:()=>{ S.lgc=S.lgc||{}; const r=S.lgc[id]=S.lgc[id]||{}; let t; if(!r.c){ r.c=1; r.d=today(); give(R.first); t=`第一次打赢 ${SP[id][0]}！奖励：${rtext(R.first)}`; } else t=`打赢了 ${SP[id][0]}（奖励已经领过了，只能领一次）`;   /* 传说宝可梦挑战的奖励只能领一次（Kris 2026-11-29） */ save(); return t+'。传说宝可梦挑战不能捕获'; } }); }
 /* 传说组合挑战（Kris 2026-11-26）：有分类的传说宝可梦（传说的鸟、凤王卫队……）组成一队，像训练家一样一只接一只出场，中间 HP 不回复。
@@ -5740,7 +5740,7 @@ const LGX_XRW={x:1,m:2}, LGX_MC=['mc_hp','mc_atk','mc_def','mc_spa','mc_spd','mc
 function lgxExtra(dk,ids){ const n=LGX_XRW[dk]*(ids.length||1); if(!LGX_XRW[dk]) return null;   /* 组合挑战按宝可梦数量加倍（Kris 2026-11-30） */ const it={}; for(let i=0;i<n;i++){ const m=LGX_MC[Math.floor(Math.random()*LGX_MC.length)]; it[m]=(it[m]||0)+1; const gid=ids.length>1?ids[i%ids.length]:ids[0], g=lgSigGem(gid,legMoves(gid,100));   /* 组合：每只各给一份；单挑照第一属性（指定的照指定） */   /* 对应属性 = 这只宝可梦的（第一）属性 */ it[g]=(it[g]||0)+1; } return it; }
 function lgxSettle(k,dk,R,label,ids){ S.lgcd=S.lgcd||{}; const st=S.lgcd[k]=S.lgcd[k]||{}, r=st[dk]=st[dk]||{}; let t; if(!r.c){ r.c=1; r.d=today(); const ex=ids&&lgxExtra(dk,ids); if(ex) R={...R,first:{...R.first,items:{...(R.first.items||{})}}}, Object.entries(ex).forEach(([a,v])=>{ R.first.items[a]=(R.first.items[a]||0)+v; }); give(R.first); t=`第一次通关 ${label}（${LGX[dk].nm}）！奖励：${rtext(R.first)}`; } else t=`打赢了 ${label}（${LGX[dk].nm}，奖励已经领过了，只能领一次）`; save(); return t; }
 function lgxFight(id,dk){ const ri=lgcRegion(id), k='m'+id; const isB0=LGC_BOSS[ri]===id||LGC_NM.has(id); if(!lgxOK(ri,k,dk,(isB0||LGC_NMS.has(id))?LGX_SB:LGX_S)) return toast('这个难度还没开放'); const D0=LGX[dk], isB=isB0, arm=isB&&id===150, nm=(isB||LGC_NMS.has(id))&&dk==='m';
-  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fmo0=(LGX_FM[id]||{})[dk], fmo=fmo0&&fmo0.k==='tera'&&!fmo0.t?{k:'tera',t:lgcTera(id)}:fmo0, fm=fmo||lgcForm(id); const ph2=(dk==='n'||dk==='h')&&lg2ph(f,id); if(nm) nmSetup(f,id);   /* 2026-12-10：普通、困难也开场就变身（用 bossFm，不再等对手自己决定） */ if(dk==='x') hellBo(f,id);
+  lgxArmor=arm; const f=lgxFoe(id,dk); lgxArmor=false; const fmo0=(LGX_FM[id]||{})[dk], fmo=fmo0&&fmo0.k==='tera'&&!fmo0.t?{k:'tera',t:lgcTera(id)}:fmo0, fm=fmo||lgcForm(id); const ph2=(dk==='n'||dk==='h')&&lg2ph(f,id); if(isB) f.__seal=1; if(nm) nmSetup(f,id);   /* 2026-12-10：普通、困难也开场就变身（用 bossFm，不再等对手自己决定） */ if(dk==='x') hellBo(f,id);
   const R=lgxRW(LGC_RW[isB?'b':'n'],D0.rw);
   startBattle({kind:'npc',tag:'传说宝可梦挑战',title:`${isB?'传说大 Boss':'传说宝可梦'}（${D0.nm}） · ${SP[f.id][0]}`,foe:{...f},foes:[f],reward:null,bossFm:fmo||(arm||nm||ph2?null:fm),fld:dk==='x'||dk==='m'?lgFld(id):null,onWin:()=>lgxSettle(k,dk,R,SP[id][0],[id])}); }
 /* 不双打的组合（Kris 2026-11-28）：超古代宝可梦的梦魇也是一只接一只单打，每只一出场就变身 */
@@ -7823,7 +7823,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('道馆、四天王、传奇训练家'),`<ul class="gul"><li><b>道馆</b>：每个地区有自己的一组馆主，第一次打赢得徽章、TM、金币和星尘，之后只给少量金币。集齐一个地区的徽章去挑战<b>四天王</b>，打赢冠军就成为那个地区的冠军。</li><li><b>道馆重赛</b>：集齐一个地区的徽章后，在「道馆」标题旁边点「重赛」，每位馆主都有普通（Lv60）、困难（Lv80）、地狱（Lv100）三个难度，先连战馆员再打馆主；通关前一个难度才开放下一个。</li><li><b>传奇训练家重赛</b>：打赢过的传奇训练家，在「传奇训练家」标题旁边点「重赛」。三个难度全员 Lv100：普通 努力值每项 25% + 粘糕 +10，困难 50% + 粘糕 +20，地狱 100% + 粘糕 +30，每只都带宝石；通关前一个难度才开放下一个。</li><li><b>四天王重赛</b>：成为该地区冠军后，在「四天王」标题旁边点「重赛」，普通 / 困难 / 地狱，连续打四天王和冠军。</li><li>重赛中间 HP 不回复；对手每位都带 6 只，王牌会 Mega / 太晶 / 极巨化（地狱难度的王牌一出场就变身），还会用回复道具；每场开场有天气。</li><li><b>星级评价</b>（每场最多 3 星）：① 打完还剩 3 只以上没倒下 ② 最后一击用效果拔群的招式 ③ 队伍里有 3 只以上克制对手属性的宝可梦。同一位馆主三个难度合计 9 星送 1 个粘糕。</li><li><b>传奇训练家</b>：游戏里最强的几位，队伍固定、等级很高，每位有特定条件。</li></ul>`),
   gBox(gH('周挑战'),`<p>「对战 → 周挑战」每周一个属性主题，分几档难度，对手越多、等级越高奖励越好；通关得赛季积分，<b>赛季每月重置</b>。训练家 Lv${FEAT.wk} 开放。</p>`),
     gBox(gH('超级进化挑战'),`<p>「对战 → 超级进化挑战」：每一种超级进化（含原始回归）一关，对手是游戏或动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。第一次打赢送那只宝可梦的超级石（原始回归送宝珠）；全部打赢再送大奖励和称号「超级进化大师」。</p>`),
-    gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。称号：打赢 10 只「传说的见证者」、打赢任一地区大 Boss「地区守护神」、全部打赢（含组合）「传说征服者」、地狱全部通关「地狱行者」、梦魇全部通关「梦魇终结者」。</p>`),
+    gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。大 Boss 不受封印类招式影响（挑衅、再来一次、定身法、无理取闹、回复封锁、查封、封印、地狱突刺的封声）。称号：打赢 10 只「传说的见证者」、打赢任一地区大 Boss「地区守护神」、全部打赢（含组合）「传说征服者」、地狱全部通关「地狱行者」、梦魇全部通关「梦魇终结者」。</p>`),
     gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。称号：打赢 6 只「试炼挑战者」、12 只全部打赢「岛之霸者」。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。称号：讨伐任一组织「正义使者」、全部组织「邪恶克星」、全部组织的地狱难度「终极制裁者」。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
   ].join('')};
 function rGuide(){
@@ -9977,7 +9977,7 @@ function xFixed(a,d,sh){ const id=sh.id, C=xC(), hp=o=>C.hp(o);
 { const _fc=foeChoose; foeChoose=function(){ window.__est=1; let r; try{ r=_fc.apply(this,arguments); } finally{ window.__est=0; }
     const f=B&&B.foe; if(!f) return r;
     if(f.enc>0&&f.encId&&B.fmv.includes(f.encId)) return plain(f.encId);
-    const bad=c=>(f.taunt>0&&!c.pow)||(f.dis&&f.dis.id===c.id)||(f.torm&&f._last===c.id)||(B.me.imp&&B.mvs.includes(c.id));
+    const bad=c=>(f.taunt>0&&!c.pow)||(f.dis&&f.dis.id===c.id)||(f.torm&&f._last===c.id)||(B.me.imp&&!f.__seal&&B.mvs.includes(c.id));
     if(bad(r)){ const ok=B.fmv.map(plain).filter(c=>!bad(c)); if(ok.length) return ok[Math.floor(Math.random()*ok.length)]; return plain(165); }
     return r; }; }
 { const _sw=shown; shown=function(b,i){ const r=_sw.apply(this,arguments); const o=b&&b.me; if(o&&o.enc>0&&o.encId&&MV[o.encId]&&!(b.dyn>0)&&!b.zOn) return plain(o.encId); return r; }; }
@@ -10043,7 +10043,7 @@ const XHEALMV=new Set([105,135,208,234,235,236,256,273,303,355,456,505,666,685,7
     if(o.dis&&o.dis.id===nx.id) return no(`${n} 的 ${nx.name} 被定身法封住了`);
     if(o.torm&&o._last===nx.id&&nx.id!==165) return no(`${n} 因为无理取闹，不能连续使用 ${nx.name}`);
     if(o.hblk>0&&XHEALMV.has(nx.id)) return no(`${n} 被回复封锁，不能使用 ${nx.name}`);
-    if(xActive().some(x=>x.imp&&xSd(x)!==xSd(o)&&xMoves(x).includes(nx.id))) return no(`${n} 的 ${nx.name} 被封印了`);
+    if(!o.__seal&&xActive().some(x=>x.imp&&xSd(x)!==xSd(o)&&xMoves(x).includes(nx.id))) return no(`${n} 的 ${nx.name} 被封印了`);
     if(nx.id!==194) o.dbond=0; if(nx.id!==288) o.grudge=0;
     return r; }; }
 
@@ -18881,7 +18881,7 @@ function ab4GasFix(){ const act=fcActive(), on=act.some(o=>o.abO!==0&&abOf(o)===
     if(r.ab===274) abUp(C,def,{atk:1});
     if(!(r.d>0)) return;
     if(alive){
-      if(da===130&&C.hp(att)>0&&!att.dis&&Math.random()<.3){ att.dis={id:+sh.id,t:4}; abSay(C,def,`${abNm(C,att)} 的 ${sh.name} 被封住了（4 回合）`); }
+      if(da===130&&C.hp(att)>0&&!att.dis&&!att.__seal&&Math.random()<.3){ att.dis={id:+sh.id,t:4}; abSay(C,def,`${abNm(C,att)} 的 ${sh.name} 被封住了（4 回合）`); }
       if(da===271&&hp0>mx/2&&hp1<=mx/2) abUp(C,def,{atk:1,spa:1,spe:1,def:-1,spd:-1});
       if(da===238){ const L=fcActive().filter(o=>o!==def&&C.hp(o)>0&&o!==null); const k=AB_SRC; AB_SRC=def; const t=L.map(o=>stgText(C,o,{spe:-1})).join('，'); AB_SRC=k; if(t) abSay(C,def,t); }
       if(da===245){ const b=fcSt(); if(b&&b.wx!=='sand'&&!WX_STRONG.includes(b.wx)){ b.wx='sand'; b.wxT=5; b.wxBy=null; abSay(C,def,WXN.sand[2]); } }
@@ -19491,7 +19491,7 @@ DSEMI[340]=['高高地跳了起来！','在高空中',new Set([16,239,87,327,479
     if((id===479||id===614)&&!def.__grd&&(hasTy(def,'飞行')||abOf(def)===26||def.mr>0||def.tk>0||hdOn(def,'hd_balloon'))){ def.__grd=1; def.mr=0; def.tk=0; C.log(`${dn} 掉到地上了！`); }
     if([615,662,677].includes(id)&&!hasTy(def,'幽灵')&&!(def.trap>0)){ def.trap=99; C.log(`${dn} 不能逃走了！`); }
     if(id===779&&!def.bind){ def.bind=4+Math.floor(Math.random()*2); def.bindN=sh.name; C.log(`${dn} 被捕兽夹夹住了！`); }
-    if(id===675){ def.__thr=XT+2; C.log(`${dn} 喉咙受伤了，2 回合内不能用声音招式`); }
+    if(id===675&&!def.__seal){ def.__thr=XT+2; C.log(`${dn} 喉咙受伤了，2 回合内不能用声音招式`); }
     if(id===864&&!def.__salt){ def.__salt=1; C.log(`${dn} 被盐腌了！`); }
     if((id===830||id===845)&&f){ const sd=mv7Side(def), S2=f[sd]=f[sd]||{}; if(id===830&&!S2.sr){ S2.sr=1; C.log(`${dn} 周围浮起了尖锐的岩石`); } if(id===845&&(S2.sp||0)<3){ S2.sp=(S2.sp||0)+1; C.log(`${dn} 脚下散落着撒菱`); } }
     if(id===721&&f){ f.ion=XT; C.log('等离子雨倾盆而下！这回合一般属性招式变成电属性'); }
@@ -19859,6 +19859,11 @@ setInterval(()=>{ try{ ttlPoll(); }catch(e){} },1500);
 { const _pp=progP; progP=function(k,n){ try{ if(['harvest','pull','checkin'].includes(k)&&!S.mons.some(m=>m.test)) lifeAdd('p_'+k,n||1); }catch(e){} return _pp.apply(this,arguments); }; }
 { const _nc=nurCollect; nurCollect=function(){ const n0=S.mons.length, r=_nc.apply(this,arguments); try{ if(S.mons.length>n0&&S.mons.slice(n0).some(m=>m.shiny)) lifeAdd('eggS'); }catch(e){} return r; }; }
 { const _sr=sqReward; sqReward=function(q){ const r=_sr.apply(this,arguments); try{ if(q&&!sqMile(q)) lifeAdd('sq'); }catch(e){} return r; }; }
+/* 传说宝可梦挑战的大 Boss 不受「封印」类招式影响（Kris 2026-12-10）：挑衅、再来一次、定身法、无理取闹、回复封锁、查封对它用了没效果；
+   对手的封印封不住它的招式；地狱突刺不会让它不能用声音招式；咒术之躯不会定身它。万一从别的途径被封住，轮到它出招前也会自己解开 */
+const SEALMV=new Set([269,227,50,259,377,373]);
+{ const _u=useStatus; useStatus=function(C,A,T,sh){ if(T&&T!==A&&T.__seal&&sh&&SEALMV.has(+sh.id)){ C.log(`${abNm(C,A)} 使用了 ${sh.name}，但是 ${abNm(C,T)} 是传说大 Boss，不受封印类招式影响！`); C.beat(A,0); return; } return _u.apply(this,arguments); }; }
+{ const _ca=canAct; canAct=function(C,o){ if(o&&o.__seal){ o.taunt=0; o.enc=0; o.encId=0; o.dis=null; o.torm=0; o.hblk=0; o.emb=0; delete o.__thr; } return _ca.apply(this,arguments); }; }
 /* ===== 真人对战（Kris 2026-12-04）=====
    房主算、对方看：开房的一方（房主）用原本的单打引擎算每个回合，对手那一边的招式 / 换人 / 变身由另一位玩家选；
    算完把这回合的记录、回放的每一拍、双方的状态打包发给对方，对方换成自己的视角（自己在下面）照着播。
