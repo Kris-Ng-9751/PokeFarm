@@ -1279,7 +1279,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v703';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v704';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -20168,7 +20168,16 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 .pvlteam{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:30px}.pvlteam img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.pvlq{opacity:.55;filter:grayscale(1)}
 .pvlst{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line)}.pvlst.on{background:var(--leaf,#2f8f3a);color:#fff}
 .pvlmsg{text-align:center;font-weight:600;margin-bottom:8px}
-.pvlinv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.pvlpeer{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px}.pvlpeer .btn{padding:3px 10px}
+.pvlinv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pvlrl{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.pvlrlh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.pvlrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pvlrc{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--card,#fff),color-mix(in srgb,var(--leaf,#2f8f3a) 7%,var(--card,#fff)));transition:transform .15s,box-shadow .15s;animation:pvlin .35s ease-out}
+.pvlrc:not(.off):hover{transform:translateY(-2px);box-shadow:0 6px 16px -8px rgba(0,0,0,.35);border-color:var(--leaf,#2f8f3a)}.pvlrc.off{opacity:.7}
+.pvlrav{width:60px;height:60px;display:grid;place-items:center;flex:none;border-radius:12px;background:color-mix(in srgb,var(--line) 50%,transparent)}
+.pvlri{flex:1;min-width:0;display:grid;gap:3px}.pvlri b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvlrs{font-size:12.5px;display:inline-flex;gap:6px;align-items:center;color:var(--ink2)}.pvlrs i{width:8px;height:8px;border-radius:50%;background:#aaa}
+.pvlrs.wait i{background:var(--leaf,#2f8f3a);animation:pvlpulse 1s ease-in-out infinite alternate}.pvlrs.full i{background:#e0a020}.pvlrs.run i{background:var(--red,#c0392b)}
+.pvlre{grid-column:1/-1;display:grid;justify-items:center;gap:4px;padding:18px;border:2px dashed var(--line);border-radius:14px;text-align:center}.pvlreb{opacity:.5;animation:pvlpulse 1.4s ease-in-out infinite alternate}.pvlpeer{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px}.pvlpeer .btn{padding:3px 10px}
 #pvled{border-top:1px solid var(--line);padding-top:12px}#pvled.lock{opacity:.6}
 .pvlimp{margin-left:auto;padding:4px 12px}
 .pvledh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
@@ -20224,9 +20233,9 @@ const PVLP={id:Math.random().toString(36).slice(2),peers:new Map(),ch:null};
 try{ PVLP.ch=new BroadcastChannel('pf-live-lobby'); PVLP.ch.onmessage=e=>pvlPeerMsg(e.data); }catch(e){}
 const pvlPeers=()=>{ const now=Date.now(); return [...PVLP.peers.values()].filter(p=>now-p.t<7000); };
 function pvlPeerSend(m){ try{ if(PVLP.ch) PVLP.ch.postMessage({...m,from:PVLP.id}); }catch(e){} }
-setInterval(()=>{ try{ if(!DEVALL()) return; pvlPeerSend({t:'here',name:PVL.on?PVL.name:pvlName(),busy:!!PVL.on}); if(PVL.on&&!PVL.started&&PVL.role==='host'&&PVL.rm&&!PVL.rm.g) pvlRoomRender(); }catch(e){} },2000);
+setInterval(()=>{ try{ if(!DEVALL()) return; pvlPeerSend({t:'here',name:PVL.on?PVL.name:pvlName(),hero:S.hero||'',busy:!!PVL.on,room:PVL.on&&PVL.role==='host'&&PVL.rm?{no:PVL.room,mode:PVL.rm.mode||'sgl',full:!!PVL.rm.g,run:!!PVL.started,gn:PVL.rm.g?PVL.rm.g.name:''}:null}); pvlRoomsDraw(); if(PVL.on&&!PVL.started&&PVL.role==='host'&&PVL.rm&&!PVL.rm.g) pvlRoomRender(); }catch(e){} },2000);
 function pvlPeerMsg(m){ if(!m||m.from===PVLP.id||!DEVALL()) return;
-  if(m.t==='here'){ PVLP.peers.set(m.from,{id:m.from,name:m.name,busy:m.busy,t:Date.now()}); return; }
+  if(m.t==='here'){ const nw=!PVLP.peers.has(m.from)||JSON.stringify((PVLP.peers.get(m.from)||{}).room||null)!==JSON.stringify(m.room||null); PVLP.peers.set(m.from,{id:m.from,name:m.name,hero:m.hero,busy:m.busy,room:m.room||null,t:Date.now()}); if(nw) pvlRoomsDraw(); return; }
   if(m.to!==PVLP.id) return;
   if(m.t==='inv'){ if(PVL.on) return pvlPeerSend({t:'invno',to:m.from,name:pvlName(),busy:1}); pvlInvPop(m); return; }
   if(m.t==='invno'){ if(PVL.invited) delete PVL.invited[m.from]; toast(`${m.name} ${m.busy?'正在对战中':'拒绝了邀请'}`); pvlRoomRender(); } }
@@ -20239,13 +20248,21 @@ function pvlInvPop(m){ document.querySelectorAll('.pvlinvpop').forEach(x=>x.remo
 
 /* 「对战」页最上面的入口（开发者模式；第二阶段接上服务器后才开放给所有人） */
 function pvlCard(){ const nm=pvlName();
-  return `<div class="card" id="pvlcard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2><span class="muted">开发者模式</span></div>
-  <div class="muted" style="margin:4px 0 8px">创建对战房后，把房间号告诉对手，或在房间里邀请在线玩家。单打 / 双打，6 只全上，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次；可以携带道具，不能用背包里的道具。队伍在准备阶段组，对手看不到；没有奖励和段位分。本地测试：同一个浏览器开两个分页。</div>
+  return `<div class="card" id="pvlcard"><div class="row cbn" style="justify-content:space-between;align-items:center;--bg:url(${XART.arena})"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2><span class="muted">开发者模式</span></div>
+  <div class="muted" style="margin:4px 0 8px">创建对战房后，房间会显示在下面的列表里，其他人点「进入」就能进来；也可以把房间号告诉对手，或在房间里邀请在线玩家。单打 / 双打，6 只全上，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次；可以携带道具，不能用背包里的道具。队伍在准备阶段组，对手看不到；没有奖励和段位分。本地测试：同一个浏览器开两个分页。</div>
   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${pvlEscH(nm)}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit">
     <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>创建对战房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>进入房间</button></div>
-  <div class="muted" id="pvlst" style="margin-top:6px;font-weight:600">${PVL_LOBBY}</div></div>`; }
+  <div class="muted" id="pvlst" style="margin-top:6px;font-weight:600">${PVL_LOBBY}</div>
+  <div class="pvlrl"><div class="pvlrlh"><b>对战房</b><span class="muted" id="pvlonl"></span></div><div id="pvlrooms" class="pvlrooms">${pvlRoomsHtml()}</div></div></div>`; }
+/* 房间列表（Kris 2026-12-11）：开着的对战房都显示在这里，点「进入」就进房；满了 / 对战中的显示观看不了的状态。资料来自在线名单（房主每 2 秒报一次自己的房间） */
+function pvlRoomsHtml(){ const P=pvlPeers(), L=P.filter(p=>p.room).sort((a,b)=>(a.room.full||a.room.run)-(b.room.full||b.room.run)||String(a.room.no).localeCompare(String(b.room.no)));
+  if(!L.length) return `<div class="pvlre"><div class="pvlreb">${iImg('ball',40)}</div><b>现在还没有对战房</b><span class="muted">按「创建对战房」开一间，其他人就会在这里看到</span></div>`;
+  return L.map(p=>{ const r=p.room, st=r.run?'对战中':r.full?'已满':'等待对手', can=!r.run&&!r.full&&!PVL.on;
+    return `<div class="pvlrc ${can?'':'off'}"><div class="pvlrav">${pvlAv(p,60)}</div><div class="pvlri"><b>${pvlEscH(p.name)} 的对战房</b><div class="row" style="gap:6px;align-items:center"><span class="tag r3">${r.mode==='dbl'?'双打':'单打'}</span><span class="muted">房间号 ${r.no}</span></div><span class="pvlrs ${r.run?'run':r.full?'full':'wait'}"><i></i>${st}${r.full&&r.gn?` · ${pvlEscH(p.name)} vs ${pvlEscH(r.gn)}`:''}</span></div><button class="btn ${can?'':'alt'}" data-pvjr="${r.no}" ${can?'':'disabled'}>${r.run?'对战中':r.full?'已满':'进入'}</button></div>`; }).join(''); }
+function pvlRoomsDraw(){ try{ const el=document.getElementById('pvlrooms'); if(!el) return; const h=pvlRoomsHtml(); if(el.__h!==h){ el.innerHTML=h; el.__h=h; el.querySelectorAll('[data-pvjr]').forEach(b=>b.onclick=()=>{ const v=(document.getElementById('pvlnm').value||'').trim()||pvlName(); try{ sessionStorage.setItem(KEY+'-pvlnm',v); localStorage.setItem(KEY+'-pvlnm',v); }catch(e){} pvlJoin(v,b.dataset.pvjr); }); }
+    const o=document.getElementById('pvlonl'); if(o){ const n=pvlPeers().length; o.textContent=`在线 ${n+1} 人`; } }catch(e){ console.warn(e); } }
 function pvlBind(){ const g=id=>document.getElementById(id); if(!g('pvlcard')) return; const nm=()=>{ const v=(g('pvlnm').value||'').trim()||'玩家'; try{ sessionStorage.setItem(KEY+'-pvlnm',v); localStorage.setItem(KEY+'-pvlnm',v); }catch(e){} return v; };
-  g('pvlhost').onclick=()=>{ pvlHost(nm()); }; g('pvljoin').onclick=()=>{ pvlJoin(nm(),g('pvlroom').value); }; g('pvlnm').onchange=()=>nm(); }
+  pvlRoomsDraw(); g('pvlhost').onclick=()=>{ pvlHost(nm()); }; g('pvljoin').onclick=()=>{ pvlJoin(nm(),g('pvlroom').value); }; g('pvlnm').onchange=()=>nm(); }
 { const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ if(DEVALL()){ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('pvlcard')){ sec.insertAdjacentHTML('afterbegin',pvlCard()); pvlBind(); } } }catch(e){ console.warn(e); } return r; }; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-m="done"],[data-d="close"]'); if(x&&PVL.on&&PVL.b&&(PVL.b===B||PVL.b===D)) setTimeout(()=>{ pvlClose(); },0); },true);
 /* ===== 真人对战 结束 ===== */
