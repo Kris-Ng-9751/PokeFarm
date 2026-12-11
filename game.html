@@ -1295,7 +1295,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v700';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v701';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5726,6 +5726,9 @@ const LGX={n:{nm:'普通',lv:80,bp:10,ev:25,now:0,rw:1.5,sr:.2},h:{nm:'困难',l
 const LGX_S=['n','h','x'], LGX_G=['n','h','x','m'], LGX_SB=['n','h','x','m'];
 const LGC_NM=new Set([249,382,383]);   /* 2026-12-10：盖欧卡、固拉多也是丰缘的大 Boss（排在烈空坐下面） */
 const LGC_NMS=new Set([386]);   /* 不是大 Boss，但有梦魇单打（代欧奇希斯） */   /* 同一个地区的第二只大 Boss（Kris 2026-12-10：洛奇亚也是城都的大 Boss，排在凤王下面；一样要先打赢其他神兽、有梦魇） */
+/* 传说宝可梦挑战：我方用变身（招式变身、特性变身者）只变成图鉴里那种宝可梦的样子和数值——能力值照图鉴的种族值、用自己的等级 / 努力值算，
+   不复制对手的能力变化（它们的自动强化等都是调整过的）（Kris 2026-12-11） */
+function lgTfPlain(o){ try{ const lg=(B&&!B.over&&B.cfg&&B.cfg.tag==='传说宝可梦挑战')||(D&&!D.over&&/^传说组合/.test(D.title||'')); return !!lg&&fcMine(o); }catch(e){ return false; } }
 const LGX_FM={249:{x:{k:'dyn'}},382:{m:{k:'tera'}},383:{m:{k:'tera'}}};   /* 盖欧卡 / 固拉多梦魇：第 1 阶段太晶、第 2 阶段原始回归 */   /* 梦魇改成和凤王一样分三阶段（NM_PH / nmGm） */   /* 指定某难度开场的变身（Kris 2026-12-10：洛奇亚 地狱 / 梦魇 巨大化，场地是精神场地） */   /* 不是大 Boss 也有梦魇难度、排在大 Boss 下面的（Kris 2026-12-10：洛奇亚，排在凤王下面） */   /* 地区大 Boss 单挑也有梦魇（Kris 2026-11-29） */
 const lgxOpen=ri=>DEVALL()||!!(((S.lgc||{})[LGC_BOSS[ri]])||{}).c;
 const lgxRec=k=>(S.lgcd||{})[k]||{};
@@ -10211,7 +10214,7 @@ function xStatus(C,A,T,sh,mine){
     case 288: A.grudge=1; return fin('想让对手怨恨');
     case 277: A.mcoat=XT; return fin('张开了魔法反射，会把变化招式反弹回去');
     case 289: A.snatch=XT; return fin('等着抢夺对手的招式');
-    case 144: { if(A._oid||T._oid&&T.id===A.id) return fail(); A._oid=A.id; A.id=T.id; A.stg={...(T.stg||{})}; A.tyO=monTypes(T).slice(); A.abO=abOf(T);
+    case 144: { if(A._oid||T._oid&&T.id===A.id) return fail(); A._oid=A.id; A.id=T.id; A.stg=lgTfPlain(A)?{}:{...(T.stg||{})}; A.tyO=monTypes(T).slice(); A.abO=abOf(T);
       const L=xMoves(T).slice(0,4); if(B&&C.mine(A)){ B._tfMv={mvs:B.mvs,pp:B.pp}; B.mvs=L.slice(); B.pp=L.map(()=>5); } else if(B){ B.fmv=L.slice(); B.foe.fmv=B.fmv; }
       return fin(`变身成了 ${SP[T.id][0]}！`); }
     /* 只在双打有用 / 没有效果 */
@@ -18913,7 +18916,7 @@ const ABWX={}; Object.keys(WXID).forEach(w=>{ if(!WX_STRONG.includes(w)) ABWX[WX
     if(a===251){ const f=XF(); if(b.scr) b.scr={me:{},foe:{}}; if(f) ['me','foe'].forEach(s=>{ if(f[s]){ delete f[s].ref; delete f[s].ls; delete f[s].av; } }); say('双方的光墙、反射壁都消失了'); }
     if(a===301) ab4Ally(o).forEach(x=>{ const mx=C.mx(x), hp=C.hp(x); if(hp>0&&hp<mx){ const g=Math.min(mx-hp,Math.floor(mx/4)); C.set(x,hp+g); say(`招待了 ${abNm(C,x)}，回复了 ${g} HP`); } });
     if(a===294){ const x=ab4Ally(o)[0]; if(x&&x.stg&&Object.values(x.stg).some(Boolean)){ o.stg={...x.stg}; say(`复制了 ${abNm(C,x)} 的能力变化`); } }
-    if(a===150&&opp.length&&!o._oid){ const T=opp[0]; if(T&&!T._oid&&!isDgId(T.id)){ o._oid=o.id; o.id=T.id; o.stg={...(T.stg||{})}; o.tyO=monTypes(T).slice(); o.abO=abOf(T); const L=(T.fmv||(b===B?B.mvs:[])||[]).filter(m=>MV[m]).slice(0,4); if(b===B&&L.length){ if(o===B.me){ B._tfMv={mvs:B.mvs,pp:B.pp}; B.mvs=L.slice(); B.pp=L.map(()=>5); } else { B.fmv=L.slice(); B.foe.fmv=B.fmv; } } say(`变身成了 ${SP[T.id][0]}`); } }
+    if(a===150&&opp.length&&!o._oid){ const T=opp[0]; if(T&&!T._oid&&!isDgId(T.id)){ o._oid=o.id; o.id=T.id; o.stg=lgTfPlain(o)?{}:{...(T.stg||{})}; o.tyO=monTypes(T).slice(); o.abO=abOf(T); const L=(T.fmv||(b===B?B.mvs:[])||[]).filter(m=>MV[m]).slice(0,4); if(b===B&&L.length){ if(o===B.me){ B._tfMv={mvs:B.mvs,pp:B.pp}; B.mvs=L.slice(); B.pp=L.map(()=>5); } else { B.fmv=L.slice(); B.foe.fmv=B.fmv; } } say(`变身成了 ${SP[T.id][0]}`); } }
     if(a===256){ say('周围充满了化学变化气体，其他宝可梦的特性都没有效果了'); ab4GasFix(); }
     if(a===42||a===71){ const L=opp.filter(t=>t&&(a===42?hasTy(t,'钢'):xGround(t))&&!hasTy(t,'幽灵')); if(L.length){ L.forEach(t=>{ t.trap=99; }); say(`${L.map(t=>abNm(C,t)).join('、')} 不能逃走、不能替换了`); } }
     if(a===229||a===227){ const f=XF(); const t=a===229?'grass':'psy'; if(f&&f.ter!==t){ f.ter=t; f.terT=5; say(a===229?'脚下长满了青草！草属性招式威力提高，每回合回复一点 HP（5 回合）':'脚下充满了奇妙的感觉！超能力属性招式威力提高，先制招式打不中（5 回合）'); } }
