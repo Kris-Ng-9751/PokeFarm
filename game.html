@@ -1279,7 +1279,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v708';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v709';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -19518,18 +19518,29 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
   const desc=(sel,v,o)=>isMv(sel)?(v&&MV[+v]?`<span class="opmv">${mvLine(+v)}</span>${MVDESC[+v]?'<br>'+MVDESC[+v]:''}`:'不选'):isTt(sel)?`太晶化后变成${v}属性，${v}属性招式威力提高`:isGim(sel)?(GDESC[v]!=null?GDESC[v]:''):isMf(sel)?(()=>{ const st=typeof FORM_STONE!=='undefined'&&FORM_STONE[+v]; return st&&ITEMS[st]?`要带${ITEMS[st][0]}`:''; })():(v&&ITEMS[v]?ITEMS[v][1]||'':'不携带');
   const label=sel=>{ const o=sel.options[sel.selectedIndex]; const v=sel.value; return `${ic(sel,v,24)}<b>${o?o.textContent.replace(/\s+/g,' ').trim():'（没有）'}</b>`; };
   const pop=document.createElement('div'); pop.id='opick'; pop.hidden=true; pop.setAttribute('role','dialog'); pop.setAttribute('aria-modal','true'); document.body.appendChild(pop);
-  let cur=null, q='';
+  let cur=null, q='', fc='', ft='';
+  /* 分类（Kris 2026-12-17）：招式按物理 / 特殊 / 变化 + 属性；携带道具按用途分 */
+  const HCAT=[['atk','攻击强化',/^hd_(cband|cspecs|life|ebelt|mband|wglass|metro|glove|dice)$/],['type','属性强化',/^hd_t\d+$/],['def','防御 / 回复',/^hd_(lefto|bsludge|sash|vest|helmet|eviol|shellbell|root|pads|ashield|clear|cloak|goggles|boots|balloon)$/],['spe','速度 / 先后',/^hd_(cscarf|qclaw|ltail|iball)$/],['acc','命中 / 要害',/^hd_(wlens|scope|zoom|bpowder|blunder|krock)$/],['wx','天气 / 场地',/^hd_(clay|heatrock|damprock|smoothrock|icyrock|seed_\w+|umbrella|room)$/],['trig','条件发动',/^hd_(wpol|wherb|mherb|eject|rcard|bulb|cell|moss|snowball|mirror|throat|booster|bband|gclaw|sbarb)$/],['st','状态宝珠',/^hd_(flame|toxic|rstring)$/],['berry','树果',/^br_/]];
+  const hcat=v=>{ const c=HCAT.find(c=>c[2].test(v)); return c?c[0]:'etc'; };
+  const isHeld=sel=>kind(sel)==='item'&&[...sel.options].some(o=>/^(hd_|br_)/.test(o.value));
   const close=()=>{ pop.hidden=true; cur=null; };
-  function draw(){ const sel=cur; if(!sel) return; const ops=[...sel.options].filter(o=>!q||o.textContent.includes(q)||(o.value&&ITEMS[o.value]&&(ITEMS[o.value][1]||'').includes(q)));
+  function draw(){ const sel=cur; if(!sel) return; const mvk=isMv(sel), hk=isHeld(sel);
+    const okF=o=>{ const v=o.value; if(!v) return !fc&&!ft; if(mvk){ const m=MV[+v]; if(!m) return true; if(fc&&catName(+v)!==fc) return false; if(ft&&m[1]!==ft) return false; return true; } if(hk&&fc) return hcat(v)===fc; return true; };
+    const ops=[...sel.options].filter(o=>okF(o)&&(!q||o.textContent.includes(q)||(o.value&&ITEMS[o.value]&&(ITEMS[o.value][1]||'').includes(q))||(mvk&&o.value&&MVDESC[+o.value]&&MVDESC[+o.value].includes(q))));
+    const chip=(k,v,n,on)=>`<button class="btn fchip ${on?'on':'alt'}" data-opf="${k}" data-opfv="${v}">${n}</button>`;
+    const tys=mvk?[...new Set([...sel.options].map(o=>o.value&&MV[+o.value]&&MV[+o.value][1]).filter(Boolean))]:[];
+    const cats=hk?[...HCAT.filter(c=>[...sel.options].some(o=>o.value&&c[2].test(o.value))).map(c=>[c[0],c[1]]),...([...sel.options].some(o=>o.value&&hcat(o.value)==='etc')?[['etc','其他']]:[])]:[];
+    const fhtml=mvk?`<div class="opfr">${chip('c','','全部',!fc)}${['物理','特殊','变化'].map(c=>chip('c',c,c,fc===c)).join('')}</div><div class="opfr">${chip('t','','全部属性',!ft)}${tys.map(t=>chip('t',t,(typeof teraIc==='function'?teraIc(t,16):'')+t,ft===t)).join('')}</div>`
+      :hk?`<div class="opfr">${chip('c','','全部',!fc)}${cats.map(([k,n])=>chip('c',k,n,fc===k)).join('')}</div>`:'';
     pop.classList.toggle('opmvp',isMv(sel)); pop.innerHTML=`<div class="mpc"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title(sel)}</b><button class="btn alt" data-opx="1">关闭</button></div>
-      ${sel.options.length>12?`<div class="row" style="margin:8px 0"><input id="opq" placeholder="搜索名字或效果" value="${q.replace(/"/g,'&quot;')}" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;width:200px"><span class="muted">${ops.length} 个</span></div>`:'<div style="height:8px"></div>'}
+      ${fhtml}${sel.options.length>12?`<div class="row" style="margin:8px 0"><input id="opq" placeholder="搜索名字或效果" value="${q.replace(/"/g,'&quot;')}" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;width:200px"><span class="muted">${ops.length} 个</span></div>`:'<div style="height:8px"></div>'}
       <div class="opg">${ops.map(o=>`<button class="opm ${o.value===sel.value?'on':''}" data-opv="${o.value.replace(/"/g,'&quot;')}" ${o.disabled?'disabled':''}>${ic(sel,o.value,40)}<b>${o.textContent.trim()}</b><small class="muted">${desc(sel,o.value,o)}</small></button>`).join('')||'<div class="muted">没有符合的</div>'}</div></div>`;
     const qi=pop.querySelector('#opq'); if(qi){ qi.oninput=e=>{ if(e.isComposing) return; q=e.target.value.trim(); const p=e.target.selectionStart; draw(); const n=pop.querySelector('#opq'); if(n){ n.focus(); n.setSelectionRange(p,p); } }; } }
-  pop.addEventListener('click',e=>{ if(e.target===pop||e.target.closest('[data-opx]')) return close(); const b=e.target.closest('[data-opv]'); if(b&&cur&&!b.disabled){ const sel=cur; close(); if(sel.value!==b.dataset.opv){ sel.value=b.dataset.opv; sel.dispatchEvent(new Event('change',{bubbles:true})); } } });
+  pop.addEventListener('click',e=>{ if(e.target===pop||e.target.closest('[data-opx]')) return close(); const fb=e.target.closest('[data-opf]'); if(fb){ if(fb.dataset.opf==='c') fc=fb.dataset.opfv; else ft=fb.dataset.opfv; draw(); return; } const b=e.target.closest('[data-opv]'); if(b&&cur&&!b.disabled){ const sel=cur; close(); if(sel.value!==b.dataset.opv){ sel.value=b.dataset.opv; sel.dispatchEvent(new Event('change',{bubbles:true})); } } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pop.hidden) close(); });
   function enhance(){ document.querySelectorAll(SEL).forEach(sel=>{ if(sel.dataset.op) return; sel.dataset.op='1'; sel.classList.add('mp-hid'); sel.tabIndex=-1;
     const btn=document.createElement('button'); btn.type='button'; btn.className='mpb opb'; btn.innerHTML=label(sel); btn.disabled=sel.disabled; if(sel.id) btn.setAttribute('aria-label',title(sel));
-    btn.onclick=()=>{ if(sel.disabled) return; cur=sel; q=''; pop.hidden=false; draw(); };
+    btn.onclick=()=>{ if(sel.disabled) return; cur=sel; q=''; fc=''; ft=''; pop.hidden=false; draw(); };
     sel.addEventListener('change',()=>{ btn.innerHTML=label(sel); }); sel.after(btn); if(sel.parentElement) sel.parentElement.classList.add('op-par'); });   /* 按钮里已经有图，旁边原本的小图藏起来（Kris 2026-12-05：重复了） */
     document.querySelectorAll('select[disabled]:not([data-op])').forEach(sel=>{ const lb=sel.closest('label'); if(!lb||!/携带道具/.test(lb.textContent)) return; sel.dataset.op='1'; sel.classList.add('mp-hid'); const b=document.createElement('button'); b.type='button'; b.className='mpb opb'; b.disabled=true; const o=sel.options[0]; b.innerHTML=`<b>${o?o.textContent:''}</b>`; sel.after(b); }); }
   let pend=0; new MutationObserver(()=>{ if(pend) return; pend=1; requestAnimationFrame(()=>{ pend=0; try{ enhance(); }catch(e){ console.warn(e); } }); }).observe(document.body,{childList:true,subtree:true});
@@ -19537,7 +19548,7 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
 #opick .opg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #opick .opm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-family:var(--sans);color:var(--ink);text-align:center}
 #opick .opm:hover{border-color:var(--leaf)}#opick .opm.on{border-color:#3a8ee8;background:#e6f2ff;box-shadow:0 0 0 2px #3a8ee8 inset}#opick .opm:disabled{opacity:.45;cursor:default}
-#opick .opm small{font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}#opick.opmvp .opg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#opick.opmvp .opm{align-items:flex-start;text-align:left}#opick.opmvp .opm .ii{width:28px!important;height:28px!important}#opick .opmv{color:var(--ink);font-weight:600}#opick .opm .ii{image-rendering:pixelated}
+#opick .opm small{font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}#opick .opfr{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#opick .opfr .btn{padding:3px 10px;font-size:12.5px;display:inline-flex;align-items:center;gap:3px}#opick.opmvp .opg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#opick.opmvp .opm{align-items:flex-start;text-align:left}#opick.opmvp .opm .ii{width:28px!important;height:28px!important}#opick .opmv{color:var(--ink);font-weight:600}#opick .opm .ii{image-rendering:pixelated}
 .opk-none{display:inline-flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:6px;color:var(--muted,#888);font-size:12px;flex:none}
 .op-par>img.ii,.op-par>svg.ii,.op-par>.gmk,.op-par>.ii,.op-par>.ttic{display:none!important}.opb{min-width:170px}.opb .ii{flex:none;image-rendering:pixelated}.opb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opb:disabled{opacity:.7;cursor:default}`; document.head.appendChild(st);
 })();
