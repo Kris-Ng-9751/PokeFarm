@@ -1281,7 +1281,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v713';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v714';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -19621,14 +19621,14 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
 /* ---------- 特殊形态、携带道具、携带宝石：下拉改成「按钮 + 带图的弹窗」（Kris 2026-12-05）。宝可梦详情和真人对战准备阶段都换；
    原本的下拉还在（藏起来），选好后照样触发它的 change，原本的处理都不用改 ---------- */
 (function(){
-  const SEL='select[data-gm],select[data-held],select[data-gemsel],select[data-msel],select[data-pve="hd"],select[data-pve="gim"],select[data-pve="gm"],select[data-pve="zc"],select[data-pve="mf"],select[data-tera],select[data-pve="tt"],select[data-pve="gem"],select[data-pve="fx0"],select[data-pve^="mv"]';   /* 2026-12-17：真人对战的携带宝石、招式也换成带图的弹窗 */   /* 2026-12-05：超级石、Z 纯晶、Mega 形态也换 */
+  const SEL='select[data-gm],select[data-held],select[data-gemsel],select[data-msel],select[data-pve="hd"],select[data-pve="gm"],select[data-pve="zc"],select[data-pve="mf"],select[data-tera],select[data-pve="tt"],select[data-pve="gem"],select[data-pve^="mv"]';   /* 2026-12-17：真人对战的携带宝石、招式也换成带图的弹窗 */   /* 2026-12-05：超级石、Z 纯晶、Mega 形态也换 */
   const GKEY={mega:'megaring',z:'zring',dyn:'dynaband',tera:'teraorb'};
   const GDESC={'':'不使用特殊形态',mega:'战斗中 Mega 进化（要携带超级石、超级手环）',z:'战斗中用一次 Z 招式（要携带 Z 纯晶、Z 手环）',dyn:'战斗中极巨化 3 回合，HP ×1.5（要极巨腕带）',tera:'战斗中太晶化，变成太晶属性（要太晶珠）'};
-  const isGim=sel=>sel.matches('[data-gm],[data-pve="gim"],[data-pve="gm"]');
-  const isMf=sel=>sel.matches('[data-pve="mf"]'), isTt=sel=>sel.matches('[data-tera],[data-pve="tt"]'), isMv=sel=>sel.matches('[data-pve^="mv"]'), isFx=sel=>sel.matches('[data-pve="fx0"]');
-  const kind=sel=>isMv(sel)?'mv':isFx(sel)?'fx':isGim(sel)?'gim':isTt(sel)?'tt':isMf(sel)?'mf':sel.matches('[data-gemsel],[data-pve="gem"]')?'gem':[...sel.options].some(o=>/^ms_/.test(o.value))?'ms':[...sel.options].some(o=>/^zc_/.test(o.value))?'zc':'item';
-  const title=sel=>({mv:'选择招式',fx:'形态',gim:'选择特殊形态',gem:'选择携带的宝石',item:'选择携带道具',ms:'选择超级石',zc:'选择 Z 纯晶',mf:'选择 Mega 进化的样子',tt:'选择太晶属性'})[kind(sel)];
-  const ic=(sel,v,sz)=>{ if(isFx(sel)) return ''; if(!v) return `<span class="opk-none" style="width:${sz}px;height:${sz}px">—</span>`; if(isMv(sel)) return MV[+v]&&typeof teraIc==='function'?teraIc(MV[+v][1],sz,'ii'):''; if(isTt(sel)) return typeof teraIc==='function'?teraIc(v,sz):''; if(isMf(sel)) return SP[+v]?`<img class="ii" src="${spf(+v,false)}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`:''; if(isGim(sel)){ const k=GKEY[v]; return k&&ITEMS[k]?iImg(k,sz):`<span class="opk-none" style="width:${sz}px;height:${sz}px">✦</span>`; } return ITEMS[v]?iImg(v,sz):''; };
+  const isGim=sel=>sel.matches('[data-gm],[data-pve="gm"]');
+  const isMf=sel=>sel.matches('[data-pve="mf"]'), isTt=sel=>sel.matches('[data-tera],[data-pve="tt"]'), isMv=sel=>sel.matches('[data-pve^="mv"]');
+  const kind=sel=>isMv(sel)?'mv':isGim(sel)?'gim':isTt(sel)?'tt':isMf(sel)?'mf':sel.matches('[data-gemsel],[data-pve="gem"]')?'gem':[...sel.options].some(o=>/^ms_/.test(o.value))?'ms':[...sel.options].some(o=>/^zc_/.test(o.value))?'zc':'item';
+  const title=sel=>({mv:'选择招式',gim:'选择特殊形态',gem:'选择携带的宝石',item:'选择携带道具',ms:'选择超级石',zc:'选择 Z 纯晶',mf:'选择 Mega 进化的样子',tt:'选择太晶属性'})[kind(sel)];
+  const ic=(sel,v,sz)=>{ if(!v) return `<span class="opk-none" style="width:${sz}px;height:${sz}px">—</span>`; if(isMv(sel)) return MV[+v]&&typeof teraIc==='function'?teraIc(MV[+v][1],sz,'ii'):''; if(isTt(sel)) return typeof teraIc==='function'?teraIc(v,sz):''; if(isMf(sel)) return SP[+v]?`<img class="ii" src="${spf(+v,false)}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`:''; if(isGim(sel)){ const k=GKEY[v]; return k&&ITEMS[k]?iImg(k,sz):`<span class="opk-none" style="width:${sz}px;height:${sz}px">✦</span>`; } return ITEMS[v]?iImg(v,sz):''; };
   const desc=(sel,v,o)=>isMv(sel)?(v&&MV[+v]?`<span class="opmv">${mvLine(+v)}</span>${MVDESC[+v]?'<br>'+MVDESC[+v]:''}`:'不选'):isTt(sel)?`太晶化后变成${v}属性，${v}属性招式威力提高`:isGim(sel)?(GDESC[v]!=null?GDESC[v]:''):isMf(sel)?(()=>{ const st=typeof FORM_STONE!=='undefined'&&FORM_STONE[+v]; return st&&ITEMS[st]?`要带${ITEMS[st][0]}`:''; })():(v&&ITEMS[v]?ITEMS[v][1]||'':'不携带');
   const label=sel=>{ const o=sel.options[sel.selectedIndex]; const v=sel.value; return `${ic(sel,v,24)}<b>${o?o.textContent.replace(/\s+/g,' ').trim():'（没有）'}</b>`; };
   const pop=document.createElement('div'); pop.id='opick'; pop.hidden=true; pop.setAttribute('role','dialog'); pop.setAttribute('aria-modal','true'); document.body.appendChild(pop);
@@ -19908,7 +19908,7 @@ const SEALMV=new Set([269,227,50,259,377,373]);
    通道（pvlNet）：第一阶段只有本地测试 —— 同一台电脑、同一个浏览器开两个分页（BroadcastChannel），第二阶段换成 Console 的服务器。
    规则（Kris 2026-12-04）：单打 / 双打，6 只全上，Lv50，队伍在准备阶段组（见下面「对战房」）；可以携带道具，不能用背包里的道具；对战不改牧场里的宝可梦，没有奖励、没有段位分。
    双方都选好才开始这个回合；变身（Mega / 极巨化 / 太晶化）在出招那一下才发动，选的时候对方看不到；Z 招式照旧在出招时用；这四种每场只能用一种、用一次。
-   入口：开发者模式下「对战」页最上面的「真人对战（本地测试）」：创建对战房 → 等对手进房（房间号 / 邀请）→ 准备阶段 → 双方都按「准备」才开始 */
+   入口：开发者模式下「对战」页最上面的「真人对战（本地测试）」：创建对战房 → 等对手进房（房间号 / 邀请）→ 准备阶段 → 双方都按「准备对战」，再由房主按「开始对战！」 */
 const PVL={on:false}, PVLF={};   /* PVLF：原本的对战函数（包之前的），结算回合时用 */
 const PVL_VER=Object.keys(SP).length+'.'+Object.keys(MV).length;
 const pvlOn=b=>!!(b&&PVL.on&&PVL.b===b&&(b.cfg?b.cfg.live:b.live));
@@ -20189,7 +20189,7 @@ function pvlDecoD(){ const d=D; if(!pvlOn(d)) return; const bt=document.querySel
   let w=bt.querySelector('.pvlw');
   if(wait&&gm){ if(!w){ w=document.createElement('div'); w.className='pvlw'; gm.appendChild(w); } w.textContent=PVL.role==='host'&&d.__fWait&&d.__fWait.length?'对方的宝可梦倒下了，等对方选下一只……':d.__hPick&&!d.__pvWait?'对方正在选下一只宝可梦……':'已选好，等待对手……'; }
   else if(w) w.remove(); }
-/* ---------- 对战房（Kris 2026-12-04）：创建对战房 → 显示自己的人物，等对手进来（输入房间号，或房主邀请在线玩家）→ 准备阶段 → 双方都按「准备」才开始对战 ----------
+/* ---------- 对战房（Kris 2026-12-04）：创建对战房 → 显示自己的人物，等对手进来（输入房间号，或房主邀请在线玩家）→ 准备阶段 → 双方都按「准备对战」，再由房主按「开始对战！」 ----------
    规则：单打 / 双打（房主选），6 只全部上场，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次。
    准备阶段：双方的队伍互相看不到；自己的队伍在这里随意组：所有非传说的宝可梦（包括异色、地区的样子）、特性、所有能学的招式（TM 全开）、携带道具、战斗设定。
    不用牧场里的宝可梦（可以从「队伍」导入一份，传说 / 幻之宝可梦不能导入）；队伍按名字存在这个浏览器里，下次进房还在。没有奖励、没有段位分 */
@@ -20223,24 +20223,36 @@ function pvlBuild(t,i){ const m={uid:-(i+1),id:t.id,lv:PVL_LV,exp:0,g:t.g,shiny:
   return m; }
 const pvlTeamErr=()=>{ const t=PVL.spec||[]; if(t.length<6) return '队伍要 6 只'; const bad=t.findIndex(x=>!x||!x.mv.length); return bad>=0?`第 ${bad+1} 只还没有招式`:''; };
 
-/* ---------- 房间画面 ---------- */
-function pvlSlot(o,me,ready,host,hidden){ if(!o){ PVL.__opNm=null; return `<div class="pvls empty"><div class="pvlsil"></div><b>等待对手进入房间<span class="pvldots"><i>.</i><i>.</i><i>.</i></span></b><div class="muted">把房间号 <b>${PVL.room}</b> 告诉对手，或邀请在线玩家</div></div>`; }
+/* ---------- 房间画面（2026-12-18 改版：对战大厅 —— 顶部房间号 / 规则、双方训练家 VS、我的队伍卡片、宝可梦详情 + 配置、准备状态；房主按「开始对战」） ---------- */
+const pvlCopy=(txt,ok)=>{ const done=()=>toast(ok||'已复制'); try{ if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(txt).then(done,()=>pvlCopyOld(txt,done)); }catch(e){} pvlCopyOld(txt,done); };
+function pvlCopyOld(txt,done){ const a=document.createElement('textarea'); a.value=txt; a.setAttribute('readonly',''); a.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(a); a.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} a.remove(); ok?done():toast('复制不了，请手动选取复制'); }
+const pvlLocked=()=>{ const r=PVL.rm; return !!(r&&(PVL.role==='host'?r.hr:r.gr)); };
+const pvlDone=()=>(PVL.spec||[]).filter(x=>x&&x.mv&&x.mv.length).length;
+function pvlSlot(o,me,ready,host,hidden){
+  if(!o){ PVL.__opNm=null; return `<div class="pvls empty"><div class="pvlsil"></div><b class="pvlnm">等待对手加入<span class="pvldots"><i>.</i><i>.</i><i>.</i></span></b><div class="muted">分享房间号邀请好友</div>
+    <div class="pvlcode2"><span>房间号</span><b>${PVL.room}</b></div><button class="btn" data-pvcp="1">复制房间号</button></div>`; }
   const nw=!me&&PVL.__opNm!==o.name; if(!me) PVL.__opNm=o.name;   /* 对手刚进来才放进场动画，之后重画不再放 */
-  return `<div class="pvls ${ready?'rdy':''}"><div class="pvlav ${nw?'new':''}">${pvlAv(o,104)}</div><b class="pvlnm">${pvlEscH(o.name)}${me?' <span class="tag">我</span>':''}${host?' <span class="tag r3">房主</span>':''}</b>
-    <div class="pvlteam">${hidden?Array.from({length:6},()=>`<span class="pvlq">${iImg('ball',26)}</span>`).join(''):(PVL.spec||[]).map(t=>`<img src="${spf(t.id,t.shiny)}" alt="" title="${SP[t.id][0]}">`).join('')}</div>
-    <span class="pvlst ${ready?'on':''}">${ready?'已准备':'准备中'}</span></div>`; }
+  return `<div class="pvls ${me?'me':'op'} ${ready?'rdy':''}"><div class="pvlav ${nw?'new':''}">${pvlAv(o,104)}</div>
+    <b class="pvlnm">${pvlEscH(o.name)}${me?' <span class="tag">我</span>':''}</b>
+    <div class="pvlrole">${host?'房主':'挑战者'} · <span class="pvlst ${ready?'on':''}">${ready?'✓ 已准备':'准备中'}</span></div>
+    <div class="pvlteam">${hidden?Array.from({length:6},()=>`<span class="pvlq">${iImg('ball',24)}</span>`).join(''):(PVL.spec||[]).map(t=>`<img src="${spf(t.id,t.shiny)}" alt="" title="${SP[t.id][0]}">`).join('')}</div>
+    <small class="muted">${hidden?'6 只宝可梦（开打前看不到）':`${pvlDone()} / 6 只宝可梦`}</small></div>`; }
 function pvlRoomOpen(){ $('#battle').innerHTML=`<div class="pvlroom"><div id="pvlrhead"></div><div id="pvled"></div><div id="pvlrfoot"></div></div>`; $('#modal').hidden=false; PVL.sel=PVL.sel||0; pvlRoomRender(); pvlEdRender(); }
 function pvlRoomRender(){ if(!PVL.on||PVL.started||!PVL.rm) return; if(!document.getElementById('pvlrhead')) return pvlRoomOpen(); const r=PVL.rm, host=PVL.role==='host', me=host?r.h:r.g, op=host?r.g:r.h, myR=host?r.hr:r.gr, opR=host?r.gr:r.hr, both=!!(r.g&&r.hr&&r.gr), mode=r.mode||'sgl';
-  const peers=host&&!op?pvlPeers():[];
-  document.getElementById('pvlrhead').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">对战房 <span class="muted" style="font-size:15px">房间号 ${PVL.room}</span></h2>
-      <div class="row" style="gap:6px;align-items:center">${host?[['sgl','单打'],['dbl','双打']].map(([k,n])=>`<button class="btn fchip ${mode===k?'on':'alt'}" data-pvm="${k}" ${r.hr||r.gr?'disabled':''}>${n}</button>`).join(''):`<span class="tag r3">${mode==='dbl'?'双打':'单打'}</span>`}<span class="muted">6 只全上 · Lv50 · 可以携带道具 · 不能用背包</span></div></div>
-    <div class="pvlvs">${pvlSlot(me,1,myR,host,false)}<div class="pvlx">VS</div>${pvlSlot(op,0,opR,!host,true)}</div>
+  const peers=host&&!op?pvlPeers():[], st=!op?['wait','等待对手']:both?['go','双方准备完成']:['prep','准备中'];
+  document.getElementById('pvlrhead').innerHTML=`<div class="pvlhd"><div class="pvlttl"><span class="pvlkick">对战大厅</span><div class="pvlcode"><span>房间</span><b>${PVL.room}</b><button class="btn alt" data-pvcp="1" title="复制房间号">复制</button></div><span class="pvlstate ${st[0]}">${st[1]}</span></div>
+      <div class="pvlseg" role="group" aria-label="对战方式">${[['sgl','单打'],['dbl','双打']].map(([k,n])=>`<button class="${mode===k?'on':''}" data-pvm="${k}" ${!host||r.hr||r.gr?'disabled':''} ${!host?'title="房主决定单打还是双打"':''}>${n}</button>`).join('')}</div></div>
+    <div class="pvlrules">${['6 只全上','Lv.50','可以携带道具','不能用背包',mode==='dbl'?'双打 · 每边 2 只同时上场':'单打 · 一对一'].map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="pvlvs">${pvlSlot(me,1,myR,host,false)}<div class="pvlx"><b>VS</b></div>${pvlSlot(op,0,opR,!host,true)}</div>
     ${host&&!op?`<div class="pvlinv"><b>邀请在线玩家</b>${peers.length?peers.map(p=>`<span class="pvlpeer">${pvlEscH(p.name)}<button class="btn alt" data-pvinv="${p.id}" ${p.busy?'disabled':''}>${p.busy?'对战中':PVL.invited&&PVL.invited[p.id]?'已邀请':'邀请'}</button></span>`).join(''):'<span class="muted">现在没有其他在线玩家（本地测试：在另一个分页打开「对战」页）</span>'}</div>`:''}`;
-  const err=pvlTeamErr();
-  document.getElementById('pvlrfoot').innerHTML=`<div class="pvlmsg">${both?'双方都准备好了，对战马上开始！':!op?'对手进来之后，双方组好队伍、按「准备」就开始对战。':myR?'已准备，等对手准备……':err?`<span style="color:var(--red,#c0392b)">${err}</span>`:opR?'对手已经准备好了，按「准备」开始对战。':'组好队伍后按「准备」。'}</div>
-    <div class="row" style="justify-content:center;gap:10px"><button class="btn ${myR?'alt':''}" id="pvlrdy" ${op&&!both&&(myR||!err)?'':'disabled'}>${myR?'取消准备':'准备'}</button><button class="btn alt" id="pvlleave" ${both?'disabled':''}>离开房间</button></div>`;
+  const err=pvlTeamErr(), canGo=host&&both&&!!(r.g&&r.g.team);
+  const msg=!op?'对手加入后，双方组好队伍按「准备对战」，再由房主开始对战。':both?(host?'双方都准备好了，按「开始对战！」':'双方都准备好了，等房主开始对战……'):myR?'已准备，等对手准备……':err?`<span class="pvlerr">${err}</span>`:opR?'对手已经准备好了，组好队伍按「准备对战」。':'组好队伍后按「准备对战」。';
+  document.getElementById('pvlrfoot').innerHTML=`<div class="pvlmsg">${msg}</div>
+    <div class="pvlacts">${canGo?`<button class="btn pvlbig pvlgo" id="pvlgo">开始对战！</button>`:''}<button class="btn pvlbig ${myR?'alt pvlok':''}" id="pvlrdy" ${op&&(myR||!err)?'':'disabled'}>${myR?'✓ 已准备 · 取消准备':'准备对战'}</button><button class="btn alt" id="pvlleave">离开房间</button></div>`;
   $('#modal').hidden=false; const ed=document.getElementById('pvled'); if(ed) ed.classList.toggle('lock',!!myR);
   document.getElementById('pvlrdy').onclick=()=>pvlReady(!myR); document.getElementById('pvlleave').onclick=()=>{ pvlClose(); render(); };
+  const go=document.getElementById('pvlgo'); if(go) go.onclick=()=>{ const r2=PVL.rm; if(PVL.on&&!PVL.started&&PVL.role==='host'&&r2&&r2.g&&r2.hr&&r2.gr&&r2.g.team){ go.disabled=true; pvlHostStart(r2.g); } };
+  document.querySelectorAll('#pvlrhead [data-pvcp]').forEach(b=>b.onclick=()=>pvlCopy(PVL.room,`已复制房间号 ${PVL.room}`));
   document.querySelectorAll('[data-pvm]').forEach(b=>b.onclick=()=>{ if(!host||r.hr||r.gr) return; r.mode=b.dataset.pvm; pvlRoomSync(); });
   document.querySelectorAll('[data-pvinv]').forEach(b=>b.onclick=()=>pvlInvite(b.dataset.pvinv)); }
 /* 准备阶段：自己的队伍编辑（对手看不到） */
@@ -20259,31 +20271,96 @@ function pvlPickBind(el){ const P=PVL.pk, re=()=>{ const g=el.querySelector('.pv
   el.querySelector('#pvlps').onchange=e=>{ P.sh=e.target.checked; re(); }; el.querySelector('#pvlpx').onclick=()=>{ PVL.pk.open=0; pvlEdRender(); };
   const m=el.querySelector('#pvlpm'); if(m) m.onclick=()=>{ P.n+=120; re(); };
   el.querySelectorAll('[data-pvpk]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.pvpk, k=PVL.sel, t=PVL.spec[k]; PVL.pk.open=0; if(id!==t.id) PVL.spec[k]=pvlFix(pvlSpec(id,{shiny:P.sh})); else t.shiny=P.sh; pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }); }
-function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.spec) return; PVL.pk=PVL.pk||{q:'',g:'0',t:'0',n:60,sh:false,open:0}; const r0=PVL.rm, lk=r0&&(PVL.role==='host'?r0.hr:r0.gr); if(lk) PVL.pk.open=0;
+/* ---------- 队伍工具（2026-12-18）：队伍方案（存好几套）、最近用过（按「准备对战」时自动记）、随机队伍、队伍码（复制一串文字分享 / 贴上导入）。整队换掉的都可以「撤销」 ---------- */
+const PVL_SETS=KEY+'-pvlsets', PVL_RECENT=KEY+'-pvlrecent';
+const pvlLS=(k,v)=>{ try{ if(v===undefined){ const x=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(x)?x:[]; } localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return []; } };
+const pvlClean=T=>(T||[]).slice(0,6).map(t=>pvlFix(t)).filter(Boolean);
+const pvlSig=T=>T.map(t=>[t.id,t.mv.join('.'),t.ab,t.hd||'',t.gm||'',t.gim||''].join(':')).join('|');
+function pvlSetTeam(T,msg){ T=pvlClean(T); if(T.length!==6) return toast('这套队伍不完整（要 6 只真人对战能用的宝可梦）'); PVL.undo={spec:PVL.spec.map(x=>({...x,mv:x.mv.slice()})),msg}; PVL.spec=T; PVL.sel=0; PVL.pk&&(PVL.pk.open=0); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }
+function pvlRecent(){ const L=pvlLS(PVL_RECENT), T=PVL.spec.map(x=>({...x})), s=pvlSig(T); pvlLS(PVL_RECENT,[{t:Date.now(),spec:T},...L.filter(x=>pvlSig(pvlClean(x.spec))!==s)].slice(0,6)); }
+/* 队伍码：PKF1. + base64（每只：编号, 性别, 异色, 特性, 招式, 携带道具, 携带宝石, 战斗设定, 形态 / Z 纯晶 / 太晶属性） */
+function pvlCode(T){ const a=T.map(t=>[t.id,t.g||'',t.shiny?1:0,t.ab||0,t.mv,t.hd||'',t.gm||'',t.gim||'',t.gim==='mega'?t.mf:t.gim==='z'?t.zc:t.gim==='tera'?t.tt:'']); return 'PKF1.'+btoa(unescape(encodeURIComponent(JSON.stringify(a)))); }
+function pvlDecode(s){ s=String(s||'').trim().replace(/\s+/g,''); const m=s.match(/^PKF1\.([A-Za-z0-9+/=]+)$/); if(!m) return {err:'这不是队伍码（队伍码是 PKF1. 开头的一串文字）'}; let a; try{ a=JSON.parse(decodeURIComponent(escape(atob(m[1])))); }catch(e){ return {err:'队伍码坏掉了，复制的时候可能少了一段'}; }
+  if(!Array.isArray(a)||a.length!==6) return {err:'队伍码里不是 6 只宝可梦'};
+  const bad=[], T=a.map((x,i)=>{ if(!Array.isArray(x)) return null; const [id,g,sh,ab,mv,hd,gm,gim,ex]=x, t={id:+id,g,shiny:!!sh,ab:+ab||0,mv:Array.isArray(mv)?mv.map(Number):[],hd,gm,gim}; if(gim==='mega') t.mf=+ex; else if(gim==='z') t.zc=ex; else if(gim==='tera') t.tt=ex; const f=pvlFix(t); if(!f) bad.push(SP[+id]?SP[+id][0]:`第 ${i+1} 只`); return f; });
+  if(bad.length) return {err:`不能用：${bad.join('、')}（传说、幻之宝可梦和数码宝贝不能上场）`}; return {T}; }
+function pvlRandSpec(id){ const s=SP[id], L=pvlLearn(id), ty=[s[2],s[8]].filter(Boolean), atk=L.filter(m=>MV[m][2]>=60&&(!MV[m][3]||MV[m][3]>=80)&&!(typeof TWOTURN!=='undefined'&&TWOTURN[m])), pick=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];
+  const mv=[], stab=atk.filter(m=>ty.includes(MV[m][1])).sort((a,b)=>MV[b][2]-MV[a][2]).slice(0,6), cov=atk.filter(m=>!ty.includes(MV[m][1])), sta=L.filter(m=>!MV[m][2]);
+  while(mv.length<2&&stab.length){ const m=pick(stab); if(!mv.some(x=>MV[x][1]===MV[m][1])||!stab.length) mv.push(m); }
+  while(mv.length<3&&cov.length){ const m=pick(cov); if(!mv.some(x=>MV[x][1]===MV[m][1])) mv.push(m); }
+  if(sta.length&&Math.random()<.6) mv.push(pick(sta)); const rest=[...stab,...cov,...sta]; while(mv.length<4&&rest.length){ const m=pick(rest); if(!mv.includes(m)) mv.push(m); }
+  const abN=abList(id).length+(abHid(id)?1:0), ab=Math.floor(Math.random()*abN), H=pvlHolds(), gs=['','tera','tera','dyn','z',...(pvlMegaF(id).length?['mega','mega','mega']:[])].filter(g=>!(g==='dyn'&&NODYN.has(id)));
+  const t={id,g:gRoll(id),shiny:Math.random()<.05,ab:abHid(id)&&ab===abList(id).length?2:ab,mv:mv.length?mv:initMoves(id,PVL_LV).slice(0,4),hd:H[Math.floor(Math.random()*H.length)]||'',gm:'',gim:gs[Math.floor(Math.random()*gs.length)]};
+  if(t.gim==='mega') t.mf=pvlMegaF(id)[Math.floor(Math.random()*pvlMegaF(id).length)]; if(t.gim==='z'){ const z=pvlZcs(id).filter(c=>ZC[c].sp||t.mv.some(m=>MV[m][1]===ZC[c].t&&MV[m][2]>0)); t.zc=z.length?z[Math.floor(Math.random()*z.length)]:pvlZcs(id)[0]; } if(t.gim==='tera') t.tt=Math.random()<.6?ty[0]:Object.keys(CHART)[Math.floor(Math.random()*Object.keys(CHART).length)];
+  return pvlFix(t); }
+function pvlRandom(){ const P=pvlSpList().filter(id=>id<=1025), ids=new Set(); while(ids.size<6) ids.add(P[Math.floor(Math.random()*P.length)]); pvlSetTeam([...ids].map(pvlRandSpec),'已换成随机队伍'); }
+const pvlMini=T=>`<span class="pvlmini">${pvlClean(T).map(t=>`<img src="${spf(t.id,t.shiny)}" alt="" title="${SP[t.id][0]}">`).join('')}</span>`;
+function pvlToolHtml(){ const k=PVL.tool, lk=pvlLocked();
+  const undo=PVL.undo?`<div class="pvlundo">${pvlEscH(PVL.undo.msg)}<button class="btn alt" data-pvundo="1" ${lk?'disabled':''}>撤销</button><button class="btn alt" data-pvundox="1" title="收起">✕</button></div>`:'';
+  if(!k) return undo;
+  let h='';
+  if(k==='sets'){ const L=pvlLS(PVL_SETS); h=`<b>队伍方案</b><span class="muted">存好几套队伍，一键换上（最多 12 套，存在这台设备上）</span>
+    <div class="pvlsv"><input id="pvlsetn" maxlength="16" placeholder="方案名字，例如：雨天队" autocomplete="off"><button class="btn" data-pvsave="1" ${pvlDone()<6?'disabled title="6 只都要有招式才能存"':''}>保存现在的队伍</button></div>
+    <div class="pvllist">${L.length?L.map((x,i)=>`<div class="pvlli"><b>${pvlEscH(x.n||'未命名')}</b>${pvlMini(x.spec)}<span class="pvlli-b"><button class="btn" data-pvuse="s${i}" ${lk?'disabled':''}>换上</button><button class="btn alt" data-pvdel="${i}">${PVL.delAsk===i?'确定删除？':'删除'}</button></span></div>`).join(''):'<div class="muted">还没有存过队伍方案</div>'}</div>`; }
+  else if(k==='recent'){ const L=pvlLS(PVL_RECENT); h=`<b>最近用过的队伍</b><span class="muted">按「准备对战」时自动记下（最近 6 套）</span>
+    <div class="pvllist">${L.length?L.map((x,i)=>`<div class="pvlli"><b>${new Date(x.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</b>${pvlMini(x.spec)}<span class="pvlli-b"><button class="btn" data-pvuse="r${i}" ${lk?'disabled':''}>换上</button></span></div>`).join(''):'<div class="muted">还没有记录，按过「准备对战」的队伍会出现在这里</div>'}</div>`; }
+  else if(k==='code'){ h=`<b>队伍码</b><span class="muted">复制这串文字发给朋友，对方贴上就能用同一套队伍</span>
+    <div class="pvlcodebox"><textarea id="pvlcodeo" readonly rows="2">${pvlDone()===6?pvlCode(PVL.spec):''}</textarea><button class="btn" data-pvcopycode="1" ${pvlDone()<6?'disabled':''}>复制我的队伍码</button></div>
+    <div class="pvlcodebox"><textarea id="pvlcodei" rows="2" placeholder="把别人的队伍码贴在这里（PKF1. 开头）"></textarea><button class="btn" data-pvimpcode="1" ${lk?'disabled':''}>导入</button></div>`; }
+  else if(k==='rand'){ h=`<b>随机队伍</b><span class="muted">随机挑 6 只能上场的宝可梦，配好招式、特性、携带道具和战斗设定；会换掉现在的队伍（可以撤销）</span>
+    <div class="row" style="gap:8px"><button class="btn" data-pvrand="1" ${lk?'disabled':''}>随机生成</button></div>`; }
+  return undo+`<div class="pvltool">${h}</div>`; }
+function pvlToolBind(el){ const q=s=>el.querySelectorAll(s);
+  q('[data-pvtool]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pvtool; PVL.tool=PVL.tool===k?null:k; PVL.delAsk=null; pvlEdRender(); });
+  q('[data-pvundo]').forEach(b=>b.onclick=()=>{ if(!PVL.undo||pvlLocked()) return; const u=PVL.undo; PVL.undo=null; PVL.spec=u.spec; PVL.sel=0; pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); toast('已撤销'); });
+  q('[data-pvundox]').forEach(b=>b.onclick=()=>{ PVL.undo=null; pvlEdRender(); });
+  q('[data-pvsave]').forEach(b=>b.onclick=()=>{ const n=(el.querySelector('#pvlsetn').value||'').trim()||`队伍 ${new Date().toLocaleDateString('zh-CN')}`, L=pvlLS(PVL_SETS); if(L.length>=12) return toast('最多存 12 套，先删掉一套'); pvlLS(PVL_SETS,[{n,spec:PVL.spec.map(x=>({...x}))},...L]); toast(`已保存「${n}」`); pvlEdRender(); });
+  q('[data-pvdel]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvdel; if(PVL.delAsk!==i){ PVL.delAsk=i; return pvlEdRender(); } const L=pvlLS(PVL_SETS); const x=L.splice(i,1)[0]; pvlLS(PVL_SETS,L); PVL.delAsk=null; toast(`已删除「${x&&x.n||''}」`); pvlEdRender(); });
+  q('[data-pvuse]').forEach(b=>b.onclick=()=>{ const v=b.dataset.pvuse, L=pvlLS(v[0]==='s'?PVL_SETS:PVL_RECENT), x=L[+v.slice(1)]; if(x) pvlSetTeam(x.spec,v[0]==='s'?`已换上「${x.n||'未命名'}」`:'已换上最近用过的队伍'); });
+  q('[data-pvcopycode]').forEach(b=>b.onclick=()=>pvlCopy(pvlCode(PVL.spec),'已复制队伍码'));
+  q('[data-pvimpcode]').forEach(b=>b.onclick=()=>{ const r=pvlDecode(el.querySelector('#pvlcodei').value); if(r.err) return toast(r.err); pvlSetTeam(r.T,'已导入队伍码'); });
+  q('[data-pvrand]').forEach(b=>b.onclick=pvlRandom); }
+/* 宝可梦详情左边：Lv50 的能力值（照 Lv50 满个体、无性格算，和真的上场一样） */
+const PVL_STN=[['HP',4],['攻击',5],['防御',6],['特攻',8],['特防',9],['速度',7]];
+function pvlStats(t,k){ const m=pvlBuild(t,k); return PVL_STN.map(([n,i])=>[n,i===4?maxhp(m):stat(m,i)]); }
+function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.spec) return; PVL.pk=PVL.pk||{q:'',g:'0',t:'0',n:60,sh:false,open:0}; const lk=pvlLocked(); if(lk){ PVL.pk.open=0; PVL.tool=null; }
   if(PVL.pk.open){ el.classList.remove('lock'); el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到</span></div>`+pvlPickHtml(); return pvlPickBind(el); }
-  const T=PVL.spec, k=Math.max(0,Math.min(5,PVL.sel||0)), t=T[k], s=SP[t.id], L=pvlLearn(t.id), abs=abList(t.id), hid=abHid(t.id);
-  const abOpt=[...abs.map((a,i)=>[i,a]),...(hid?[[2,hid]]:[])], mvOpt=sel=>`<option value="">—</option>`+L.map(m=>`<option value="${m}" ${+sel===m?'selected':''}>${MV[m][0]}（${MV[m][1]} · ${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''}）</option>`).join('');   /* 2026-12-17：标出物理 / 特殊 / 变化 */
-  const gims=[['','不使用'],...(pvlMegaF(t.id).length?[['mega','Mega 进化']]:[]),['z','Z 招式'],...(NODYN.has(t.id)?[]:[['dyn','极巨化']]),['tera','太晶化']];
-  /* 2026-12-17：携带宝石 = 属性宝石（一般宝石、火之宝石……，跟牧场的宝可梦详情一样），跟携带道具分开。
-     战斗设定右边那格跟着选的变：Mega 进化选样子（自动带对应的超级石）、Z 招式选 Z 纯晶、太晶化选太晶属性；极巨化 / 不使用就不用选 */
+  const T=PVL.spec, k=Math.max(0,Math.min(5,PVL.sel||0)), t=T[k], s=SP[t.id], L=pvlLearn(t.id), abs=abList(t.id), hid=abHid(t.id), n=pvlDone();
+  const abOpt=[...abs.map((a,i)=>[i,a]),...(hid?[[2,hid]]:[])], mvOpt=sel=>`<option value="">—</option>`+L.map(m=>`<option value="${m}" ${+sel===m?'selected':''}>${MV[m][0]}（${MV[m][1]} · ${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''}）</option>`).join('');
+  const GK={mega:'megaring',z:'zring',dyn:'dynaband',tera:'teraorb'}, gims=[['','不使用'],...(pvlMegaF(t.id).length?[['mega','Mega 进化']]:[]),['z','Z 招式'],...(NODYN.has(t.id)?[]:[['dyn','极巨化']]),['tera','太晶化']];
   const gem=`<select data-pve="gem"><option value="">不携带</option>${Object.keys(GEMS).filter(k=>ITEMS[k]).map(k=>`<option value="${k}" ${t.gm===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`;
-  const sub=t.gim==='mega'?`<select data-pve="mf">${pvlMegaF(t.id).map(f=>`<option value="${f}" ${t.mf===f?'selected':''}>${SP[f][0]}</option>`).join('')}</select>`
-    :t.gim==='z'?`<select data-pve="zc">${pvlZcs(t.id).map(c=>`<option value="${c}" ${t.zc===c?'selected':''}>${ITEMS[c][0]}</option>`).join('')}</select>`
-    :t.gim==='tera'?`<select data-pve="tt">${Object.keys(CHART).map(x=>`<option ${t.tt===x?'selected':''}>${x}</option>`).join('')}</select>`
-    :`<select data-pve="fx0" disabled><option>${t.gim==='dyn'?'极巨化（HP ×1.5，不用选）':'不用选'}</option></select>`;
-  el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到 · 再点一次选中的那一格可以更换宝可梦 · 拖动可以调顺序（第 1 只先上场）</span><span class="pvlmv"><button class="btn alt" data-pvmv="-1" ${lk||k===0?'disabled':''} title="选中的往前移">◀ 往前</button><button class="btn alt" data-pvmv="1" ${lk||k>=T.length-1?'disabled':''} title="选中的往后移">往后 ▶</button></span><button class="btn alt pvlimp" data-pvimp="1" ${lk?'disabled':''}>从「队伍」导入</button></div>
-    <div class="pvltabs">${T.map((x,i)=>`<button class="pvltab ${i===k?'on':''}" data-pvs="${i}"><img src="${spf(x.id,x.shiny)}" alt=""><small>${SP[x.id][0].replace(/（.*）/,'')}</small></button>`).join('')}</div>
-    <div class="pvlform"><div class="pvlpv"><img src="${spf(t.id,t.shiny)}" alt=""><div class="tys">${[s[2],s[8]].filter(Boolean).map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div></div>
-      <div class="pvlfields"><label>宝可梦<button class="btn alt pvlspb" data-pvopen="1">#${t.id} ${pvlEscH(s[0])} · 更换</button></label><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label>
-        <label style="grid-column:1/-1">特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}${abNoFx(a)?`（对战无效果·${abNoFx(a)}）`:''}</option>`).join('')}</select><small class="pvlabd">${(()=>{ const x=(abOpt.find(([i])=>i===t.ab)||abOpt[0]||[0,0])[1]; return pvlEscH(abDesc(x))+(abNoFx(x)?` <b style="color:var(--red,#c0392b)">对战无效果（${abNoFx(x)}）</b>`:''); })()}</small></label>
-        ${[0,1,2,3].map(j=>`<label>招式 ${j+1}<select data-pve="mv${j}">${mvOpt(t.mv[j])}</select></label>`).join('')}
-        <label>携带道具${(()=>{ return `<select data-pve="hd"><option value="">不携带</option>${pvlHolds().map(k=>`<option value="${k}" ${t.hd===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`; })()}<small class="pvlabd">${(()=>{ const k=t.hd; return k&&ITEMS[k]?pvlEscH(ITEMS[k][1]||''):''; })()}</small></label>
-        <label>携带宝石${gem}<small class="pvlabd">${t.gm&&ITEMS[t.gm]?pvlEscH(ITEMS[t.gm][1]||''):''}</small></label>
-        <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label><label>${t.gim==='mega'?'形态':t.gim==='z'?'Z 纯晶':t.gim==='tera'?'太晶属性':'形态'}${sub}<small class="pvlabd">${t.gim==='mega'&&ITEMS[FORM_STONE[t.mf]]?'带着 '+pvlEscH(ITEMS[FORM_STONE[t.mf]][0]):t.gim==='z'&&ITEMS[t.zc]?pvlEscH(ITEMS[t.zc][1]||''):''}</small></label></div></div>`;
-  const r=PVL.rm, myR=r&&(PVL.role==='host'?r.hr:r.gr); el.classList.toggle('lock',!!myR); el.querySelectorAll('input,select,button').forEach(x=>x.disabled=!!myR);
-  el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvs; if(i===PVL.sel&&!lk){ PVL.pk.open=1; PVL.pk.sh=!!T[i].shiny; PVL.pk.q=''; PVL.pk.n=60; } PVL.sel=i; pvlEdRender(); });   /* 再点一次已选的那一格：打开选宝可梦 */
-  el.querySelectorAll('[data-pvopen]').forEach(b=>b.onclick=()=>{ PVL.pk.open=1; PVL.pk.sh=!!t.shiny; PVL.pk.q=''; PVL.pk.n=60; pvlEdRender(); });
+  /* 形态那一格只在要选的时候出现：Mega 选样子（自动带对应的超级石）、Z 招式选 Z 纯晶、太晶化选太晶属性 */
+  const sub=t.gim==='mega'?['形态',`<select data-pve="mf">${pvlMegaF(t.id).map(f=>`<option value="${f}" ${t.mf===f?'selected':''}>${SP[f][0]}</option>`).join('')}</select>`,ITEMS[FORM_STONE[t.mf]]?'带着 '+pvlEscH(ITEMS[FORM_STONE[t.mf]][0]):'']
+    :t.gim==='z'?['Z 纯晶',`<select data-pve="zc">${pvlZcs(t.id).map(c=>`<option value="${c}" ${t.zc===c?'selected':''}>${ITEMS[c][0]}</option>`).join('')}</select>`,ITEMS[t.zc]?pvlEscH(ITEMS[t.zc][1]||''):'']
+    :t.gim==='tera'?['太晶属性',`<select data-pve="tt">${Object.keys(CHART).map(x=>`<option ${t.tt===x?'selected':''}>${x}</option>`).join('')}</select>`,'']:null;
+  const tys=id=>[SP[id][2],SP[id][8]].filter(Boolean), chip=x=>`<i class="pvlty" style="background:${TYC[x]||'#aaa'}">${x}</i>`;
+  const mvCard=j=>{ const m=t.mv[j]; if(!m||!MV[m]) return `<div class="pvlmc empty" data-pvmc="${j}"><select data-pve="mv${j}">${mvOpt(0)}</select><div class="pvlmcb"><b>＋ 选择招式</b><small>招式 ${j+1}</small></div></div>`;
+    const ty=MV[m][1]; return `<div class="pvlmc" data-pvmc="${j}" style="--tc:${TYC[ty]||'#999'}" title="${pvlEscH(MVDESC[m]||'')}"><select data-pve="mv${j}">${mvOpt(m)}</select><div class="pvlmcb"><span class="pvlmcn">${typeof teraIc==='function'?teraIc(ty,22,'ii'):''}<b>${MV[m][0]}</b></span>${chip(ty)}<small>${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''} · 命中 ${MV[m][3]||'—'} · PP ${MV[m][4]||'—'}</small></div></div>`; };
+  const st=pvlStats(t,k), tip=(x,i)=>{ const m=pvlBuild(x,i); return `Lv.50 · ${tys(x.id).join(' / ')} · HP ${maxhp(m)}`; };
+  el.innerHTML=`<div class="pvlsec"><div class="pvledh"><b class="pvlh">我的队伍</b><span class="pvlcount ${n===6?'ok':''}">${n} / 6 已选择</span><span class="muted">第 1 只先上场 · 拖动卡片调顺序 · 对手看不到</span></div>
+    <div class="pvltools"><button class="btn alt" data-pvimp="1" ${lk?'disabled':''}>从「队伍」导入</button>${[['sets','队伍方案'],['recent','最近用过'],['rand','随机队伍'],['code','队伍码']].map(([x,nm])=>`<button class="btn ${PVL.tool===x?'':'alt'}" data-pvtool="${x}" ${lk?'disabled':''}>${nm}</button>`).join('')}</div>
+    ${pvlToolHtml()}
+    <div class="pvltabs">${T.map((x,i)=>`<button class="pvltab ${i===k?'on':''}" data-pvs="${i}" aria-label="第 ${i+1} 只 ${SP[x.id][0]}"><span class="pvlno">${i+1}</span><img src="${spf(x.id,x.shiny)}" alt=""><small>${SP[x.id][0].replace(/（.*）/,'')}</small><span class="pvltys">${tys(x.id).map(y=>`<i style="background:${TYC[y]||'#aaa'}"></i>`).join('')}</span>${i===k?'<span class="pvlsel">已选择</span>':''}<span class="pvltip">${tip(x,i)}</span></button>`).join('')}</div>
+    <div class="pvlmv"><button class="btn alt" data-pvmv="-1" ${lk||k===0?'disabled':''} title="选中的往前移">◀ 往前</button><button class="btn alt" data-pvmv="1" ${lk||k>=T.length-1?'disabled':''} title="选中的往后移">往后 ▶</button></div></div>
+    <div class="pvlform"><div class="pvlside"><div class="pvlplate"><img src="${spf(t.id,t.shiny)}" alt="">${t.shiny?'<span class="pvlshy">✦ 异色</span>':''}</div>
+        <div class="pvlname"><b>${pvlEscH(s[0])}</b>${t.g==='M'?'<span class="pvlg m">♂</span>':t.g==='F'?'<span class="pvlg f">♀</span>':''}</div><div class="muted">#${String(t.id).padStart(3,'0')} · Lv.50</div>
+        <div class="tys">${tys(t.id).map(chip).join('')}</div>
+        <div class="pvlstats">${st.map(([nm,v])=>`<div class="pvlstr"><span>${nm}</span><b>${v}</b><i><u style="width:${Math.min(100,Math.round(v/(nm==='HP'?300:250)*100))}%"></u></i></div>`).join('')}</div>
+        <button class="btn pvlchg" data-pvopen="1">更换宝可梦</button><label class="pvlck"><input type="checkbox" data-pve="shiny" ${t.shiny?'checked':''}>异色</label></div>
+      <div class="pvlcfg"><div class="pvlbox"><div class="pvlbh">特性</div><select data-pve="ab" class="pvlsel1">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}${abNoFx(a)?`（对战无效果·${abNoFx(a)}）`:''}</option>`).join('')}</select><small class="pvlabd">${(()=>{ const x=(abOpt.find(([i])=>i===t.ab)||abOpt[0]||[0,0])[1]; return pvlEscH(abDesc(x))+(abNoFx(x)?` <b class="pvlerr">对战无效果（${abNoFx(x)}）</b>`:''); })()}</small></div>
+        <div class="pvlbox"><div class="pvlbh">招式配置 <span class="pvlcount ${t.mv.length===4?'ok':''}">${t.mv.length} / 4</span><span class="muted">点卡片换招式</span></div><div class="pvlmcs">${[0,1,2,3].map(mvCard).join('')}</div></div>
+        <div class="pvlbox"><div class="pvlbh">战斗配置</div><div class="pvlbat">
+          <label>携带道具<select data-pve="hd"><option value="">不携带</option>${pvlHolds().map(x=>`<option value="${x}" ${t.hd===x?'selected':''}>${ITEMS[x][0]}</option>`).join('')}</select><small class="pvlabd">${t.hd&&ITEMS[t.hd]?pvlEscH(ITEMS[t.hd][1]||''):''}</small></label>
+          <label>携带宝石${gem}<small class="pvlabd">${t.gm&&ITEMS[t.gm]?pvlEscH(ITEMS[t.gm][1]||''):''}</small></label>
+          <div class="pvlgimw"><span>战斗设定</span><div class="pvlgims">${gims.map(([g,nm])=>`<button class="pvlgc ${t.gim===g||(!t.gim&&!g)?'on':''}" data-pvgim="${g}">${g&&ITEMS[GK[g]]?iImg(GK[g],20):''}${nm}</button>`).join('')}</div></div>
+          ${sub?`<label>${sub[0]}${sub[1]}<small class="pvlabd">${sub[2]}</small></label>`:''}</div></div></div></div>`;
+  el.classList.toggle('lock',lk); el.querySelectorAll('.pvlform input,.pvlform select,.pvlform button,.pvltabs button,.pvlmv button').forEach(x=>x.disabled=lk||x.disabled&&x.matches('.pvlmv button'));
+  pvlToolBind(el);
+  el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvs; if(i===PVL.sel&&!pvlLocked()){ PVL.pk.open=1; PVL.pk.sh=!!T[i].shiny; PVL.pk.q=''; PVL.pk.n=60; } PVL.sel=i; pvlEdRender(); });   /* 再点一次已选的那一格：打开选宝可梦 */
+  el.querySelectorAll('[data-pvopen]').forEach(b=>b.onclick=()=>{ if(pvlLocked()) return; PVL.pk.open=1; PVL.pk.sh=!!t.shiny; PVL.pk.q=''; PVL.pk.n=60; pvlEdRender(); });
   el.querySelectorAll('[data-pve]').forEach(x=>x.onchange=()=>pvlEdit(k,x.dataset.pve,x.type==='checkbox'?x.checked:x.value));
+  el.querySelectorAll('[data-pvgim]').forEach(b=>b.onclick=()=>pvlEdit(k,'gim',b.dataset.pvgim));
+  el.querySelectorAll('[data-pvmc]').forEach(c=>c.onclick=e=>{ if(pvlLocked()||e.target.closest('.opb')) return; const b=c.querySelector('.opb'); if(b) b.click(); });   /* 招式卡片：打开带图的招式弹窗（藏起来的下拉被换成的那个按钮） */
   el.querySelectorAll('[data-pvimp]').forEach(b=>b.onclick=pvlImport);
   /* 调顺序（Kris 2026-12-17）：拖动队伍那 6 格（电脑、手机都可以），或用「往前 / 往后」移动选中的那只；第 1 只就是先上场的 */
   el.querySelectorAll('[data-pvmv]').forEach(b=>b.onclick=()=>pvlMove(PVL.sel,PVL.sel+(+b.dataset.pvmv)));
@@ -20310,19 +20387,7 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
   else if(f==='gim'){ t.gim=v; if(v==='mega') t.mf=pvlMegaF(t.id)[0]; if(v==='z'){ const own=pvlZcs(t.id).find(c=>ZC[c].sp)||pvlZcs(t.id).find(c=>t.mv.some(m=>MV[m][1]===ZC[c].t&&MV[m][2]>0)); t.zc=own||pvlZcs(t.id)[0]; } if(v==='tera') t.tt=t.tt||SP[t.id][2]; }
   else if(f==='mf') t.mf=+v; else if(f==='zc') t.zc=v; else if(f==='gem') t.gm=v; else if(f==='tt') t.tt=v; else if(f==='hd') t.hd=v;
   T[k]=pvlFix(T[k]); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }
-{ const st=document.createElement('style'); st.textContent=`.pvlroom{padding:18px;display:grid;gap:14px;width:100%;max-width:820px;margin:0 auto;box-sizing:border-box}
-.pvlvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:10px}
-.pvlx{align-self:center;font:28px var(--pix);color:var(--red,#c0392b)}
-.pvls{border:2px solid var(--line);border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:6px;text-align:center;background:var(--card,#fff);transition:border-color .2s,box-shadow .2s}
-.pvls.rdy{border-color:var(--leaf,#2f8f3a);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf,#2f8f3a) 25%,transparent)}
-.pvls.empty{border-style:dashed;align-content:center;min-height:200px}
-.pvlav{height:104px;display:grid;place-items:center}.pvlav.new{animation:pvlin .45s ease-out}
-.pvlsil{width:66px;height:90px;border-radius:40px 40px 14px 14px;background:var(--line);opacity:.55;animation:pvlpulse 1.4s ease-in-out infinite alternate}
-.pvlteam{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:30px}.pvlteam img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.pvlq{opacity:.55;filter:grayscale(1)}
-.pvlst{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line)}.pvlst.on{background:var(--leaf,#2f8f3a);color:#fff}
-.pvlmsg{text-align:center;font-weight:600;margin-bottom:8px}
-.pvlinv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.pvlrl{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.pvlrlh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+{ const st=document.createElement('style'); st.textContent=`.pvlrl{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.pvlrlh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .pvlrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pvlrc{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--card,#fff),color-mix(in srgb,var(--leaf,#2f8f3a) 7%,var(--card,#fff)));transition:transform .15s,box-shadow .15s;animation:pvlin .35s ease-out}
 .pvlrc:not(.off):hover{transform:translateY(-2px);box-shadow:0 6px 16px -8px rgba(0,0,0,.35);border-color:var(--leaf,#2f8f3a)}.pvlrc.off{opacity:.7}
@@ -20331,35 +20396,96 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 .pvlrs{font-size:12.5px;display:inline-flex;gap:6px;align-items:center;color:var(--ink2)}.pvlrs i{width:8px;height:8px;border-radius:50%;background:#aaa}
 .pvlrs.wait i{background:var(--leaf,#2f8f3a);animation:pvlpulse 1s ease-in-out infinite alternate}.pvlrs.full i{background:#e0a020}.pvlrs.run i{background:var(--red,#c0392b)}
 .pvlre{grid-column:1/-1;display:grid;justify-items:center;gap:4px;padding:18px;border:2px dashed var(--line);border-radius:14px;text-align:center}.pvlreb{opacity:.5;animation:pvlpulse 1.4s ease-in-out infinite alternate}.pvlpeer{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px}.pvlpeer .btn{padding:3px 10px}
-#pvled{border-top:1px solid var(--line);padding-top:12px}#pvled.lock{opacity:.6}
-.pvlimp{margin-left:auto;padding:4px 12px}.pvlmv{display:inline-flex;gap:4px}.pvlmv .btn{padding:3px 10px;font-size:12.5px}.pvltab{touch-action:pan-y}.pvltab img{-webkit-user-drag:none;user-select:none}.pvltab.drg{opacity:.35}.pvltab.dropat{outline:3px dashed var(--leaf);outline-offset:2px}.pvldrag{position:fixed;z-index:9999;width:64px;height:64px;transform:translate(-50%,-60%);pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-.pvledh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
-.pvltabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.pvltab{border:2px solid var(--line);border-radius:10px;background:var(--card,#fff);padding:4px 2px;display:grid;justify-items:center;cursor:pointer;font:inherit;color:inherit}.pvltab.on{border-color:var(--leaf,#2f8f3a)}
-.pvltab img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}.pvltab small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pvlform{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
-.pvlpv{display:grid;justify-items:center;gap:4px}.pvlpv img{width:110px;height:110px;object-fit:contain;image-rendering:pixelated}
-.pvlfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.pvlfields label{display:grid;gap:3px;align-content:start;font-size:13px;color:var(--muted,#666)}
-.pvlfields input:not([type=checkbox]),.pvlfields select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;background:var(--card,#fff);color:var(--ink,inherit);min-width:0;width:100%}
-.pvlspb{justify-content:flex-start;text-align:left;padding:6px 10px;font-size:15px;width:100%}
+.pvlinvpop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:var(--card,#fff);border:2px solid var(--leaf,#2f8f3a);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px)}
+@keyframes pvlin{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes pvlpulse{from{opacity:.3}to{opacity:.65}}@keyframes pvldot{0%,100%{opacity:.2}50%{opacity:1}}
+.pvlroom{padding:18px;display:grid;gap:16px;width:100%;max-width:880px;margin:0 auto;box-sizing:border-box;font-size:14px}
+.pvlhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pvlttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pvlkick{font-size:20px;font-weight:800;color:var(--leaf-d,#24692c)}
+.pvlcode{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:color-mix(in srgb,var(--leaf,#2f8f3a) 10%,var(--card,#fff));border:1px solid color-mix(in srgb,var(--leaf,#2f8f3a) 35%,transparent)}
+.pvlcode span{font-size:13px;color:var(--muted,#666)}.pvlcode b{font:20px var(--pix,monospace);letter-spacing:2px}.pvlcode .btn{padding:3px 10px;font-size:13px}
+.pvlstate{font-size:13px;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:var(--line)}.pvlstate::before{content:'';width:8px;height:8px;border-radius:50%;background:#aaa}
+.pvlstate.wait::before{background:#e0a020;animation:pvlpulse 1s ease-in-out infinite alternate}.pvlstate.prep::before{background:#3a8ae0}.pvlstate.go{background:color-mix(in srgb,var(--leaf,#2f8f3a) 18%,transparent);color:var(--leaf-d,#24692c);font-weight:700}.pvlstate.go::before{background:var(--leaf,#2f8f3a)}
+.pvlseg{display:inline-flex;border:2px solid var(--leaf,#2f8f3a);border-radius:12px;overflow:hidden}.pvlseg button{font:inherit;font-size:15px;font-weight:700;padding:7px 20px;border:0;background:var(--card,#fff);color:var(--leaf-d,#24692c);cursor:pointer}
+.pvlseg button.on{background:var(--leaf,#2f8f3a);color:#fff}.pvlseg button:disabled{cursor:default}.pvlseg button:disabled:not(.on){opacity:.55}
+.pvlrules{display:flex;flex-wrap:wrap;gap:6px}.pvlrules span{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.pvlvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
+.pvlx{align-self:center;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a5a,var(--red,#c0392b));box-shadow:0 0 0 4px var(--card,#fff),0 0 0 6px color-mix(in srgb,var(--red,#c0392b) 40%,transparent),0 6px 16px -6px rgba(0,0,0,.4)}
+.pvlx b{font:22px var(--pix,monospace);color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.pvls{border:2px solid var(--line);border-radius:16px;padding:14px 10px;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;background:var(--card,#fff);transition:border-color .2s,box-shadow .2s}
+.pvls.me{background:linear-gradient(180deg,color-mix(in srgb,#3a8ae0 8%,var(--card,#fff)),var(--card,#fff))}.pvls.op{background:linear-gradient(180deg,color-mix(in srgb,var(--red,#c0392b) 8%,var(--card,#fff)),var(--card,#fff))}
+.pvls.rdy{border-color:var(--leaf,#2f8f3a);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf,#2f8f3a) 25%,transparent)}
+.pvls.empty{border-style:dashed;align-content:center;min-height:220px;background:color-mix(in srgb,var(--line) 18%,var(--card,#fff))}
+.pvlnm{font-size:16px}.pvlrole{font-size:13px;color:var(--muted,#666)}
+.pvlcode2{display:grid;justify-items:center;margin:4px 0}.pvlcode2 span{font-size:12.5px;color:var(--muted,#666)}.pvlcode2 b{font:26px var(--pix,monospace);letter-spacing:4px}
+.pvlav{height:104px;display:grid;place-items:center}.pvlav.new{animation:pvlin .45s ease-out}
+.pvlsil{width:66px;height:90px;border-radius:40px 40px 14px 14px;background:var(--line);opacity:.55;animation:pvlpulse 1.4s ease-in-out infinite alternate}
+.pvlteam{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:30px}.pvlteam img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.pvlq{opacity:.55;filter:grayscale(1)}
+.pvlst{font-size:13px;padding:1px 9px;border-radius:999px;background:var(--line);color:var(--ink,inherit)}.pvlst.on{background:var(--leaf,#2f8f3a);color:#fff}
+.pvlmsg{text-align:center;font-weight:600;font-size:14.5px;margin-bottom:10px}.pvlerr{color:var(--red,#c0392b)}
+.pvlacts{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.pvlbig{font-size:17px;font-weight:800;padding:12px 32px;border-radius:14px;min-width:200px}.pvlbig:not(.alt){background:var(--leaf-d,#24692c);border-color:var(--leaf-d,#24692c);color:#fff}.pvlbig.pvlok{border:2px solid var(--leaf,#2f8f3a);color:var(--leaf-d,#24692c)}
+.pvlgo{background:linear-gradient(180deg,#ff8a4a,var(--red,#c0392b))!important;border-color:var(--red,#c0392b)!important;animation:pvlglow 1.1s ease-in-out infinite alternate}
+#pvlrfoot{position:sticky;bottom:-18px;background:linear-gradient(180deg,transparent,var(--bg,#fffdf5) 22%);padding:14px 0 6px;z-index:2}
+.pvlinv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#pvled{display:grid;gap:14px}#pvled.lock .pvlform,#pvled.lock .pvltabs{opacity:.65}
+.pvlsec{display:grid;gap:10px}
+.pvledh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.pvlh{font-size:17px}
+.pvlcount{font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;background:#f3e3c0;color:#7a5200}.pvlcount.ok{background:color-mix(in srgb,var(--leaf,#2f8f3a) 16%,transparent);color:var(--leaf-d,#24692c)}
+.pvltools{display:flex;flex-wrap:wrap;gap:6px}.pvltools .btn{padding:5px 12px;font-size:13.5px}
+.pvltool{display:grid;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--leaf,#2f8f3a) 6%,var(--card,#fff));border:1px solid color-mix(in srgb,var(--leaf,#2f8f3a) 25%,transparent)}
+.pvlundo{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;background:#fff6d8;border:1px solid #ecd28a;font-size:13.5px}.pvlundo .btn{padding:3px 10px;font-size:13px}.pvlundo .btn:first-of-type{margin-left:auto}
+.pvlsv{display:flex;gap:8px;flex-wrap:wrap}.pvlsv input{flex:1;min-width:160px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:15px}
+.pvllist{display:grid;gap:6px;max-height:260px;overflow:auto}.pvlli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line)}.pvlli>b{min-width:90px;font-size:13.5px}
+.pvlmini{display:flex;gap:0;flex:1;min-width:0;overflow:hidden}.pvlmini img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.pvlli-b{display:flex;gap:6px}.pvlli-b .btn{padding:4px 12px;font-size:13px}
+.pvlcodebox{display:flex;gap:8px;align-items:stretch}.pvlcodebox textarea{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:12.5px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}
+.pvltabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pvltab{position:relative;border:2px solid var(--line);border-radius:14px;background:var(--card,#fff);padding:6px 2px 8px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit;transition:transform .12s,border-color .12s,box-shadow .12s;touch-action:pan-y}
+.pvltab:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.pvltab.on{border-color:var(--leaf,#2f8f3a);background:color-mix(in srgb,var(--leaf,#2f8f3a) 9%,var(--card,#fff));box-shadow:0 0 0 2px color-mix(in srgb,var(--leaf,#2f8f3a) 30%,transparent)}
+.pvltab img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;-webkit-user-drag:none;user-select:none}.pvltab small{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvlno{position:absolute;left:6px;top:4px;font:12px var(--pix,monospace);color:var(--muted,#888)}.pvltys{display:flex;gap:3px}.pvltys i{width:16px;height:5px;border-radius:3px}
+.pvlsel{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);font-size:11px;font-weight:700;padding:0 8px;border-radius:999px;background:var(--leaf,#2f8f3a);color:#fff;white-space:nowrap}
+.pvltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;padding:4px 9px;border-radius:8px;background:#2a3a24;color:#fff;pointer-events:none;opacity:0;transition:opacity .12s;z-index:3}
+@media(hover:hover){.pvltab:hover .pvltip{opacity:1}}
+.pvltab.drg{opacity:.35}.pvltab.dropat{outline:3px dashed var(--leaf);outline-offset:2px}.pvldrag{position:fixed;z-index:9999;width:64px;height:64px;transform:translate(-50%,-60%);pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.pvlmv{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}.pvlmv .btn{padding:3px 10px;font-size:12.5px}
+.pvlform{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.pvlside{display:grid;justify-items:center;gap:6px;padding:12px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line);text-align:center}
+.pvlplate{position:relative;width:100%;height:150px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--leaf,#2f8f3a) 14%,transparent) 0 35%,transparent 36%),linear-gradient(180deg,#eef6e4,#fbfdf6)}
+.pvlplate img{width:136px;height:136px;object-fit:contain;image-rendering:pixelated}.pvlshy{position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;color:#b8860b}
+.pvlname{display:flex;align-items:center;gap:6px}.pvlname b{font-size:18px}.pvlg{font-weight:800}.pvlg.m{color:#3a7ae0}.pvlg.f{color:#e0508a}
+.pvlside .tys{display:flex;gap:4px}.pvlty{font-style:normal;color:#fff;font-size:12.5px;padding:1px 9px;border-radius:999px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.pvlstats{width:100%;display:grid;gap:3px;margin-top:4px}.pvlstr{display:grid;grid-template-columns:34px 34px 1fr;align-items:center;gap:6px;font-size:12.5px}.pvlstr span{color:var(--muted,#666);text-align:left}.pvlstr b{text-align:right}
+.pvlstr i{height:7px;border-radius:4px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}.pvlstr u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8ad850,var(--leaf,#2f8f3a))}
+.pvlchg{width:100%;margin-top:4px;font-weight:700}.pvlside .pvlck{display:flex;gap:6px;align-items:center;font-size:14px}
+.pvlcfg{display:grid;gap:12px}.pvlbox{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line)}
+.pvlbh{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:15px}.pvlbh .muted{font-weight:400;font-size:12.5px}
+.pvlsel1{padding:9px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:15px;background:var(--card,#fff);color:var(--ink,inherit);width:100%}
+.pvlmcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pvlmc{position:relative;border-radius:12px;border:2px solid color-mix(in srgb,var(--tc) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 14%,var(--card,#fff)),var(--card,#fff));padding:8px 10px;cursor:pointer;min-height:64px;transition:transform .12s,box-shadow .12s}
+.pvlmc:hover{transform:translateY(-1px);box-shadow:0 5px 12px -8px rgba(0,0,0,.45)}.pvlmc.empty{--tc:#999;border-style:dashed;display:grid;place-items:center}
+.pvlmc select,.pvlmc .opb{display:none!important}.pvlmcb{display:grid;gap:3px;justify-items:start}.pvlmc.empty .pvlmcb{justify-items:center}.pvlmcn{display:flex;align-items:center;gap:6px}.pvlmcn b{font-size:15px}.pvlmcb small{font-size:12.5px;color:var(--muted,#666)}
+#pvled.lock .pvlmc{cursor:default;pointer-events:none}
+.pvlbat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.pvlbat label{display:grid;gap:4px;align-content:start;font-size:13px;color:var(--muted,#666)}
+.pvlbat select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:15px;background:var(--card,#fff);color:var(--ink,inherit);min-width:0;width:100%}
+.pvlgimw{grid-column:1/-1;display:grid;gap:4px;font-size:13px;color:var(--muted,#666)}.pvlgims{display:flex;flex-wrap:wrap;gap:6px}
+.pvlgc{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card,#fff);color:var(--ink,inherit);cursor:pointer}.pvlgc.on{border-color:var(--leaf,#2f8f3a);background:color-mix(in srgb,var(--leaf,#2f8f3a) 14%,var(--card,#fff));font-weight:700}
+.pvlabd{font-size:12.5px;line-height:1.45;color:var(--muted,#666)}
 .pvlpick input#pvlpq{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:16px;width:170px;max-width:100%}.pvlpick select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:var(--card,#fff);color:inherit}
 .pvlpick .pvlck{display:flex;align-items:center;gap:6px}
 .pvlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:52vh;overflow:auto;padding:2px}
 .pvlpm{border:2px solid var(--line);border-radius:10px;background:var(--card,#fff);padding:4px 2px;display:grid;justify-items:center;cursor:pointer;font:inherit;color:inherit}.pvlpm:hover,.pvlpm:focus-visible{border-color:var(--leaf,#2f8f3a)}.pvlpm.on{border-color:var(--leaf,#2f8f3a);background:color-mix(in srgb,var(--leaf,#2f8f3a) 12%,transparent)}
 .pvlpm img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}.pvlpm small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pvlabd{font-size:12px;line-height:1.4;color:var(--muted,#666)}
-.pvlfields .pvlck{display:flex;align-items:center;gap:6px;align-self:end;padding-bottom:6px;font-size:15px;color:inherit}
 .pvldots i{animation:pvldot 1.2s infinite;font-style:normal}.pvldots i:nth-child(2){animation-delay:.2s}.pvldots i:nth-child(3){animation-delay:.4s}
-.pvlinvpop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:var(--card,#fff);border:2px solid var(--leaf,#2f8f3a);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px)}
-@keyframes pvlin{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes pvlpulse{from{opacity:.3}to{opacity:.65}}@keyframes pvldot{0%,100%{opacity:.2}50%{opacity:1}}
-@media(max-width:560px){.pvlroom{padding:12px}.pvlvs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.pvlx{font-size:18px}.pvlav{height:72px}.pvlav img{width:72px!important;height:72px!important}.pvls{padding:8px 4px}.pvls.empty{min-height:150px}.pvlteam img{width:26px;height:26px}
-  .pvltabs{grid-template-columns:repeat(3,minmax(0,1fr))}.pvlform{grid-template-columns:minmax(0,1fr)}.pvlpv{grid-auto-flow:column;justify-content:start;align-items:center}.pvlpv img{width:72px;height:72px}.pvlfields{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){.pvlav,.pvlsil,.pvldots i{animation:none}}`; document.head.appendChild(st); }
-function pvlReady(v){ const r=PVL.rm; if(!r||PVL.started) return; if(v){ const e=pvlTeamErr(); if(e) return toast(e); PVL.team=PVL.spec.map(pvlBuild); }
+@keyframes pvlglow{from{box-shadow:0 0 0 0 rgba(255,120,60,.0)}to{box-shadow:0 0 0 6px rgba(255,120,60,.28)}}
+@media(max-width:640px){.pvlroom{padding:12px;gap:12px}.pvlvs{gap:6px}.pvlx{width:42px;height:42px}.pvlx b{font-size:15px}.pvlav{height:72px}.pvlav img{width:72px!important;height:72px!important}.pvls{padding:8px 4px}.pvls.empty{min-height:170px}.pvlteam img{width:26px;height:26px}.pvlcode2 b{font-size:20px}
+  .pvltabs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.pvlform{grid-template-columns:minmax(0,1fr)}.pvlside{grid-template-columns:120px 1fr;justify-items:start;text-align:left;align-items:center}.pvlplate{grid-row:span 4;height:120px}.pvlplate img{width:104px;height:104px}.pvlstats,.pvlchg{grid-column:1/-1}.pvlside .pvlck{grid-column:1/-1}
+  .pvlbat{grid-template-columns:minmax(0,1fr)}.pvlbig{min-width:0;flex:1;padding:12px 16px}.pvlseg button{padding:6px 14px}.pvlcodebox{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.pvlav,.pvlsil,.pvldots i,.pvlgo,.pvlstate::before{animation:none}}`; document.head.appendChild(st); }
+function pvlReady(v){ const r=PVL.rm; if(!r||PVL.started) return; if(v){ const e=pvlTeamErr(); if(e) return toast(e); PVL.team=PVL.spec.map(pvlBuild); PVL.undo=null; pvlRecent(); }
   if(PVL.role==='host'){ if(!r.g) return; r.hr=!!v; pvlRoomSync(); } else { r.gr=!!v; PVL.net.send('ready',{v:!!v,team:v?PVL.team:null}); pvlRoomRender(); } pvlEdRender(); }
-function pvlRoomSync(){ const r=PVL.rm; PVL.net.send('room',{h:{name:r.h.name,hero:r.h.hero},hr:r.hr,gr:r.gr,mode:r.mode||'sgl',g:r.g?{name:r.g.name}:null}); pvlRoomRender(); pvlEdRender();
-  if(r.g&&r.hr&&r.gr&&r.g.team&&!PVL.goT) PVL.goT=setTimeout(()=>{ PVL.goT=0; const r2=PVL.rm; if(PVL.on&&!PVL.started&&r2&&r2.g&&r2.hr&&r2.gr&&r2.g.team) pvlHostStart(r2.g); else pvlRoomRender(); },1200); }   /* 双方都准备好：停一下让两边都看到，再开始 */
-function pvlClose(){ if(!PVL.on) return; const inRoom=!PVL.started; try{ PVL.net.send('bye',{}); }catch(e){} try{ PVL.net.close(); }catch(e){} if(PVL.tm) clearTimeout(PVL.tm); if(PVL.goT) clearTimeout(PVL.goT);
+function pvlRoomSync(){ const r=PVL.rm; PVL.net.send('room',{h:{name:r.h.name,hero:r.h.hero},hr:r.hr,gr:r.gr,mode:r.mode||'sgl',g:r.g?{name:r.g.name}:null}); pvlRoomRender(); pvlEdRender(); }   /* 双方都准备好后由房主按「开始对战！」（2026-12-18） */
+function pvlClose(){ if(!PVL.on) return; const inRoom=!PVL.started; try{ PVL.net.send('bye',{}); }catch(e){} try{ PVL.net.close(); }catch(e){} if(PVL.tm) clearTimeout(PVL.tm);
   for(const k of Object.keys(PVL)) delete PVL[k]; PVL.on=false; pvlLobby(''); if(inRoom&&!B&&!D&&document.querySelector('#battle .pvlroom')){ $('#modal').hidden=true; $('#battle').innerHTML=''; } }
 function pvlHost(name){ if(PVL.on) return; const room=String(1000+Math.floor(Math.random()*9000)), net=pvlNet(room);
   Object.assign(PVL,{on:true,role:'host',room,net,name,inq:[],invited:{},spec:pvlLoadTeam(name),sel:0}); PVL.rm={h:{name,hero:S.hero||''},g:null,hr:false,gr:false,mode:'sgl'};
