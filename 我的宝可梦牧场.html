@@ -1323,7 +1323,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v718';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v719';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2005,46 +2005,75 @@ $('#main').addEventListener('change',monChange);
 $('#main').addEventListener('change',e=>{ if(e.target.id==='lvm'){ S.lvMode=e.target.value; save(); if(tab==='arena'){ genNpcs(); toast('等级模式已更改，NPC 对手已刷新'); } else toast('等级模式已更改'); render(); } }); $('#battle').addEventListener('change',monChange);
 
 /* ---------- box (my pokemon) ---------- */
-let boxF={tag:'',g:'',q:'',sort:'lv',n:60,view:'grid'};
-const BOXSORT={lv:(a,b)=>b.lv-a.lv||b.exp-a.exp,id:(a,b)=>a.id-b.id,rar:(a,b)=>SP[b.id][3]-SP[a.id][3]||b.lv-a.lv,new:(a,b)=>b.uid-a.uid};
-function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q)).sort(BOXSORT[boxF.sort]); }
-/* 我的宝可梦新版面（Kris 2026-11-06 给的图）：卡片左上角 ★ 是异色，右上角 ♥ 是最爱（点一下切换）；底下是队伍 / 最爱 / 派遣中等标签；可以切换成列表 */
-const BXT=[['队伍','g'],['最爱','o'],['派遣中','p'],['异色','y'],['可进化','b']];
-const boxTags=m=>{ const t=tagsOf(m); return BXT.filter(([k])=>t.includes(k)).slice(0,3).map(([k,c])=>`<span class="bt ${c}">${k}</span>`).join(''); };
-function boxGrid(){ const L=boxList(), sh=L.slice(0,boxF.n), list=boxF.view==='list';
-  $('#bgrid').className=list?'blist':'bgrid2';
-  $('#bgrid').innerHTML=sh.map(m=>list?`<div class="brow" data-pick="${m.uid}"><img src="${spm(m)}" alt=""><b>${m.shiny?'<i class="bcs">★</i>':''}${nameOf(m)} ${gSym(gOf(m))}</b><span>Lv${m.lv}</span><span class="tys">${[SP[m.id][2],SP[m.id][8]].filter(Boolean).map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')}</span><span class="bts">${boxTags(m)}</span><button class="bch ${m.fav?'on':''}" data-bfav="${m.uid}" aria-label="最爱">${heartSvg(m.fav)}</button></div>`
-    :`<div class="bc" data-pick="${m.uid}">${m.shiny?'<i class="bcs" title="异色">★</i>':''}<button class="bch ${m.fav?'on':''}" data-bfav="${m.uid}" aria-label="最爱" title="${m.fav?'取消最爱':'设为最爱'}">${heartSvg(m.fav)}</button><img src="${spm(m)}" alt=""><b>${nameOf(m)} ${gSym(gOf(m))}</b><small>Lv${m.lv}</small><small>${typeStr(m.id)}</small><div class="bts">${boxTags(m)}</div></div>`).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
+let boxF={tag:'',g:'',q:'',sort:'lv',n:60};
+const BOXSORT={lv:(a,b)=>b.lv-a.lv||b.exp-a.exp,pow:(a,b)=>monPow(b)-monPow(a)||b.lv-a.lv,id:(a,b)=>a.id-b.id,rar:(a,b)=>SP[b.id][3]-SP[a.id][3]||b.lv-a.lv,new:(a,b)=>b.uid-a.uid};
+function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort(BOXSORT[boxF.sort]); }   /* 也能搜特性、性格（2026-12-18） */
+/* 卡片：左上角「队伍」/ 异色 ★，右上角 ♥ 最爱；中间图；名字、Lv · 编号；属性；稀有度 + 战力；底下派遣中 / 可进化等标签。异色卡片金色边框 */
+const BXT=[['派遣中','p'],['合体中','p'],['可进化','b']];
+const boxTags=m=>{ const t=tagsOf(m); return BXT.filter(([k])=>t.includes(k)).slice(0,2).map(([k,c])=>`<span class="bt ${c}">${k}</span>`).join(''); };
+const monPow=m=>maxhp(m)+stat(m,5)+stat(m,6)+stat(m,7)+stat(m,8)+stat(m,9);
+const rarTag=m=>{ const f=SP[m.id][10], r=Math.min(4,SP[m.id][3]||1); return f>=2?`<span class="brr l">${f===3?'幻兽':'神兽'}</span>`:`<span class="brr r${r}">${['','普通','稀有','超稀有','传说'][r]}</span>`; };
+function boxGrid(){ const L=boxList(), sh=L.slice(0,boxF.n);
+  $('#bgrid').className='bgrid2';
+  $('#bgrid').innerHTML=sh.map(m=>{ const tm=inAnyTeam(m.uid); return `<div class="bc ${m.shiny?'shy':''}" data-pick="${m.uid}"><span class="bcl">${tm?'<i class="bctm">队伍</i>':''}${m.shiny?'<i class="bcs" title="异色">★</i>':''}</span><button class="bch ${m.fav?'on':''}" data-bfav="${m.uid}" aria-label="最爱" title="${m.fav?'取消最爱':'设为最爱'}">${heartSvg(m.fav)}</button><img src="${spm(m)}" alt=""><b>${nameOf(m)} ${gSym(gOf(m))}</b><small>Lv${m.lv} · #${String(dynBase(m.id)).padStart(3,'0')}</small><span class="btys">${[SP[m.id][2],SP[m.id][8]].filter(Boolean).map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')}</span><span class="bpw">${rarTag(m)}<small>⚔ ${monPow(m).toLocaleString()}</small></span><div class="bts">${boxTags(m)}</div></div>`; }).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
   $('#bgrid').querySelectorAll('[data-bfav]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const m=mon(+b.dataset.bfav); if(!m) return; m.fav=!m.fav; save(); boxGrid(); });
   $('#bmore').hidden=L.length<=boxF.n; $('#bcount').textContent=`显示 ${Math.min(L.length,boxF.n)} / ${L.length} 只`; }
 function rBox(){
+  /* 我的宝可梦（2026-12-18 按 Kris 给的建议整理）：上面是收藏统计（拥有 / 队伍中 / 异色 / 可兑换，点一下就筛选）、分两层的分类按钮；
+     筛选栏多了「按战力」排序、「重置筛选」；搜索也能搜特性、性格；卡片加编号、属性、稀有度、战力，异色有金色边框；
+     下面「重复宝可梦回收中心」：统计、兑换条件、筛选、奖励预览、兑换清单，最后确认才换（保护规则照旧） */
   const all=new Set(); S.mons.forEach(m=>tagsOf(m).forEach(t=>all.add(t)));
   const custom=[...new Set(S.mons.flatMap(m=>m.tags||[]))];
-  const TG=S.mons.map(tagsOf), cntT=t=>t?TG.filter(x=>x.includes(t)).length:S.mons.length, cntG=g=>S.mons.filter(m=>gOf(m)===g).length;
   const chip=(t,l)=>`<button class="bchip ${boxF.tag===t?'on':''}" data-ft="${t}">${l||t}</button>`;
   const sel1=(id,label,opts)=>`<select id="${id}" class="bsel" aria-label="${label}"><option value="">${label}</option>${opts.filter(o=>all.has(o)||custom.includes(o)).map(o=>`<option ${boxF.tag===o?'selected':''}>${o}</option>`).join('')}</select>`;
-  const c=dupCandsX(); const xk=($('#xk')||{}).value||'exp';
-  $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero bxh"><div class="xin" style="max-width:100%;position:relative"><div class="bxart" style="background-image:url(${XART.box})"></div><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>我的宝可梦</h2><div class="bchips">${chip('','全部')}${['队伍','最爱','异色','可进化','重复','神兽','幻兽'].map(t=>chip(t)).join('')}${[['M','♂ 雄性'],['F','♀ 雌性'],['N','无性别']].map(([k,l])=>`<button class="bchip ${boxF.g===k?'on':''}" data-fg="${k}">${l}</button>`).join('')}</div></div>
+  const c=dupCandsX(), xk=($('#xk')||{}).value||'exp', nDup=S.mons.filter(isDup).length, nTeam=S.mons.filter(m=>inAnyTeam(m.uid)).length, nShy=S.mons.filter(m=>m.shiny).length;
+  const st=(n,l,t,cl)=>`<button class="bst ${cl||''} ${t&&boxF.tag===t?'on':''}" ${t?`data-ft="${boxF.tag===t?'':t}"`:'data-ft=""'}><b>${n.toLocaleString()}</b><span>${l}</span></button>`;
+  const fil=!!(boxF.tag||boxF.g||boxF.q.trim()), prev=xchPreview(c,xk), XL=window.__xList;
+  const rw=[['exp','换经验','队伍每只都有'],['item','换道具','树果、糖果、进化道具'],['coins','换金币',''],['stars','换星尘','']];
+  $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero bxh"><div class="xin" style="max-width:100%;position:relative"><div class="bxart" style="background-image:url(${XART.box})"></div>
+    <h2 class="xt"><span class="xi">${iImg('ball',28)}</span>我的宝可梦 <span class="bcap">${monCnt().toLocaleString()} / ${MON_CAP.toLocaleString()} 只</span></h2>
+    <div class="bstats">${st(S.mons.length,'拥有数量','')}${st(nTeam,'队伍中','队伍','g')}${st(nShy,'异色','异色','y')}${st(nDup,'重复','重复','o')}</div>
+    <div class="bchips"><span class="blab">收藏</span>${chip('','全部')}${['队伍','最爱','异色','可进化'].map(t=>chip(t)).join('')}</div>
+    <div class="bchips b2"><span class="blab">特殊</span>${['重复','神兽','幻兽'].map(t=>chip(t)).join('')}<span class="bdiv"></span>${[['M','♂ 雄性'],['F','♀ 雌性'],['N','无性别']].map(([k,l])=>`<button class="bchip ${boxF.g===k?'on':''}" data-fg="${k}">${l}</button>`).join('')}</div></div>
   <div class="bfil">${sel1('ftype','属性',TYPES.map(t=>t+'系'))}${sel1('frar','稀有度',RARN.slice(1))}${custom.length?sel1('fcus','自定义标签',custom):''}
-  <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号" value="${boxF.q}"></span><select id="bsort" class="bsel"><option value="lv" ${boxF.sort==='lv'?'selected':''}>按等级</option><option value="id" ${boxF.sort==='id'?'selected':''}>按编号</option><option value="rar" ${boxF.sort==='rar'?'selected':''}>按稀有度</option><option value="new" ${boxF.sort==='new'?'selected':''}>最近获得</option></select><span class="muted" id="bcount"></span>
-  <button class="btn alt" id="bmgr">🧰 盒子管理</button></div>
+  <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号 / 特性 / 性格" value="${boxF.q}"></span><select id="bsort" class="bsel">${[['lv','按等级'],['pow','按战力'],['id','按编号'],['rar','按稀有度'],['new','最近获得']].map(([k,n])=>`<option value="${k}" ${boxF.sort===k?'selected':''}>${n}</option>`).join('')}</select>
+  ${fil?'<button class="btn alt" id="breset">↺ 重置筛选</button>':''}<span class="bcount" id="bcount"></span>
+  <button class="btn alt" id="bmgr">♻ 回收中心</button></div>
   <div id="bgrid"></div><div class="row" style="margin-top:10px;justify-content:center"><button class="btn alt" id="bmore">再显示 60 只</button></div></div>
-  <div class="card" id="bxch"><h2>盒子管理 · 兑换重复宝可梦</h2><div class="muted" style="margin-bottom:8px">同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励；所有稀有度都能换，也可以只选一个稀有度。队伍、最爱、派遣 / 培育中的、带着道具的不会被换掉。稀有度越高奖励越好，异色奖励 ×3。现在有 <b>${c.length}</b> 只可兑换。</div>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="muted">每种保留 <input id="xn" class="qty" type="number" min="1" max="99" value="${xCfg.n}" inputmode="numeric"> 只</label><select id="xrar" aria-label="稀有度" style="padding:5px;border-radius:6px;border:1px solid var(--line);font:inherit">${[[0,'全部稀有度'],[1,'只换普通'],[2,'只换稀有'],[3,'只换超稀有'],[4,'只换传说 / 神兽 / 幻兽']].map(([k,n])=>`<option value="${k}" ${xCfg.rar===k?'selected':''}>${n}</option>`).join('')}</select><select id="xgen" aria-label="性别" style="padding:5px;border-radius:6px;border:1px solid var(--line);font:inherit">${[['','全部性别'],['M','只换 ♂'],['F','只换 ♀'],['N','只换无性别']].map(([k,n])=>`<option value="${k}" ${xCfg.g===k?'selected':''}>${n}</option>`).join('')}</select><select id="xk" style="padding:5px;border-radius:6px;border:1px solid var(--line);font:inherit">${[['exp','换经验（队伍每只都有）'],['item','换道具'],['coins','换金币'],['stars','换星尘']].map(([k,n])=>`<option value="${k}" ${xk===k?'selected':''}>${n}</option>`).join('')}</select><button class="btn ${xchConfirm==='ALL'+xk?'red':''}" data-xall="1" ${c.length?'':'disabled'}>${xchConfirm==='ALL'+xk?`再点一次确认兑换 ${c.length} 只`:`兑换全部 ${c.length} 只`}</button></div>
-  <div class="muted" style="margin-top:8px">单只兑换：点开宝可梦详情，在最下面。奖励表（普通 / 稀有 / 超稀有 / 传说）：金币 50 / 150 / 500 / 2000，星尘 2 / 6 / 20 / 80，道具从树果到糖果和进化道具，经验 60 / 150 / 400 / 1500 起。</div></div></section>`;
+  <div class="card xcen" id="bxch"><div class="xch-h"><h2>♻ 重复宝可梦回收中心</h2><span class="xtag ${c.length?'on':''}">可兑换 ${c.length} 只</span></div>
+    <div class="xstats"><div><b>${nDup}</b><span>重复数量</span></div><div><b>${c.length}</b><span>这次可兑换</span></div><div><b>${prev.big}</b><span>${prev.lab}</span></div></div>
+    <div class="xgrid"><div class="xbox"><div class="xbh">兑换条件</div><p>同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励。稀有度越高奖励越好，异色奖励 ×3。</p>
+        <div class="xbh" style="margin-top:6px">不会被换掉</div><div class="xprot">${['队伍里的','最爱','派遣 / 培育中','带着道具的','首发 / 搭档'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div></div>
+      <div class="xbox"><div class="xbh">兑换筛选</div><div class="xform"><label>每种保留<span><input id="xn" class="qty" type="number" min="1" max="99" value="${xCfg.n}" inputmode="numeric"> 只</span></label>
+        <label>稀有度<select id="xrar">${[[0,'全部稀有度'],[1,'只换普通'],[2,'只换稀有'],[3,'只换超稀有'],[4,'只换传说 / 神兽 / 幻兽']].map(([k,n])=>`<option value="${k}" ${xCfg.rar===k?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>性别<select id="xgen">${[['','全部性别'],['M','只换 ♂'],['F','只换 ♀'],['N','只换无性别']].map(([k,n])=>`<option value="${k}" ${xCfg.g===k?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>兑换奖励<select id="xk">${rw.map(([k,n,d])=>`<option value="${k}" ${xk===k?'selected':''}>${n}${d?'（'+d+'）':''}</option>`).join('')}</select></label></div></div>
+      <div class="xbox xprev"><div class="xbh">奖励预览</div><div class="xpv">${prev.html}</div>
+        <button class="btn alt" id="xlist" ${c.length?'':'disabled'}>${XL?'收起兑换清单 ▴':`查看兑换清单（${c.length} 只）▾`}</button>
+        <button class="btn ${xchConfirm==='ALL'+xk?'red':''} xgo" data-xall="1" ${c.length?'':'disabled'}>${xchConfirm==='ALL'+xk?`再点一次确认兑换 ${c.length} 只`:`兑换全部 ${c.length} 只`}</button>
+        ${xchConfirm==='ALL'+xk?'<div class="xwarn">兑换后宝可梦会离开盒子，不能复原</div>':''}</div></div>
+    ${XL&&c.length?`<div class="xlist">${c.slice(0,300).map(m=>`<div class="xli" data-pick="${m.uid}" title="${nameOf(m)} Lv${m.lv}"><img src="${spm(m)}" alt="">${m.shiny?'<i>★</i>':''}<small>${nameOf(m)}</small><small class="muted">Lv${m.lv}</small></div>`).join('')}${c.length>300?`<div class="muted xmore">还有 ${c.length-300} 只……</div>`:''}</div>`:''}
+    <details class="xrule"><summary>查看兑换规则</summary><div class="muted">单只兑换：点开宝可梦详情，在最下面。奖励表（普通 / 稀有 / 超稀有 / 传说）：金币 50 / 150 / 500 / 2000，星尘 2 / 6 / 20 / 80，道具从树果到糖果和进化道具，经验 60 / 150 / 400 / 1500 起（等级越高越多）。</div></details></div></section>`;
   boxGrid();
   document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ boxF.tag=b.dataset.ft; boxF.n=60; rBox(); });
   document.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{ boxF.g=boxF.g===b.dataset.fg?'':b.dataset.fg; boxF.n=60; rBox(); });
   [['ftype'],['frar'],['fcus']].forEach(([id])=>{ const e=$('#'+id); if(e) e.onchange=()=>{ boxF.tag=e.value; boxF.n=60; rBox(); }; });
   let bcomp=false; $('#bq').addEventListener('compositionstart',()=>{ bcomp=true; }); $('#bq').addEventListener('compositionend',e=>{ bcomp=false; boxF.q=e.target.value; boxF.n=60; boxGrid(); });
-  document.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{ boxF.view=b.dataset.bv; document.querySelectorAll('[data-bv]').forEach(x=>x.classList.toggle('on',x===b)); boxGrid(); });
   $('#bmgr').onclick=()=>{ const c=$('#bxch'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); };
+  const rs=$('#breset'); if(rs) rs.onclick=()=>{ boxF.tag=''; boxF.g=''; boxF.q=''; boxF.n=60; rBox(); };
   $('#bq').oninput=e=>{ if(bcomp) return; boxF.q=e.target.value; boxF.n=60; boxGrid(); }; $('#bsort').onchange=e=>{ boxF.sort=e.target.value; boxGrid(); }; $('#bmore').onclick=()=>{ boxF.n+=60; boxGrid(); };
+  $('#xlist').onclick=()=>{ window.__xList=!window.__xList; rBoxKeep(); };
   $('#xk').onchange=()=>{ xchConfirm=''; rBoxKeep(); };
   $('#xn').onchange=e=>{ xCfg.n=Math.max(1,Math.min(99,Math.floor(+e.target.value)||1)); xchConfirm=''; rBoxKeep(); };
   $('#xrar').onchange=e=>{ xCfg.rar=+e.target.value; xchConfirm=''; rBoxKeep(); };
   $('#xgen').onchange=e=>{ xCfg.g=e.target.value; xchConfirm=''; rBoxKeep(); };
 }
+/* 回收中心的奖励预览：经验 / 金币 / 星尘直接加总；道具把固定的加起来，进化道具是随机的只写数量 */
+function xchPreview(cs,kind){ if(!cs.length) return {big:'—',lab:'预计奖励',html:'<span class="muted">现在没有可兑换的重复宝可梦</span>'};
+  if(kind!=='item'){ const k=kind==='exp'?'exp':kind, t=cs.reduce((a,m)=>a+(xchReward(m,kind)[k]||0),0), nm={exp:'经验',coins:'金币',stars:'星尘'}[k]; return {big:t.toLocaleString(),lab:`预计${nm}`,html:`<div class="xbig">${k==='coins'?'🪙':k==='stars'?'✦':'⬆'} ${nm} <b>+${t.toLocaleString()}</b></div>${k==='exp'?'<div class="muted">队伍里每一只都加这么多</div>':''}`}; }
+  const it={}; let evo=0; cs.forEach(m=>{ const x=XCH[SP[m.id][3]], f=m.shiny?3:1; for(const [key,n] of Object.entries(x.items)){ if(key==='_evo') evo+=n*f; else it[key]=(it[key]||0)+n*f; } });
+  const n=Object.values(it).reduce((a,x)=>a+x,0)+evo;
+  return {big:n.toLocaleString(),lab:'预计道具（个）',html:`<div class="xitems">${Object.entries(it).map(([k,v])=>`<span>${ITEMS[k]?iImg(k,22):''}${ITEMS[k]?ITEMS[k][0]:k} ×${v}</span>`).join('')}${evo?`<span>🎁 随机进化道具 ×${evo}</span>`:''}</div>`}; }
 
 /* ---------- team ---------- */
 let teamQ='';
@@ -6901,16 +6930,42 @@ const XART={"guide":"data:image/webp;base64,UklGRhqtAABXRUJQVlA4IA6tAAAQBgKdASr4
 .bchips{display:flex;flex-wrap:wrap;gap:8px;max-width:82%}.bxh .bchips{max-width:73%}@media(max-width:820px){.bchips{max-width:none}}.bchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}.bchip.on{background:var(--leaf);border-color:var(--leaf);color:#fff}.bchip:hover:not(.on){border-color:var(--leaf)}
 .bfil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px -18px 0;padding:12px 18px;border-top:1px solid var(--line)}.bsel{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:600 13.5px var(--sans);background:#fff;color:var(--ink)}
 .bsrch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;min-width:200px;flex:0 1 260px}.bsrch input{border:0;outline:0;font:inherit;padding:8px 0;width:100%;background:none}
-.bview{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-left:auto}.bview button{border:0;background:#fff;padding:6px 12px;font-size:17px;cursor:pointer;color:var(--ink2)}.bview button.on{background:var(--leaf);color:#fff}
 #bgrid.bgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:12px;margin-top:6px}
 .bc{position:relative;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;cursor:pointer;box-shadow:0 2px 6px #0000000a;transition:transform .12s,box-shadow .12s}.bc:hover{transform:translateY(-2px);box-shadow:0 6px 14px #00000014}
 .bc img{width:92px;height:92px;image-rendering:pixelated}.bc b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bc small{font-size:12.5px;color:var(--ink2)}
-.bcs{position:absolute;left:10px;top:7px;color:#f2b632;font-style:normal;font-size:17px;text-shadow:0 1px 0 #a37d10}.brow .bcs{position:static;margin-right:3px}
+.bcs{position:absolute;left:10px;top:7px;color:#f2b632;font-style:normal;font-size:17px;text-shadow:0 1px 0 #a37d10}
 .bch{position:absolute;right:8px;top:6px;border:0;background:none;font-size:19px;line-height:1;cursor:pointer;color:#e0526e;padding:2px}.bch .hsv{width:22px;height:22px;display:block}.bch.on{color:#e0304e}
 .bts{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px;min-height:22px}.bt{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px}.bt.g{background:#e3f1d6;color:#3d7a2a}.bt.o{background:#fdecc8;color:#9a6200}.bt.p{background:#ece4fb;color:#6a44b0}.bt.y{background:#fff3c4;color:#8a6a00}.bt.b{background:#e0eefb;color:#2c5f99}
-.blist{display:flex;flex-direction:column;gap:6px;margin-top:6px}.brow{position:relative;display:grid;grid-template-columns:48px minmax(120px,1.4fr) 60px minmax(110px,1fr) minmax(0,1.6fr) 30px;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px 10px;cursor:pointer}.brow img{width:48px;height:48px;image-rendering:pixelated}.brow .bts{justify-content:flex-start;margin:0}.brow .bch{position:static}
 .tys{display:inline-flex;gap:4px}.tys i{font-style:normal;color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px;text-shadow:0 1px 1px #0004}
-@media(max-width:600px){.brow{grid-template-columns:44px minmax(0,1fr) 30px}.brow>span{display:none}#bgrid.bgrid2{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important}.bview{margin-left:0}}
+@media(max-width:600px){#bgrid.bgrid2{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important}}
+/* 我的宝可梦（2026-12-18）：收藏统计、两层分类、卡片信息、回收中心 */
+.bxh .xin::before{content:'';position:absolute;inset:-16px auto -14px -18px;width:78%;background:linear-gradient(90deg,#fffdf6 60%,#fffdf600);pointer-events:none}
+.bcap{font:600 13px var(--sans);color:var(--ink2);background:#f1ede0;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+.bstats{display:grid;grid-template-columns:repeat(4,minmax(0,120px));gap:8px;margin:4px 0 12px}
+.bst{display:grid;justify-items:start;gap:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit;text-align:left;transition:border-color .12s,transform .12s}.bst:hover{border-color:var(--leaf);transform:translateY(-1px)}
+.bst b{font:400 22px var(--pix);line-height:1.2}.bst span{font-size:12.5px;color:var(--ink2)}.bst.g b{color:#2d7a3a}.bst.y b{color:#c08a00}.bst.o b{color:#c06a20}.bst.on{border-color:var(--leaf);box-shadow:0 0 0 2px #2d6a3133;background:#f2f9ec}
+.bchips .blab{font-size:12.5px;font-weight:700;color:var(--ink2);align-self:center;min-width:2.5em}.bchips.b2{margin-top:8px}.bchips.b2 .bchip{padding:4px 12px;font-size:13px}.bdiv{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.bcount{font-size:13px;color:var(--ink2)}#bmgr{margin-left:auto}
+.bc.shy{border-color:#e8c25a;background:linear-gradient(180deg,#fffbea,#fff 60%);box-shadow:0 0 0 1px #f3d77a,0 4px 12px -6px #c8960088}
+.bcl{position:absolute;left:8px;top:7px;display:flex;align-items:center;gap:3px}.bcl .bcs{position:static}.bctm{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#3d8a3a;border-radius:6px;padding:1px 6px}
+.btys{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}.btys i{font-style:normal;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;text-shadow:0 1px 1px #0004}
+.bpw{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px}.bpw small{font-weight:700;color:#2d6a31!important}
+.brr{font-size:11px;font-weight:700;border-radius:6px;padding:0 6px}.brr.r1{background:#eeebe2;color:#6a6658}.brr.r2{background:#e2eefc;color:#2f6ab0}.brr.r3{background:#efe4fb;color:#7a44c0}.brr.r4,.brr.l{background:#fff0c4;color:#9a6a00}
+.bts:empty{display:none}
+.xcen{display:grid;gap:12px}.xch-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xch-h h2{margin:0}.xtag{font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;background:#eeebe2;color:var(--ink2)}.xtag.on{background:#e3f1d6;color:#2d6a31}
+.xstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.xstats>div{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:#fbf9f1;border:1px solid var(--line)}.xstats b{font:400 24px var(--pix)}.xstats span{font-size:12.5px;color:var(--ink2)}
+.xgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.xbox{display:grid;gap:8px;align-content:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}.xbh{font-weight:800;font-size:14px}.xbox p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.xprot{display:flex;flex-wrap:wrap;gap:5px}.xprot span{font-size:12.5px;padding:2px 9px;border-radius:999px;background:#f1ede0}
+.xform{display:grid;gap:8px}.xform label{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}.xform select{padding:7px 8px;border-radius:9px;border:1px solid var(--line);font:inherit;font-size:14px;background:#fff;color:var(--ink);min-width:0}.xform .qty{width:70px}
+.xprev{background:linear-gradient(180deg,#f4f9ee,#fff)}.xpv{min-height:44px;display:grid;gap:4px;align-content:center}.xbig{display:flex;align-items:center;gap:6px;font-size:15px}.xbig b{font-size:20px;color:#2d6a31}
+.xitems{display:flex;flex-wrap:wrap;gap:6px}.xitems span{display:inline-flex;align-items:center;gap:3px;font-size:13px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.xgo{font-size:15px;font-weight:800;padding:10px}.xwarn{font-size:12.5px;color:#c0392b;text-align:center}
+.xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:320px;overflow:auto;padding:8px;border-radius:12px;background:#fbf9f1;border:1px solid var(--line)}
+.xli{position:relative;display:grid;justify-items:center;padding:4px 2px;border-radius:10px;background:#fff;border:1px solid var(--line);cursor:pointer}.xli img{width:48px;height:48px;image-rendering:pixelated}.xli i{position:absolute;left:4px;top:2px;font-style:normal;color:#f2b632}.xli small{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xmore{grid-column:1/-1;text-align:center}
+.xrule summary{cursor:pointer;font-size:13.5px;color:var(--leaf-d,#2d6a31);font-weight:700}.xrule .muted{margin-top:6px;font-size:13px;line-height:1.5}
+@media(max-width:900px){.xgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bstats{grid-template-columns:repeat(2,minmax(0,1fr))}#bgrid.bgrid2{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important}#bmgr{margin-left:0}.bxh .xin::before{width:100%}.xstats b{font-size:18px}}
 .dxh>.xart{width:46%}.lbh>.xart{width:50%;background-size:auto 100%}.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lrr{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
 .lrimg{flex:0 0 112px;align-self:stretch;min-height:92px;border-radius:10px;overflow:hidden;position:relative;background:#cfe3ee}.item .lrimg>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important}
