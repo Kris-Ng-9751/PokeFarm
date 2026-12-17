@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v723';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v724';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2707,7 +2707,7 @@ function rGacha(){
     cards=sumCard('常驻 · 道具','item','coins',gPit([['超稀有保底',S.ipity||0,ITEM_PITY,''],['传说保底',S.ipulls||0,ITEM_LEG,'var(--sun)',`还差 ${ITEM_LEG-(S.ipulls||0)} 抽必出传说道具`]]),gBtns('coins','id="item"','id="item10"',2000,18000,'十连比单抽 10 次省 2,000'),
       `分普通 / 稀有 / 超稀有 / 传说四档。30 抽必出超稀有以上，<b>第 ${ITEM_LEG} 抽必出传说</b>，抽到后清 0 重新开始。<b>每累计 300 抽</b>送自选道具券。`)+`<div class="gcards">${gemCard()}${mintCard()}</div>`;
     side=`${gDist(GIT.slice(0,3).map(([n,p,c])=>[n,p,c]))}${GIT.map(([n,p,c,its])=>`<div class="gqr"><div class="gqh"><span class="gpd"><i style="background:${c}"></i>${n}</span><small>${typeof p==='number'?p+'%':p+'必出'}</small></div><div class="gits">${its.map(([k,nm])=>`<span title="${nm}">${gIIc(k,30)}<small>${nm}</small></span>`).join('')}</div></div>`).join('')}`;
-  } else { title='自选'; tag='自选'; sub='用抽卡送的自选券，自己挑想要的'; cards=pkCard(); art=`<div class="gsp4">${[25,133].map(id=>`<img src="${SPR[id]}" alt="">`).join('')}</div>`; }
+  } else { title='自选'; tag='自选'; sub='用抽卡送的自选券，自己挑想要的'; cards=pkCard(); art=`<div class="gsp4 gpka">${[25,133].map(id=>`<img src="${SPR[id]}" alt="">`).join('')}${['i83','zc_electrium-z','m_xp3','hd_flame'].map(x=>iImg(x,44)).join('')}</div>`; }   /* 自选：宝可梦和道具都有图（Kris 2026-12-18） */
   $('#main').innerHTML=`<section class="panel">${monBar()}
   <div class="card gh gh3 gth-${T}"><div class="ghl3">${iImg('b_master',36)}<div><b>珍宝阁</b><small>抽奖中心</small></div></div><div class="gha">${art}</div><div class="ghi"><span class="gtag">${tag}</span><h3>${title}</h3>${types?`<div class="gtys">${types}</div>`:''}<div class="gclk">${sub}</div></div></div>
   <div class="gtabs" role="tablist">${TABS.map(([t,n])=>`<button role="tab" data-gtab="${t}" aria-selected="${t===T}">${n}</button>`).join('')}</div>
@@ -7207,7 +7207,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .card.gh.gh3{grid-template-columns:176px auto minmax(0,1fr);min-height:150px;gap:18px;position:relative;overflow:hidden}
 .gh3::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 92% 20%,#ffffff8c 0 7px,transparent 8px),radial-gradient(circle at 84% 70%,#ffffff66 0 4px,transparent 5px),radial-gradient(circle at 97% 82%,#ffffff55 0 5px,transparent 6px),radial-gradient(circle at 60% 12%,#ffffff55 0 3px,transparent 4px)}
 .ghl3{display:flex;align-items:center;gap:10px;background:#ffffffc4;border-radius:14px;padding:10px 12px;align-self:center}.ghl3 b{display:block;font:400 20px var(--pix);color:var(--gth,#a8321f);letter-spacing:.04em}.ghl3 small{display:block;color:var(--ink2);font-size:12px}
-.gh3 .gha>img{width:120px;height:120px}.gh3 .ghi h3{color:var(--gth,#a8321f)}.gh3 .gtag{background:var(--gth,#c8402f)}
+.gh3 .gha>img{width:120px;height:120px}.gh3 .gsp4.gpka{display:grid;grid-template-columns:repeat(4,34px);gap:2px;justify-items:center;align-items:center;max-width:none}.gh3 .gsp4.gpka img:not(.ii){grid-column:span 2;width:64px;height:64px}.gh3 .gsp4.gpka .ii{width:32px!important;height:32px!important}@media(max-width:520px){.gh3 .gsp4.gpka{grid-template-columns:repeat(4,24px);gap:1px}.gh3 .gsp4.gpka img:not(.ii){width:46px;height:46px}.gh3 .gsp4.gpka .ii{width:24px!important;height:24px!important}}.gh3 .ghi h3{color:var(--gth,#a8321f)}.gh3 .gtag{background:var(--gth,#c8402f)}
 .card.gh.gth-ev1{--gth:#a5620a;background:linear-gradient(120deg,#fff6d2,#fbe39a 55%,#f4c95c)!important}
 .card.gh.gth-ev2{--gth:#6a3fb0;background:linear-gradient(120deg,#f3ecff,#dccbf7 55%,#c3a8ee)!important}
 .card.gh.gth-std{--gth:#2d6a33;background:linear-gradient(120deg,#effae5,#d2ecbf 55%,#b5dc9b)!important}
