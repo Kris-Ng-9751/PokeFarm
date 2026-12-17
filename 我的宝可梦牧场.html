@@ -1279,7 +1279,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v710';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v711';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2775,7 +2775,7 @@ function bRender(){
   const fp=pct(FH,fxV(b)), mp=pct(MH,mxV(b)), real=b.mon, xp=real.lv>=100?100:Math.round(100*real.exp/need(real.lv));
   const foeDots=b.foes.length>1?b.foes.map((f,i)=>`<i class="dot ${i<b.fcur?'d':i===b.fcur?'c':''}"></i>`).join(''):'';   /* 红点是对方队伍的进度，单只对手（野外）不显示 */
   const myBack=spbM(b.me,b.me.shiny);
-  const tags=`${b.me.tera?`<span class="tag r3">${teraIc(b.me.tera,14)}太晶 ${b.me.tera}</span>`:''}${dynV(b)?`<span class="tag r4">${GMX[b.me.id]?'超极巨化':'极巨化'} ${b.dyn}</span>`:''}${b.me.id!==b.mon.id?`<span class="tag r4">${fcTag(b.me.id)||(b.me.id===10117?'羁绊变身':b.me.id===10182?'群聚变形':(b.me.id===10022||b.me.id===10023||b.me.id===10155||b.me.id===10156)?'合体':b.me.id===10157?'究极爆发':b.me.id===10190?'无极巨化':b.me.id===10276?'太晶形态':b.me.id===10277?teraIc('星晶',14)+'星晶形态':b.me.id===10077||b.me.id===10078?'原始回归':'Mega')}</span>`:''}`;
+  const tags=`${b.me.tera?`<span class="tag r3">${teraIc(b.me.tera,14)}太晶 ${b.me.tera}</span>`:''}${dynV(b)?`<span class="tag r4">${GMX[b.me.id]?'超极巨化':'极巨化'} ${b.dyn}</span>`:''}${b.me.id!==b.mon.id&&!(typeof ogSame==='function'&&ogSame(b.me.id,b.mon.id))?`<span class="tag r4">${fcTag(b.me.id)||(b.me.id===10117?'羁绊变身':b.me.id===10182?'群聚变形':(b.me.id===10022||b.me.id===10023||b.me.id===10155||b.me.id===10156)?'合体':b.me.id===10157?'究极爆发':b.me.id===10190?'无极巨化':b.me.id===10276?'太晶形态':b.me.id===10277?teraIc('星晶',14)+'星晶形态':b.me.id===10077||b.me.id===10078?'原始回归':'Mega')}</span>`:''}`;
   const out=b.pp.every(p=>p<=0);
   const bw=/世界 Boss/.test(b.cfg.title||'');   /* 世界 Boss 换成夜空 + 紫红光环的场地 */
   const bt=!!(b.cfg.team&&b.cfg.team.length&&b.cfg.kind==='npc'&&/世界 Boss/.test(b.cfg.title||''));   /* 世界 Boss 组队：Boss 在中间，各位训练家的宝可梦围一圈 */
@@ -6211,7 +6211,7 @@ function dRender(){
   const d=D, cur=!d.over&&!d.shift&&dCur(), pickT=cur&&d.pm!==null, actSlot=cur?cur[1]:-1, actPi=cur?cur[0]:-1;
   const mon_=(side,slot)=>{ const i=(side==='m'?d.my:d.fo)[slot]; if(i<0) return null; const o=side==='m'?d.party[i]:d.foes[i], hp=side==='m'?o.mh:o.fh, mx=side==='m'?o.mx:o.fx, id=side==='m'?o.me.id:o.id, lv=side==='m'?o.me.lv:o.lv, sh=side==='m'?o.real.shiny:o.shiny, g=side==='m'?o.real.g:o.g; return {o,i,hp,mx,id,lv,sh,g,dy:o.dyn||0,te:side==='m'?o.me.tera:o.tera,q:Math.max(0,Math.round(100*hp/mx))}; };
   const sprite=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const back=side==='m'?spb(m.id,m.sh):null; return `<div class="gsp d${side}${slot} ${m.hp<=0?'dn':''} ${m.dy>0?'dyn':''} ${m.te?'tera':''}"><img class="gs ${side==='m'&&!back?'flip':''}" data-k="${side==='m'?2.0:1.4}" src="${back||spf(m.id,m.sh)}" alt=""></div>`; };
-  const info=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const canPick=side==='f'&&pickT&&m.hp>0; const tagH=`${stTags(side==='m'?m.o.me:m.o)}${m.dy>0?`<span class="tag r4">${GMX[m.id]?'超极巨':'极巨'}</span>`:''}${m.te?'<span class="tag r3">太晶</span>':''}${(side==='m'&&m.o.me.id!==m.o.real.id)||(side==='f'&&m.o.gm&&m.o.gm.used&&m.o.gm.k==='mega')?`<span class="tag r3">${(side==='m'&&fcTag(m.o.me.id))||(side==='m'&&m.o.me.id===10117?'羁绊变身':side==='m'&&m.o.me.id===10182?'群聚变形':side==='m'&&(m.o.me.id===10022||m.o.me.id===10023||m.o.me.id===10155||m.o.me.id===10156)?'合体':side==='m'&&m.o.me.id===10157?'究极爆发':side==='m'&&m.o.me.id===10190?'无极巨化':side==='m'&&m.o.me.id===10276?'太晶形态':side==='m'&&m.o.me.id===10277?teraIc('星晶',14)+'星晶形态':'Mega')}</span>`:''}`;
+  const info=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const canPick=side==='f'&&pickT&&m.hp>0; const tagH=`${stTags(side==='m'?m.o.me:m.o)}${m.dy>0?`<span class="tag r4">${GMX[m.id]?'超极巨':'极巨'}</span>`:''}${m.te?'<span class="tag r3">太晶</span>':''}${(side==='m'&&m.o.me.id!==m.o.real.id&&!(typeof ogSame==='function'&&ogSame(m.o.me.id,m.o.real.id)))||(side==='f'&&m.o.gm&&m.o.gm.used&&m.o.gm.k==='mega')?`<span class="tag r3">${(side==='m'&&fcTag(m.o.me.id))||(side==='m'&&m.o.me.id===10117?'羁绊变身':side==='m'&&m.o.me.id===10182?'群聚变形':side==='m'&&(m.o.me.id===10022||m.o.me.id===10023||m.o.me.id===10155||m.o.me.id===10156)?'合体':side==='m'&&m.o.me.id===10157?'究极爆发':side==='m'&&m.o.me.id===10190?'无极巨化':side==='m'&&m.o.me.id===10276?'太晶形态':side==='m'&&m.o.me.id===10277?teraIc('星晶',14)+'星晶形态':'Mega')}</span>`:''}`;
     return `<div class="ginfo d${side}${slot} ${m.hp<=0?'dn':''} ${side==='m'&&slot===actSlot&&!pickT?'act':''} ${side==='m'&&slot===actSlot&&pickT?'act':''} ${canPick?'pickable':''}" ${canPick?`data-d="tg:${slot}" role="button" tabindex="0" aria-label="攻击 ${SP[m.id][0]}"`:''}><div class="gn"><b>${SP[m.id][0]}${gSym(m.g)}</b>${tagH}<span>Lv${m.lv}</span></div>${side==='m'?`<div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div></div><div class="gn small"><span></span><span>${Math.max(0,m.hp)} / ${m.mx}</span></div>`:`<div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div>`}</div>`; };
   let right='', dAsk='', dLeft='', dPop=''; topUp();
   const dPopBox=(title,body)=>`<div class="plpop bpop" data-dpx="1"><div class="plbox"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title}</b><button class="btn alt" data-d="menu:main">关闭</button></div>${body}</div></div>`;   /* 双打的背包、宝可梦也改成弹窗（和单打一样，Kris 2026-10-31） */
@@ -19238,7 +19238,7 @@ function tfpCheck(){ try{ const [b,L]=tfpSlots(); if(!b||b.over){ if(!b) TFP.see
     if(!TFP.seen||TFP.seen.b!==b) TFP.seen={b,m:{}};
     const M=TFP.seen.m; L.forEach(([k,o,mine,dyn,mx])=>{ const tera=o.tera||'', cur={id:o.id,dyn,tera,mx}, old=M[k]; M[k]=cur; if(!old||!SP[o.id]) return;
       const who=(mine?'':'对方的 ');
-      const n0=GFXN-GFXQ.length-(performance.now()<GFXEND?1:0); if(old.id!==o.id&&SP[old.id]&&BASE6[old.id]&&BASE6[o.id]) TFP.q.push({who,from:old.id,to:o.id,n0});
+      const n0=GFXN-GFXQ.length-(performance.now()<GFXEND?1:0); if(old.id!==o.id&&SP[old.id]&&BASE6[old.id]&&BASE6[o.id]&&!(typeof ogSame==='function'&&ogSame(old.id,o.id))) TFP.q.push({who,from:old.id,to:o.id,n0});
       if(!old.dyn&&dyn) TFP.q.push({who,dyn:1,id:o.id,a:old.mx,b:mx,n0});
       if(!old.tera&&tera) TFP.q.push({who,tera,id:o.id,n0}); });
     if(TFP.q.length&&!TFP.busy&&!TFP.wait){ TFP.wait=1; setTimeout(()=>{ TFP.wait=0; tfpNext(); },1000); } }catch(e){ console.warn(e); } }   /* 等变身动画放完再弹 */
@@ -20325,6 +20325,43 @@ function pvlBind(){ const g=id=>document.getElementById(id); if(!g('pvlcard')) r
 { const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ if(DEVALL()){ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('pvlcard')){ sec.insertAdjacentHTML('afterbegin',pvlCard()); pvlBind(); } } }catch(e){ console.warn(e); } return r; }; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-m="done"],[data-d="close"]'); if(x&&PVL.on&&PVL.b&&(PVL.b===B||PVL.b===D)) setTimeout(()=>{ pvlClose(); },0); },true);
 /* ===== 真人对战 结束 ===== */
+/* ---------- 厄诡椪战斗中换面具（Kris 2026-12-18）：名字旁边的面具按钮 → 选碧草 / 水井 / 火灶 / 础石面具，马上变成那个形态（属性、特性跟着换），不用掉回合，次数不限。
+   四个面具在战斗里都能换（不用拥有）；太晶化（太晶形态）以后就不能再换。战斗结束后变回身上带的面具。（厄诡椪是传说宝可梦，真人对战不能带，所以不用管真人对战） ---------- */
+const OGM=[1017,10273,10274,10275];
+function ogSame(a,b){ return OGM.includes(a)&&OGM.includes(b); }
+const ogKey=id=>Object.keys(MASKS).find(k=>MASKS[k]===id)||'';
+const ogMkNm=id=>id===1017?'碧草面具':(ITEMS[ogKey(id)]||[''])[0];
+const ogCan=o=>!!o&&OGM.includes(o.id)&&!o.tera;
+function ogSwitch(o,to){ if(!ogCan(o)||!OGM.includes(to)||o.id===to) return false; const from=o.id;
+  const ok=fcTo(o,to,`${SP[from][0]} 换上了${ogMkNm(to)}！变成了${SP[to][2]}＋${SP[to][8]||''}属性`.replace(/＋属性$/,'属性'));
+  if(ok){ const k=ogKey(to); if(k) o.sig=k; else delete o.sig; }   /* 面具带在身上的那 1.2 倍跟着换 */
+  return ok; }
+/* 按钮：单打在我方名字旁边，双打在每只我方的名字旁边 */
+function ogBtn(o,p,busy,attr){ if(!o||!OGM.includes(o.id)&&!Object.values(OGT).some(g=>g[0]===o.id)||!p||!OGM.includes(p.real?p.real.id:-1)) return '';
+  const tb=+(Object.keys(OGT).find(k=>OGT[k][0]===o.id)||0), cur=tb||o.id, ic=cur===1017?`<img class="ii" src="${SPR[1017]}" alt="">`:iImg(ogKey(cur),16);
+  const dis=busy||!ogCan(o), tt=o.tera?'太晶化以后不能再换面具':'点一下换面具（不用掉回合）';
+  return `<button class="pltag ogmk" ${attr} ${dis?'disabled':''} title="${tt}">${ic}${ogMkNm(cur)}</button>`; }
+function ogPop(o,p,go){ const old=document.getElementById('ogpop'); if(old) old.remove(); if(!ogCan(o)) return;
+  const cur=o.id, e=document.createElement('div'); e.id='ogpop'; e.className='plpop';
+  const row=id=>{ const k=ogKey(id), on=id===cur, ab=abOf({...o,id}), ic=id===1017?`<img src="${SPR[1017]}" style="width:28px;height:28px;image-rendering:pixelated" alt="">`:iImg(k,28);
+    return `<button class="gb mv ${on?'on':''}" data-ogto="${id}" ${on?'disabled':''}><b>${ic} ${ogMkNm(id)}</b><small>${[SP[id][2],SP[id][8]].filter(Boolean).map(t=>`<span class="ty" style="background:${TYC[t]||'#aaa'}">${t}</span>`).join(' ')} 特性：${abName(ab)}${on?' · 使用中':''}</small></button>`; };
+  e.innerHTML=`<div class="plbox"><div class="row" style="justify-content:space-between"><b>面具 · ${SP[1017][0]}</b><button class="btn alt" data-ogx="1">关闭</button></div><div class="gmoves bag">${OGM.map(row).join('')}</div><div class="muted" style="margin:4px 0">换面具不用掉回合，想换几次都可以；太晶化以后就不能再换</div></div>`;
+  e.onclick=ev=>{ const t=ev.target.closest('[data-ogto]'); if(t){ e.remove(); return go(+t.dataset.ogto); } if(ev.target===e||ev.target.closest('[data-ogx]')) e.remove(); };
+  document.body.appendChild(e); }
+/* 单打 */
+{ const _br=bRender; bRender=function(){ const r=_br.apply(this,arguments); try{ const b=B; if(!b||!b.me) return r; const nm=document.querySelector('#battle .ginfo.m .gnm'); if(!nm||nm.querySelector('.ogmk')) return r;
+    const p=b.party[b.cur], h=ogBtn(b.me,p,!!(b.over||b.pick||b.shift||b.busy||b.mh<=0||(b.beats&&b.beats.length)),'data-ogs="1"'); if(h) nm.insertAdjacentHTML('beforeend',h); }catch(e){ console.warn(e); } return r; }; }
+function ogDoS(to){ const b=B; if(!b||b.over||b.pick||b.shift||b.busy||b.mh<=0) return; const p=b.party[b.cur];
+  if(ogSwitch(b.me,to)){ saveActive(); bRender(); } }
+/* 双打 */
+{ const _dr=dRender; dRender=function(){ const r=_dr.apply(this,arguments); try{ const d=D; if(!d||!d.party) return r; d.my.forEach((pi,sl)=>{ const p=d.party[pi]; if(!p) return; const nm=document.querySelector(`#battle .ginfo.dm${sl} .gn b`); if(!nm||nm.querySelector('.ogmk')) return;
+      const h=ogBtn(p.me,p,!!(d.over||d.shift||d.busy||p.mh<=0||(d.beats&&d.beats.length)||(d.mneed&&d.mneed.length)),`data-ogd="${sl}"`); if(h) nm.insertAdjacentHTML('beforeend',h); }); }catch(e){ console.warn(e); } return r; }; }
+function ogDoD(sl,to){ const d=D; if(!d||d.over||d.shift||d.busy) return; const p=d.party[d.my[sl]]; if(!p||p.mh<=0) return;
+  if(ogSwitch(p.me,to)) dRender(); }
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.ogmk'); if(!x||x.disabled) return; e.stopPropagation();
+  if(x.dataset.ogs){ const b=B; if(b) ogPop(b.me,b.party[b.cur],ogDoS); }
+  else if(x.dataset.ogd!=null){ const d=D, sl=+x.dataset.ogd, p=d&&d.party[d.my[sl]]; if(p) ogPop(p.me,p,to=>ogDoD(sl,to)); } },true);
+{ const st=document.createElement('style'); st.textContent='.pltag.ogmk{border-color:#3a9a50;background:#eaffe8;color:#1d5a2a}.pltag.ogmk img.ii{width:16px;height:16px;image-rendering:pixelated}#ogpop .gb small{display:flex;flex-wrap:wrap;gap:4px;align-items:center}'; document.head.appendChild(st); }
 
 </script>
 
