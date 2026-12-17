@@ -1281,7 +1281,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v714';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v715';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -20271,19 +20271,13 @@ function pvlPickBind(el){ const P=PVL.pk, re=()=>{ const g=el.querySelector('.pv
   el.querySelector('#pvlps').onchange=e=>{ P.sh=e.target.checked; re(); }; el.querySelector('#pvlpx').onclick=()=>{ PVL.pk.open=0; pvlEdRender(); };
   const m=el.querySelector('#pvlpm'); if(m) m.onclick=()=>{ P.n+=120; re(); };
   el.querySelectorAll('[data-pvpk]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.pvpk, k=PVL.sel, t=PVL.spec[k]; PVL.pk.open=0; if(id!==t.id) PVL.spec[k]=pvlFix(pvlSpec(id,{shiny:P.sh})); else t.shiny=P.sh; pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }); }
-/* ---------- 队伍工具（2026-12-18）：队伍方案（存好几套）、最近用过（按「准备对战」时自动记）、随机队伍、队伍码（复制一串文字分享 / 贴上导入）。整队换掉的都可以「撤销」 ---------- */
+/* ---------- 队伍工具（2026-12-18）：队伍方案（存好几套）、最近用过（按「准备对战」时自动记）、随机队伍。整队换掉的都可以「撤销」 ---------- */
 const PVL_SETS=KEY+'-pvlsets', PVL_RECENT=KEY+'-pvlrecent';
 const pvlLS=(k,v)=>{ try{ if(v===undefined){ const x=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(x)?x:[]; } localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return []; } };
 const pvlClean=T=>(T||[]).slice(0,6).map(t=>pvlFix(t)).filter(Boolean);
 const pvlSig=T=>T.map(t=>[t.id,t.mv.join('.'),t.ab,t.hd||'',t.gm||'',t.gim||''].join(':')).join('|');
 function pvlSetTeam(T,msg){ T=pvlClean(T); if(T.length!==6) return toast('这套队伍不完整（要 6 只真人对战能用的宝可梦）'); PVL.undo={spec:PVL.spec.map(x=>({...x,mv:x.mv.slice()})),msg}; PVL.spec=T; PVL.sel=0; PVL.pk&&(PVL.pk.open=0); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }
 function pvlRecent(){ const L=pvlLS(PVL_RECENT), T=PVL.spec.map(x=>({...x})), s=pvlSig(T); pvlLS(PVL_RECENT,[{t:Date.now(),spec:T},...L.filter(x=>pvlSig(pvlClean(x.spec))!==s)].slice(0,6)); }
-/* 队伍码：PKF1. + base64（每只：编号, 性别, 异色, 特性, 招式, 携带道具, 携带宝石, 战斗设定, 形态 / Z 纯晶 / 太晶属性） */
-function pvlCode(T){ const a=T.map(t=>[t.id,t.g||'',t.shiny?1:0,t.ab||0,t.mv,t.hd||'',t.gm||'',t.gim||'',t.gim==='mega'?t.mf:t.gim==='z'?t.zc:t.gim==='tera'?t.tt:'']); return 'PKF1.'+btoa(unescape(encodeURIComponent(JSON.stringify(a)))); }
-function pvlDecode(s){ s=String(s||'').trim().replace(/\s+/g,''); const m=s.match(/^PKF1\.([A-Za-z0-9+/=]+)$/); if(!m) return {err:'这不是队伍码（队伍码是 PKF1. 开头的一串文字）'}; let a; try{ a=JSON.parse(decodeURIComponent(escape(atob(m[1])))); }catch(e){ return {err:'队伍码坏掉了，复制的时候可能少了一段'}; }
-  if(!Array.isArray(a)||a.length!==6) return {err:'队伍码里不是 6 只宝可梦'};
-  const bad=[], T=a.map((x,i)=>{ if(!Array.isArray(x)) return null; const [id,g,sh,ab,mv,hd,gm,gim,ex]=x, t={id:+id,g,shiny:!!sh,ab:+ab||0,mv:Array.isArray(mv)?mv.map(Number):[],hd,gm,gim}; if(gim==='mega') t.mf=+ex; else if(gim==='z') t.zc=ex; else if(gim==='tera') t.tt=ex; const f=pvlFix(t); if(!f) bad.push(SP[+id]?SP[+id][0]:`第 ${i+1} 只`); return f; });
-  if(bad.length) return {err:`不能用：${bad.join('、')}（传说、幻之宝可梦和数码宝贝不能上场）`}; return {T}; }
 function pvlRandSpec(id){ const s=SP[id], L=pvlLearn(id), ty=[s[2],s[8]].filter(Boolean), atk=L.filter(m=>MV[m][2]>=60&&(!MV[m][3]||MV[m][3]>=80)&&!(typeof TWOTURN!=='undefined'&&TWOTURN[m])), pick=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];
   const mv=[], stab=atk.filter(m=>ty.includes(MV[m][1])).sort((a,b)=>MV[b][2]-MV[a][2]).slice(0,6), cov=atk.filter(m=>!ty.includes(MV[m][1])), sta=L.filter(m=>!MV[m][2]);
   while(mv.length<2&&stab.length){ const m=pick(stab); if(!mv.some(x=>MV[x][1]===MV[m][1])||!stab.length) mv.push(m); }
@@ -20304,9 +20298,6 @@ function pvlToolHtml(){ const k=PVL.tool, lk=pvlLocked();
     <div class="pvllist">${L.length?L.map((x,i)=>`<div class="pvlli"><b>${pvlEscH(x.n||'未命名')}</b>${pvlMini(x.spec)}<span class="pvlli-b"><button class="btn" data-pvuse="s${i}" ${lk?'disabled':''}>换上</button><button class="btn alt" data-pvdel="${i}">${PVL.delAsk===i?'确定删除？':'删除'}</button></span></div>`).join(''):'<div class="muted">还没有存过队伍方案</div>'}</div>`; }
   else if(k==='recent'){ const L=pvlLS(PVL_RECENT); h=`<b>最近用过的队伍</b><span class="muted">按「准备对战」时自动记下（最近 6 套）</span>
     <div class="pvllist">${L.length?L.map((x,i)=>`<div class="pvlli"><b>${new Date(x.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</b>${pvlMini(x.spec)}<span class="pvlli-b"><button class="btn" data-pvuse="r${i}" ${lk?'disabled':''}>换上</button></span></div>`).join(''):'<div class="muted">还没有记录，按过「准备对战」的队伍会出现在这里</div>'}</div>`; }
-  else if(k==='code'){ h=`<b>队伍码</b><span class="muted">复制这串文字发给朋友，对方贴上就能用同一套队伍</span>
-    <div class="pvlcodebox"><textarea id="pvlcodeo" readonly rows="2">${pvlDone()===6?pvlCode(PVL.spec):''}</textarea><button class="btn" data-pvcopycode="1" ${pvlDone()<6?'disabled':''}>复制我的队伍码</button></div>
-    <div class="pvlcodebox"><textarea id="pvlcodei" rows="2" placeholder="把别人的队伍码贴在这里（PKF1. 开头）"></textarea><button class="btn" data-pvimpcode="1" ${lk?'disabled':''}>导入</button></div>`; }
   else if(k==='rand'){ h=`<b>随机队伍</b><span class="muted">随机挑 6 只能上场的宝可梦，配好招式、特性、携带道具和战斗设定；会换掉现在的队伍（可以撤销）</span>
     <div class="row" style="gap:8px"><button class="btn" data-pvrand="1" ${lk?'disabled':''}>随机生成</button></div>`; }
   return undo+`<div class="pvltool">${h}</div>`; }
@@ -20317,8 +20308,6 @@ function pvlToolBind(el){ const q=s=>el.querySelectorAll(s);
   q('[data-pvsave]').forEach(b=>b.onclick=()=>{ const n=(el.querySelector('#pvlsetn').value||'').trim()||`队伍 ${new Date().toLocaleDateString('zh-CN')}`, L=pvlLS(PVL_SETS); if(L.length>=12) return toast('最多存 12 套，先删掉一套'); pvlLS(PVL_SETS,[{n,spec:PVL.spec.map(x=>({...x}))},...L]); toast(`已保存「${n}」`); pvlEdRender(); });
   q('[data-pvdel]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvdel; if(PVL.delAsk!==i){ PVL.delAsk=i; return pvlEdRender(); } const L=pvlLS(PVL_SETS); const x=L.splice(i,1)[0]; pvlLS(PVL_SETS,L); PVL.delAsk=null; toast(`已删除「${x&&x.n||''}」`); pvlEdRender(); });
   q('[data-pvuse]').forEach(b=>b.onclick=()=>{ const v=b.dataset.pvuse, L=pvlLS(v[0]==='s'?PVL_SETS:PVL_RECENT), x=L[+v.slice(1)]; if(x) pvlSetTeam(x.spec,v[0]==='s'?`已换上「${x.n||'未命名'}」`:'已换上最近用过的队伍'); });
-  q('[data-pvcopycode]').forEach(b=>b.onclick=()=>pvlCopy(pvlCode(PVL.spec),'已复制队伍码'));
-  q('[data-pvimpcode]').forEach(b=>b.onclick=()=>{ const r=pvlDecode(el.querySelector('#pvlcodei').value); if(r.err) return toast(r.err); pvlSetTeam(r.T,'已导入队伍码'); });
   q('[data-pvrand]').forEach(b=>b.onclick=pvlRandom); }
 /* 宝可梦详情左边：Lv50 的能力值（照 Lv50 满个体、无性格算，和真的上场一样） */
 const PVL_STN=[['HP',4],['攻击',5],['防御',6],['特攻',8],['特防',9],['速度',7]];
@@ -20338,7 +20327,7 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
     const ty=MV[m][1]; return `<div class="pvlmc" data-pvmc="${j}" style="--tc:${TYC[ty]||'#999'}" title="${pvlEscH(MVDESC[m]||'')}"><select data-pve="mv${j}">${mvOpt(m)}</select><div class="pvlmcb"><span class="pvlmcn">${typeof teraIc==='function'?teraIc(ty,22,'ii'):''}<b>${MV[m][0]}</b></span>${chip(ty)}<small>${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''} · 命中 ${MV[m][3]||'—'} · PP ${MV[m][4]||'—'}</small></div></div>`; };
   const st=pvlStats(t,k), tip=(x,i)=>{ const m=pvlBuild(x,i); return `Lv.50 · ${tys(x.id).join(' / ')} · HP ${maxhp(m)}`; };
   el.innerHTML=`<div class="pvlsec"><div class="pvledh"><b class="pvlh">我的队伍</b><span class="pvlcount ${n===6?'ok':''}">${n} / 6 已选择</span><span class="muted">第 1 只先上场 · 拖动卡片调顺序 · 对手看不到</span></div>
-    <div class="pvltools"><button class="btn alt" data-pvimp="1" ${lk?'disabled':''}>从「队伍」导入</button>${[['sets','队伍方案'],['recent','最近用过'],['rand','随机队伍'],['code','队伍码']].map(([x,nm])=>`<button class="btn ${PVL.tool===x?'':'alt'}" data-pvtool="${x}" ${lk?'disabled':''}>${nm}</button>`).join('')}</div>
+    <div class="pvltools"><button class="btn alt" data-pvimp="1" ${lk?'disabled':''}>从「队伍」导入</button>${[['sets','队伍方案'],['recent','最近用过'],['rand','随机队伍']].map(([x,nm])=>`<button class="btn ${PVL.tool===x?'':'alt'}" data-pvtool="${x}" ${lk?'disabled':''}>${nm}</button>`).join('')}</div>
     ${pvlToolHtml()}
     <div class="pvltabs">${T.map((x,i)=>`<button class="pvltab ${i===k?'on':''}" data-pvs="${i}" aria-label="第 ${i+1} 只 ${SP[x.id][0]}"><span class="pvlno">${i+1}</span><img src="${spf(x.id,x.shiny)}" alt=""><small>${SP[x.id][0].replace(/（.*）/,'')}</small><span class="pvltys">${tys(x.id).map(y=>`<i style="background:${TYC[y]||'#aaa'}"></i>`).join('')}</span>${i===k?'<span class="pvlsel">已选择</span>':''}<span class="pvltip">${tip(x,i)}</span></button>`).join('')}</div>
     <div class="pvlmv"><button class="btn alt" data-pvmv="-1" ${lk||k===0?'disabled':''} title="选中的往前移">◀ 往前</button><button class="btn alt" data-pvmv="1" ${lk||k>=T.length-1?'disabled':''} title="选中的往后移">往后 ▶</button></div></div>
@@ -20437,7 +20426,6 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 .pvlsv{display:flex;gap:8px;flex-wrap:wrap}.pvlsv input{flex:1;min-width:160px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:15px}
 .pvllist{display:grid;gap:6px;max-height:260px;overflow:auto}.pvlli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line)}.pvlli>b{min-width:90px;font-size:13.5px}
 .pvlmini{display:flex;gap:0;flex:1;min-width:0;overflow:hidden}.pvlmini img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.pvlli-b{display:flex;gap:6px}.pvlli-b .btn{padding:4px 12px;font-size:13px}
-.pvlcodebox{display:flex;gap:8px;align-items:stretch}.pvlcodebox textarea{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:12.5px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}
 .pvltabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .pvltab{position:relative;border:2px solid var(--line);border-radius:14px;background:var(--card,#fff);padding:6px 2px 8px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit;transition:transform .12s,border-color .12s,box-shadow .12s;touch-action:pan-y}
 .pvltab:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
@@ -20480,7 +20468,7 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
 @keyframes pvlglow{from{box-shadow:0 0 0 0 rgba(255,120,60,.0)}to{box-shadow:0 0 0 6px rgba(255,120,60,.28)}}
 @media(max-width:640px){.pvlroom{padding:12px;gap:12px}.pvlvs{gap:6px}.pvlx{width:42px;height:42px}.pvlx b{font-size:15px}.pvlav{height:72px}.pvlav img{width:72px!important;height:72px!important}.pvls{padding:8px 4px}.pvls.empty{min-height:170px}.pvlteam img{width:26px;height:26px}.pvlcode2 b{font-size:20px}
   .pvltabs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.pvlform{grid-template-columns:minmax(0,1fr)}.pvlside{grid-template-columns:120px 1fr;justify-items:start;text-align:left;align-items:center}.pvlplate{grid-row:span 4;height:120px}.pvlplate img{width:104px;height:104px}.pvlstats,.pvlchg{grid-column:1/-1}.pvlside .pvlck{grid-column:1/-1}
-  .pvlbat{grid-template-columns:minmax(0,1fr)}.pvlbig{min-width:0;flex:1;padding:12px 16px}.pvlseg button{padding:6px 14px}.pvlcodebox{flex-direction:column}}
+  .pvlbat{grid-template-columns:minmax(0,1fr)}.pvlbig{min-width:0;flex:1;padding:12px 16px}.pvlseg button{padding:6px 14px}}
 @media (prefers-reduced-motion:reduce){.pvlav,.pvlsil,.pvldots i,.pvlgo,.pvlstate::before{animation:none}}`; document.head.appendChild(st); }
 function pvlReady(v){ const r=PVL.rm; if(!r||PVL.started) return; if(v){ const e=pvlTeamErr(); if(e) return toast(e); PVL.team=PVL.spec.map(pvlBuild); PVL.undo=null; pvlRecent(); }
   if(PVL.role==='host'){ if(!r.g) return; r.hr=!!v; pvlRoomSync(); } else { r.gr=!!v; PVL.net.send('ready',{v:!!v,team:v?PVL.team:null}); pvlRoomRender(); } pvlEdRender(); }
