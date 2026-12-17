@@ -140,7 +140,7 @@
 .tpgb img{margin:0!important}
 .tag.evw{background:#e6f0fb;color:#2c5f99;border-color:#b9d3ef}
 
-.pknote{display:flex;gap:6px;justify-content:center;align-items:center;height:30px;margin-bottom:6px;overflow:hidden}.pkn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff4d6;border:1px solid #e8b84a;color:#7a5200;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}.pkn.sd{background:#eaf6ff;border-color:#6aa9d8;color:#1d4f7a}
+.pknote.gfoot{margin:0 0 0 auto;height:auto;flex-wrap:wrap;justify-content:flex-end;overflow:visible}.pknote.gfoot .pkn{white-space:normal}.pknote{display:flex;gap:6px;justify-content:center;align-items:center;height:30px;margin-bottom:6px;overflow:hidden}.pkn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff4d6;border:1px solid #e8b84a;color:#7a5200;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}.pkn.sd{background:#eaf6ff;border-color:#6aa9d8;color:#1d4f7a}
 </style>
 <title>我的宝可梦牧场</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v724';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v725';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2658,7 +2658,8 @@ function gMonCard(p,ix){ const id=p.id, lg=SP[id][10]>=2, q=lg?'L':Math.min(3,p.
 /* 道具卡片：稀有度标签放左上角；sp(d,ik) 返回特别标签（宝石、薄荷……） */
 function gItemCards(ds,sp){ return `<div class="burst r${Math.max(...ds.map(d=>d.tier))+1}"></div><div class="pulls fixed">${ds.map((d,ix)=>{ const ik=Object.keys(d.r.items||{})[0], ic=ik?iImg(ik,56):(d.r.tm||d.r.tm===0)?iImg('tm_'+MV[TMS[d.r.tm]][1],56):d.r.stars?starIcon(56):coinIcon(56), s=sp?sp(d,ik):'';
   return `<div class="pull dc rv gci r${d.tier+1}" style="--i:${ix}"><span class="gcq">${ITEM_TIERS[d.tier]}${d.pv?' · 保底':''}</span>${ic}<div class="nm"><b>${rtext(d.r)||'什么也没有'}</b></div><div class="tg">${s}</div></div>`; }).join('')}</div>`; }
-function gResHead(rows,c,note){ return `<div class="grh">${gPit(rows)}${gBal(c)}</div>${note?`<div class="pknote">${note}</div>`:''}`; }
+let gNoteNext='';   /* 结果弹窗的提示（重复转星尘、累计 300 抽送券、已收集……）放到底下按钮那一行，不再插在卡片上面撑高弹窗（Kris 2026-12-18） */
+function gResHead(rows,c,note){ gNoteNext=note||''; return `<div class="grh">${gPit(rows)}${gBal(c)}</div>`; }
 /* 神兽 / 幻兽 / 异色：先暗屏、精灵球打开，单独登场，再回到结果 */
 function gCine(list){ if(!list.length) return; let i=0, el=$('#gcine');
   if(!el){ el=document.createElement('div'); el.id='gcine'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el);
@@ -8260,7 +8261,7 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return;
   const btn=m.querySelector('[data-m="evoclose"],[data-m="monclose"],[data-m^="evono:"],[data-m^="lok:"],[data-m^="lskip:"],[data-m^="tmback:"],[data-m^="sigback:"]'); if(btn) btn.click(); });
 function showRes(o){ let el=$('#gpop'); if(!el){ el=document.createElement('div'); el.id='gpop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-gx]')){ el.hidden=true; return; } const b=e.target.closest('[data-ga]'); if(b&&el._acts&&!b.disabled){ const a=el._acts[+b.dataset.ga]; if(a) a[1](); } }); document.addEventListener('keydown',e=>{ if(e.key==='Escape') el.hidden=true; }); }
   const was=!el.hidden&&el.firstElementChild, sc0=was?[el.scrollTop,...[...el.querySelectorAll('.mpc,.pulls')].map(x=>x.scrollTop)]:null;   /* 弹窗开着时再抽：停在原来的位置，不跳回顶部（Kris 2026-11-16，手机上） */
-  el._acts=o.actions; el.hidden=false; el.innerHTML=`<div class="mpc" style="width:min(860px,100%)"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${o.title}</b><button class="btn alt" data-gx="1">关闭</button></div>${o.sub?`<div class="muted" style="margin:6px 0">${o.sub}</div>`:''}<div style="margin:10px 0">${o.body}</div><div class="row">${o.actions.map((a,i)=>`<button class="btn ${a[2]||''}" data-ga="${i}" ${a[3]?'disabled':''}>${a[0]}</button>`).join('')}</div></div>`; if(sc0){ const ap=()=>{ el.scrollTop=sc0[0]; [...el.querySelectorAll('.mpc,.pulls')].forEach((x,i)=>{ if(sc0[i+1]) x.scrollTop=sc0[i+1]; }); }; ap(); requestAnimationFrame(ap); } }
+  el._acts=o.actions; el.hidden=false; el.innerHTML=`<div class="mpc" style="width:min(860px,100%)"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${o.title}</b><button class="btn alt" data-gx="1">关闭</button></div>${o.sub?`<div class="muted" style="margin:6px 0">${o.sub}</div>`:''}<div style="margin:10px 0">${o.body}</div><div class="row">${o.actions.map((a,i)=>`<button class="btn ${a[2]||''}" data-ga="${i}" ${a[3]?'disabled':''}>${a[0]}</button>`).join('')}${gNoteNext?`<div class="pknote gfoot">${gNoteNext}</div>`:''}</div></div>`; gNoteNext=''; if(sc0){ const ap=()=>{ el.scrollTop=sc0[0]; [...el.querySelectorAll('.mpc,.pulls')].forEach((x,i)=>{ if(sc0[i+1]) x.scrollTop=sc0[i+1]; }); }; ap(); requestAnimationFrame(ap); } }
 const rewardHtml=r=>{ const parts=[]; if(r.coins) parts.push(`<span class="chip">${coinIcon(20)} 金币 <b>+${r.coins}</b></span>`); if(r.stars) parts.push(`<span class="chip">${starIcon(20)} 星尘 <b>+${r.stars}</b></span>`); ((r.tms||[]).concat(r.tm?[r.tm]:[])).forEach(t=>parts.push(`<span class="chip">${iImg('tm_'+MV[TMS[t]][1],22)} TM${String(t).padStart(2,'0')} ${MV[TMS[t]][0]}</span>`)); Object.keys(r.items||{}).forEach(k=>parts.push(`<span class="chip">${iImg(k,24)} ${ITEMS[k][0]} ×${r.items[k]}</span>`)); return `<div class="row" style="gap:6px">${parts.join('')||'<span class="muted">什么也没有</span>'}</div>`; };
 function gachaMonPop(){ const ev=lastEv, P=ev?EVP[ev]:null, E=ev?eventNow(ev):null;
   const rows=ev?[['活动保底',S.aweek===E.key?(S[P.cnt]||0):0,EVENT_PITY,'#d8473a',`还差 ${EVENT_PITY-(S.aweek===E.key?(S[P.cnt]||0):0)} 抽必出${SP[E.id][0]}`],['超稀有保底',S[P.pity]||0,30,'']]:[['超稀有保底',S.pity||0,30,''],['传说保底',Math.min(S.pulls||0,LEGEND_PULLS),LEGEND_PULLS,'var(--sun)']];
