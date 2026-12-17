@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v728';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v729';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -11265,7 +11265,8 @@ var FCN={};   /* 新形态 id → 原本的 id */
     SP[f]=[`${B0[0]}（${suf}）`,en,t1,B0[3],st[0],Math.max(st[1],st[3]),Math.round((st[2]+st[4])/2),st[5],t2,B0[9],B0[10]]; BASE6[f]=st; BST[f]=st.reduce((a,x)=>a+x,0); GR[f]=GR[base]; WT[f]=wt; if(typeof WKG!=='undefined') WKG[f]=Math.round(wt*10); LS[f]=LS[base];
     if(typeof PAB!=='undefined'&&PAB[base]) PAB[f]=PAB[base].slice(); SPR[f]=P+im[0]; SPRS[f]=P+im[1]; SPB[f]=P+im[2]; SPBS[f]=P+im[3];
     if(typeof TMC!=='undefined'&&TMC.d&&TMC.d[base]&&!TMC.d[f]) TMC.d[f]=TMC.d[base]; FCN[f]=base; });
-  SPRG[10191]=D0.gm10191.map(x=>P+x); GMX[10191]=[10227,'水','超极巨流水连击',160];   /* 武道熊师（连击流）的超极巨化 */
+  SPRG[10191]=D0.gm10191.map(x=>P+x);   /* 2026-12-18（Kris）：连击流超极巨的图原来排成 [正面, 异色正面, 背面, 异色背面]，改成和其他一样的 [正面, 背面, 异色正面, 异色背面] */ { const g=SPRG[10191]; SPRG[10191]=[g[0],g[2],g[1],g[3]]; }
+  { const g=SPRG[9]; if(g) SPRG[9]=[g[1],g[0],g[3],g[2]]; }   /* 超极巨水箭龟正面 / 背面原来放反了（Kris 2026-12-18）：敌方是看到炮管那张，我方是另一张 */ GMX[10191]=[10227,'水','超极巨流水连击',160];   /* 武道熊师（连击流）的超极巨化 */
   /* 专属道具：陨石、牵绊缰绳、水之卷轴 */
   const it=(k,n,sp,img,d)=>{ SIGN[k]={n,sp,img}; IMG[k]=img; ITEMS[k]=[n,d]; };
   it('sg_meteor','陨石',[386,10001,10002,10003],D0.icons.meteor,'代欧奇希斯的专属道具（传说道具，不能卖、不能拍卖、不能交换）。带上后可以选形态：攻击 / 防御 / 速度，取下就变回普通形态；自己属性的攻击招式威力 ×1.2');
