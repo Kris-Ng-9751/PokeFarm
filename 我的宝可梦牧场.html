@@ -779,7 +779,7 @@ button.item.rk:hover{border-color:var(--leaf);background:#f1f7e4}button.item.rk.
   /* 手机：队伍排成 3 × 2 的小格子，图在中间，编号和换位按钮放在两个角 */
   .tv-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
   .tv-list>.tv-row{height:116px}.tv-row{flex-direction:column;justify-content:center;gap:2px;padding:20px 6px 6px;min-height:0;text-align:center}
-  .tv-row .tv-no{position:absolute;left:4px;top:4px;width:20px;height:20px;font-size:11px}.tv-row .tv-more{position:absolute;right:3px;top:3px;width:26px;height:26px;font-size:14px}
+  .tv-row .tv-no{position:absolute;left:4px;top:4px;width:20px;height:20px;font-size:11px}.tv-row .tv-sw{position:absolute;right:3px;top:3px;width:24px;height:24px;font-size:12px}
   .tv-row img{width:48px;height:48px}.tv-ri{width:100%}.tv-rn{justify-content:center}.tv-rn b{font-size:12.5px}.tv-rl{font-size:11px}
   .tv-row.empty{padding:22px 4px 8px;justify-content:center}.tv-row.empty .muted{font-size:12px}.tv-row.empty .btn{font-size:12px;padding:3px 8px}}
 @media(max-width:420px){.tv-kvs,.tv-sts,.tv-mvs{grid-template-columns:minmax(0,1fr)}}
@@ -794,9 +794,7 @@ button.item.rk:hover{border-color:var(--leaf);background:#f1f7e4}button.item.rk.
 @keyframes tvfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .tv-list>.tv-row{height:84px}.tv-rn{gap:4px}.tv-rlv{font-size:12px;color:var(--ink2);flex:none}.tv-rt{display:flex;gap:3px;align-items:center;flex-wrap:nowrap;overflow:hidden;margin:2px 0}
 .tv-rl .tv-hp{min-width:44px}.tv-rl small{flex:none;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}.tv-sta{font-size:10.5px;color:#fff;padding:0 6px;border-radius:999px;line-height:1.5;white-space:nowrap}
-.tv-more{flex:none;width:30px;height:30px;font-size:16px;font-weight:800;line-height:1}.tv-more.on{background:var(--sun,#f6d365)}
-.tvmenu{position:fixed;z-index:80;display:grid;min-width:150px;padding:6px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
-.tvmenu button{font:inherit;font-size:14px;text-align:left;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink,inherit);cursor:pointer}.tvmenu button:hover,.tvmenu button:focus-visible{background:#eef5e6;outline:0}.tvmenu button.dn{color:#c0392b}
+.tv-sw{flex:none;width:28px;height:28px;font-size:13px}
 .tv-stage{position:relative;overflow:hidden}
 .tv-stage[data-ty]{background:radial-gradient(circle at 50% 42%,#fff 0,color-mix(in srgb,var(--c1,#7ac74c) 6%,#fff) 30%,color-mix(in srgb,var(--c1,#7ac74c) 16%,#eef5e6) 80%)}
 .tv-circ{width:min(100%,300px)}.tv-fx{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;border-radius:50%;border:0;background:none;display:block;cursor:default}   /* 全站的 canvas 规则有绿底、绿框，这里要透明 */
@@ -1325,7 +1323,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v717';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v718';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2061,7 +2059,7 @@ function rTeam(){
   fixTeam();
   /* 队伍页（Kris 2026-11-19 参考他给的图改版；2026-12-18 再改成「队伍管理中心」）：
      上面：队伍位（已创建 n / 30）、这个队伍的名字 / 成员数 / 战力，复制到别的队伍、清空（都可以撤销）、队伍属性分析（可展开）；
-     左边：6 只卡片（属性、HP、状态），点「…」换位 / 查看详情 / 移出队伍，拖动换位；中间：按属性变的展示舞台（粒子背景、待机动作，点一下会叫、会跳）；
+     左边：6 只卡片（属性、HP、状态），点 ⇄ 或拖动换位；中间：按属性变的展示舞台（粒子背景、待机动作，点一下会叫、会跳）；
      右边：基础信息、特性与性格（点 ? 看说明）、能力值（总和 + 可展开的详细能力）、招式（点开看威力 / 命中 / 说明） */
   if(!(tview>=0&&tview<6)) tview=0; if(!mon(S.team[tview])) tview=Math.max(0,Math.min(tview,S.team.length-1));
   const tys=m=>[SP[m.id][2],SP[m.id][8]].filter(Boolean), chip=(t,c='')=>`<i class="tvty ${c}" style="background:${TYC[t]||'#aaa'}">${t}</i>`;
@@ -2073,7 +2071,7 @@ function rTeam(){
       <div class="tv-ri"><div class="tv-rn"><b>${nameOf(m)}</b>${gTag(m)}${m.shiny?'<i class="tv-rsh" title="异色" aria-label="异色">✨</i>':''}</div>
         <div class="tv-rt">${tys(m).map(t=>chip(t,'s')).join('')}${staTag(m)}${isBusy(m)?'<span class="tv-sta" style="background:#8a7a5a">派遣中</span>':''}</div>
         <div class="tv-rl"><span class="tv-rlv">Lv${m.lv}</span>${hpBar(m)}<small>${isFnt(m)?'倒下':`${curHp(m)}/${maxhp(m)}`}</small></div></div>
-      <button class="tbtn tv-more ${tsel===i?'on':''}" data-tmenu="${i}" title="${tsel===i?'取消换位':'更多操作'}" aria-label="更多操作" aria-haspopup="menu">${tsel===i?'✕':'…'}</button></div>`; };
+      <button class="tbtn tv-sw ${tsel===i?'on':''}" data-tsel="${i}" title="${tsel===i?'取消换位':'换位'}" aria-label="换位">⇄</button></div>`; };
   const baseOf=(m,i)=>{ if(i===4) return SP[m.id][4]; const b6=BASE6[m.id], f=i===8?5:i===9?6:i; return b6?(i===5?b6[1]:i===6?b6[2]:i===7?b6[5]:i===8?b6[3]:i===9?b6[4]:SP[m.id][i]):SP[m.id][f]; };
   const view=m=>{ const i=S.team.indexOf(m.uid), ty=tys(m), nt=NATS[natOf(m)], ab=abOf(m), nd=m.lv<100?need(m.lv):0, rare=SP[m.id][10]>=2;
     const SI=[['HP',4],['攻击',5],['防御',6],['特攻',8],['特防',9],['速度',7]], ST=SI.map(([k,s])=>[k,s===4?maxhp(m):stat(m,s),s]), smax=Math.max(250,...ST.map(x=>x[1])), pow=ST.reduce((a,x)=>a+x[1],0);
@@ -2110,14 +2108,13 @@ function rTeam(){
     ${window.__tvUndo?`<div class="tvundo">${window.__tvUndo.msg}<button class="btn alt" data-tvundo="1">撤销</button><button class="btn alt" data-tvundox="1" aria-label="收起">✕</button></div>`:''}</div>`;
   const ana=window.__tvAna?tvAnalysis(tms):'';
   const fresh=window.__tvTi!==S.ti; window.__tvTi=S.ti;
-    $('#main').innerHTML=`<section class="panel">${picker}${bar}${ana}${pcHint()}<div class="tv ${fresh?'tvin':''}"><div class="card tv-list">${[0,1,2,3,4,5].map(row).join('')}</div>${mon(S.team[tview])?view(mon(S.team[tview])):'<div class="card tv-none muted">队伍是空的，点左边的「加入队伍」。</div>'}</div><div class="muted thint">对战、探索、道馆用的是「使用中」的队伍 · 最多 6 只，第一只（👑）首发，经验由出过场的宝可梦平分 · 点左边的宝可梦看它的资料 · 拖动换位（空位也可以），拖到上面的队伍按钮上就加进那个队伍；手机上点「…」→「换位」再点目标位置</div></section>`;
+    $('#main').innerHTML=`<section class="panel">${picker}${bar}${ana}${pcHint()}<div class="tv ${fresh?'tvin':''}"><div class="card tv-list">${[0,1,2,3,4,5].map(row).join('')}</div>${mon(S.team[tview])?view(mon(S.team[tview])):'<div class="card tv-none muted">队伍是空的，点左边的「加入队伍」。</div>'}</div><div class="muted thint">对战、探索、道馆用的是「使用中」的队伍 · 最多 6 只，第一只（👑）首发，经验由出过场的宝可梦平分 · 点左边的宝可梦看它的资料 · 拖动换位（空位也可以），拖到上面的队伍按钮上就加进那个队伍；手机上点 ⇄ 再点目标位置</div></section>`;
   tvFxStart();
   document.querySelectorAll('[data-tview]').forEach(el=>{ const go=e=>{ if(tsel!==null||e.target.closest('button')) return; tview=+el.dataset.tview; render(); }; el.addEventListener('click',go); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(e); } }); });
   const tr=$('#tren'); if(tr) tr.onclick=()=>{ const nm=document.querySelector('.tbname'); const old=S.teams[S.ti].n; nm.innerHTML=`<input id="tbin" maxlength="12" value="${old.replace(/"/g,'&quot;')}" style="font:inherit;font-weight:700;width:9em;padding:2px 6px;border:1px solid var(--line);border-radius:6px">`; const inp=$('#tbin'); inp.focus(); inp.select(); let done=false; const fin=ok=>{ if(done) return; done=true; const v=(inp.value||'').trim().slice(0,12); if(ok&&v&&v!==old){ S.teams[S.ti].n=v; save(); } render(); }; inp.onkeydown=e=>{ if(e.key==='Enter') fin(true); else if(e.key==='Escape') fin(false); }; inp.onblur=()=>fin(true); };
-  /* 「…」操作菜单：换位 / 查看详情 / 移出队伍（换位中再点一次 = 取消） */
-  document.querySelectorAll('[data-tmenu]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tmenu; if(tsel===i){ tsel=null; return render(); } tvMenu(b,i); });
+  document.querySelectorAll('[data-tsel]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tsel; tsel=tsel===i?null:i; render(); });
   document.querySelectorAll('.tslot').forEach(el=>{ const i=+el.dataset.slot;
-    el.addEventListener('click',e=>{ if(tsel===null||e.target.closest('[data-tmenu]')) return; e.stopPropagation(); e.preventDefault(); moveSlot(tsel,i); },true);
+    el.addEventListener('click',e=>{ if(tsel===null||e.target.closest('[data-tsel]')) return; e.stopPropagation(); e.preventDefault(); moveSlot(tsel,i); },true);
     el.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',String(i)); e.dataTransfer.effectAllowed='move'; el.classList.add('dragging'); });
     el.addEventListener('dragend',()=>{ el.classList.remove('dragging'); document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover')); });
     el.addEventListener('dragover',e=>{ e.preventDefault(); el.classList.add('dragover'); });
@@ -2153,18 +2150,6 @@ function rTeam(){
   document.querySelectorAll('[data-tvundox]').forEach(b=>b.onclick=()=>{ window.__tvUndo=null; render(); });
 }
 window.__tvAna=(()=>{ try{ return !!localStorage.getItem(KEY+'-tvana'); }catch(e){ return false; } })();
-/* 「…」菜单 */
-function tvMenu(btn,i){ document.querySelectorAll('.tvmenu').forEach(x=>x.remove()); const m=mon(S.team[i]); if(!m) return;
-  const el=document.createElement('div'); el.className='tvmenu'; el.setAttribute('role','menu');
-  el.innerHTML=`<button role="menuitem" data-tma="sw">⇄ 换位</button>${i?`<button role="menuitem" data-tma="lead">👑 设为首发</button>`:''}<button role="menuitem" data-tma="see">🔍 查看详情</button><button role="menuitem" data-tma="rm" class="dn">移出队伍</button>`;
-  document.body.appendChild(el); const r=btn.getBoundingClientRect(), w=el.offsetWidth, h=el.offsetHeight; el.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'; el.style.top=(r.bottom+h+8>innerHeight?r.top-h-4:r.bottom+4)+'px';
-  const close=()=>{ el.remove(); removeEventListener('pointerdown',out,true); removeEventListener('keydown',esc,true); }, out=e=>{ if(!el.contains(e.target)&&e.target!==btn) close(); }, esc=e=>{ if(e.key==='Escape') close(); };
-  setTimeout(()=>{ addEventListener('pointerdown',out,true); addEventListener('keydown',esc,true); },0); const f=el.querySelector('button'); if(f) f.focus();
-  el.onclick=e=>{ const b=e.target.closest('[data-tma]'); if(!b) return; const a=b.dataset.tma; close();
-    if(a==='sw'){ tsel=i; toast('再点要换去的位置'); render(); }
-    else if(a==='lead') moveSlot(i,0);
-    else if(a==='see'){ const p=document.createElement('button'); p.dataset.pick=m.uid; p.hidden=true; document.querySelector('#main').appendChild(p); p.click(); p.remove(); }
-    else if(a==='rm'){ const t=document.createElement('button'); t.dataset.team='rm'; t.dataset.u=m.uid; t.hidden=true; document.querySelector('#main').appendChild(t); t.click(); t.remove(); } }; }
 /* 队伍属性分析：每种属性的招式打过来，队里几只会被克（弱点）、几只抵抗、几只免疫；还有队伍招式能克制哪些属性。只按属性算，不算特性、太晶化 */
 const tvMul=(a,ds)=>ds.reduce((x,d)=>x*((CHART[a]||{})[d]??1),1);
 function tvAnalysis(tms){ if(!tms.length) return `<div class="card tvana"><div class="tv-h">队伍属性分析</div><div class="muted">队伍里还没有宝可梦</div></div>`;
