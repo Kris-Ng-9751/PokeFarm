@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v731';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v732';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -17988,7 +17988,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
   /* 开场流程（Kris 2026-11-18，照影片）：转场结束后，对方从左边滑到右边、我方训练家从右边滑到左下角；
      对方先派出宝可梦（训练家往右退场、精灵球出场），它叫完了，我方训练家才丢球；我方宝可梦叫完了，才能按战斗按钮。
      野生宝可梦：本身从左边滑进来，叫完我方才丢球。 */
-  const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
+  const sleep=ms=>new Promise(r=>setTimeout(()=>{ const w=()=>document.hidden?setTimeout(w,150):r(); w(); },Math.max(0,ms)));   /* 分页切到背景时开场流程停在这一步，切回来才继续（Kris 2026-12-18） */
   /* 人物大小统一（Kris 2026-11-18）：我方背面图照「站姿人物本身的高度」缩放，每个训练家一样高（画面高的 40%）；
      对方训练家不跟着对方宝可梦的大小，固定画面高的 26%，脚踩在对方宝可梦的位置 */
   const bkSz=(hero,H)=>{ const K=TRBK[hero], sc=H*.40/K.sh; return {w:Math.round(K.w*sc),h:Math.round(K.h*sc)}; };
@@ -18045,7 +18045,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
       for(const [k,v] of mk){ const m=dbl?(D.party[v]&&D.party[v].me):st.me; if(m) await cryP(m.id); if(!alive()) return; }
     }catch(e){ console.warn(e); } finally{ openEnd(); } }
   /* 开战时（有特效才做）：先把流程挂上，第一次画面先不放出场动画（entCheck 看 __openHold），等转场播完再一步一步来 */
-  function openArm(wild){ if(!fxOn()||(navigator.webdriver&&!window.__forceOpen)) return;   /* 自动测试不走开场流程 */ window.__openHold=true; window.__wxOpenHold=true; setTimeout(()=>{ const st=(typeof D!=='undefined'&&D&&D.my)?D:B; if(!(st&&st.log&&st.log.some(isWxCall))){ window.__wxOpenHold=false; wxResync(); } },0); openStart(); document.body.classList.add('opn-hf'); const tk=window.__openTk=(window.__openTk||0)+1; setTimeout(()=>{ if(window.__opening&&window.__openTk===tk) openEnd(); },16000);   /* 保险：开场流程最多 16 秒，怎样都会解锁按钮 */ setTimeout(()=>{ window.__openHold=false; openSeq(); },0); }
+  function openArm(wild){ if(!fxOn()||(navigator.webdriver&&!window.__forceOpen)) return;   /* 自动测试不走开场流程 */ window.__openHold=true; window.__wxOpenHold=true; setTimeout(()=>{ const st=(typeof D!=='undefined'&&D&&D.my)?D:B; if(!(st&&st.log&&st.log.some(isWxCall))){ window.__wxOpenHold=false; wxResync(); } },0); openStart(); document.body.classList.add('opn-hf'); const tk=window.__openTk=(window.__openTk||0)+1; { let left=16000; const chk=()=>{ if(!(window.__opening&&window.__openTk===tk)) return; if(!document.hidden) left-=1000; if(left<=0) openEnd(); else setTimeout(chk,1000); }; setTimeout(chk,1000); }   /* 分页在背景的时间不算（Kris 2026-12-18） */   /* 保险：开场流程最多 16 秒，怎样都会解锁按钮 */ setTimeout(()=>{ window.__openHold=false; openSeq(); },0); }
   /* 进入对战的转场（Kris 2026-11-18）：像 GBA 一样先闪两下白光，黑条扫过整个画面，再淡出露出战场；
      转场前半段后面看到的是原本的页面（对战画面先藏起来），黑条盖满后才换成对战画面；这段时间对战音乐先开始播，宝可梦出场、训练家丢球都等转场播完。野生：横条；训练家：竖条＋精灵球；世界 Boss（还有没有人物图的馆主类对战）：斜条＋精灵球；馆主 / 四天王 / 冠军 / 传奇训练家：VS 转场（vsIntro） */
   const INTRO=1900;   /* 闪光 0～0.7 秒，黑条 0.7～1.25 秒扫满，全黑停一下，1.5 秒开始淡出 */ window.__btIntroEnd=0;
@@ -18071,10 +18071,20 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
   const kindOf=cfg=>{ if(!cfg||cfg.kind==='wild'||(cfg.wildEnt&&!/^(世界 Boss|传说宝可梦挑战)/.test(cfg.tag||''))) return 'wild'; const t=cfg.tag||''; if(/^(道馆挑战|道馆重赛|四天王|冠军战|四天王重赛|传奇训练家|传奇训练家重赛|超级进化挑战)$/.test(t)) return cfg.av?'vs':'boss'; return /^(世界 Boss|传说宝可梦挑战)/.test(t)?'boss':'trainer'; };
   /* 转场要在真正开打时才播：有「出战队伍」窗的话，等玩家按「出战」才播（Kris 2026-11-18） */
   let pend=null;
-  { const _tp=teamPop; teamPop=function(title,go,dbl){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); }catch(e){} return go.apply(this,arguments); },dbl); }; }
+  /* 分页在背景时（真人对战开两个分页、或切到别的分页时对方按了开始）：转场和开场流程先不放，宝可梦先藏着，等切回这个分页才从头放（Kris 2026-12-18：
+     背景分页的计时器和动画不会真的播，切回来时开场早就跑完了，看起来没有丢球、没有出场动作） */
+  function introRun(k){ if(!fxOn()) return; if(!document.hidden){ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); return; }
+    if(navigator.webdriver&&!window.__forceOpen) return;
+    window.__openHold=true; window.__wxOpenHold=true; openStart(); document.body.classList.add('opn-hf'); const tk=window.__introTk=(window.__introTk||0)+1;
+    const go=()=>{ if(document.hidden) return; document.removeEventListener('visibilitychange',go); if(window.__introTk!==tk) return;
+      if(document.querySelector('#modal').hidden){ window.__openHold=false; return openEnd(); }   /* 对战已经结束了 */
+      btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); };
+    document.addEventListener('visibilitychange',go); }
+  window.__introRun=introRun;
+  { const _tp=teamPop; teamPop=function(title,go,dbl){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ introRun(k); }catch(e){} return go.apply(this,arguments); },dbl); }; }
   const popWill=cfg=>!window.__noTeamPop&&!(cfg&&cfg.noPop);
-  { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av,nob:!!(cfg&&cfg.unit==='数码宝贝')}; if(popWill(cfg)) pend=k; else try{ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); }catch(e){} return _sb.apply(this,arguments); }; }
-  { const _sd=startDouble; startDouble=function(){ const o=arguments[7]||{}, k={k:o.vs&&o.av?'vs':o.wild?'boss':'trainer',av:o.av};   /* 双打道馆也用 VS 转场（Kris 2026-11-20） */ if(popWill(o.noPop?o:null)) pend=k; else try{ btIntro(k.k,k.av); openArm(false); }catch(e){} return _sd.apply(this,arguments); }; }
+  { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av,nob:!!(cfg&&cfg.unit==='数码宝贝')}; if(popWill(cfg)) pend=k; else try{ introRun(k); }catch(e){} return _sb.apply(this,arguments); }; }
+  { const _sd=startDouble; startDouble=function(){ const o=arguments[7]||{}, k={k:o.vs&&o.av?'vs':o.wild?'boss':'trainer',av:o.av};   /* 双打道馆也用 VS 转场（Kris 2026-11-20） */ if(popWill(o.noPop?o:null)) pend=k; else try{ introRun(k); }catch(e){} return _sd.apply(this,arguments); }; }
   const mo=new MutationObserver(()=>{ try{ apply(); }catch(e){} });
   const arm=()=>{ const h=document.getElementById('battle'); if(h&&!h.__trw){ h.__trw=1; mo.observe(h,{childList:true,subtree:true}); } }; arm(); setInterval(arm,1500);
   const st=document.createElement('style'); st.textContent=`
