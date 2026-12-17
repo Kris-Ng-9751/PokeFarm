@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v725';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v726';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2630,7 +2630,8 @@ document.addEventListener('change',e=>{ if(e.target.matches&&e.target.matches('#
 function gProb(T){ const sec=(h,b)=>`<div class="gpsec"><h4>${h}</h4>${b}</div>`, ul=a=>`<ul class="gpul">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const tb=(head,rows)=>`<table class="gptb"><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const dot=(c,n)=>`<span class="gpd"><i style="background:${c}"></i>${n}</span>`;
-  const monGrid=(ids,each)=>`<div class="gpmons">${ids.map(id=>`<span title="${SP[id][0]}${each?' · '+each:''}"><img src="${spf(id,false)}" alt="" loading="lazy"><small>${SP[id][0]}</small></span>`).join('')}</div>`;
+  const own=new Set(); S.mons.forEach(m=>{ own.add(m.id); own.add(rootOf(m.id)); if(typeof dynBase==='function') own.add(dynBase(m.id)); });   /* 已经拥有的（盒子里有这一只或它的进化）标绿色 ✓（Kris 2026-12-18） */
+  const monGrid=(ids,each)=>`<div class="gpown">已拥有 <b>${ids.filter(id=>own.has(id)).length}</b> / ${ids.length}<span class="gpkey"><i class="y"></i>已拥有<i></i>未拥有</span></div><div class="gpmons">${ids.map(id=>`<span class="${own.has(id)?'own':''}" title="${SP[id][0]}${own.has(id)?' · 已拥有':' · 未拥有'}${each?' · '+each:''}">${own.has(id)?'<em>✓</em>':''}<img src="${spf(id,false)}" alt="" loading="lazy"><small>${SP[id][0]}</small></span>`).join('')}</div>`;
   let title='', body='';
   if(T==='ev1'||T==='ev2'){ const k=T==='ev2'?2:1, P=EVP[k], ev=eventNow(k), eid=ev.id, L=gEvList(eid), pct={1:70,2:22,3:8}, ap=S.aweek===ev.key?(S[P.cnt]||0):0;
     title=`${P.name} · 概率详情`;
@@ -7268,7 +7269,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .gprob{max-height:min(62vh,600px);overflow:auto;padding-right:2px}.gpsec{margin-bottom:12px}.gpsec h4{margin:0 0 6px;font-size:14.5px}
 .gptb{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:10px;overflow:hidden}.gptb th,.gptb td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.gptb th{background:#f4f1e4;font-weight:700}
 .gpul{margin:0;padding-left:18px;font-size:13px;line-height:1.75}
-.gpmons{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px}.gpmons span{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}.gpmons img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}.gpmons small{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpmons{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px}.gpmons span{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}.gpmons img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}.gpmons span{position:relative}.gpmons span.own{background:#e6f4dc;border-color:#7fb069}.gpmons span.own small{color:#2d6a33;font-weight:700}.gpmons em{position:absolute;top:2px;right:3px;width:16px;height:16px;border-radius:50%;background:#3f9a4a;color:#fff;font:800 10px/16px var(--sans);font-style:normal;text-align:center}.gpmons span:not(.own) img{opacity:.75}.gpown{font-size:12.5px;color:var(--ink2);margin-bottom:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gpown b{color:#2d6a33}.gpkey{margin-left:auto;display:inline-flex;align-items:center;gap:4px}.gpkey i{width:11px;height:11px;border-radius:3px;border:1px solid var(--line);background:#fff;margin-left:6px}.gpkey i.y{background:#e6f4dc;border-color:#7fb069}.gpmons small{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gpits{display:flex;flex-wrap:wrap;gap:4px 10px}.gpits span{display:inline-flex;align-items:center;gap:3px}.gpits small{color:var(--ink2)}
 /* 自选：奖励路线 + 券库存 */
 .pkc2{display:flex;flex-direction:column;gap:10px}.pkh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pkh h2{margin:0!important}.pkleft{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px}.pkleft b{color:#c0392b;font-size:15px}
