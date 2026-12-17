@@ -749,7 +749,6 @@ button.item.rk:hover{border-color:var(--leaf);background:#f1f7e4}button.item.rk.
 .tv-ri{flex:1;min-width:0}.tv-rn{display:flex;align-items:center;gap:3px;white-space:nowrap}.tv-rn b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:14px}
 .tv-rl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}.tv-rl .tv-hp{flex:1}
 .tv-hp{display:block;height:7px;border-radius:4px;background:#e8e4da;overflow:hidden}.tv-hp i{display:block;height:100%;border-radius:4px}
-.tv-sw{flex:none;width:28px;height:28px;font-size:13px}
 .tv-stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;background:radial-gradient(circle at 50% 45%,#fff,#eef5e6 70%)}
 .tv-top{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tv-lead{background:#f6d365;color:#6a4a00;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px}
@@ -780,12 +779,58 @@ button.item.rk:hover{border-color:var(--leaf);background:#f1f7e4}button.item.rk.
   /* 手机：队伍排成 3 × 2 的小格子，图在中间，编号和换位按钮放在两个角 */
   .tv-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
   .tv-list>.tv-row{height:116px}.tv-row{flex-direction:column;justify-content:center;gap:2px;padding:20px 6px 6px;min-height:0;text-align:center}
-  .tv-row .tv-no{position:absolute;left:4px;top:4px;width:20px;height:20px;font-size:11px}.tv-row .tv-sw{position:absolute;right:3px;top:3px;width:24px;height:24px;font-size:12px}
+  .tv-row .tv-no{position:absolute;left:4px;top:4px;width:20px;height:20px;font-size:11px}.tv-row .tv-more{position:absolute;right:3px;top:3px;width:26px;height:26px;font-size:14px}
   .tv-row img{width:48px;height:48px}.tv-ri{width:100%}.tv-rn{justify-content:center}.tv-rn b{font-size:12.5px}.tv-rl{font-size:11px}
   .tv-row.empty{padding:22px 4px 8px;justify-content:center}.tv-row.empty .muted{font-size:12px}.tv-row.empty .btn{font-size:12px;padding:3px 8px}}
 @media(max-width:420px){.tv-kvs,.tv-sts,.tv-mvs{grid-template-columns:minmax(0,1fr)}}
 .tpi{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #cfc9b0;background:#fff;margin-right:6px;vertical-align:-2px}.tpi.on{border-color:#d8473a;background:radial-gradient(circle,#fff 28%,#d8473a 30%)}.thint{font-size:12px;margin-top:10px}
 @media(max-width:820px){.tpow{margin-left:0}.tsep{display:none}}
+/* 队伍管理中心（Kris 2026-12-18） */
+.tvty{display:inline-block;font-style:normal;color:#fff;font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;text-shadow:0 1px 0 rgba(0,0,0,.25);white-space:nowrap}.tvty.s{font-size:10.5px;padding:0 6px}
+.tpb{display:grid;gap:2px;align-content:start}.tpm{display:flex;min-height:26px;align-items:center}.tpm img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;margin-right:-4px}
+.tvtools{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed var(--line)}.tvtools .btn{padding:5px 12px;font-size:13.5px}
+.tvcopy{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:12px;background:#f4f9ee;border:1px solid #cfe3c7}.tvcopy .btn{padding:4px 12px;font-size:13px}
+.tvundo{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;background:#fff6d8;border:1px solid #ecd28a;font-size:13.5px}.tvundo .btn{padding:3px 10px;font-size:13px}.tvundo .btn:first-of-type{margin-left:auto}
+.tv.tvin>*{animation:tvfade .35s ease-out both}.tv.tvin>*:nth-child(2){animation-delay:.05s}.tv.tvin>*:nth-child(3){animation-delay:.1s}
+@keyframes tvfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tv-list>.tv-row{height:84px}.tv-rn{gap:4px}.tv-rlv{font-size:12px;color:var(--ink2);flex:none}.tv-rt{display:flex;gap:3px;align-items:center;flex-wrap:nowrap;overflow:hidden;margin:2px 0}
+.tv-rl .tv-hp{min-width:44px}.tv-rl small{flex:none;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}.tv-sta{font-size:10.5px;color:#fff;padding:0 6px;border-radius:999px;line-height:1.5;white-space:nowrap}
+.tv-more{flex:none;width:30px;height:30px;font-size:16px;font-weight:800;line-height:1}.tv-more.on{background:var(--sun,#f6d365)}
+.tvmenu{position:fixed;z-index:80;display:grid;min-width:150px;padding:6px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
+.tvmenu button{font:inherit;font-size:14px;text-align:left;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink,inherit);cursor:pointer}.tvmenu button:hover,.tvmenu button:focus-visible{background:#eef5e6;outline:0}.tvmenu button.dn{color:#c0392b}
+.tv-stage{position:relative;overflow:hidden}
+.tv-stage[data-ty]{background:radial-gradient(circle at 50% 42%,#fff 0,color-mix(in srgb,var(--c1,#7ac74c) 6%,#fff) 30%,color-mix(in srgb,var(--c1,#7ac74c) 16%,#eef5e6) 80%)}
+.tv-circ{width:min(100%,300px)}.tv-fx{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;border-radius:50%;border:0;background:none;display:block;cursor:default}   /* 全站的 canvas 规则有绿底、绿框，这里要透明 */
+.tv-big{position:relative;width:84%;height:84%;cursor:pointer;animation:tvidle 2.6s ease-in-out infinite}.tv-big.in{animation:tvpop .45s ease-out,tvidle 2.6s ease-in-out .45s infinite}.tv-big.hop{animation:tvhop .55s ease-out,tvidle 2.6s ease-in-out .55s infinite}
+@keyframes tvidle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(1.01,.99)}}
+@keyframes tvpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes tvhop{0%{transform:none}25%{transform:translateY(-22px) scale(.96,1.06)}50%{transform:translateY(0) scale(1.06,.92)}70%{transform:translateY(-8px)}100%{transform:none}}
+.tv-circ.rare::after,.tv-circ.shy::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--c1) 55%,#fff),transparent 30%,color-mix(in srgb,var(--c2) 55%,#fff),transparent 60%);-webkit-mask:radial-gradient(closest-side,transparent 92%,#000 93%);mask:radial-gradient(closest-side,transparent 92%,#000 93%);animation:tvspin 6s linear infinite;pointer-events:none}
+.tv-circ.shy::after{background:conic-gradient(from 0deg,transparent,#ffe680,transparent 25%,#fff,transparent 50%,#ffd0f0,transparent 75%)}
+@keyframes tvspin{to{transform:rotate(360deg)}}
+.tv-plate{display:grid;justify-items:center;gap:1px;text-align:center}.tv-pn{display:flex;align-items:center;gap:4px}.tv-pn>b{font:400 22px var(--pix);letter-spacing:.04em}.tv-plate .muted{font-size:12.5px}.tv-shy{font-size:12px;font-weight:700;color:#b8860b;margin-left:4px}
+.tv-info{gap:0;padding:6px 16px 14px}.tv-sec{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.tv-sec:last-child{border-bottom:0}
+.tv-info .tv-h{border-top:0;margin:0;padding:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--ink)}
+.tv-sum{font-size:12.5px;font-weight:400;color:var(--ink2)}.tv-sum b{color:#2d6a31;font-size:14px}
+.tv-more2{margin-left:auto;font:inherit;font-size:12.5px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:#fbf9f1;color:var(--ink2);cursor:pointer}.tv-more2:hover{border-color:var(--leaf)}
+.tv-kv>span{display:flex;align-items:center;gap:4px}.tv-q{width:16px;height:16px;border-radius:50%;border:1px solid #c8c0a8;background:#fff;color:var(--ink2);font:700 10.5px/1 var(--sans);cursor:pointer;padding:0;display:inline-grid;place-items:center}.tv-q:hover{border-color:var(--leaf);color:var(--leaf)}
+.tv-tip{font-size:13px;line-height:1.5;padding:8px 10px;border-radius:10px;background:#f4f9ee;border:1px solid #cfe3c7}
+.tv-det{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.tv-det th,.tv-det td{padding:4px 6px;text-align:right;border-bottom:1px solid #eee8d8}.tv-det th:first-child{text-align:left;color:var(--ink2);font-weight:600}.tv-det thead th{color:var(--ink2);font-weight:600;font-size:12px}.tv-det tfoot th,.tv-det tfoot td{border-bottom:0;font-weight:700}.tv-det .up{color:#d8473a}.tv-det .dn{color:#3b82c4}
+.tv-note{font-size:11.5px;line-height:1.5}
+button.tv-mv{font:inherit;color:inherit;cursor:pointer;text-align:left;transition:transform .12s,box-shadow .12s}button.tv-mv:hover{transform:translateY(-1px);box-shadow:0 4px 10px -6px rgba(0,0,0,.4)}button.tv-mv.on{box-shadow:0 0 0 2px var(--tc)}
+.tv-mvd{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 8%,#fff);font-size:13px}.tv-mvd>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tv-mvd>div:first-child b{font-size:15px}
+.tv-mvn{display:flex;gap:16px;flex-wrap:wrap}.tv-mvn span{color:var(--ink2)}.tv-mvn b{color:var(--ink)}.tv-mvx{line-height:1.5}
+.tvana{display:grid;gap:10px}.tvana-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.tvana-h b{font-size:16px}.tvana-h .muted{font-size:12.5px}
+.tvwarn{padding:8px 12px;border-radius:10px;background:#fff0ec;border:1px solid #f2c2b4;color:#9a3a22;font-size:13.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tvwarn span{margin-right:6px}
+.tvok{padding:8px 12px;border-radius:10px;background:#eef8e8;border:1px solid #cfe3c7;color:#2d6a31;font-size:13.5px}
+.tvana-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.tvana-t{display:grid;gap:2px}.tvana-r{display:grid;grid-template-columns:72px minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr);gap:6px;align-items:center;padding:3px 6px;border-radius:8px;font-size:12.5px}
+.tvana-r:nth-child(even):not(.tvana-hd){background:#faf7ee}.tvana-r.bad{background:#fff0ec!important}.tvana-hd{color:var(--ink2);font-weight:600;font-size:12px}
+.tvana-r span{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.tvana-r i.w,.tvana-r i.r,.tvana-r i.z{width:10px;height:10px;border-radius:3px}.tvana-r i.w{background:#e0583a}.tvana-r i.r{background:#4caf50}.tvana-r i.z{background:#5a6a8a}.tvana-r small{color:#c0392b;font-size:11px;margin-left:4px}
+.tvana-c{display:grid;gap:8px;align-content:start}.tvana-c .tv-h{border:0;margin:0;padding:0;font-weight:800;color:var(--ink)}.tvana-c .muted{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:12.5px}
+.tvcov{display:grid;gap:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fbf9f1}.tvcov b{font-size:13px}.tvcov div{display:flex;flex-wrap:wrap;gap:3px}
+@media(max-width:820px){.tv-list>.tv-row{height:158px}.tv-rn{flex-wrap:wrap;justify-content:center;gap:0 2px}.tv-rn b{max-width:100%}.tv-rl small{font-size:10.5px}.tv-rt{justify-content:center;flex-wrap:wrap}.tv-rl{flex-direction:column;gap:1px}.tv-rl .tv-hp{width:100%;flex:none;height:6px}.tvana-g{grid-template-columns:minmax(0,1fr)}.tvana-r{grid-template-columns:64px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.6fr)}}
+@media (prefers-reduced-motion:reduce){.tv-big,.tv-big.in,.tv-big.hop,.tv-circ.rare::after,.tv-circ.shy::after,.tv.tvin>*{animation:none}}
 .gcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gcards .card{min-height:250px;display:flex;flex-direction:column;gap:10px}.gcards .gbtns{margin-top:auto}
 @media(max-width:700px){.gcards{grid-template-columns:minmax(0,1fr)}}
 #rwpop{position:fixed;inset:0;background:rgba(20,30,15,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}#rwpop[hidden]{display:none!important}
@@ -1281,7 +1326,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v715';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v716';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2010,39 +2055,65 @@ window.addEventListener('pointermove',e=>{ const d=TPD; if(!d||d.x0==null||!d.tp
 window.addEventListener('pointerup',()=>{ const d=TPD; if(!d) return; d.x0=null; d.tp.classList.remove('drag'); if(!d.moved) TPD=null; else setTimeout(()=>{ if(TPD===d) TPD=null; },0); });
 function rTeam(){
   fixTeam();
-  /* 队伍页（Kris 2026-11-19 参考他给的图改版）：左边是队伍 6 只，点一只在中间、右边显示它的资料；拖动或点 ⇄ 换位置 */
+  /* 队伍页（Kris 2026-11-19 参考他给的图改版；2026-12-18 再改成「队伍管理中心」）：
+     上面：队伍位（已创建 n / 30）、这个队伍的名字 / 成员数 / 战力，复制到别的队伍、清空（都可以撤销）、队伍属性分析（可展开）；
+     左边：6 只卡片（属性、HP、状态），点「…」换位 / 查看详情 / 移出队伍，拖动换位；中间：按属性变的展示舞台（粒子背景、待机动作，点一下会叫、会跳）；
+     右边：基础信息、特性与性格（点 ? 看说明）、能力值（总和 + 可展开的详细能力）、招式（点开看威力 / 命中 / 说明） */
   if(!(tview>=0&&tview<6)) tview=0; if(!mon(S.team[tview])) tview=Math.max(0,Math.min(tview,S.team.length-1));
+  const tys=m=>[SP[m.id][2],SP[m.id][8]].filter(Boolean), chip=(t,c='')=>`<i class="tvty ${c}" style="background:${TYC[t]||'#aaa'}">${t}</i>`;
   const hpBar=m=>{ const r=isFnt(m)?0:monHpR(m), c=r>.5?'#4caf50':r>.2?'#f2b01e':'#e04a3a'; return `<span class="tv-hp"><i style="width:${Math.max(r>0?3:0,Math.round(r*100))}%;background:${c}"></i></span>`; };
+  const staTag=m=>m.sta&&STA_TAG[m.sta]?`<span class="tv-sta" style="background:${STA_TAG[m.sta][1]}">${STA_TAG[m.sta][0]}</span>`:'';
   const row=i=>{ const m=mon(S.team[i]);
-    if(!m) return `<div class="tv-row tslot empty" data-slot="${i}"><span class="tv-no">${i+1}</span><span class="muted">空位</span><button class="btn alt" data-padd="1" ${S.team.length>=6||S.mons.length<=S.team.length?'disabled':''}>加入队伍</button></div>`;
-    return `<div class="tv-row tslot ${i===tview?'on':''} ${tsel===i?'sel':''} ${isFnt(m)?'fnt':''}" data-slot="${i}" data-tview="${i}" draggable="true" role="button" tabindex="0" aria-pressed="${i===tview}"><span class="tv-no">${i===0?'👑':i+1}</span><img src="${spm(m)}" alt=""><div class="tv-ri"><div class="tv-rn"><b>${nameOf(m)}</b>${gTag(m)}${m.shiny?'<i class="tv-rsh" title="异色" aria-label="异色">✨</i>':''}</div><div class="tv-rl"><span>Lv${m.lv}</span>${hpBar(m)}</div></div><button class="tbtn tv-sw ${tsel===i?'on':''}" data-tsel="${i}" title="${tsel===i?'取消换位':'换位'}" aria-label="换位">⇄</button></div>`; };
-  const view=m=>{ const i=S.team.indexOf(m.uid), ty=[SP[m.id][2],SP[m.id][8]].filter(Boolean), nt=NATS[natOf(m)], ab=abOf(m), nd=m.lv<100?need(m.lv):0;
-    const ST=[['HP',maxhp(m)],['攻击',stat(m,5)],['防御',stat(m,6)],['特攻',stat(m,8)],['特防',stat(m,9)],['速度',stat(m,7)]], smax=Math.max(250,...ST.map(x=>x[1])), pow=ST.reduce((a,x)=>a+x[1],0);
-    const up=nt[1]?STN[nt[1]]:'', dn=nt[2]?STN[nt[2]]:'';
-    const stage=`<div class="card tv-stage"><div class="tv-top"><span class="tv-lead">${i===0?'👑 首发':`第 ${i+1} 只`}</span><span class="tys">${ty.map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')}</span></div>
-      <div class="tv-circ" style="--c1:${TYC[ty[0]]||'#7ac74c'};--c2:${TYC[ty[1]||ty[0]]||'#7ac74c'}"><img class="tv-big ${isFnt(m)?'fnt':''}" src="${spm(m)}" alt="${nameOf(m)}">${m.shiny?'<i class="tv-shine" aria-hidden="true">✨</i>':''}</div>
+    if(!m) return `<div class="tv-row tslot empty" data-slot="${i}"><span class="tv-no">${i+1}</span><span class="muted">空位</span><button class="btn alt" data-padd="1" ${S.team.length>=6||S.mons.length<=S.team.length?'disabled':''}>＋ 加入队伍</button></div>`;
+    return `<div class="tv-row tslot ${i===tview?'on':''} ${tsel===i?'sel':''} ${isFnt(m)?'fnt':''}" data-slot="${i}" data-tview="${i}" draggable="true" role="button" tabindex="0" aria-pressed="${i===tview}"><span class="tv-no">${i===0?'👑':i+1}</span><img src="${spm(m)}" alt="">
+      <div class="tv-ri"><div class="tv-rn"><b>${nameOf(m)}</b>${gTag(m)}${m.shiny?'<i class="tv-rsh" title="异色" aria-label="异色">✨</i>':''}</div>
+        <div class="tv-rt">${tys(m).map(t=>chip(t,'s')).join('')}${staTag(m)}${isBusy(m)?'<span class="tv-sta" style="background:#8a7a5a">派遣中</span>':''}</div>
+        <div class="tv-rl"><span class="tv-rlv">Lv${m.lv}</span>${hpBar(m)}<small>${isFnt(m)?'倒下':`${curHp(m)}/${maxhp(m)}`}</small></div></div>
+      <button class="tbtn tv-more ${tsel===i?'on':''}" data-tmenu="${i}" title="${tsel===i?'取消换位':'更多操作'}" aria-label="更多操作" aria-haspopup="menu">${tsel===i?'✕':'…'}</button></div>`; };
+  const baseOf=(m,i)=>{ if(i===4) return SP[m.id][4]; const b6=BASE6[m.id], f=i===8?5:i===9?6:i; return b6?(i===5?b6[1]:i===6?b6[2]:i===7?b6[5]:i===8?b6[3]:i===9?b6[4]:SP[m.id][i]):SP[m.id][f]; };
+  const view=m=>{ const i=S.team.indexOf(m.uid), ty=tys(m), nt=NATS[natOf(m)], ab=abOf(m), nd=m.lv<100?need(m.lv):0, rare=SP[m.id][10]>=2;
+    const SI=[['HP',4],['攻击',5],['防御',6],['特攻',8],['特防',9],['速度',7]], ST=SI.map(([k,s])=>[k,s===4?maxhp(m):stat(m,s),s]), smax=Math.max(250,...ST.map(x=>x[1])), pow=ST.reduce((a,x)=>a+x[1],0);
+    const up=nt[1]?STN[nt[1]]:'', dn=nt[2]?STN[nt[2]]:'', fresh=window.__tvLast!==m.uid; window.__tvLast=m.uid;
+    const stage=`<div class="card tv-stage" data-ty="${ty[0]}" style="--c1:${TYC[ty[0]]||'#7ac74c'}"><div class="tv-top"><span class="tv-lead">${i===0?'👑 首发':`第 ${i+1} 只`}</span><span class="tys">${ty.map(t=>chip(t)).join('')}</span></div>
+      <div class="tv-circ ${rare?'rare':''} ${m.shiny?'shy':''}" style="--c1:${TYC[ty[0]]||'#7ac74c'};--c2:${TYC[ty[1]||ty[0]]||'#7ac74c'}"><canvas class="tv-fx" aria-hidden="true"></canvas><img class="tv-big ${isFnt(m)?'fnt':''} ${fresh?'in':''}" src="${spm(m)}" alt="${nameOf(m)}" title="点一下" data-tvpoke="${m.id}">${m.shiny?'<i class="tv-shine" aria-hidden="true">✨</i>':''}</div>
+      <div class="tv-plate"><div class="tv-pn"><b>${nameOf(m)}</b>${gTag(m)}${m.shiny?'<span class="tv-shy">✨ 异色</span>':''}</div><div class="muted">#${String(dynBase(m.id)).padStart(3,'0')} · Lv${m.lv}${rare?` · ${SP[m.id][10]>=3?'幻之宝可梦':'传说宝可梦'}`:''}</div></div>
       <div class="tv-pow">⚔ 战力 <b>${pow.toLocaleString()}</b></div>
       <div class="tv-acts"><button class="btn" data-pick="${m.uid}">查看详情</button><button class="btn alt" data-team="rm" data-u="${m.uid}">移出队伍</button></div></div>`;
-    const kv=(k,v)=>`<div class="tv-kv"><span>${k}</span><b>${v}</b></div>`;
-    const info=`<div class="card tv-info"><div class="tv-nm"><b>${nameOf(m)}</b>${gTag(m)} ${shTag(m.shiny)}</div>
-      <div class="tv-lv"><span>Lv ${m.lv}<small>/100</small></span><span class="tv-xp"><i style="width:${m.lv>=100?100:Math.round(100*(m.exp||0)/nd)}%"></i></span><small>${m.lv>=100?'已满级':`${(m.exp||0).toLocaleString()} / ${nd.toLocaleString()}`}</small></div>
-      <div class="tv-hpbox"><span>HP</span>${hpBar(m)}<b>${isFnt(m)?'倒下':`${curHp(m)} / ${maxhp(m)}`}</b>${m.sta&&STA_TAG[m.sta]?`<span class="tag" style="background:${STA_TAG[m.sta][1]};color:#fff;border-color:${STA_TAG[m.sta][1]}">${STA_TAG[m.sta][0]}</span>`:''}</div>
-      <div class="tv-kvs">${kv('特性',`<span title="${abDesc(ab).replace(/"/g,'&quot;')}">${abName(ab)}</span>`)}${kv('性格',`${nt[0]}${up?` <small class="up">${up}↑</small> <small class="dn">${dn}↓</small>`:''}`)}${kv('携带道具',m.held&&ITEMS[m.held]?`${iImg(m.held,18)} ${ITEMS[m.held][0]}`:'<span class="muted">没有</span>')}${kv('亲密度',`${m.fr||0} / 100`)}</div>
-      <div class="tv-h">能力值</div><div class="tv-sts">${ST.map(([k,v])=>`<div class="tv-st"><span>${k}</span><span class="tv-sb"><i style="width:${Math.round(100*v/smax)}%"></i></span><b>${v}</b></div>`).join('')}</div>
-      <div class="tv-h">招式</div><div class="tv-mvs">${getMoves(m).map(id=>{ const c=TYC[MV[id][1]]||'#aaa', l=ppLeft(m,id), x=ppMax(m,id); return `<div class="tv-mv" style="--tc:${c}"><i>${MV[id][1]}</i><b>${MV[id][0]}</b><small class="${isDgMv(id)?'':l===0?'z':l<x?'lo':''}">${isDgMv(id)?'PP ∞':`PP ${l}/${x}`}</small></div>`; }).join('')}</div></div>`;
+    const kv=(k,v,h)=>`<div class="tv-kv"><span>${k}${h?`<button class="tv-q" data-tvq="${h}" aria-label="说明">?</button>`:''}</span><b>${v}</b></div>`, open=window.__tvOpen||{};
+    const det=open.st?`<table class="tv-det"><thead><tr><th></th><th>种族值</th><th>努力值</th><th>粘糕</th><th>性格</th><th>能力值</th></tr></thead><tbody>${ST.map(([k,v,s])=>`<tr><th>${k}</th><td>${baseOf(m,s)}</td><td>${evOf(m,s)}</td><td>${bpOf(m,s)?'+'+bpOf(m,s):'—'}</td><td>${s===4?'—':nt[1]===s?'<span class="up">×1.1</span>':nt[2]===s?'<span class="dn">×0.9</span>':'—'}</td><td><b>${v}</b></td></tr>`).join('')}</tbody><tfoot><tr><th>合计</th><td>${SI.reduce((a,[,s])=>a+baseOf(m,s),0)}</td><td>${SI.reduce((a,[,s])=>a+evOf(m,s),0)} / 510</td><td>${bpTotal(m)||'—'}</td><td></td><td><b>${pow}</b></td></tr></tfoot></table><div class="muted tv-note">能力值 = 种族值 × 等级算出来，再加努力值（每 4 点 +1，满级时）、性格（+10% / -10%）和粘糕；个体值一律当作满的</div>`:'';
+    const mvs=getMoves(m), mo=open.mv!=null&&mvs.includes(open.mv)?open.mv:null;
+    const info=`<div class="card tv-info">
+      <section class="tv-sec"><div class="tv-h">基础信息</div><div class="tv-nm"><b>${nameOf(m)}</b>${gTag(m)} ${shTag(m.shiny)}</div>
+        <div class="tv-lv"><span>Lv ${m.lv}<small>/100</small></span><span class="tv-xp"><i style="width:${m.lv>=100?100:Math.round(100*(m.exp||0)/nd)}%"></i></span><small>${m.lv>=100?'已满级':`经验 ${(m.exp||0).toLocaleString()} / ${nd.toLocaleString()}`}</small></div>
+        <div class="tv-hpbox"><span>HP</span>${hpBar(m)}<b>${isFnt(m)?'倒下':`${curHp(m)} / ${maxhp(m)}`}</b>${staTag(m)}</div>
+        <div class="tv-kvs">${kv('携带道具',m.held&&ITEMS[m.held]?`${iImg(m.held,18)} ${ITEMS[m.held][0]}`:'<span class="muted">没有</span>',m.held&&ITEMS[m.held]?'hd':'')}${kv('亲密度',`${m.fr||0} / 100`)}</div></section>
+      <section class="tv-sec"><div class="tv-h">特性与性格</div><div class="tv-kvs">${kv('特性',abName(ab),'ab')}${kv('性格',`${nt[0]}${up?` <small class="up">${up}↑</small> <small class="dn">${dn}↓</small>`:''}`,'nat')}</div>
+        ${open.q==='ab'?`<div class="tv-tip">${abDesc(ab)}</div>`:open.q==='nat'?`<div class="tv-tip">${up?`${nt[0]}：${up}提高 10%，${dn}降低 10%。`:`${nt[0]}：不影响能力值。`}</div>`:open.q==='hd'&&m.held&&ITEMS[m.held]?`<div class="tv-tip">${ITEMS[m.held][1]||''}</div>`:''}</section>
+      <section class="tv-sec"><div class="tv-h">能力值 <span class="tv-sum">总和 <b>${pow.toLocaleString()}</b></span><button class="tv-more2" data-tvdet="st">${open.st?'收起 ▴':'详细能力 ▾'}</button></div>
+        <div class="tv-sts">${ST.map(([k,v])=>`<div class="tv-st"><span>${k}</span><span class="tv-sb"><i style="width:${Math.round(100*v/smax)}%"></i></span><b>${v}</b></div>`).join('')}</div>${det}</section>
+      <section class="tv-sec"><div class="tv-h">招式 <span class="muted" style="font-weight:400">点招式看详情</span></div><div class="tv-mvs">${mvs.map(id=>{ const c=TYC[MV[id][1]]||'#aaa', l=ppLeft(m,id), x=ppMax(m,id); return `<button class="tv-mv ${mo===id?'on':''}" style="--tc:${c}" data-tvmv="${id}"><i>${MV[id][1]}</i><b>${MV[id][0]}</b><small class="${isDgMv(id)?'':l===0?'z':l<x?'lo':''}">${isDgMv(id)?'PP ∞':`PP ${l}/${x}`}</small></button>`; }).join('')}</div>
+        ${mo!=null?`<div class="tv-mvd" style="--tc:${TYC[MV[mo][1]]||'#aaa'}"><div><b>${MV[mo][0]}</b> ${chip(MV[mo][1])} <span class="muted">${catName(mo)}</span></div><div class="tv-mvn"><span>威力 <b>${MV[mo][2]||'—'}</b></span><span>命中 <b>${MV[mo][3]||'—'}</b></span><span>PP <b>${isDgMv(mo)?'∞':`${ppLeft(m,mo)} / ${ppMax(m,mo)}`}</b></span></div>${MVDESC[mo]?`<div class="tv-mvx">${MVDESC[mo]}</div>`:''}</div>`:''}</section></div>`;
     return stage+info; };
   const tcost=teamCost(), tfull=S.tn>=TEAM_MAX;
-  const picker=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">我的队伍（${S.tn}/${TEAM_MAX}）</h2><button class="btn" id="tbuy" ${tfull?'disabled':''} title="每扩充一次，价格涨 500 金币">${tfull?'已达上限':`＋ 扩充 1 个队伍位 · ${tcost} 金币`}</button></div><div class="tpick">${S.teams.map((t,i)=>`<button type="button" class="tpb ${i===S.ti?'on':''}" data-ti="${i}" aria-pressed="${i===S.ti}"><b><i class="tpi ${i===S.ti?'on':''}"></i>${t.n}</b><small>${i===S.ti?S.team.length:t.u.length}/6${i===S.ti?' · 使用中':''}</small></button>`).join('')}</div></div>`;
-  const tms=S.team.map(mon).filter(Boolean), tty={}; tms.forEach(m=>{ [SP[m.id][2],SP[m.id][8]].filter(Boolean).forEach(t=>tty[t]=1); });
+  const picker=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap"><h2 style="margin:0">我的队伍 <span class="tchip">已创建队伍 ${S.tn} / ${TEAM_MAX}</span></h2><button class="btn" id="tbuy" ${tfull?'disabled':''} title="每扩充一次，价格涨 500 金币">${tfull?'已达上限':`＋ 扩充 1 个队伍位 · ${tcost} 金币`}</button></div><div class="tpick">${S.teams.map((t,i)=>`<button type="button" class="tpb ${i===S.ti?'on':''}" data-ti="${i}" aria-pressed="${i===S.ti}"><b><i class="tpi ${i===S.ti?'on':''}"></i>${t.n}</b><span class="tpm">${(i===S.ti?S.team:t.u).map(mon).filter(Boolean).map(x=>`<img src="${spm(x)}" alt="">`).join('')||'<small class="muted">空</small>'}</span><small>${i===S.ti?S.team.length:t.u.length}/6${i===S.ti?' · 使用中':''}</small></button>`).join('')}</div></div>`;
+  const tms=S.team.map(mon).filter(Boolean), tty={}; tms.forEach(m=>{ tys(m).forEach(t=>tty[t]=1); });
   const tavg=tms.length?Math.round(tms.reduce((a,m)=>a+m.lv,0)/tms.length):0, tbusy=tms.filter(m=>isBusy(m)).length;
   const tpow=tms.reduce((a,m)=>a+maxhp(m)+stat(m,5)+stat(m,6)+stat(m,7)+stat(m,8)+stat(m,9),0);   /* 队伍战力 = 队里每只宝可梦六项能力值的总和 */
-  const bar=`<div class="card tmbar"><div class="tbn"><b class="tbname">${S.teams[S.ti].n}</b><button class="tbtn tedit" id="tren" title="改队伍名字" aria-label="改名字">✎</button></div><span class="tchip g">${S.team.length}/6</span><span class="tchip">平均 Lv${tavg}</span><span class="tchip">最高 Lv${tms.length?Math.max(...tms.map(m=>m.lv)):0}</span>${tbusy?`<span class="tchip warn">${tbusy} 只派遣中，不能出战</span>`:''}<span class="tsep"></span><span class="tbd">队伍属性：</span><span class="tys">${Object.keys(tty).map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')||'<span class="muted">—</span>'}</span><span class="tpow">⚔ 队伍战力 <b>${tpow.toLocaleString()}</b></span></div>`;
-    $('#main').innerHTML=`<section class="panel">${picker}${bar}${pcHint()}<div class="tv"><div class="card tv-list">${[0,1,2,3,4,5].map(row).join('')}</div>${mon(S.team[tview])?view(mon(S.team[tview])):'<div class="card tv-none muted">队伍是空的，点左边的「加入队伍」。</div>'}</div><div class="muted thint">对战、探索、道馆用的是「使用中」的队伍 · 最多 6 只，第一只（👑）首发，经验由出过场的宝可梦平分 · 点左边的宝可梦看它的资料 · 拖动换位（空位也可以），拖到上面的队伍按钮上就加进那个队伍；手机上点 ⇄ 再点目标位置</div></section>`;
+  const others=S.teams.map((t,i)=>[t,i]).filter(([,i])=>i!==S.ti), TA=window.__tvAct||{};
+  const bar=`<div class="card tmbar"><div class="tbn"><b class="tbname">${S.teams[S.ti].n}</b><button class="tbtn tedit" id="tren" title="改队伍名字" aria-label="改名字">✎</button></div><span class="tchip g">当前队伍成员 ${S.team.length}/6</span><span class="tchip">平均 Lv${tavg}</span><span class="tchip">最高 Lv${tms.length?Math.max(...tms.map(m=>m.lv)):0}</span>${tbusy?`<span class="tchip warn">${tbusy} 只派遣中，不能出战</span>`:''}<span class="tsep"></span><span class="tbd">队伍属性：</span><span class="tys">${Object.keys(tty).map(t=>chip(t)).join('')||'<span class="muted">—</span>'}</span><span class="tpow">⚔ 队伍战力 <b>${tpow.toLocaleString()}</b></span>
+    <div class="tvtools"><button class="btn ${window.__tvAna?'':'alt'}" data-tvana="1">📊 队伍属性分析 ${window.__tvAna?'▴':'▾'}</button><button class="btn alt" data-tvcp="1" ${!S.team.length||!others.length?'disabled':''}>复制到其他队伍</button><button class="btn alt" data-tvclr="1" ${!S.team.length?'disabled':''}>${TA.clr?'确定清空？':'清空队伍'}</button></div>
+    ${TA.cp?`<div class="tvcopy"><b>把「${S.teams[S.ti].n}」的 ${S.team.length} 只复制到：</b>${others.map(([t,i])=>`<button class="btn ${TA.cpAsk===i?'':'alt'}" data-tvcpto="${i}">${t.n}${TA.cpAsk===i?`（会换掉里面的 ${t.u.length} 只，再点一次确定）`:t.u.length?`（现在 ${t.u.length} 只）`:'（空）'}</button>`).join('')}<button class="btn alt" data-tvcpx="1">取消</button></div>`:''}
+    ${window.__tvUndo?`<div class="tvundo">${window.__tvUndo.msg}<button class="btn alt" data-tvundo="1">撤销</button><button class="btn alt" data-tvundox="1" aria-label="收起">✕</button></div>`:''}</div>`;
+  const ana=window.__tvAna?tvAnalysis(tms):'';
+  const fresh=window.__tvTi!==S.ti; window.__tvTi=S.ti;
+    $('#main').innerHTML=`<section class="panel">${picker}${bar}${ana}${pcHint()}<div class="tv ${fresh?'tvin':''}"><div class="card tv-list">${[0,1,2,3,4,5].map(row).join('')}</div>${mon(S.team[tview])?view(mon(S.team[tview])):'<div class="card tv-none muted">队伍是空的，点左边的「加入队伍」。</div>'}</div><div class="muted thint">对战、探索、道馆用的是「使用中」的队伍 · 最多 6 只，第一只（👑）首发，经验由出过场的宝可梦平分 · 点左边的宝可梦看它的资料 · 拖动换位（空位也可以），拖到上面的队伍按钮上就加进那个队伍；手机上点「…」→「换位」再点目标位置</div></section>`;
+  tvFxStart();
   document.querySelectorAll('[data-tview]').forEach(el=>{ const go=e=>{ if(tsel!==null||e.target.closest('button')) return; tview=+el.dataset.tview; render(); }; el.addEventListener('click',go); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(e); } }); });
   const tr=$('#tren'); if(tr) tr.onclick=()=>{ const nm=document.querySelector('.tbname'); const old=S.teams[S.ti].n; nm.innerHTML=`<input id="tbin" maxlength="12" value="${old.replace(/"/g,'&quot;')}" style="font:inherit;font-weight:700;width:9em;padding:2px 6px;border:1px solid var(--line);border-radius:6px">`; const inp=$('#tbin'); inp.focus(); inp.select(); let done=false; const fin=ok=>{ if(done) return; done=true; const v=(inp.value||'').trim().slice(0,12); if(ok&&v&&v!==old){ S.teams[S.ti].n=v; save(); } render(); }; inp.onkeydown=e=>{ if(e.key==='Enter') fin(true); else if(e.key==='Escape') fin(false); }; inp.onblur=()=>fin(true); };
-  document.querySelectorAll('[data-tsel]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tsel; tsel=tsel===i?null:i; render(); });
+  /* 「…」操作菜单：换位 / 查看详情 / 移出队伍（换位中再点一次 = 取消） */
+  document.querySelectorAll('[data-tmenu]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tmenu; if(tsel===i){ tsel=null; return render(); } tvMenu(b,i); });
   document.querySelectorAll('.tslot').forEach(el=>{ const i=+el.dataset.slot;
-    el.addEventListener('click',e=>{ if(tsel===null||e.target.closest('[data-tsel]')) return; e.stopPropagation(); e.preventDefault(); moveSlot(tsel,i); },true);
+    el.addEventListener('click',e=>{ if(tsel===null||e.target.closest('[data-tmenu]')) return; e.stopPropagation(); e.preventDefault(); moveSlot(tsel,i); },true);
     el.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',String(i)); e.dataTransfer.effectAllowed='move'; el.classList.add('dragging'); });
     el.addEventListener('dragend',()=>{ el.classList.remove('dragging'); document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover')); });
     el.addEventListener('dragover',e=>{ e.preventDefault(); el.classList.add('dragover'); });
@@ -2057,10 +2128,87 @@ function rTeam(){
     el.addEventListener('dragover',e=>{ if(ti===S.ti) return; e.preventDefault(); el.classList.add('dragover'); });
     el.addEventListener('dragleave',()=>el.classList.remove('dragover'));
     el.addEventListener('drop',e=>{ e.preventDefault(); el.classList.remove('dragover'); const a=+e.dataTransfer.getData('text/plain'); if(!isNaN(a)) copyToTeam(a,ti); }); });
-  document.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.ti; if(i===S.ti) return; tsel=null; fixTeam(); S.ti=i; S.team=S.teams[i].u; fixTeam(); save(); render(); });
+  document.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.ti; if(i===S.ti) return; tsel=null; window.__tvAct=null; fixTeam(); S.ti=i; S.team=S.teams[i].u; fixTeam(); save(); render(); });
   const tb=$('#tbuy'); if(tb) tb.onclick=()=>{ if(S.tn>=TEAM_MAX) return; const c=teamCost(); if(!pay(c)) return; S.tn++; ensureTeams(); toast(`队伍位 +1，现在有 ${S.tn} 个队伍`); save(); render(); };
   document.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{ if(S.team.length>=6) return toast('队伍已满 6 只'); monPop(S.mons.filter(m=>!S.team.includes(m.uid)).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||b.lv-a.lv),`选择要加入队伍的宝可梦（还能加 ${6-S.team.length} 只，可以一次选多只）`,us=>{ const n0=S.team.length; [].concat(us).forEach(u=>{ if(S.team.length<6&&!S.team.includes(u)) S.team.push(u); }); fixTeam(); save(); refresh(); if(S.team.length>n0) toast(`加入队伍 ${S.team.length-n0} 只`); },null,{multi:6-S.team.length}); });   /* 一次选多只加入队伍（Kris 2026-11-25） */
+  /* 右边：说明、详细能力、招式详情（只是展开 / 收起，不存档） */
+  const O=()=>window.__tvOpen=window.__tvOpen||{};
+  document.querySelectorAll('[data-tvq]').forEach(b=>b.onclick=()=>{ const o=O(), k=b.dataset.tvq; o.q=o.q===k?null:k; render(); });
+  document.querySelectorAll('[data-tvdet]').forEach(b=>b.onclick=()=>{ const o=O(); o.st=!o.st; render(); });
+  document.querySelectorAll('[data-tvmv]').forEach(b=>b.onclick=()=>{ const o=O(), id=+b.dataset.tvmv; o.mv=o.mv===id?null:id; render(); });
+  document.querySelectorAll('[data-tvpoke]').forEach(im=>im.onclick=()=>{ im.classList.remove('hop','in'); void im.offsetWidth; im.classList.add('hop'); try{ if(window.cry) cry(+im.dataset.tvpoke); }catch(e){} });
+  /* 队伍工具：属性分析、复制到其他队伍、清空（可以撤销） */
+  const A=()=>window.__tvAct=window.__tvAct||{};
+  document.querySelectorAll('[data-tvana]').forEach(b=>b.onclick=()=>{ window.__tvAna=!window.__tvAna; try{ localStorage.setItem(KEY+'-tvana',window.__tvAna?'1':''); }catch(e){} render(); });
+  document.querySelectorAll('[data-tvcp]').forEach(b=>b.onclick=()=>{ const a=A(); a.cp=!a.cp; a.cpAsk=null; a.clr=0; render(); });
+  document.querySelectorAll('[data-tvcpx]').forEach(b=>b.onclick=()=>{ window.__tvAct=null; render(); });
+  document.querySelectorAll('[data-tvcpto]').forEach(b=>b.onclick=()=>{ const a=A(), ti=+b.dataset.tvcpto, T=S.teams[ti]; if(!T) return; if(T.u.length&&a.cpAsk!==ti){ a.cpAsk=ti; return render(); }
+    window.__tvUndo={msg:`已把「${S.teams[S.ti].n}」复制到「${T.n}」`,ti,u:T.u.slice()}; T.u.splice(0,T.u.length,...S.team); window.__tvAct=null; save(); toast(`已复制到「${T.n}」`); render(); });
+  document.querySelectorAll('[data-tvclr]').forEach(b=>b.onclick=()=>{ const a=A(); if(!a.clr){ a.clr=1; a.cp=0; return render(); } window.__tvAct=null; const old=S.team.slice(); window.__tvUndo={msg:`已清空「${S.teams[S.ti].n}」`,ti:S.ti,u:old}; S.team.splice(0); tsel=null; tview=0; fixTeam(); save(); if(S.team.length) toast('使用中的队伍 1 至少要留 1 只宝可梦'); render(); });
+  document.querySelectorAll('[data-tvundo]').forEach(b=>b.onclick=()=>{ const u=window.__tvUndo; window.__tvUndo=null; if(!u||!S.teams[u.ti]) return render(); const T=S.teams[u.ti]; T.u.splice(0,T.u.length,...u.u.filter(x=>mon(x))); if(u.ti===S.ti) S.team=T.u; fixTeam(); save(); toast('已撤销'); render(); });
+  document.querySelectorAll('[data-tvundox]').forEach(b=>b.onclick=()=>{ window.__tvUndo=null; render(); });
 }
+window.__tvAna=(()=>{ try{ return !!localStorage.getItem(KEY+'-tvana'); }catch(e){ return false; } })();
+/* 「…」菜单 */
+function tvMenu(btn,i){ document.querySelectorAll('.tvmenu').forEach(x=>x.remove()); const m=mon(S.team[i]); if(!m) return;
+  const el=document.createElement('div'); el.className='tvmenu'; el.setAttribute('role','menu');
+  el.innerHTML=`<button role="menuitem" data-tma="sw">⇄ 换位</button>${i?`<button role="menuitem" data-tma="lead">👑 设为首发</button>`:''}<button role="menuitem" data-tma="see">🔍 查看详情</button><button role="menuitem" data-tma="rm" class="dn">移出队伍</button>`;
+  document.body.appendChild(el); const r=btn.getBoundingClientRect(), w=el.offsetWidth, h=el.offsetHeight; el.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'; el.style.top=(r.bottom+h+8>innerHeight?r.top-h-4:r.bottom+4)+'px';
+  const close=()=>{ el.remove(); removeEventListener('pointerdown',out,true); removeEventListener('keydown',esc,true); }, out=e=>{ if(!el.contains(e.target)&&e.target!==btn) close(); }, esc=e=>{ if(e.key==='Escape') close(); };
+  setTimeout(()=>{ addEventListener('pointerdown',out,true); addEventListener('keydown',esc,true); },0); const f=el.querySelector('button'); if(f) f.focus();
+  el.onclick=e=>{ const b=e.target.closest('[data-tma]'); if(!b) return; const a=b.dataset.tma; close();
+    if(a==='sw'){ tsel=i; toast('再点要换去的位置'); render(); }
+    else if(a==='lead') moveSlot(i,0);
+    else if(a==='see'){ const p=document.createElement('button'); p.dataset.pick=m.uid; p.hidden=true; document.querySelector('#main').appendChild(p); p.click(); p.remove(); }
+    else if(a==='rm'){ const t=document.createElement('button'); t.dataset.team='rm'; t.dataset.u=m.uid; t.hidden=true; document.querySelector('#main').appendChild(t); t.click(); t.remove(); } }; }
+/* 队伍属性分析：每种属性的招式打过来，队里几只会被克（弱点）、几只抵抗、几只免疫；还有队伍招式能克制哪些属性。只按属性算，不算特性、太晶化 */
+const tvMul=(a,ds)=>ds.reduce((x,d)=>x*((CHART[a]||{})[d]??1),1);
+function tvAnalysis(tms){ if(!tms.length) return `<div class="card tvana"><div class="tv-h">队伍属性分析</div><div class="muted">队伍里还没有宝可梦</div></div>`;
+  const R=TYPES.map(a=>{ const ms=tms.map(m=>tvMul(a,[SP[m.id][2],SP[m.id][8]].filter(Boolean))); return {a,w:ms.filter(x=>x>1).length,w4:ms.filter(x=>x>=4).length,r:ms.filter(x=>x>0&&x<1).length,z:ms.filter(x=>x===0).length}; });
+  const mt=[...new Set(tms.flatMap(m=>getMoves(m).filter(id=>MV[id]&&MV[id][2]>0).map(id=>MV[id][1])))], best=d=>Math.max(0,...mt.map(a=>tvMul(a,[d])));
+  const se=TYPES.filter(d=>best(d)>1), bad=TYPES.filter(d=>mt.length&&best(d)<1), warn=R.filter(x=>x.w>=2&&x.w>x.r+x.z).sort((a,b)=>b.w-a.w);
+  const dots=(n,c)=>Array.from({length:n},()=>`<i class="${c}"></i>`).join('');
+  const chip=t=>`<i class="tvty" style="background:${TYC[t]||'#aaa'}">${t}</i>`;
+  return `<div class="card tvana"><div class="tvana-h"><b>📊 队伍属性分析</b><span class="muted">只按属性计算（不算特性、太晶化）</span></div>
+    ${warn.length?`<div class="tvwarn">⚠ 要小心：${warn.map(x=>`${chip(x.a)} <span>${x.w} 只怕</span>`).join(' ')}</div>`:`<div class="tvok">✓ 没有明显的共同弱点</div>`}
+    <div class="tvana-g"><div class="tvana-t"><div class="tvana-r tvana-hd"><span>招式属性</span><span>弱点（被克）</span><span>抵抗</span><span>免疫</span></div>
+      ${R.map(x=>`<div class="tvana-r ${x.w>=2&&x.w>x.r+x.z?'bad':''}"><span>${chip(x.a)}</span><span class="w">${dots(x.w,'w')}${x.w4?`<small>×4 有 ${x.w4} 只</small>`:''}</span><span class="r">${dots(x.r,'r')}</span><span class="z">${dots(x.z,'z')}</span></div>`).join('')}</div>
+      <div class="tvana-c"><div class="tv-h">招式属性覆盖</div><div class="muted">队里会的攻击招式：${mt.length?mt.map(chip).join(''):'没有攻击招式'}</div>
+        <div class="tvcov"><b>能打出效果拔群（${se.length} / 18）</b><div>${se.map(chip).join('')||'<span class="muted">—</span>'}</div></div>
+        <div class="tvcov"><b>打不好（效果不好或没效果）</b><div>${bad.map(chip).join('')||'<span class="muted">没有，每种属性都至少能正常打</span>'}</div></div></div></div></div>`; }
+/* 展示舞台的属性粒子（canvas，轻量；离开页面就停；减少动态效果时不跑） */
+const TVFX={火:{c:['#ff7a2a','#ffc04a','#fff0a0'],k:'rise',s:'dot'},水:{c:['#5aa8ff','#a8dcff','#ffffff'],k:'rise',s:'bub'},草:{c:['#5ab84a','#9ade6a','#e8ffb0'],k:'fall',s:'leaf'},电:{c:['#ffe040','#fff6a0','#ffffff'],k:'zap',s:'bolt'},冰:{c:['#bfefff','#ffffff','#8fd8ff'],k:'fall',s:'flake'},
+  超能力:{c:['#ff7ac8','#ffc0e8','#c890ff'],k:'orbit',s:'dot'},龙:{c:['#8a6aff','#c0a8ff','#5a8aff'],k:'orbit',s:'streak'},恶:{c:['#5a4a6a','#8a7a9a','#2a2030'],k:'rise',s:'wisp'},幽灵:{c:['#8a6ac8','#c0a8ff','#5a4a8a'],k:'rise',s:'wisp'},飞行:{c:['#c8e0ff','#ffffff','#9ac0f0'],k:'wind',s:'streak'},
+  地面:{c:['#c8a060','#e0c890','#a07840'],k:'drift',s:'dot'},岩石:{c:['#a89070','#c8b090','#806850'],k:'drift',s:'sq'},格斗:{c:['#e0704a','#ffb080','#ffffff'],k:'ring',s:'ring'},毒:{c:['#a050d0','#d090ff','#7a30a0'],k:'rise',s:'bub'},虫:{c:['#a8c830','#d8f070','#ffffff'],k:'drift',s:'dot'},
+  钢:{c:['#c0c8d8','#ffffff','#8a9ab0'],k:'glint',s:'star'},妖精:{c:['#ffa8d8','#ffffff','#ffd0f0'],k:'glint',s:'star'},一般:{c:['#e8e0c8','#ffffff','#d0c8b0'],k:'drift',s:'dot'}};
+let TVFXR=0;
+function tvFxStart(){ const cv=document.querySelector('.tv-fx'); if(!cv) return; const st=cv.closest('.tv-stage'), cfg=TVFX[st&&st.dataset.ty]||TVFX.一般, rare=!!cv.closest('.tv-circ.rare,.tv-circ.shy');
+  const id=++TVFXR, red=matchMedia('(prefers-reduced-motion: reduce)').matches, g=cv.getContext('2d'), DPR=Math.min(2,devicePixelRatio||1);
+  const fit=()=>{ const r=cv.getBoundingClientRect(); cv.width=Math.max(1,Math.round(r.width*DPR)); cv.height=Math.max(1,Math.round(r.height*DPR)); }; fit();
+  const W=()=>cv.width, H=()=>cv.height, rnd=(a,b)=>a+Math.random()*(b-a), N=rare?34:22;
+  const mk=init=>{ const p={x:rnd(0,W()),y:init?rnd(0,H()):(cfg.k==='fall'?-10:cfg.k==='rise'?H()+10:rnd(0,H())),a:rnd(0,6.28),v:rnd(.3,1)*DPR,r:rnd(1.5,3.5)*DPR,c:cfg.c[Math.floor(Math.random()*cfg.c.length)],t:rnd(0,1),life:rnd(.6,1)}; return p; };
+  const P=Array.from({length:N},()=>mk(true));
+  const draw=(p,tm)=>{ g.fillStyle=p.c; g.strokeStyle=p.c; const s=cfg.s, r=p.r;
+    if(s==='dot'){ g.globalAlpha=.75; g.fillRect(Math.round(p.x),Math.round(p.y),r,r); }
+    else if(s==='sq'){ g.globalAlpha=.7; g.fillRect(p.x,p.y,r*1.6,r*1.6); }
+    else if(s==='bub'){ g.globalAlpha=.6; g.lineWidth=DPR; g.beginPath(); g.arc(p.x,p.y,r*1.4,0,6.28); g.stroke(); }
+    else if(s==='leaf'){ g.globalAlpha=.8; g.save(); g.translate(p.x,p.y); g.rotate(p.a+tm/600); g.fillRect(-r,-r/2,r*2.4,r); g.restore(); }
+    else if(s==='flake'){ g.globalAlpha=.85; g.fillRect(p.x-r,p.y,r*2,DPR); g.fillRect(p.x,p.y-r,DPR,r*2); }
+    else if(s==='bolt'){ if(Math.sin(tm/90+p.a*9)>.6){ g.globalAlpha=.9; g.lineWidth=1.5*DPR; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x+r*2,p.y+r*3); g.lineTo(p.x,p.y+r*4); g.lineTo(p.x+r*2,p.y+r*7); g.stroke(); } }
+    else if(s==='streak'){ g.globalAlpha=.55; g.fillRect(p.x,p.y,r*6,DPR*1.2); }
+    else if(s==='wisp'){ g.globalAlpha=.35+.25*Math.sin(tm/300+p.a); g.beginPath(); g.arc(p.x,p.y,r*2,0,6.28); g.fill(); }
+    else if(s==='ring'){ const k=((tm/1400+p.t)%1); g.globalAlpha=.5*(1-k); g.lineWidth=2*DPR; g.beginPath(); g.arc(W()/2,H()*.55,k*W()*.45,0,6.28); g.stroke(); }
+    else if(s==='star'){ const a=.5+.5*Math.sin(tm/250+p.a*5); g.globalAlpha=a; g.fillRect(p.x-r,p.y,r*2+DPR,DPR); g.fillRect(p.x,p.y-r,DPR,r*2+DPR); } };
+  const step=(p,dt,tm)=>{ const k=cfg.k, v=p.v*dt/16;
+    if(k==='rise'){ p.y-=v*1.2; p.x+=Math.sin(tm/700+p.a)*.4*DPR; if(p.y<-12) Object.assign(p,mk(false)); }
+    else if(k==='fall'){ p.y+=v; p.x+=Math.sin(tm/900+p.a)*.6*DPR; if(p.y>H()+12) Object.assign(p,mk(false)); }
+    else if(k==='orbit'){ p.a+=.006*dt/16*(1+p.t); const R=W()*(.25+.2*p.t); p.x=W()/2+Math.cos(p.a)*R; p.y=H()*.52+Math.sin(p.a)*R*.55; }
+    else if(k==='wind'){ p.x+=v*2.4; if(p.x>W()+20){ p.x=-30; p.y=rnd(0,H()); } }
+    else if(k==='drift'){ p.x+=Math.cos(p.a)*v*.4; p.y+=Math.sin(p.a)*v*.4-.05; if(p.x<-8||p.x>W()+8||p.y<-8||p.y>H()+8) Object.assign(p,mk(true)); }
+    else if(k==='zap'||k==='glint'||k==='ring'){ if(Math.random()<.004*dt/16) Object.assign(p,mk(true)); } };
+  let t0=performance.now();
+  const loop=tm=>{ if(id!==TVFXR||!cv.isConnected) return; const dt=Math.min(50,tm-t0); t0=tm; g.clearRect(0,0,W(),H()); P.forEach(p=>{ step(p,dt,tm); draw(p,tm); }); g.globalAlpha=1; requestAnimationFrame(loop); };
+  if(red){ g.clearRect(0,0,W(),H()); P.forEach(p=>draw(p,0)); g.globalAlpha=1; return; } requestAnimationFrame(loop); }
 
 /* 进化询问（Kris 2026-10-28）：等级 / 亲密度 / 特殊条件达成后弹窗问「进化」还是「不进化」；要进化道具（石头、交换）的保持原来的进化按钮。选「不进化」后，到下一级再问；想早点进化可以在宝可梦详情里点按钮 */
 const evoAuto=e=>e.k==='lv'||e.k==='friend'||e.k==='cond';
