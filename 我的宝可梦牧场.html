@@ -1279,7 +1279,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v707';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v708';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -6954,8 +6954,12 @@ const mineEnc=[];
 /* 矿洞和钓鱼池遇到的野生宝可梦放在同一个框里：两页都显示同一份，在派遣队下面（Kris 2026-10-27） */
 const encTime=()=>document.querySelectorAll('[data-left]').forEach(e=>{ e.textContent='还剩 '+fmtT(Math.max(0,+e.dataset.left-Date.now())); });
 function encounterCard(){ const now=Date.now(), L=S.wild.filter(w=>(w.src==='mine'||w.src==='fish')&&w.exp>now);
-  return `<div class="card"><h2>遇到的宝可梦（${L.length}）</h2><div class="muted" style="margin-bottom:8px">在矿洞和钓鱼池遇到的野生宝可梦都在这里（两页是同一份）。到整点会走掉，可以战斗后捕捉，也可以无视。矿洞里多是岩石、地面、钢、格斗系，钓鱼池里是水系、冰系。它们只出现在这里，不会算进「野外」。</div>${L.length?`<div class="wgrid">${L.map(wildCard).join('')}</div>`:'<div class="muted">现在没有遇到的宝可梦。多挖矿、多钓鱼，或者派队伍出去，就有机会遇到。</div>'}</div>`; }
-function bindEnc(){ encTime(); document.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{ S.wild=S.wild.filter(w=>w.wid!=b.dataset.skip); toast('它自己走开了'); render(); }); document.querySelectorAll('[data-fight]').forEach(b=>b.onclick=()=>{ const w=S.wild.find(x=>x.wid==b.dataset.fight); if(w) wildT(w).solo(); }); }
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">遇到的宝可梦（${L.length}）</h2>${L.length?`<button class="btn alt" data-skipall="1">一键无视</button>`:''}</div><div class="muted" style="margin:6px 0 8px">在矿洞和钓鱼池遇到的野生宝可梦都在这里（两页是同一份）。到整点会走掉，可以战斗后捕捉，也可以无视；「一键无视」让这里全部的都走开。矿洞里多是岩石、地面、钢、格斗系，钓鱼池里是水系、冰系。它们只出现在这里，不会算进「野外」。</div>${L.length?`<div class="wgrid">${L.map(wildCard).join('')}</div>`:'<div class="muted">现在没有遇到的宝可梦。多挖矿、多钓鱼，或者派队伍出去，就有机会遇到。</div>'}</div>`; }
+function bindEnc(){ encTime(); document.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{ S.wild=S.wild.filter(w=>w.wid!=b.dataset.skip); toast('它自己走开了'); render(); });
+  /* 一键无视（Kris 2026-12-17）：矿洞 / 钓鱼池遇到的全部走开（野外的不动）。里面有异色的，按钮先变成「有异色！再点一次」，再点才全部无视 */
+  document.querySelectorAll('[data-skipall]').forEach(b=>b.onclick=()=>{ const now=Date.now(), L=S.wild.filter(w=>(w.src==='mine'||w.src==='fish')&&w.exp>now); if(!L.length) return render();
+    const sh=L.filter(w=>w.shiny).length; if(sh&&!b.dataset.ok){ b.dataset.ok='1'; b.classList.remove('alt'); b.classList.add('red'); b.textContent=`有 ${sh} 只异色！再点一次全部无视`; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.ok; b.classList.add('alt'); b.classList.remove('red'); b.textContent='一键无视'; } },4000); return; }
+    const ids=new Set(L.map(w=>w.wid)); S.wild=S.wild.filter(w=>!ids.has(w.wid)); save(); toast(`${L.length} 只宝可梦都自己走开了`); render(); }); document.querySelectorAll('[data-fight]').forEach(b=>b.onclick=()=>{ const w=S.wild.find(x=>x.wid==b.dataset.fight); if(w) wildT(w).solo(); }); }
 function fishCast(){ const F=FS(), h=mon(F.job&&F.job.h), mul=h&&fishMatch(h)?2:1, d=fishDepth(); F.cast=(F.cast||0)+1; if(!(F.job&&F.job.auto)) cnt().fc=(cnt().fc||0)+1;
   const r=mergeR([{coins:Math.round((20+Math.random()*40)*(1+d*.3)*mul),stars:Math.round((1+Math.random()*2)*mul)},{items:{[fishPool()]:mul}}]); give(r); const c=depthChest(d,FISH_DEEP,.06*mul); return {r,w:fishWild(.06*mul)+(c?`，钓到了 ${CHESTN[c]}`:'')}; }
 function fishCollect(i){ const F=FS(), sl=F.crews[i]; if(!sl||sl.ready>Date.now()) return null; const ms=sl.mons.map(mon).filter(Boolean), d=fishDepth(), rs=[], got=new Set(); let found='';
@@ -9347,7 +9351,7 @@ const wxNow=()=>(B||D||{}).wx;
 const WILD_WX_P=.4;   /* 野外对战出现天气的几率：不是每场都有（Kris 2026-11-02） */
 const WILD_WX={snow:['snow','hail'],desert:['sand'],volcano:['sun'],water:['rain'],ruins:['rain'],moon:[],cave:[],forest:['sun','rain']};   /* 战斗背景 → 野外天气（雪山：下雪 / 冰雹，沙漠：沙暴，火山：晴天，水边 / 废墟：下雨，草丛：晴天 / 下雨） */
 /* ---------- 变身特效（Kris 2026-10-31）：Mega 进化、原始回归、极巨化、太晶化、Z 力量。我方按按钮、对方王牌发动时都会播放 ---------- */
-const GFXQ=[]; let GFXN=0; GFXQ.push=function(...a){ a.forEach(x=>{ if(!x||x.k!=='z') GFXN++; }); return Array.prototype.push.apply(this,a); };   /* GFXN：放过几次变身动画（Z 招式不算），变身数值弹窗用来等「变身动画真的播过了」 */ let GFXEND=0;   /* 变身特效播到什么时候；回放出招时要等它播完（Kris 2026-11-03：对方变身期间不能受到攻击动画） */
+const GFXQ=[]; let GFXN=0; const GFXDONE={}; GFXQ.push=function(...a){ a.forEach(x=>{ if(!x||x.k!=='z'){ GFXN++; if(x) x.__gn=GFXN; } }); return Array.prototype.push.apply(this,a); };   /* GFXDONE[第几个变身动画]：那个动画几时放完（2026-12-17：弹窗只等自己那个，不等后面别人的） */   /* GFXN：放过几次变身动画（Z 招式不算），变身数值弹窗用来等「变身动画真的播过了」 */ let GFXEND=0;   /* 变身特效播到什么时候；回放出招时要等它播完（Kris 2026-11-03：对方变身期间不能受到攻击动画） */
 const gfxRect=(host,el)=>{ const h=host.getBoundingClientRect(), r=el.getBoundingClientRect(); return {x:r.left-h.left+r.width/2,y:r.top-h.top+r.height*.55,w:r.width,h:r.height}; };
 /* 先放特效、再变身（Kris 2026-10-31）：特效开始时先换回原来的样子，到最亮那一下才换成新的样子，变身后再放一段结尾特效 */
 function gfxPrep(q){ q.prep=1; const host=document.querySelector('#battle .garena'), el=host&&host.querySelector(q.sel), img=el&&(el.tagName==='IMG'?el:el.querySelector('img')); if(!img||!GFX_SWAP[q.k]) return; const sp=img.closest('.gsp');
@@ -9399,7 +9403,7 @@ function gfxPlay(q){ const host=document.querySelector('#battle .garena'), el=ho
       return t=>{ const al=Math.min(ph(t,0,250),1-ph(t,1100,1500)); fxAura(X,t,al,['#3a2a00','#c89a10','#ffd34a','#fff6c0','#ffffff'],tx,ty+th*.45,9);   /* 全身冒出金色的 Z 力量 */
         const m=ph(t,300,600)*(1-ph(t,1100,1500)); if(m>0){ const x=tx, y=ty-th*.8, s=th*.18; c.g.globalAlpha=m; [[-1,-1,1,-1],[1,-1,-1,1],[-1,1,1,1]].forEach(([a,b,cc,d])=>{ c.line(x+a*s,y+b*s,x+cc*s,y+d*s,5,'#7a5a00'); c.line(x+a*s,y+b*s,x+cc*s,y+d*s,3,'#ffd34a'); }); c.g.globalAlpha=1; } }; }); }   /* 头上的 Z 字 */
 }
-{ const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); if(GFXQ.length){ const L=GFXQ.splice(0); if(fxOn()){ L.forEach(gfxPrep); } if(fxOn()){ GFXEND=Math.max(GFXEND,performance.now()+80+(L.length-1)*400+(L.some(q=>q.k!=='z')?1950:1500)+150); setTimeout(()=>L.forEach((q,i)=>setTimeout(()=>gfxPlay(q),i*400)),80);
+{ const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); if(GFXQ.length){ const L=GFXQ.splice(0); if(fxOn()){ L.forEach(gfxPrep); } if(fxOn()){ { const t=performance.now(); L.forEach((q,i)=>{ if(q.__gn) GFXDONE[q.__gn]=t+80+i*400+1950+150; }); } GFXEND=Math.max(GFXEND,performance.now()+80+(L.length-1)*400+(L.some(q=>q.k!=='z')?1950:1500)+150); setTimeout(()=>L.forEach((q,i)=>setTimeout(()=>gfxPlay(q),i*400)),80);
       { const bb=B; if(bb&&bb.shift&&!bb.over){ const pp=document.querySelector('#battle .shiftpop'); if(pp) pp.remove(); setTimeout(()=>{ if(B===bb&&bb.shift&&!bb.over&&!document.querySelector('#battle .shiftpop')) bRender(); },Math.max(0,GFXEND-performance.now())+60); } }   /* 对手倒下后自己变身：特效播完再弹「更换宝可梦」（Kris 2026-11-07） */
     } } return r; }; }
 /* 对方在回合中途变身（Kris 2026-11-19）：我方先出招时，对方的 Mega 进化 / 太晶化 / 极巨化 要等战斗记录真的显示到那一句才放动画和音效；
@@ -19242,6 +19246,7 @@ function tfpCheck(){ try{ const [b,L]=tfpSlots(); if(!b||b.over){ if(!b) TFP.see
 /* 2026-12-16：选了 Mega 等按钮时数据就先变了（还没出招），以前一看到「没在回放」就弹，所以点「战斗」/ 按钮时就跳出来；
    现在要等这次变身的动画真的播过（GFXN 比排队时多）——或者回放真的跑过一轮（没有动画的变身）——而且动画放完，才弹；不用等整回合播完 */
 function tfpReady(){ const b=tfpSlots()[0], x=TFP.q[0]; if(!b||b.over||!x) return true; if(b.stg||(b.beats&&b.beats.length)) x.rp=1;
+  const own=GFXDONE[(x.n0||0)+1]; if(own) return performance.now()>=own&&!window.__opening;   /* 自己的变身动画放完就弹，不等后面别人的变身动画（真人对战：我 Mega、对方太晶，以前要等对方的也放完） */
   const played=GFXN>(x.n0||0)||(x.rp&&!b.stg&&!(b.beats&&b.beats.length)); if(!played) return false;
   if(GFXQ.length||FCQ.length||performance.now()<GFXEND) return false; if(entWait()>0||window.__opening||document.body.classList.contains('btwait')) return false; return true; }
 function tfpNext(){ if(TFP.busy||!TFP.q.length) return; if(!tfpReady()&&!(TFP.t0&&performance.now()-TFP.t0>20000)){ { const q0=TFP.q[0]; TFP.t0=q0&&(q0.rp||GFXN>(q0.n0||0))?TFP.t0||performance.now():0; }   /* 还没真的变身前不计时（玩家在选招式时可能停很久） */ clearTimeout(TFP.rt); TFP.rt=setTimeout(()=>{ TFP.ok=performance.now()+400; tfpNext(); },200); return; }
