@@ -1281,7 +1281,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v712';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v713';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -16609,9 +16609,11 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
  const clr=o=>{ if(o&&SEMI[o._chg]) o._chg=0; };
  if(typeof bSwitch==='function'){ const _s=bSwitch; bSwitch=function(){ if(B){ clr(B.me); if(B.semiVis) B.semiVis.me=0; } return _s.apply(this,arguments); }; }
  console.info('[像素招式特效·第十三阶段] 两回合招式：飞翔 / 潜水 / 挖洞');
+ /* 双打里蓄力是「打自己」：出招点和目标是同一只，这时 c.tx 才是身体正中（c.fx 是往前挪过的出招点），蓄力特效都用它对准（Kris 2026-12-18） */
+ window.chgSelf=c=>!!(window.__dmap&&window.__dmap.me===window.__dmap.foe);
  /* 日光束 / 日光刃 第 1 回合「吸收了光！」（Kris 2026-11-29）：天上射下几道阳光、光点从四周被吸进身体，身上的光越聚越亮，最后一闪 */
  { const SUN=['#7a5a10','#ffd84a','#fff2a8','#ffffff'], TOT=1250;
-   const chg=c=>{ const {fw,fh}=c, fx=c.fx-(c.ux>=0?1:-1)*fw*.3, fy=c.fy+fh*.05, R=Math.max(fw,fh)*.55, P=[...Array(22)].map((_,i)=>({a:i*2.399,d:R*(1.1+((i*37)%10)/10),t0:(i*53)%520}));
+   const chg=c=>{ const {fw,fh}=c, fx=chgSelf(c)?c.tx:c.fx-(c.ux>=0?1:-1)*fw*.3, fy=c.fy+fh*.05, R=Math.max(fw,fh)*.55, P=[...Array(22)].map((_,i)=>({a:i*2.399,d:R*(1.1+((i*37)%10)/10),t0:(i*53)%520}));
      return t=>{ const g=c.g, q=cl(t/900), out=t>1050?cl((TOT-t)/200):1;
        g.save(); g.globalAlpha=.18*q*out; c.r(0,0,g.canvas.width,g.canvas.height,SUN[1]); g.restore();   /* 整个画面变得有点亮 */
        for(let i=0;i<4;i++){ const x=fx+(i-1.5)*fw*.22, w=3+((t/90+i)%3), a=(.35+.25*Math.sin(t/120+i))*q*out; g.save(); g.globalAlpha=a; c.line(x+(i-1.5)*14,0,x,fy,w+3,SUN[1]); c.line(x+(i-1.5)*14,0,x,fy,w,SUN[2]); g.restore(); }   /* 天上射下来的阳光 */
@@ -16621,7 +16623,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
    [76,669].forEach(id=>{ FXF['chg:'+id]=(h,f,t)=>G.gRun(h,f,t,TOT,chg); FXDUR['chg:'+id]={hit:TOT-100,total:TOT}; }); }
 /* 神鸟猛击 第 1 回合「被强烈的光芒包围了！」（Kris 2026-12-10）：身体四周冒出白金色的光芒，光柱一道道往外射、光点往上飘，光越来越强，最后一闪 */
  { const SKY=['#8a6a20','#ffe680','#fff6c8','#ffffff'], TOT=1300;
-   const chg=c=>{ const {fw,fh}=c, fx=c.fx+(c.ux>=0?0:fw*.3), fy=c.fy+fh*.05, R=Math.max(fw,fh)*.55, P=[...Array(18)].map((_,i)=>({x:((i*41)%100)/100-.5,t0:(i*67)%800,s:2+(i%3)}));
+   const chg=c=>{ const {fw,fh}=c, fx=chgSelf(c)?c.tx:c.fx+(c.ux>=0?0:fw*.3), fy=c.fy+fh*.05, R=Math.max(fw,fh)*.55, P=[...Array(18)].map((_,i)=>({x:((i*41)%100)/100-.5,t0:(i*67)%800,s:2+(i%3)}));
      return t=>{ const g=c.g, q=cl(t/1000), out=t>1100?cl((TOT-t)/200):1;
        g.save(); g.globalAlpha=.22*q*out; c.r(0,0,g.canvas.width,g.canvas.height,SKY[2]); g.restore();   /* 画面被光照亮 */
        for(let i=0;i<10;i++){ const a=i*Math.PI/5+t/700, l=R*(.5+.7*q)*(1+.15*Math.sin(t/80+i)); g.save(); g.globalAlpha=(.25+.35*q)*out; c.line(fx+Math.cos(a)*R*.35,fy+Math.sin(a)*R*.3,fx+Math.cos(a)*l,fy+Math.sin(a)*l*.85,i%2?3:5,i%2?SKY[2]:SKY[1]); g.restore(); }   /* 往外射的光柱 */
@@ -16631,6 +16633,94 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
    FXF['chg:143']=(h,f,t)=>G.gRun(h,f,t,TOT,chg); FXDUR['chg:143']={hit:TOT-100,total:TOT}; }
 })();
 /* ===== 第十三阶段 · 两回合招式结束 ===== */
+/* ===== 两回合招式 · 第 1 回合特效补齐（Kris 2026-12-18）：
+   蓄力：冰冻伏特 / 极寒冷焰（酋雷姆，被冻结的空气包围）、旋风刀（制造出旋风）、火箭头锤（缩起头）、流星光束（充满宇宙之力）、电光束（把电力聚集起来）；
+   消失：弹跳（高高跳起来）、自由落体（飞上高空）、暗影潜袭 / 潜灵奇袭（沉进影子里消失），第 2 回合也补上从天上 / 影子里冲出来的特效 ===== */
+(function(){
+ const G=window.GBAFX; if(!G||!FXF['semi2:19']) return;
+ const {PAL,impact,burst,jolt,spEl,cl,ease}=G, vis=window.semiVis||(()=>{});
+ const fl=t=>Math.floor(t/70)%2===0;
+ const cx=c=>window.chgSelf&&chgSelf(c)?c.tx:c.fx-(c.ux>=0?1:-1)*c.fw*.3;   /* 蓄力特效对准宝可梦身体中间（和日光束同一个修正；双打打自己时用 c.tx） */
+ /* 宝可梦本身的动作（和飞翔 / 挖洞同一套做法：叠加在原来的 transform 上） */
+ function sprAnim(me,frames,dur,keep){ const im=spEl(me); if(!im||!im.animate) return; let sx=1,sy=1; try{ const tf=getComputedStyle(im).transform; if(tf&&tf!=='none'){ const m=new DOMMatrix(tf); sx=m.a||1; sy=m.d||1; } }catch(e){}
+  try{ im.animate(frames.map(f=>({transform:`translate(${(f.x||0)/sx}px,${(f.y||0)/sy}px) scale(${f.sx||1},${f.sy||1})`,opacity:f.o==null?1:f.o,offset:f.k})),{duration:dur,composite:'add',fill:keep?'forwards':'none',easing:'linear'}); }catch(e){} }
+ const upOf=me=>{ const a=spEl(me), h=document.querySelector('#battle .garena'); if(!a||!h) return 200; const r=a.getBoundingClientRect(); return r.bottom-h.getBoundingClientRect().top+20; };
+ const A={};
+ const fade=(t,TOT,d=200)=>t>TOT-d?cl((TOT-t)/d):1;
+ /* ---- 冰冻伏特 / 极寒冷焰：身边冒出冷气、冰晶一片片结起来围住身体，里面噼啪放电 / 冒出青白色的火焰，最后一闪 ---- */
+ const ICE=PAL.冰, ELE=PAL.电, BLUEF=['#102a6a','#3a7ae0','#9ad0ff','#ffffff'];
+ const frost=(kind)=>c=>{ const {fw,fh}=c, fx=cx(c), fy=c.fy+fh*.05, R=Math.max(fw,fh)*.55, TOT=1400, M=[...Array(16)].map((_,i)=>({a:i*2.399,r:R*(.9+((i*37)%10)/12),t0:(i*61)%500}));
+   return t=>{ const g=c.g, q=cl(t/900), out=fade(t,TOT);
+    g.save(); g.globalAlpha=.16*q*out; c.r(0,0,g.canvas.width,g.canvas.height,ICE[2]); g.restore();   /* 画面变冷 */
+    M.forEach(p=>{ if(t<p.t0) return; const k=((t-p.t0)%900)/900, a=p.a+t/650, d=p.r*(1-.25*k); g.save(); g.globalAlpha=(.25+.3*(1-k))*out; c.disc(fx+Math.cos(a)*d,fy+Math.sin(a)*d*.7,5+4*k,ICE[2]); g.restore(); });   /* 冷气在身边打转 */
+    for(let i=0;i<8;i++){ const k=cl((t-120-i*80)/260); if(k<=0) continue; const a=i*Math.PI/4+.2, d=R*.78, x=fx+Math.cos(a)*d, y=fy+Math.sin(a)*d*.75; g.save(); g.globalAlpha=out; c.spr(i%2?'flake':'icic',x,y,ICE,1+Math.round(k)); g.restore(); }   /* 冰晶一片片结起来 */
+    const r=R*(.35+.3*q); g.save(); g.globalAlpha=.25*out; c.disc(fx,fy,r*1.2,ICE[1]); g.globalAlpha=.3*out; c.disc(fx,fy,r*.8,ICE[2]); g.restore();
+    if(kind==='ele'&&t>350&&t<1200&&fl(t)) for(let i=0;i<3;i++){ const a=(t/90+i*2.1), x0=fx+Math.cos(a)*R*.2, y0=fy+Math.sin(a)*R*.2, x1=fx+Math.cos(a+.6)*R*.6, y1=fy+Math.sin(a+.6)*R*.5; c.line(x0,y0,(x0+x1)/2+5,(y0+y1)/2-4,2,ELE[2]); c.line((x0+x1)/2+5,(y0+y1)/2-4,x1,y1,2,ELE[3]); }   /* 冰里面噼啪放电 */
+    if(kind==='fire'&&t>350&&t<1250) for(let i=0;i<5;i++){ const k=((t/500)+i/5)%1, x=fx+(i-2)*fw*.13+Math.sin(t/80+i)*3, y=fy+fh*.25-k*fh*.55; g.save(); g.globalAlpha=(1-k)*.9*out; c.spr('flame',x,y,BLUEF,2); g.restore(); }   /* 青白色的冷焰往上窜 */
+    if(t>1100&&t<1350){ const k=(t-1100)/250; g.save(); g.globalAlpha=1-k; c.ring(fx,fy,fw*(.4+k*.7),ICE[3],4); c.ring(fx,fy,fw*(.3+k*.5),kind==='ele'?ELE[2]:BLUEF[2],2); g.restore(); } }; };
+ A['chg:553']={total:1400,f:frost('ele')}; A['chg:554']={total:1400,f:frost('fire')};
+ /* ---- 旋风刀：身边卷起旋风，风一圈圈越转越快，叶子被卷上去 ---- */
+ const WND=['#5a7a6a','#c8f0e0','#f0fff8','#ffffff'];
+ A['chg:13']={total:1200,f:c=>{ const {fw,fh}=c, fx=cx(c), gy=c.fy+fh*.45;
+   return t=>{ const q=cl(t/800), out=fade(t,1200), sp=t/(260-120*q);
+    for(let k=0;k<6;k++){ const y=gy-k*fh*.2, rx=fw*(.22+k*.07)*(.5+.5*q); for(let i=0;i<3;i++){ const a0=sp+i*2.09+k*.5; c.g.save(); c.g.globalAlpha=(.5+.3*q)*out; c.arc(fx,y,rx,a0,a0+1.4,i%2?WND[2]:WND[1],2); c.g.restore(); } }   /* 一层层的旋风 */
+    for(let i=0;i<5;i++){ const k=((t/700)+i/5)%1, a=sp*1.3+i*1.26; c.spr('leaf',fx+Math.cos(a)*fw*(.2+.25*k),gy-k*fh*1.1,PAL.草,2); }
+    if(t>950&&t<1150){ const k=(t-950)/200; c.g.save(); c.g.globalAlpha=1-k; c.ring(fx,gy-fh*.5,fw*(.4+k*.5),WND[3],3,.5); c.g.restore(); } }; }};
+ /* ---- 火箭头锤：缩起头蓄力，身上闪过一层硬壳的光 ---- */
+ const STL=PAL.钢||['#2a3440','#7a8a9a','#c8d4e0','#ffffff'];
+ A['chg:130']={total:1100,f:c=>{ const {fw,fh,fromMe}=c, fx=cx(c), fy=c.fy+fh*.05;
+   c.once(0,0,()=>sprAnim(fromMe,[{k:0},{y:6,sy:.82,sx:1.08,k:.25},{y:6,sy:.82,sx:1.08,k:.8},{k:1}],1100));
+   return t=>{ const out=fade(t,1100);
+    if(t>200&&t<900){ const k=(t-200)/700, x=fx-fw*.45+fw*.9*k; c.g.save(); c.g.globalAlpha=.7*out; c.line(x-10,fy-fh*.35,x+10,fy+fh*.35,4,STL[3]); c.line(x-16,fy-fh*.35,x+4,fy+fh*.35,2,STL[2]); c.g.restore(); }   /* 一道光扫过：身体变硬 */
+    if(t>250&&t<1000){ const k=cl((t-250)/300); c.g.save(); c.g.globalAlpha=.55*out; c.spr('shield',fx,fy-fh*.05,STL,2+Math.round(k)); c.g.restore(); }
+    for(let i=0;i<4;i++) if(t>400+i*120&&t<700+i*120) c.spr('glint',fx+(i-1.5)*fw*.22,fy-fh*.2+(i%2)*fh*.2,STL,2); }; }};
+ /* ---- 流星光束：画面暗下来，星星从四周被吸进身体，全身发出宇宙的光 ---- */
+ const COS=['#1a0a3a','#6a3ac8','#c890ff','#ffffff'];
+ A['chg:800']={total:1400,f:c=>{ const {fw,fh}=c, fx=cx(c), fy=c.fy+fh*.05, R=Math.max(fw,fh)*.6, S=[...Array(20)].map((_,i)=>({a:i*2.399,d:R*(1.1+((i*37)%10)/8),t0:(i*47)%600}));
+   return t=>{ const g=c.g, q=cl(t/1000), out=fade(t,1400);
+    g.save(); g.globalAlpha=.35*q*out; c.r(0,0,g.canvas.width,g.canvas.height,COS[0]); g.restore();   /* 画面暗下来，像夜空 */
+    S.forEach(p=>{ const k=(t-p.t0)/750; if(k<0||k>1||t>1150) return; const d=p.d*(1-ease(k)), x=fx+Math.cos(p.a)*d, y=fy+Math.sin(p.a)*d*.8; c.spr('star',x,y,COS,k>.6?1:2); });   /* 星星被吸进去 */
+    const r=R*(.2+.4*q), pul=1+.1*Math.sin(t/60); g.save(); g.globalAlpha=.3*out; c.disc(fx,fy,r*1.4*pul,COS[1]); g.globalAlpha=.45*out; c.disc(fx,fy,r*.8*pul,COS[2]); g.globalAlpha=.8*q*out; c.disc(fx,fy,r*.3,COS[3]); g.restore();
+    if(t>1150&&t<1380){ const k=(t-1150)/230; g.save(); g.globalAlpha=1-k; c.ring(fx,fy,fw*(.4+k*.8),COS[3],4); c.ring(fx,fy,fw*(.3+k*.6),COS[2],2); g.restore(); } }; }};
+ /* ---- 电光束：闪电从四周劈向身体，电力越聚越多，全身发亮 ---- */
+ A['chg:905']={total:1300,f:c=>{ const {fw,fh}=c, fx=cx(c), fy=c.fy+fh*.05, R=Math.max(fw,fh)*.7;
+   return t=>{ const g=c.g, q=cl(t/950), out=fade(t,1300);
+    g.save(); g.globalAlpha=.15*q*out; c.r(0,0,g.canvas.width,g.canvas.height,ELE[2]); g.restore();
+    if(t<1050&&fl(t)) for(let i=0;i<4;i++){ const a=i*1.57+Math.floor(t/140)*.9, x0=fx+Math.cos(a)*R, y0=fy+Math.sin(a)*R*.8; let px=x0, py=y0; for(let s=1;s<=4;s++){ const k=s/4, nx=x0+(fx-x0)*k+(s<4?((s*i*7)%9-4)*3:0), ny=y0+(fy-y0)*k+(s<4?((s*13+i)%9-4)*3:0); c.line(px,py,nx,ny,3,ELE[1]); c.line(px,py,nx,ny,1,ELE[3]); px=nx; py=ny; } }   /* 闪电劈进身体 */
+    const r=R*(.15+.3*q), pul=1+.12*Math.sin(t/45); g.save(); g.globalAlpha=.3*out; c.disc(fx,fy,r*1.4*pul,ELE[1]); g.globalAlpha=.5*out; c.disc(fx,fy,r*.8*pul,ELE[2]); g.globalAlpha=.85*q*out; c.disc(fx,fy,r*.3,ELE[3]); g.restore();
+    for(let i=0;i<5;i++) if(fl(t+i*40)&&t>300&&t<1100) c.spr('spark',fx+Math.cos(i*1.3+t/200)*r*1.3,fy+Math.sin(i*1.3+t/200)*r,ELE,2);
+    if(t>1050&&t<1280){ const k=(t-1050)/230; g.save(); g.globalAlpha=1-k; c.ring(fx,fy,fw*(.4+k*.7),ELE[3],4); g.restore(); } }; }};
+ /* ---- 弹跳：身体压扁，「咚」一下弹到高空 ---- */
+ const FLY=PAL.飞行;
+ A['semi1:340']={hit:600,total:1000,f:c=>{ const {fx,fy,fw,fh,fromMe}=c, up=upOf(fromMe);
+   c.once(0,0,()=>sprAnim(fromMe,[{k:0},{y:10,sy:.7,sx:1.2,k:.2},{y:10,sy:.7,sx:1.2,k:.3},{y:-up*.2,sy:1.25,sx:.85,k:.42},{y:-up,sy:1.2,o:1,k:.68},{y:-up,o:0,k:1}],1000,true));
+   return t=>{ const gy=fy+fh*.45;
+    if(t>250&&t<650){ const k=(t-250)/400; for(let i=0;i<3;i++) c.ring(fx,gy,fw*(.2+k*.5+i*.08),i?FLY[2]:FLY[3],2,.25); }   /* 地上弹开的圈 */
+    if(t>=300&&t<750){ const q=ease(cl((t-300)/450)); for(let i=0;i<5;i++){ const x=fx+(i-2)*fw*.12, y=gy-q*(gy+20)+((i*23)%25); c.line(x,y+10,x,y+30,i%2?2:3,FLY[2]); } }
+    if(t>=650&&t<1000) c.spr('sparkle',fx,10+(t-650)/90,FLY,2+(fl(t)?1:0));
+    c.once(700,t,()=>vis(B,fromMe,1)); }; }};
+ /* ---- 暗影潜袭 / 潜灵奇袭：身体沉进脚下的影子里消失 ---- */
+ const GH=PAL.幽灵||['#1c0c30','#5a3a9a','#a080e0','#f0e4ff'];
+ const shade=(c,x,y,w,q,t)=>{ if(q<=0) return; c.g.save(); c.g.globalAlpha=.75*q; const rx=w*q, ry=Math.max(2,w*.25*q); for(let yy=-ry;yy<=ry;yy++){ const xx=rx*Math.sqrt(1-(yy*yy)/(ry*ry)); c.r(x-xx,y+yy,xx*2,1,yy%2?GH[0]:'#0a0414'); } c.g.restore(); for(let i=0;i<3;i++){ const k=((t/600)+i/3)%1; c.g.save(); c.g.globalAlpha=(1-k)*q*.8; c.spr('wisp',x+(i-1)*w*.5,y-k*w*.8,GH,2); c.g.restore(); } };
+ const sink=id=>({hit:600,total:1100,f:c=>{ const {fx,fy,fw,fh,fromMe}=c, h=(spEl(fromMe)||{}).clientHeight||fh;
+   c.once(0,0,()=>sprAnim(fromMe,[{k:0},{x:-3,k:.1},{x:3,k:.2},{y:h*.15,sy:.9,o:.8,k:.4},{y:h*.55,sy:.5,o:0,k:.7},{y:h*.55,o:0,k:1}],1100,true));
+   return t=>{ const gy=fy+fh*.45; shade(c,fx,gy,fw*.45,cl((t-50)/250)*(t<900?1:cl((1100-t)/200)),t);
+    if(t>300&&t<800){ const k=(t-300)/500; for(let i=0;i<6;i++){ const a=i*1.05+k*2; c.g.save(); c.g.globalAlpha=(1-k)*.8; c.spr('ghost',fx+Math.cos(a)*fw*.35*(1-k),gy-fh*.3+Math.sin(a)*fh*.25*(1-k),GH,1); c.g.restore(); } }
+    c.once(760,t,()=>vis(B,fromMe,1)); }; }});
+ A['semi1:467']=sink(467); A['semi1:566']=sink(566);
+ /* 第 2 回合：从对手的影子里冲出来打中，再回到原位 */
+ const rise=id=>({hit:620,total:1500,f:c=>{ const {tx,ty,tw,th,fromMe,ux}=c, HIT=620, gy=ty+th*.45;
+   c.once(0,0,()=>{ vis(B,fromMe,0); const a=spEl(fromMe), b=spEl(!fromMe); if(a&&b){ const r=a.getBoundingClientRect(), s=b.getBoundingClientRect(), cx=(s.left+s.width/2)-(r.left+r.width/2)+ux*s.width*.35, cy=(s.top+s.height/2)-(r.top+r.height/2), by=s.bottom-r.bottom;
+      sprAnim(fromMe,[{x:cx,y:by+r.height*.4,sy:.5,o:0,k:0},{x:cx,y:by+r.height*.3,sy:.5,o:0,k:.25},{x:cx,y:by-r.height*.1,sy:1.1,o:1,k:.38},{x:cx-ux*s.width*.3,y:cy,k:.42},{x:cx*.5,y:-r.height*.3,k:.7},{k:1}],1500); } });
+   return t=>{ shade(c,tx+ux*tw*.35,gy,tw*.45,cl(t/250)*(t<1200?1:cl((1500-t)/300)),t);
+    if(t<HIT) for(let i=0;i<4;i++){ const k=((t/400)+i/4)%1; c.g.save(); c.g.globalAlpha=(1-k)*.7; c.spr('wisp',tx+(i-1.5)*tw*.2,gy-k*th*.6,GH,2); c.g.restore(); }   /* 对手脚下的影子在动 */
+    impact(c,tx,ty,GH,t,HIT,1.5); burst(c,tx,ty,GH,'ghost',t,HIT+20,6,1.1);
+    c.once(HIT,t,()=>{ jolt(!fromMe,7,6,450); c.shake(300); }); }; }});
+ A['semi2:467']=rise(467); A['semi2:566']=rise(566);
+ Object.keys(A).forEach(k=>{ const a=A[k]; FXF[k]=(h,f,t)=>G.gRun(h,f,t,a.total,a.f); FXDUR[k]={hit:a.hit||a.total-100,total:a.total}; });
+ /* 自由落体：和飞翔一样飞上去、俯冲下来；弹跳：从天上落下来踩中 */
+ ['semi1:507','semi2:507','semi2:340'].forEach(k=>{ const s=k.replace(/\d+$/,'19'); FXF[k]=FXF[s]; FXDUR[k]=FXDUR[s]; });
+})();
 /* ===== 第十三阶段 · 阴晴不定（Kris 2026-11-16）：漂浮泡泡跟着天气变身 —— 日照 / 大日照 → 太阳的样子（火属性），下雨 / 大雨 → 雨水的样子（水属性），冰雹 / 下雪 → 雪云的样子（冰属性），天气没了变回原来的样子（一般属性）。
    变身时弹出「阴晴不定」特性，宝可梦闪一下白光再换成新样子。三种形态用 PokeAPI 的官方精灵图（sprites/pokemon/10013–10015，含异色和背面，裁掉透明边，2026-11-18 换上） ===== */
 (function(){
