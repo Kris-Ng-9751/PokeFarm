@@ -148,7 +148,7 @@
 <style>
 /* Layout: one column app. Header (wallet) → tab bar → one panel at a time. Ranch = canvas scene with a side card. Single committed "daytime ranch" look. */
 :root{--ink:#1f2a1c;--ink2:#51604b;--paper:#f3f0e2;--card:#fffdf3;--line:#d9d3b8;--grass:#7fb857;--grass2:#6aa548;--leaf:#2f6b34;--sky:#8fd0ee;--sun:#f2b632;--red:#d8473a;--blue:#3b82c4;--pix:'DotGothic16','Noto Sans SC',monospace;--sans:'Noto Sans SC',system-ui,sans-serif;color-scheme:light}
-html,body{height:auto}
+html,body{height:auto} :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){color:var(--ink);background-color:var(--card,#fff)}   /* 2026-12-17：有些浏览器（系统深色模式）输入框没指定颜色时字是白的 */
 body{background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans);padding-inline:16px;padding-block:14px 40px}
 *{box-sizing:border-box}
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -1279,7 +1279,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v706';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v707';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -19522,12 +19522,12 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
 /* ---------- 特殊形态、携带道具、携带宝石：下拉改成「按钮 + 带图的弹窗」（Kris 2026-12-05）。宝可梦详情和真人对战准备阶段都换；
    原本的下拉还在（藏起来），选好后照样触发它的 change，原本的处理都不用改 ---------- */
 (function(){
-  const SEL='select[data-gm],select[data-held],select[data-gemsel],select[data-msel],select[data-pve="hd"],select[data-pve="gim"],select[data-pve="gm"],select[data-pve="mf"],select[data-tera],select[data-pve="tt"],select[data-pve="gem"],select[data-pve="fx0"],select[data-pve^="mv"]';   /* 2026-12-17：真人对战的携带宝石、招式也换成带图的弹窗 */   /* 2026-12-05：超级石、Z 纯晶、Mega 形态也换 */
+  const SEL='select[data-gm],select[data-held],select[data-gemsel],select[data-msel],select[data-pve="hd"],select[data-pve="gim"],select[data-pve="gm"],select[data-pve="zc"],select[data-pve="mf"],select[data-tera],select[data-pve="tt"],select[data-pve="gem"],select[data-pve="fx0"],select[data-pve^="mv"]';   /* 2026-12-17：真人对战的携带宝石、招式也换成带图的弹窗 */   /* 2026-12-05：超级石、Z 纯晶、Mega 形态也换 */
   const GKEY={mega:'megaring',z:'zring',dyn:'dynaband',tera:'teraorb'};
   const GDESC={'':'不使用特殊形态',mega:'战斗中 Mega 进化（要携带超级石、超级手环）',z:'战斗中用一次 Z 招式（要携带 Z 纯晶、Z 手环）',dyn:'战斗中极巨化 3 回合，HP ×1.5（要极巨腕带）',tera:'战斗中太晶化，变成太晶属性（要太晶珠）'};
   const isGim=sel=>sel.matches('[data-gm],[data-pve="gim"],[data-pve="gm"]');
   const isMf=sel=>sel.matches('[data-pve="mf"]'), isTt=sel=>sel.matches('[data-tera],[data-pve="tt"]'), isMv=sel=>sel.matches('[data-pve^="mv"]'), isFx=sel=>sel.matches('[data-pve="fx0"]');
-  const kind=sel=>isMv(sel)?'mv':isFx(sel)?'fx':isGim(sel)?'gim':isTt(sel)?'tt':isMf(sel)?'mf':sel.matches('[data-gemsel]')?'gem':[...sel.options].some(o=>/^ms_/.test(o.value))?'ms':[...sel.options].some(o=>/^zc_/.test(o.value))?'zc':'item';
+  const kind=sel=>isMv(sel)?'mv':isFx(sel)?'fx':isGim(sel)?'gim':isTt(sel)?'tt':isMf(sel)?'mf':sel.matches('[data-gemsel],[data-pve="gem"]')?'gem':[...sel.options].some(o=>/^ms_/.test(o.value))?'ms':[...sel.options].some(o=>/^zc_/.test(o.value))?'zc':'item';
   const title=sel=>({mv:'选择招式',fx:'形态',gim:'选择特殊形态',gem:'选择携带的宝石',item:'选择携带道具',ms:'选择超级石',zc:'选择 Z 纯晶',mf:'选择 Mega 进化的样子',tt:'选择太晶属性'})[kind(sel)];
   const ic=(sel,v,sz)=>{ if(isFx(sel)) return ''; if(!v) return `<span class="opk-none" style="width:${sz}px;height:${sz}px">—</span>`; if(isMv(sel)) return MV[+v]&&typeof teraIc==='function'?teraIc(MV[+v][1],sz,'ii'):''; if(isTt(sel)) return typeof teraIc==='function'?teraIc(v,sz):''; if(isMf(sel)) return SP[+v]?`<img class="ii" src="${spf(+v,false)}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`:''; if(isGim(sel)){ const k=GKEY[v]; return k&&ITEMS[k]?iImg(k,sz):`<span class="opk-none" style="width:${sz}px;height:${sz}px">✦</span>`; } return ITEMS[v]?iImg(v,sz):''; };
   const desc=(sel,v,o)=>isMv(sel)?(v&&MV[+v]?`<span class="opmv">${mvLine(+v)}</span>${MVDESC[+v]?'<br>'+MVDESC[+v]:''}`:'不选'):isTt(sel)?`太晶化后变成${v}属性，${v}属性招式威力提高`:isGim(sel)?(GDESC[v]!=null?GDESC[v]:''):isMf(sel)?(()=>{ const st=typeof FORM_STONE!=='undefined'&&FORM_STONE[+v]; return st&&ITEMS[st]?`要带${ITEMS[st][0]}`:''; })():(v&&ITEMS[v]?ITEMS[v][1]||'':'不携带');
@@ -20100,16 +20100,16 @@ const pvlMegaF=id=>(MEGA[id]||[]).filter(f=>!PRIMALF.has(f));
 const pvlZcs=id=>Object.keys(ZC).filter(k=>ITEMS[k]&&(!ZC[k].sp||ZC[k].sp.includes(id)));
 function pvlFix(t){ if(!t||!pvlOK(t.id)) return null; const L=pvlLearn(t.id); const mv=[...new Set((t.mv||[]).map(Number).filter(m=>L.includes(m)))].slice(0,4); const ab=[0,1,2].includes(t.ab)?t.ab:0;
   let gim=['','mega','z','dyn','tera'].includes(t.gim)?t.gim:''; if(gim==='mega'&&!pvlMegaF(t.id).includes(t.mf)) gim=''; if(gim==='z'&&!pvlZcs(t.id).includes(t.zc)) gim=''; if(gim==='dyn'&&NODYN.has(t.id)) gim='';
-  return {id:t.id,g:t.g||gRoll(t.id),shiny:!!t.shiny,ab,mv:mv.length?mv:initMoves(t.id,PVL_LV).slice(0,4),gim,mf:t.mf,zc:t.zc,tt:CHART[t.tt]?t.tt:SP[t.id][2],hd:pvlHolds().includes(t.hd)?t.hd:''}; }
-/* 携带道具（Kris 2026-12-05）：游戏里能带的都开放（宝石、火焰宝珠、剧毒宝珠、红线、生命宝珠……）；Mega 进化要带超级石、Z 招式要带 Z 纯晶，这两种就不能再带别的 */
-const pvlHolds=()=>[...Object.keys(HOLDI),...Object.keys(ITEMS).filter(k=>/^gm_/.test(k)),...Object.keys(HDBR)].filter(k=>ITEMS[k]);
+  return {id:t.id,g:t.g||gRoll(t.id),shiny:!!t.shiny,ab,mv:mv.length?mv:initMoves(t.id,PVL_LV).slice(0,4),gim,mf:t.mf,zc:t.zc,tt:CHART[t.tt]?t.tt:SP[t.id][2],hd:pvlHolds().includes(t.hd)?t.hd:'',gm:GEMS[t.gm]?t.gm:(GEMS[t.hd]&&!t.gm?t.hd:'')}; }   /* 2026-12-17：携带宝石（属性宝石）跟携带道具分开，记在 gm；旧队伍把宝石放在携带道具的，自动搬过去 */
+/* 携带道具（Kris 2026-12-05）：游戏里能带的都开放（火焰宝珠、剧毒宝珠、红线、生命宝珠、树果……）。属性宝石另外一格「携带宝石」（2026-12-17，跟牧场的宝可梦详情一样）；超级石 / Z 纯晶跟着战斗设定 */
+const pvlHolds=()=>[...Object.keys(HOLDI),...Object.keys(HDBR)].filter(k=>ITEMS[k]&&!GEMS[k]);
 function pvlDefTeam(){ const ids=[...new Set((S.team||[]).map(mon).filter(Boolean).map(m=>m.id).filter(pvlOK))], L=pvlSpList(); while(ids.length<6){ const id=L[Math.floor(Math.random()*L.length)]; if(!ids.includes(id)) ids.push(id); } return ids.slice(0,6).map(id=>pvlFix(pvlSpec(id))); }
 function pvlLoadTeam(name){ let t=null; try{ t=JSON.parse(localStorage.getItem(KEY+'-pvlteam-'+name)||'null'); }catch(e){} t=Array.isArray(t)?t.map(pvlFix).filter(Boolean):[]; const d=pvlDefTeam(); while(t.length<6) t.push(d[t.length]); return t.slice(0,6); }
 function pvlSaveTeam(){ try{ localStorage.setItem(KEY+'-pvlteam-'+PVL.name,JSON.stringify(PVL.spec)); }catch(e){} }
 /* 上场用的宝可梦：Lv50、照准备阶段的设定；Mega 自动带对应的超级石，Z 招式带选的 Z 纯晶 */
 function pvlBuild(t,i){ const m={uid:-(i+1),id:t.id,lv:PVL_LV,exp:0,g:t.g,shiny:!!t.shiny,ab:t.ab,mv:t.mv.slice(0,4)};
   if(t.gim==='mega'){ m.gimmick='mega'; const st=FORM_STONE[t.mf]; if(st) m.ms=st; } else if(t.gim==='z'){ m.gimmick='z'; m.ms=t.zc; } else if(t.gim==='dyn') m.gimmick='dyn'; else if(t.gim==='tera'){ m.gimmick='tera'; m.tera=t.tt; }
-  if(t.hd){ m.held=t.hd; if(/^gm_/.test(t.hd)) m.gem=t.hd; }   /* 宝石：引擎用 gem 记；超级石 / Z 纯晶放 ms，跟普通携带道具一起带（2026-12-09） */
+  if(t.hd) m.held=t.hd; if(t.gm) m.gem=t.gm;   /* 属性宝石：引擎用 gem 记（独立一格）；超级石 / Z 纯晶放 ms，跟普通携带道具一起带 */
   return m; }
 const pvlTeamErr=()=>{ const t=PVL.spec||[]; if(t.length<6) return '队伍要 6 只'; const bad=t.findIndex(x=>!x||!x.mv.length); return bad>=0?`第 ${bad+1} 只还没有招式`:''; };
 
@@ -20154,14 +20154,13 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
   const T=PVL.spec, k=Math.max(0,Math.min(5,PVL.sel||0)), t=T[k], s=SP[t.id], L=pvlLearn(t.id), abs=abList(t.id), hid=abHid(t.id);
   const abOpt=[...abs.map((a,i)=>[i,a]),...(hid?[[2,hid]]:[])], mvOpt=sel=>`<option value="">—</option>`+L.map(m=>`<option value="${m}" ${+sel===m?'selected':''}>${MV[m][0]}（${MV[m][1]} · ${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''}）</option>`).join('');   /* 2026-12-17：标出物理 / 特殊 / 变化 */
   const gims=[['','不使用'],...(pvlMegaF(t.id).length?[['mega','Mega 进化']]:[]),['z','Z 招式'],...(NODYN.has(t.id)?[]:[['dyn','极巨化']]),['tera','太晶化']];
-  /* 2026-12-17：携带道具和携带宝石分开——宝石（超级石 / Z 纯晶）自己一格；形态那格放 Mega 的样子或太晶属性 */
-  const stones=[...new Set(pvlMegaF(t.id).map(f=>FORM_STONE[f]).filter(x=>x&&ITEMS[x]))];
-  const gem=t.gim==='mega'&&stones.length?`<select data-pve="gem">${stones.map(c=>`<option value="${c}" ${FORM_STONE[t.mf]===c?'selected':''}>${ITEMS[c][0]}</option>`).join('')}</select>`
-    :t.gim==='z'?`<select data-pve="gem">${pvlZcs(t.id).map(c=>`<option value="${c}" ${t.zc===c?'selected':''}>${ITEMS[c][0]}</option>`).join('')}</select>`
-    :`<select data-pve="gem" disabled><option value="">${t.gim==='tera'?'不用宝石（太晶化）':t.gim==='dyn'?'不用宝石（极巨化）':'不携带（战斗设定选 Mega / Z 招式才要）'}</option></select>`;
+  /* 2026-12-17：携带宝石 = 属性宝石（一般宝石、火之宝石……，跟牧场的宝可梦详情一样），跟携带道具分开。
+     战斗设定右边那格跟着选的变：Mega 进化选样子（自动带对应的超级石）、Z 招式选 Z 纯晶、太晶化选太晶属性；极巨化 / 不使用就不用选 */
+  const gem=`<select data-pve="gem"><option value="">不携带</option>${Object.keys(GEMS).filter(k=>ITEMS[k]).map(k=>`<option value="${k}" ${t.gm===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`;
   const sub=t.gim==='mega'?`<select data-pve="mf">${pvlMegaF(t.id).map(f=>`<option value="${f}" ${t.mf===f?'selected':''}>${SP[f][0]}</option>`).join('')}</select>`
+    :t.gim==='z'?`<select data-pve="zc">${pvlZcs(t.id).map(c=>`<option value="${c}" ${t.zc===c?'selected':''}>${ITEMS[c][0]}</option>`).join('')}</select>`
     :t.gim==='tera'?`<select data-pve="tt">${Object.keys(CHART).map(x=>`<option ${t.tt===x?'selected':''}>${x}</option>`).join('')}</select>`
-    :`<select data-pve="fx0" disabled><option>${t.gim==='z'?'原本的样子（Z 招式）':t.gim==='dyn'?'极巨化（HP ×1.5）':'原本的样子'}</option></select>`;
+    :`<select data-pve="fx0" disabled><option>${t.gim==='dyn'?'极巨化（HP ×1.5，不用选）':'不用选'}</option></select>`;
   el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到 · 再点一次选中的那一格可以更换宝可梦</span><button class="btn alt pvlimp" data-pvimp="1" ${lk?'disabled':''}>从「队伍」导入</button></div>
     <div class="pvltabs">${T.map((x,i)=>`<button class="pvltab ${i===k?'on':''}" data-pvs="${i}"><img src="${spf(x.id,x.shiny)}" alt=""><small>${SP[x.id][0].replace(/（.*）/,'')}</small></button>`).join('')}</div>
     <div class="pvlform"><div class="pvlpv"><img src="${spf(t.id,t.shiny)}" alt=""><div class="tys">${[s[2],s[8]].filter(Boolean).map(x=>`<i style="background:${TYC[x]||'#aaa'}">${x}</i>`).join('')}</div></div>
@@ -20169,19 +20168,19 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
         <label style="grid-column:1/-1">特性<select data-pve="ab">${abOpt.map(([i,a])=>`<option value="${i}" ${t.ab===i?'selected':''}>${abName(a)}${i===2?'（隐藏特性）':''}${abNoFx(a)?`（对战无效果·${abNoFx(a)}）`:''}</option>`).join('')}</select><small class="pvlabd">${(()=>{ const x=(abOpt.find(([i])=>i===t.ab)||abOpt[0]||[0,0])[1]; return pvlEscH(abDesc(x))+(abNoFx(x)?` <b style="color:var(--red,#c0392b)">对战无效果（${abNoFx(x)}）</b>`:''); })()}</small></label>
         ${[0,1,2,3].map(j=>`<label>招式 ${j+1}<select data-pve="mv${j}">${mvOpt(t.mv[j])}</select></label>`).join('')}
         <label>携带道具${(()=>{ return `<select data-pve="hd"><option value="">不携带</option>${pvlHolds().map(k=>`<option value="${k}" ${t.hd===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`; })()}<small class="pvlabd">${(()=>{ const k=t.hd; return k&&ITEMS[k]?pvlEscH(ITEMS[k][1]||''):''; })()}</small></label>
-        <label>携带宝石${gem}<small class="pvlabd">${t.gim==='mega'&&ITEMS[FORM_STONE[t.mf]]?pvlEscH(ITEMS[FORM_STONE[t.mf]][1]||''):t.gim==='z'&&ITEMS[t.zc]?pvlEscH(ITEMS[t.zc][1]||''):''}</small></label>
-        <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label><label>${t.gim==='tera'?'太晶属性':'形态'}${sub}</label></div></div>`;
+        <label>携带宝石${gem}<small class="pvlabd">${t.gm&&ITEMS[t.gm]?pvlEscH(ITEMS[t.gm][1]||''):''}</small></label>
+        <label>战斗设定<select data-pve="gim">${gims.map(([g,n])=>`<option value="${g}" ${t.gim===g?'selected':''}>${n}</option>`).join('')}</select></label><label>${t.gim==='mega'?'形态':t.gim==='z'?'Z 纯晶':t.gim==='tera'?'太晶属性':'形态'}${sub}<small class="pvlabd">${t.gim==='mega'&&ITEMS[FORM_STONE[t.mf]]?'带着 '+pvlEscH(ITEMS[FORM_STONE[t.mf]][0]):t.gim==='z'&&ITEMS[t.zc]?pvlEscH(ITEMS[t.zc][1]||''):''}</small></label></div></div>`;
   const r=PVL.rm, myR=r&&(PVL.role==='host'?r.hr:r.gr); el.classList.toggle('lock',!!myR); el.querySelectorAll('input,select,button').forEach(x=>x.disabled=!!myR);
   el.querySelectorAll('[data-pvs]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.pvs; if(i===PVL.sel&&!lk){ PVL.pk.open=1; PVL.pk.sh=!!T[i].shiny; PVL.pk.q=''; PVL.pk.n=60; } PVL.sel=i; pvlEdRender(); });   /* 再点一次已选的那一格：打开选宝可梦 */
   el.querySelectorAll('[data-pvopen]').forEach(b=>b.onclick=()=>{ PVL.pk.open=1; PVL.pk.sh=!!t.shiny; PVL.pk.q=''; PVL.pk.n=60; pvlEdRender(); });
   el.querySelectorAll('[data-pve]').forEach(x=>x.onchange=()=>pvlEdit(k,x.dataset.pve,x.type==='checkbox'?x.checked:x.value));
   el.querySelectorAll('[data-pvimp]').forEach(b=>b.onclick=pvlImport); }
-/* 从「队伍」导入（Kris 2026-12-11）：把牧场队伍里的宝可梦（招式、特性、携带道具、变身设定、异色、性别）照搬到真人对战的队伍，等级照旧 Lv50。
+/* 从「队伍」导入（Kris 2026-12-11）：把牧场队伍里的宝可梦（招式、特性、携带道具、携带宝石、变身设定、异色、性别）照搬到真人对战的队伍，等级照旧 Lv50。
    队伍里有传说 / 幻之宝可梦（或其他真人对战不能用的）就整个不导入，告诉玩家是哪几只；队伍不满 6 只的，后面几格保留原本的 */
 function pvlImport(){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; const ms=(S.team||[]).map(mon).filter(Boolean);
   if(!ms.length) return toast('「队伍」里还没有宝可梦');
   const bad=ms.filter(m=>!pvlOK(m.id)); if(bad.length){ const lg=bad.filter(m=>SP[m.id]&&SP[m.id][10]>=2); return toast(`不能导入：队伍里有${lg.length?'传说 / 幻之宝可梦':'真人对战不能用的宝可梦'}（${bad.map(m=>SP[m.id][0]).join('、')}）`); }
-  const T=ms.slice(0,6).map(m=>{ const g=gimSel(m), t={id:m.id,g:m.g,shiny:!!m.shiny,ab:m.ab||0,mv:(m.mv||[]).slice(0,4),hd:m.held||''};
+  const T=ms.slice(0,6).map(m=>{ const g=gimSel(m), t={id:m.id,g:m.g,shiny:!!m.shiny,ab:m.ab||0,mv:(m.mv||[]).slice(0,4),hd:m.held||'',gm:m.gem||''};
     if(g==='mega'){ t.gim='mega'; t.mf=pvlMegaF(m.id).find(f=>FORM_STONE[f]===m.ms)||pvlMegaF(m.id)[0]; } else if(g==='z'){ t.gim='z'; t.zc=m.ms; } else if(g==='tera'){ t.gim='tera'; t.tt=m.tera||SP[m.id][2]; } else if(g==='dyn') t.gim='dyn';
     return pvlFix(t); });
   T.forEach((t,i)=>{ if(t) PVL.spec[i]=t; }); PVL.sel=0; PVL.pk&&(PVL.pk.open=0); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); toast(`已从「队伍」导入 ${T.filter(Boolean).length} 只宝可梦`); }
@@ -20189,7 +20188,7 @@ function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) re
   if(f==='shiny') t.shiny=!!v; else if(f==='ab') t.ab=+v;
   else if(/^mv\d$/.test(f)){ const j=+f[2], m=+v||0, mv=t.mv.slice(); if(m&&mv.includes(m)&&mv[j]!==m){ toast('这个招式已经选了'); return pvlEdRender(); } mv[j]=m; t.mv=mv.filter(Boolean); }
   else if(f==='gim'){ t.gim=v; if(v==='mega') t.mf=pvlMegaF(t.id)[0]; if(v==='z'){ const own=pvlZcs(t.id).find(c=>ZC[c].sp)||pvlZcs(t.id).find(c=>t.mv.some(m=>MV[m][1]===ZC[c].t&&MV[m][2]>0)); t.zc=own||pvlZcs(t.id)[0]; } if(v==='tera') t.tt=t.tt||SP[t.id][2]; }
-  else if(f==='mf') t.mf=+v; else if(f==='gem'){ if(t.gim==='mega'){ const mf=pvlMegaF(t.id).find(x=>FORM_STONE[x]===v); if(mf) t.mf=mf; } else if(t.gim==='z') t.zc=v; } else if(f==='tt') t.tt=v; else if(f==='hd') t.hd=v;
+  else if(f==='mf') t.mf=+v; else if(f==='zc') t.zc=v; else if(f==='gem') t.gm=v; else if(f==='tt') t.tt=v; else if(f==='hd') t.hd=v;
   T[k]=pvlFix(T[k]); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }
 { const st=document.createElement('style'); st.textContent=`.pvlroom{padding:18px;display:grid;gap:14px;width:100%;max-width:820px;margin:0 auto;box-sizing:border-box}
 .pvlvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:10px}
@@ -20284,8 +20283,8 @@ function pvlInvPop(m){ document.querySelectorAll('.pvlinvpop').forEach(x=>x.remo
 function pvlCard(){ const nm=pvlName();
   return `<div class="card" id="pvlcard"><div class="row cbn" style="justify-content:space-between;align-items:center;--bg:url(${XART.arena})"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2><span class="muted">开发者模式</span></div>
   <div class="muted" style="margin:4px 0 8px">创建对战房后，房间会显示在下面的列表里，其他人点「进入」就能进来；也可以把房间号告诉对手，或在房间里邀请在线玩家。单打 / 双打，6 只全上，等级统一 Lv50；传说、幻之宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次；可以携带道具，不能用背包里的道具。队伍在准备阶段组，对手看不到；没有奖励和段位分。本地测试：同一个浏览器开两个分页。</div>
-  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${pvlEscH(nm)}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit">
-    <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>创建对战房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>进入房间</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${pvlEscH(nm)}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;color:var(--ink);background:var(--card,#fff)">
+    <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>创建对战房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;color:var(--ink);background:var(--card,#fff)"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>进入房间</button></div>
   <div class="muted" id="pvlst" style="margin-top:6px;font-weight:600">${PVL_LOBBY}</div>
   <div class="pvlrl"><div class="pvlrlh"><b>对战房</b><span class="muted" id="pvlonl"></span></div><div id="pvlrooms" class="pvlrooms">${pvlRoomsHtml()}</div></div></div>`; }
 /* 房间列表（Kris 2026-12-11）：开着的对战房都显示在这里，点「进入」就进房；满了 / 对战中的显示观看不了的状态。资料来自在线名单（房主每 2 秒报一次自己的房间） */
