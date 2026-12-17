@@ -1314,7 +1314,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v721';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v722';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -6083,8 +6083,8 @@ function rDex(){
   /* 图鉴页（2026-12-18）：顶部是收集统计（已登记 / 总数 / 异色登记 / 完成率，名称统一，「已登记」= 拿到过的种类，「现在拥有」= 盒子里现有的种类）；
      世代卡片可以点来筛选；快速筛选按钮；「刷努力值」移到「🛠 工具」里 */
   const dn=dexNums(), have=new Set(S.mons.map(m=>m.id).filter(id=>id<=1025)).size, QK=[['0','全部'],['1','已登记'],['2','未登记'],['4','异色已登记'],['6','未获得异色'],['7','可进化'],['8','神兽'],['9','幻兽'],['5','会变身']];
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero dxh"><div class="xart" style="background-image:url(${XART.dex})"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>宝可梦图鉴 <span class="dxst">${dn.own>=1025?'已经全部登记！':'收集进行中'}</span></h2>
-    <div class="dxtiles"><div><b>${dn.own}</b><span>已登记</span></div><div><b>1025</b><span>全国图鉴</span></div><div><b>${dn.sh}</b><span>异色登记</span></div><div><b>${dn.pc}%</b><span>完成率</span></div></div>
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero dxh"><div class="xart" style="background-image:url(${XART.dex})"></div><div class="xin"><div class="bttl"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>宝可梦图鉴 <span class="dxst">${dn.own>=1025?'已经全部登记！':'收集进行中'}</span></h2>
+    <div class="dxtiles"><span><b>${dn.own}</b> 已登记</span><span><b>1025</b> 全国图鉴</span><span><b>${dn.sh}</b> 异色登记</span><span><b>${dn.pc}%</b> 完成率</span></div></div>
     <div class="dxprog"><span>全国图鉴 ${dn.own} / 1025</span><span class="muted">${dn.own>=1025?'全部登记完成':`还差 ${1025-dn.own} 只`} · 盒子里现在有 ${have} 种</span></div><div class="xbar" style="width:min(620px,100%);height:12px"><i style="width:${dn.pc}%;background:var(--leaf)"></i></div></div></div>
   <div class="card">${dexGens()}
   <div class="dqk">${QK.map(([k,n])=>`<button class="bchip ${dexF.o===k?'on':''}" data-dqk="${k}">${n}</button>`).join('')}</div>
@@ -6995,7 +6995,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .pd-mr{grid-template-columns:86px minmax(0,1fr)!important}.pd-ml small{display:block;font-size:10.5px;font-weight:400;color:var(--ink2);line-height:1.3}.pd-ml.w4{color:#fff;background:#d8473a;border-radius:8px;padding:3px 6px}.pd-ml.w4 small{color:#ffe4de}
 .pd-mr:has(.pd-ml.w4){background:#fff0ec;border-radius:10px;padding:6px}
 .dxst{font:600 13px var(--sans);color:#2d6a31;background:#e3f1d6;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
-.dxtiles{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.dxtiles>div{display:grid;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:#fffdf6cc;min-width:84px}.dxtiles b{font:400 24px var(--pix);color:var(--leaf);line-height:1.2}.dxtiles span{font-size:12.5px;color:var(--ink2)}
+.dxtiles{display:flex;gap:6px;flex-wrap:wrap}.dxtiles>span{display:inline-flex;align-items:baseline;gap:5px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#fffdf6cc;font-size:12.5px;color:var(--ink2)}.dxtiles b{font:400 17px var(--pix);color:var(--leaf);line-height:1.2}
 .dxprog{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-weight:700;font-size:14px;margin-bottom:4px}.dxprog .muted{font-weight:400;font-size:12.5px}
 .dgen2{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .dgc{display:grid;justify-items:start;gap:1px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}.dgc:hover{transform:translateY(-1px);border-color:var(--leaf)}
@@ -7015,7 +7015,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .dxrec2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.dxrec2>div{display:grid;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fbf9f1}.dxrec2 b{font:400 18px var(--pix)}.dxrec2 span{font-size:12px;color:var(--ink2)}
 .dx-ls{max-height:360px;overflow:auto}
 @media(max-width:900px){.dgen2{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.dxtiles>div{min-width:0;flex:1 1 40%}.mm-row{grid-template-columns:auto 1fr}.mm-row small{grid-column:1/-1;text-align:left}.dxfc{width:96px}}
+@media(max-width:600px){.mm-row{grid-template-columns:auto 1fr}.mm-row small{grid-column:1/-1;text-align:left}.dxfc{width:96px}}
 /* 我的宝可梦（2026-12-18）：收藏统计、两层分类、卡片信息、回收中心 */
 .bxh .xin::before{content:'';position:absolute;inset:-16px auto -14px -18px;width:78%;background:linear-gradient(90deg,#fffdf6 60%,#fffdf600);pointer-events:none}
 .bcap{font:600 13px var(--sans);color:var(--ink2);background:#f1ede0;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
