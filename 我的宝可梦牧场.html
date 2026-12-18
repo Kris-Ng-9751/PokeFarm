@@ -593,6 +593,16 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .trfair{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;font-weight:700}.trfair.ok{color:#2f7a3a}.trfair.no{color:#b23a30}
 .trmeter{position:relative;width:180px;height:10px;border-radius:5px;background:#f1d6d2}.trmeter b{position:absolute;top:0;bottom:0;background:#bfe3b9;border-radius:5px}.trmeter i{position:absolute;top:-3px;width:4px;height:16px;margin-left:-2px;background:#333;border-radius:2px;z-index:1}
 @media(max-width:700px){.trg{grid-template-columns:minmax(0,1fr)}.trform,.trcb{grid-template-columns:minmax(0,1fr)}.trarr{justify-self:center;transform:rotate(90deg)}}
+.chc-npc .chimg img,.chc-duo .chimg img{height:104px!important}
+.duoav{display:flex;align-items:flex-end;gap:2px}.duoav>span{display:flex;flex-direction:column;align-items:center}.duoav img{height:72px!important;width:auto!important}.duoav small{font-size:11px;font-weight:700;color:var(--ink2)}.duoamp{font:800 18px var(--pix);font-style:normal;color:var(--ac);align-self:center;margin-bottom:14px}
+.chc-duo{grid-template-columns:170px minmax(0,1fr) 210px}
+.chpos{position:absolute;top:2px;left:3px;font:800 9.5px var(--sans);font-style:normal;color:#fff;background:#8a8f99;border-radius:6px;padding:0 4px}.chpos.lead{background:#2f8a3e}.chshx{position:absolute;top:1px;right:4px;font-style:normal;color:#e0a010;font-size:12px}
+.ardf{display:flex;flex-direction:column;border-radius:10px;padding:5px 9px;background:#f6f4ec}.ardf small{font-size:11px}.ardf b{font:400 18px var(--pix);color:var(--dc)}
+.arov{margin-top:10px}.arfb{gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.duorule{border-radius:12px;background:#f3f3fb;border:1px solid #d8d9f0;padding:8px 12px;margin:10px 0}.duorule>b{font-size:13px}.duorn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}.duorn>div{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:10px;padding:6px}.duorn b{font:400 20px var(--pix);color:#5b5fc7}.duorn small{font-size:11.5px;color:var(--muted);text-align:center}
+.duocard .lgov>div{background:#fff}
+@media(max-width:860px){.chc-duo{grid-template-columns:150px minmax(0,1fr)}}
+@media(max-width:520px){.duorn{grid-template-columns:repeat(2,minmax(0,1fr))}.chc-duo{grid-template-columns:minmax(0,1fr)}.duoav img{height:56px!important}}
 /* 四天王：进度 + 路线 */
 .e4top{display:flex;flex-direction:column;gap:10px}.e4pg{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.e4pgl{display:flex;flex-direction:column}.e4pgl small{font-weight:700;color:#5b5fc7}.e4pgl b{font:400 30px var(--pix);color:var(--ink)}.e4pgl span{font-size:12.5px;color:var(--ink2)}.e4pg .chcond{flex:1 1 260px}
 .e4rt{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:4px}.e4arr{align-self:center;font-style:normal;font-size:20px;color:var(--muted);flex:none}
@@ -1544,7 +1554,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v743';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v744';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -3192,14 +3202,6 @@ const lvModeSel=()=>`<span class="row" style="gap:6px"><label class="muted" for=
 function genNpcs(){ const n=Math.max(1,Math.min(6,S.team.length)); S.npcs=[]; S.npcsDay=today();
   for(let i=0;i<6;i++){ const team=[]; for(let j=0;j<n;j++){ const r=Math.random(); const rar=r<.45?1:r<.8?2:r<.97?3:4; { const id=pickId(rar,S.tl||1); team.push({id,lv:rollLv(id,'npc')}); }; }
     const avg=Math.round(team.reduce((a,x)=>a+x.lv,0)/n); S.npcs.push({n:`${pickNpc(NPC_FIRST)}（${pickNpc(NPC_TITLE)}）`,team,rating:teamRating(team),r:{coins:Math.floor(avg*10*n)+30,stars:Math.max(1,Math.floor(avg/4)*n)}}); } }
-function rArena(){
-  if(!S.npcs||S.npcsDay!==today()||!S.npcs[0].team||S.npcs[0].rating===undefined||S.npcsVer!==2) genNpcs();
-  const row=(o,k)=>`<div class="item"><div class="l">${npcAv(o)}<div style="min-width:0"><b>${o.n}</b> ${o.rating!==undefined?`<span class="tag r3">${rankText(o.rating)}</span>`:''} <span class="muted">${o.team.length} 只</span><div class="row" style="gap:2px">${o.team.map(x=>`<img src="${SPR[x.id]}" alt="" style="width:40px;height:40px;image-rendering:pixelated">`).join('')}</div><div class="muted">${o.team.map(x=>SP[x.id][0]+' Lv'+x.lv).join('、')} · 奖励 ${rtextH(o.r)}</div></div></div><button class="btn red" data-b="${k}" ${arLeft('npc')?'':'disabled'}>${arLeft('npc')?'对战':'今天打满了'}</button></div>`;
-  $('#main').innerHTML=`<section class="panel"><div class="card"><div class="row cbn" style="justify-content:space-between;--bg:url(${XART.arena})"><h2 style="margin:0">对战 NPC</h2><span class="row" style="gap:8px">${arChip('npc')}<button class="btn alt" id="nref">刷新 NPC 对手（${refTxt('rn')}）</button></span></div><div class="muted" style="margin-bottom:8px">NPC 带的数量和你的队伍一样多（你现在带 ${S.team.length} 只）。每天 0 点刷新，对战和刷新次数也在 0 点重置。每天最多打 ${ARN_DAY} 次；手动刷新对手第一次免费，之后每次 ${REF_COST} 金币。打赢 NPC 加段位分。</div><div class="list">${S.npcs.map((o,i)=>row(o,'n'+i)).join('')}</div></div>${duoCard()}</section>`;
-  $('#nref').onclick=()=>{ if(!refPay('rn')) return; genNpcs(); toast('NPC 对手已刷新'); render(); };
-  bindDuo();
-  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ const o=S.npcs[+b.dataset.b.slice(1)]; if(!o) return; if(!arLeft('npc')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team); startBattle({cnt:'npc',kind:'npc',foe:o.team[0],foes:o.team.map((x,i)=>({...x,gm:ng&&ng.ix===i?ng.gm:undefined})),reward:o.r,title:o.n,av:npcAv(o),onWin:()=>npcRate(o.rating)}); });
-}
 
 /* ---------- battle ---------- */
 let B=null;
@@ -7113,12 +7115,57 @@ setInterval(()=>{ if(tab!=='explore') return; const now=Date.now(); let re=false
 /* --- 2v2 双打 --- */
 let D=null;
 function genDuos(){ S.duosDay=today(); S.duos=[]; for(let i=0;i<4;i++){ const n=2+Math.floor(Math.random()*3), team=[]; for(let j=0;j<n;j++){ const r=Math.random(), rar=r<.45?1:r<.8?2:r<.97?3:4, id=pickId(rar,S.tl||1); team.push({id,lv:rollLv(id,'npc')}); } const avg=Math.round(team.reduce((a,x)=>a+x.lv,0)/n); S.duos.push({n:`${pickNpc(NPC_FIRST)} & ${pickNpc(NPC_FIRST)}（双人组合）`,team,rating:teamRating(team),r:{coins:Math.floor(avg*14*n)+60,stars:Math.max(2,Math.floor(avg/3)*2)}}); } }
+/* ---------- 对战 NPC / 2v2 双打（Kris 2026-12-18 改版）：上面挑战信息（今日已打 / 剩余 / 刷新费用）；训练家挑战卡（大图、段位和积分分开、阵容一格一只、奖励和难度在右边）；
+   NPC 可以按段位 / 已挑战筛选、按积分 / 奖励 / 难度排序；2v2 用双人组合卡（两位训练家各自一张图，阵容标首发 / 后备）+ 规则面板；下面是挑战记录 ---------- */
+const RANKC={'青铜':'#b0703a','白银':'#7f8a9a','黄金':'#c9a020','铂金':'#3f9a96','钻石':'#4a7fd0','大师':'#8a4fc0','传说':'#d8473a'};
+let arF={r:'all',sort:'def'};
+const arAvg=t=>Math.round(t.reduce((a,x)=>a+x.lv,0)/t.length);
+const arDiff=t=>{ const my=teamAvgLv(), d=arAvg(t)-my; return d<=-5?['低','#2f7a3a']:d<=3?['中','#b06a10']:['高','#c0392b']; };
+function arLog(k,n,r,rw){ S.arLog=S.arLog||[]; S.arLog.unshift({t:Date.now(),k,n,r,rw:rw?rtext(rw):''}); S.arLog.length=Math.min(S.arLog.length,20); save(); }
+function duoAvs(o){ const ks=Object.keys(NPCIMG); let h=0; for(const c of o.n) h=(h*31+c.charCodeAt(0))%9973; return [NPCIMG[ks[h%ks.length]],NPCIMG[ks[(h*7+3)%ks.length]]]; }
+const arStats=(k,rk,lab)=>`<div class="lgov arov"><div><b>${ARN_DAY-arLeft(k)}<small> / ${ARN_DAY}</small></b><span>今日已挑战</span></div><div><b>${arLeft(k)}</b><span>剩余次数</span></div><div><b>${(cnt()[rk]||0)===0?'免费':REF_COST}</b><span>${(cnt()[rk]||0)===0?'刷新对手（第一次）':'刷新费用（金币）'}</span></div></div>`;
+function arLogCard(){ const L=(S.arLog||[]).slice(0,10); return `<div class="card evlog"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">挑战记录</h2><span class="muted">最近 10 场（NPC 和 2v2）</span></div>
+  ${L.length?`<div class="evlogl">${L.map(x=>{ const d=new Date(x.t); return `<div class="evlr"><span class="evlt">${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><b>${x.n.replace(/（.*）$/,'')}</b><span class="muted">${x.k==='duo'?'2v2 双打':'对战 NPC'}${x.r==='win'&&x.rw?' · '+x.rw:''}</span><span class="evlres ${x.r==='win'?'ok':'no'}">${x.r==='win'?'胜利':'失败'}</span></div>`; }).join('')}</div>`:'<div class="muted">还没有挑战记录。</div>'}</div>`; }
+function rArena(){
+  if(!S.npcs||S.npcsDay!==today()||!S.npcs[0].team||S.npcs[0].rating===undefined||S.npcsVer!==2) genNpcs();
+  const left=arLeft('npc'), ranks=[...new Set(S.npcs.map(o=>rankInfo(o.rating).n))];
+  let L=S.npcs.map((o,i)=>[o,i]).filter(([o])=>arF.r==='all'||(arF.r==='done'?o.done:rankInfo(o.rating).n===arF.r));
+  if(arF.sort==='pt') L.sort((a,b)=>b[0].rating-a[0].rating); else if(arF.sort==='rw') L.sort((a,b)=>(b[0].r.coins||0)-(a[0].r.coins||0)); else if(arF.sort==='lv') L.sort((a,b)=>arAvg(a[0].team)-arAvg(b[0].team));
+  const card=(o,i)=>{ const ri=rankInfo(o.rating), nm=o.n.replace(/（.*）$/,''), ti=(o.n.match(/（(.+)）/)||[])[1]||'', df=arDiff(o.team);
+    return chCard({tier:'npc',ac:RANKC[ri.n]||'#3f8a4a',st:o.done?'done':left?'open':'lock',stTxt:o.done?'已击败':left?'可挑战':'今天打满了',k:`${ri.n}${ri.d?' '+ri.d:''}`,k2:'NPC 训练家',av:npcAv(o),name:nm,en:ti,
+      tags:`<span class="chtag">${ri.n}${ri.d?' '+ri.d:''}</span>`,sub:`段位积分 <b>${o.rating}</b> · ${o.team.length} 只宝可梦 · 平均 Lv${arAvg(o.team)}`,
+      team:chMons(o.team.map(x=>[x.id,x.lv,x.shiny?'<i class="chshx">✦</i>':''])),teamH:'队伍配置',teamN:`${o.team.length} 只`,
+      side:`<div class="chrw"><b>胜利奖励</b><span>${rtextH(o.r)}</span><small>打赢还会加段位分</small></div><div class="ardf" style="--dc:${df[1]}"><small>预计难度</small><b>${df[0]}</b><small class="muted">对手平均 Lv${arAvg(o.team)} · 你 Lv${teamAvgLv()}</small></div>`,
+      btn:`<button class="btn red" data-b="n${i}" ${left?'':'disabled'}>${left?'对战':'今天打满了'}</button>`}); };
+  $('#main').innerHTML=`<section class="panel"><div class="card"><div class="row cbn" style="justify-content:space-between;--bg:url(${XART.arena})"><h2 style="margin:0">对战 NPC</h2><button class="btn alt" id="nref">刷新 NPC 对手（${refTxt('rn')}）</button></div><div class="muted" style="margin-top:6px">挑战各地训练家：打赢得金币、星尘和段位分。NPC 带的数量和你的队伍一样多（你现在带 ${S.team.length} 只）；每天 0 点刷新，对战和刷新次数也在 0 点重置。</div>${arStats('npc','rn')}
+    <div class="row arfb"><span class="aucf">${[['all','全部'],...ranks.map(r=>[r,r]),['done','已挑战']].map(([k,n])=>`<button type="button" class="${arF.r===k?'on':''}" data-arf="${k}">${n} <small>${k==='all'?S.npcs.length:k==='done'?S.npcs.filter(o=>o.done).length:S.npcs.filter(o=>rankInfo(o.rating).n===k).length}</small></button>`).join('')}</span>
+      <select class="bags" data-ars aria-label="排序"><option value="def">默认顺序</option><option value="pt">积分高→低</option><option value="rw">奖励高→低</option><option value="lv">难度低→高</option></select></div>
+    <div class="chlist">${L.map(([o,i])=>card(o,i)).join('')||'<div class="muted">没有符合条件的对手。</div>'}</div></div>${duoCard()}${arLogCard()}</section>`;
+  $('#main').querySelector('[data-ars]').value=arF.sort;
+  $('#nref').onclick=()=>{ if(!refPay('rn')) return; genNpcs(); toast('NPC 对手已刷新'); render(); };
+  bindDuo();
+  document.querySelectorAll('[data-arf]').forEach(b=>b.onclick=()=>{ arF.r=b.dataset.arf; rArena(); });
+  $('#main').querySelector('[data-ars]').onchange=e=>{ arF.sort=e.target.value; rArena(); };
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ const o=S.npcs[+b.dataset.b.slice(1)]; if(!o) return; if(!arLeft('npc')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team);
+    startBattle({cnt:'npc',kind:'npc',foe:o.team[0],foes:o.team.map((x,i)=>({...x,gm:ng&&ng.ix===i?ng.gm:undefined})),reward:o.r,title:o.n,av:npcAv(o),onWin:()=>{ o.done=1; arLog('npc',o.n,'win',o.r); return npcRate(o.rating); },onLose:()=>{ arLog('npc',o.n,'lose'); }}); });
+}
 function duoCard(){
   if(S.tl<DUO_LV&&!DEVALL()) return `<div class="card"><div class="row cbn" style="--bg:url(${XART.arena})"><h2 style="margin:0">2v2 双打</h2></div><div class="muted">训练家 Lv${DUO_LV} 开放（你现在 Lv${S.tl}）。</div></div>`;
   if(!S.duos||S.duosDay!==today()||S.duos[0].rating===undefined||S.duosVer!==2) genDuos();
-  return `<div class="card"><div class="row cbn" style="justify-content:space-between;--bg:url(${XART.arena})"><h2 style="margin:0">2v2 双打</h2><span class="row" style="gap:8px">${arChip('duo')}<button class="btn alt" id="dref">刷新对手（${refTxt('rd')}）</button></span></div><div class="muted" style="margin:6px 0 8px">两边各 2 只，每回合给两只各选招式和目标。至少带 2 只，队伍 6 只都能上场。每天最多打 ${ARN_DAY} 次，刷新对手第一次免费，之后每次 ${REF_COST} 金币。</div><div class="list">${S.duos.map((o,i)=>`<div class="item"><div class="l">${npcAv(o)}<div style="min-width:0"><b>${o.n}</b> ${o.rating!==undefined?`<span class="tag r3">${rankText(o.rating)}</span>`:''} <span class="muted">${o.team.length} 只</span><div class="row" style="gap:2px">${o.team.map(x=>`<img src="${SPR[x.id]}" alt="" style="width:40px;height:40px;image-rendering:pixelated">`).join('')}</div><div class="muted">${o.team.map(x=>SP[x.id][0]+' Lv'+x.lv).join('、')} · 奖励 ${rtextH(o.r)}</div></div></div><button class="btn red" data-duo="${i}" ${arLeft('duo')?'':'disabled'}>${arLeft('duo')?'双打对战':'今天打满了'}</button></div>`).join('')}</div></div>`;
+  const left=arLeft('duo'), nmin=Math.min(...S.duos.map(o=>o.team.length)), nmax=Math.max(...S.duos.map(o=>o.team.length));
+  return `<div class="card duocard"><div class="row cbn" style="justify-content:space-between;--bg:url(${XART.arena})"><h2 style="margin:0">2v2 双打</h2><button class="btn alt" id="dref">刷新对手（${refTxt('rd')}）</button></div>
+    ${arStats('duo','rd')}
+    <div class="duorule"><b>2v2 双打规则</b><div class="duorn"><div><b>2 名</b><small>对方训练家</small></div><div><b>${nmin===nmax?nmin:nmin+'–'+nmax} 只</b><small>对方宝可梦</small></div><div><b>2 只</b><small>最少携带</small></div><div><b>6 只</b><small>队伍上限（全部能上场）</small></div></div><div class="muted">两边场上各 2 只，每回合给两只各选招式和目标；前 2 只先出场，倒下后换后备。</div></div>
+    <div class="chlist">${S.duos.map((o,i)=>{ const [a1,a2]=duoAvs(o), nm=o.n.replace(/（.*）$/,''), [p1,p2]=nm.split(' & '), ri=rankInfo(o.rating), df=arDiff(o.team);
+      return chCard({tier:'duo',ac:RANKC[ri.n]||'#3f8a4a',st:o.done?'done':left?'open':'lock',stTxt:o.done?'已击败':left?'可挑战':'今天打满了',k:`${ri.n}${ri.d?' '+ri.d:''} 组合`,k2:'双人组合',
+        av:`<span class="duoav"><span>${avImg(a1,64)}<small>${p1||''}</small></span><i class="duoamp">&amp;</i><span>${avImg(a2,64)}<small>${p2||''}</small></span></span>`,name:nm,tags:`<span class="chtag">${ri.n}${ri.d?' '+ri.d:''}</span>`,
+        sub:`2 名训练家 · ${o.team.length} 只宝可梦 · 平均 Lv${arAvg(o.team)} · 组合积分 <b>${o.rating}</b>`,
+        team:o.team.map((x,j)=>chMon(x.id,x.lv,`<i class="chpos ${j<2?'lead':''}">${j<2?'首发':'后备'}</i>${x.shiny?'<i class="chshx">✦</i>':''}`)).join(''),teamH:'出战阵容',teamN:`前 2 只首发`,
+        side:`<div class="chrw"><b>胜利奖励</b><span>${rtextH(o.r)}</span><small>打赢还会加段位分</small></div><div class="ardf" style="--dc:${df[1]}"><small>预计难度</small><b>${df[0]}</b><small class="muted">对手平均 Lv${arAvg(o.team)} · 你 Lv${teamAvgLv()}</small></div>`,
+        btn:`<button class="btn red" data-duo="${i}" ${left?'':'disabled'}>${left?'双打对战':'今天打满了'}</button>`}); }).join('')}</div></div>`;
 }
-function bindDuo(){ const r=$('#dref'); if(r) r.onclick=()=>{ if(!refPay('rd')) return; genDuos(); render(); }; document.querySelectorAll('[data-duo]').forEach(b=>b.onclick=()=>{ const o=S.duos[+b.dataset.duo]; if(!arLeft('duo')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team); startDouble(o.n,o.team,o.r,o.rating,undefined,undefined,'duo',{gm:o.gm,items:o.items,gk:ng&&ng.gm.k,gt:ng&&ng.gm.t,av:npcAv(o)}); }); }
+function bindDuo(){ const r=$('#dref'); if(r) r.onclick=()=>{ if(!refPay('rd')) return; genDuos(); render(); }; document.querySelectorAll('[data-duo]').forEach(b=>b.onclick=()=>{ const o=S.duos[+b.dataset.duo]; if(!arLeft('duo')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team);
+  startDouble(o.n,o.team,o.r,o.rating,()=>{ o.done=1; arLog('duo',o.n,'win',o.r); },()=>{ arLog('duo',o.n,'lose'); },'duo',{gm:o.gm,items:o.items,gk:ng&&ng.gm.k,gt:ng&&ng.gm.t,av:npcAv(o)}); }); }
 function startDouble(title,team,reward,rating,onWin,onLose,ckey,opts){
   fixTeam(); const pm=opts&&opts.partyMons, mine=pm||S.team.map(mon).filter(m=>m&&!isBusy(m)&&!isFnt(m)).slice(0,6);   /* 真人对战（opts.partyMons）：用指定的那几只（复制品），全部回满 */   /* 双打队伍 6 只全部可以上场（Kris 2026-11-29） */ if(mine.length<2) return toast(S.team.map(mon).some(m=>m&&isFnt(m))?'2v2 需要至少 2 只能上场的宝可梦：倒下的先到「牧场 → 宝可梦中心」治疗':'2v2 需要队伍里至少 2 只宝可梦（到「队伍」里再加）');
   if(ckey) cnt()[ckey]=(cnt()[ckey]||0)+1;
