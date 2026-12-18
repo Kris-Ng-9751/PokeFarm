@@ -694,8 +694,8 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 #battle .garena.dbl:not(.raid) .gplat.df0{right:31%!important;bottom:53%!important;width:22%!important}
 #battle .garena.dbl:not(.raid) .gplat.df1{right:6%!important;bottom:47%!important;width:22%!important}
 #battle .garena.dbl:not(.raid) .ginfo.df0{left:2%!important;top:5%!important;width:34%!important}
-#battle .garena.dbl:not(.raid) .ginfo.df1{left:2%!important;top:calc(5% + var(--dih,92px) + 6px)!important;width:34%!important}
-#battle .garena.dbl:not(.raid) .ginfo.dm0{right:2%!important;bottom:calc(3% + var(--dih,92px) + 6px)!important;width:36%!important}
+#battle .garena.dbl:not(.raid) .ginfo.df1{left:2%!important;top:var(--df1t,calc(5% + 92px + 6px))!important;width:34%!important}
+#battle .garena.dbl:not(.raid) .ginfo.dm0{right:2%!important;bottom:var(--dm0b,calc(3% + 92px + 6px))!important;width:36%!important}
 #battle .garena.dbl:not(.raid) .ginfo.dm1{right:2%!important;bottom:3%!important;width:36%!important}
 }
 /* 阵营：两张卡片上面挂「对方队伍」「我方队伍」小标签，颜色区分 */
@@ -718,7 +718,7 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 /* 招式范围小标 */
 #battle .gb.mvb .mvr{font-weight:800;border-radius:4px;padding:0 5px;line-height:1.5;background:#eef0f4;color:#3a3f4a;border:1px solid #cfd6e0}#battle .gb.mvb .mvr.r-opp,#battle .gb.mvb .mvr.r-all{background:#fff1d6;border-color:#e0b050;color:#8a5a00}#battle .gb.mvb .mvr.r-self,#battle .gb.mvb .mvr.r-fld{background:#e6f2d8;border-color:#9fcf92;color:#2f7a3a}
 #battle .dtgb b{gap:6px}#battle .dtgb .dslot{margin-left:0}
-@media(max-width:560px){#battle .garena.dbl .ginfo .dslot,#battle .garena.dbl .ginfo .dord{display:none}#battle .garena.dbl .ginfo .gn>b{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#battle .garena.dbl:not(.raid) .ginfo.df0::before,#battle .garena.dbl:not(.raid) .ginfo.dm0::before{font-size:10px;top:-17px;padding:1px 7px}}
+@media(max-width:560px){#battle .garena.dbl:not(.raid) .ginfo.df1{top:var(--df1t,20%)!important}#battle .garena.dbl:not(.raid) .ginfo.dm0{bottom:var(--dm0b,24%)!important}#battle .garena.dbl .ginfo .dslot,#battle .garena.dbl .ginfo .dord{display:none}#battle .garena.dbl .ginfo .gn>b{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#battle .garena.dbl:not(.raid) .ginfo.df0::before,#battle .garena.dbl:not(.raid) .ginfo.dm0::before{font-size:10px;top:-17px;padding:1px 7px}}
 /* 超级进化挑战（Kris 2026-12-19） */
 .mgtop{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,#fff8e6,#f3ecff 60%,#eaf4ff);border:1px solid #e3d6f5}
 .mgtt small{font:400 12px var(--pix);letter-spacing:.12em;color:#8a6fc4}.mgtt h2{margin:2px 0 4px}
@@ -1701,7 +1701,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v765';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v766';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7571,9 +7571,12 @@ function dOrder(d){ const L=[]; const sp=o=>{ try{ return stat(o,7)*stgMul(o,'sp
 /* 集中攻击：搭档已经选好打哪一只（单体招式） */
 const dFocus=d=>{ const o={}; (d.sel||[]).forEach(x=>{ if(x.mv!=null&&x.tg!=null&&mvRange(x.mv)[0]==='one') o[x.tg]=(o[x.tg]||0)+1; }); return o; };
 /* 双打的状态卡片两两叠在一起：按第一张的实际高度排第二张（字体随画面大小变，高度不固定） */
-function dStack(){ const h=document.querySelector('#battle .garena.dbl:not(.raid)'); if(!h||innerWidth<=560) return; const f0=h.querySelector('.ginfo.df0'), f1=h.querySelector('.ginfo.df1'), m0=h.querySelector('.ginfo.dm0'), m1=h.querySelector('.ginfo.dm1');
-  if(f0&&f1) f1.style.setProperty('top',(f0.offsetTop+f0.offsetHeight+8)+'px','important'); if(m0&&m1) m0.style.setProperty('bottom',(h.clientHeight-m1.offsetTop+8)+'px','important'); }
-{ const _dr=dRender; dRender=function(){ const r=_dr.apply(this,arguments); try{ dStack(); }catch(e){} return r; }; }
+function dStack(){ const h=document.querySelector('#battle .garena.dbl:not(.raid)'); if(!h) return; const f0=h.querySelector('.ginfo.df0'), f1=h.querySelector('.ginfo.df1'), m0=h.querySelector('.ginfo.dm0'), m1=h.querySelector('.ginfo.dm1');
+  const hr=h.getBoundingClientRect(); if(f0) h.style.setProperty('--df1t',Math.round(f0.getBoundingClientRect().bottom-hr.top+8)+'px'); if(m1) h.style.setProperty('--dm0b',Math.round(hr.bottom-m1.getBoundingClientRect().top+8)+'px'); }   /* 用 CSS 变量，不直接改卡片的 style（暗色主题会改写 inline 样式） */
+/* 卡片高度会在画好之后才变（字体、标签、精灵图大小算完）：盯着卡片大小，一变就重排（Kris 2026-12-19：血量栏撞在一起） */
+let DSTK_RO=null; function dStackWatch(){ if(typeof ResizeObserver==='undefined') return; if(!DSTK_RO) DSTK_RO=new ResizeObserver(()=>{ try{ dStack(); }catch(e){} }); DSTK_RO.disconnect(); document.querySelectorAll('#battle .garena.dbl:not(.raid) .ginfo, #battle .garena.dbl:not(.raid)').forEach(x=>DSTK_RO.observe(x)); }
+/* 对战画面每次重画都会换掉整个战场（有的地方直接调用原始的 dRender），所以盯着 #battle：换了就重排、重新盯卡片大小 */
+{ let q=0; new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; try{ if(document.querySelector('#battle .garena.dbl:not(.raid)')){ dStack(); dStackWatch(); } }catch(e){} }); }).observe($('#battle'),{childList:true}); }
 addEventListener('resize',()=>{ try{ dStack(); }catch(e){} });
 function dPick(tg){ const [pi,slot]=dCur(), p=D.party[pi]; D.sel.push({slot,mv:p.mvs[D.pm],tg,z:!!p.zOn}); p.zOn=false; D.pm=null; D.menu='main'; if(dCur()) dRender(); else dTurn(); }
 
@@ -10909,12 +10912,8 @@ function entCheck(){ const host=document.querySelector('#battle .garena'); if(!h
       entPlay(host,gsp,k[0],id,a.t0,!!(mo&&isDgId(mo.id))); } });
   ENT.seen.set(st,now); }
 { const _ss2=sizeSprites; sizeSprites=function(){ const r=_ss2.apply(this,arguments); try{ entCheck(); }catch(e){} return r; }; }
-/* 双打的状态栏叠在一起（Kris 2026-10-31）：对方第二只紧贴在第一只下面，我方第一只紧贴在第二只上面 */
-function dStack(){ const h=document.querySelector('#battle .garena.dbl'); if(!h) return; const q=c=>h.querySelector('.ginfo.'+c);
-  const f0=q('df0'), f1=q('df1'), m0=q('dm0'), m1=q('dm1');
-  if(f1) f1.style.top=(f0?f0.offsetHeight-2:0)+'px'; if(m0) m0.style.bottom=(m1?m1.offsetHeight-2:0)+'px'; }
+/* 双打的状态栏叠在一起：排法在 dStack（2026-12-19 改成按实际高度、留 8px 空隙），这里画完精灵图也重排一次 */
 { const _ss3=sizeSprites; sizeSprites=function(){ const r=_ss3.apply(this,arguments); try{ dStack(); }catch(e){} return r; }; }
-addEventListener('resize',()=>{ try{ dStack(); }catch(e){} });
 
 /* ---------- 特性补全（Kris 2026-10-31）：给自己的增益、给对手的负面效果
    自己变强：加速（每回合速度+1）、心情不定、不服输 / 好胜（被对手降能力时攻击 / 特攻大幅提升）、正义之心、胆怯、碎裂铠甲、持久力、遇水凝固、蒸汽机、愤怒穴位、怒火冲天、不挠之剑、不屈之盾
