@@ -1701,7 +1701,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v768';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v769';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -17941,7 +17941,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
  const st=document.createElement('style'); st.textContent='#battle .garena .gsp.semi img.gs{opacity:0}'; document.head.appendChild(st);
 
  /* ---- 宝可梦本身的动作（Web Animations，叠加在原来的 transform 上；翻转 / 极巨化放大时换算位移） ---- */
- const anims=new WeakMap();
+ const anims=window.SEMI_ANIMS=window.SEMI_ANIMS||new WeakMap();   /* 和弹跳 / 暗影潜袭那段共用：第 2 回合要能清掉第 1 回合停在「消失」那一格的动画 */
  function sprAnim(me,frames,dur,keep){ const im=spEl(me); if(!im) return null; (anims.get(im)||[]).forEach(a=>{ try{ a.cancel(); }catch(e){} }); anims.set(im,[]);
   let sx=1, sy=1; try{ const tf=getComputedStyle(im).transform; if(tf&&tf!=='none'){ const m=new DOMMatrix(tf); sx=m.a||1; sy=m.d||1; } }catch(e){}
   const kf=frames.map(f=>({transform:`translate(${(f.x||0)/sx}px,${(f.y||0)/sy}px) scale(${f.sx||1},${f.sy||1})`,opacity:f.o==null?1:f.o,offset:f.k}));
@@ -18054,8 +18054,9 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
  const fl=t=>Math.floor(t/70)%2===0;
  const cx=c=>window.chgSelf&&chgSelf(c)?c.tx:c.fx-(c.ux>=0?1:-1)*c.fw*.3;   /* 蓄力特效对准宝可梦身体中间（和日光束同一个修正；双打打自己时用 c.tx） */
  /* 宝可梦本身的动作（和飞翔 / 挖洞同一套做法：叠加在原来的 transform 上） */
- function sprAnim(me,frames,dur,keep){ const im=spEl(me); if(!im||!im.animate) return; let sx=1,sy=1; try{ const tf=getComputedStyle(im).transform; if(tf&&tf!=='none'){ const m=new DOMMatrix(tf); sx=m.a||1; sy=m.d||1; } }catch(e){}
-  try{ im.animate(frames.map(f=>({transform:`translate(${(f.x||0)/sx}px,${(f.y||0)/sy}px) scale(${f.sx||1},${f.sy||1})`,opacity:f.o==null?1:f.o,offset:f.k})),{duration:dur,composite:'add',fill:keep?'forwards':'none',easing:'linear'}); }catch(e){} }
+ const anims=window.SEMI_ANIMS=window.SEMI_ANIMS||new WeakMap();   /* 弹跳第 1 回合停在天上（看不见），第 2 回合的俯冲要先把它清掉，不然打完人就不见了（Kris 2026-12-19） */
+ function sprAnim(me,frames,dur,keep){ const im=spEl(me); if(!im||!im.animate) return; (anims.get(im)||[]).forEach(a=>{ try{ a.cancel(); }catch(e){} }); anims.set(im,[]); let sx=1,sy=1; try{ const tf=getComputedStyle(im).transform; if(tf&&tf!=='none'){ const m=new DOMMatrix(tf); sx=m.a||1; sy=m.d||1; } }catch(e){}
+  try{ anims.get(im).push(im.animate(frames.map(f=>({transform:`translate(${(f.x||0)/sx}px,${(f.y||0)/sy}px) scale(${f.sx||1},${f.sy||1})`,opacity:f.o==null?1:f.o,offset:f.k})),{duration:dur,composite:'add',fill:keep?'forwards':'none',easing:'linear'})); }catch(e){} }
  const upOf=me=>{ const a=spEl(me), h=document.querySelector('#battle .garena'); if(!a||!h) return 200; const r=a.getBoundingClientRect(); return r.bottom-h.getBoundingClientRect().top+20; };
  const A={};
  const fade=(t,TOT,d=200)=>t>TOT-d?cl((TOT-t)/d):1;
