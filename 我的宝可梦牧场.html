@@ -1556,7 +1556,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v747';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v748';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2837,6 +2837,9 @@ const tyFrame=id=>`--c1:${TYC[SP[id][2]]||'#aaa'};--c2:${TYC[SP[id][8]||SP[id][2
    召唤记录（最近 100 次）、概率详情弹窗 ===== */
 const gFmt=n=>Math.floor(+n||0).toLocaleString('en-US');
 const gCur=c=>c==='coins'?{ic:coinIcon,n:'金币',v:S.coins||0}:{ic:starIcon,n:'星尘',v:S.stars||0};
+/* 按稀有度给球：神兽 / 幻兽 = 高级球，超稀有 = 超级球，其他 = 精灵球（抽卡动画、宝可梦中心治疗机都用这个） */
+const rarBall=(id,q)=>SP[id]&&SP[id][10]>=2?'b_ultra':(q!=null?q:SP[id]&&SP[id][3])>=3?'b_great':'ball';
+const monBall=m=>m.ball||rarBall(m.id);   /* 自己捉的用捉它的那颗球，没有记录（抽卡、孵化、送的……）按稀有度 */
 const GQC={1:'#8f9c7d',2:'#4a8fd0',3:'#a45fd8',L:'#e0a020'}, GQN={1:'普通',2:'稀有',3:'超稀有',L:'神兽 / 幻兽'};
 function gBal(c){ const C=gCur(c); return `<div class="gbal">${C.ic(20)}<span>${C.n}余额</span><b>${gFmt(C.v)}</b></div>`; }
 /* 召唤按钮：显示这次扣多少、抽完剩多少；不够时按钮变灰，写还差多少 */
@@ -2917,7 +2920,7 @@ function gCine(list){ if(!list.length) return; let i=0, el=$('#gcine');
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden){ e.stopImmediatePropagation(); el.hidden=true; } },true); }
   el._l=list; el._i=0;
   el._show=()=>{ const p=el._l[el._i], id=p.id, lg=SP[id][10]>=2, n=el._l.length;
-    const gq=lg?'L':Math.min(3,p.bb?3:SP[id][3]), gbk=gq==='L'?'b_ultra':gq===3?'b_great':'ball';   /* 出场的球：神兽 / 幻兽 = 高级球，超稀有 = 超级球，其他 = 精灵球 */
+    const gq=lg?'L':Math.min(3,p.bb?3:SP[id][3]), gbk=rarBall(id,gq==='L'?3:gq);
     const lab=lg?(SP[id][10]===3?'幻兽':'神兽'):GQN[Math.min(3,SP[id][3])], st=p.snw?'异色 · 首次获得':p.nw?'首次获得':p.sh?'异色 · 重复获得':'重复获得';
     el.innerHTML=`<div class="gcn ${lg?'lg':''} ${p.sh?'sh':''}" style="${tyFrame(id)}"><div class="gcball">${iImg(gbk,84)}</div><div class="gcflash"></div>
       <div class="gcmon"><div class="gcaura"></div>${p.sh?'<span class="gcspk s1">✦</span><span class="gcspk s2">✦</span><span class="gcspk s3">✦</span>':''}<img src="${spf(id,p.sh)}" alt="${SP[id][0]}"></div>
@@ -18893,7 +18896,7 @@ function rCenter(){
   $('#main').innerHTML=`<section class="panel"><div class="card xhero xhs pcxh"><div class="xart" style="background-image:url(${PC_IMG})"></div><div class="xin"><h2 class="xt"><span class="xi">🏥</span>宝可梦中心</h2><div class="muted">让受伤的宝可梦好好休息。免费、马上治好：HP、异常状态（中毒、麻痹、灼伤、睡眠、冰冻）、招式 PP。宝可梦的状态打完不会自己恢复，会带到下一场。</div>
     <div class="xrow"><span class="xchip">队伍要治疗 ${tm.filter(needHeal).length} / ${tm.length}</span><span class="xchip">牧场里要治疗 ${box.length} 只</span></div></div></div>
     <div class="card"><div class="pcin">
-    <div class="pcdesk"><img class="pcchan ${just?'hop':''}" src="${spf(113,false)}" alt=""><div class="pcmach" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i class="pcs ${i<balls.length?'has':''}">${i<balls.length?iImg(balls[i].ball||'ball',22):''}</i>`).join('')}<span class="pcscr"></span></div></div>
+    <div class="pcdesk"><img class="pcchan ${just?'hop':''}" src="${spf(113,false)}" alt=""><div class="pcmach" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i class="pcs ${i<balls.length?'has':''}">${i<balls.length?iImg(monBall(balls[i]),22):''}</i>`).join('')}<span class="pcscr"></span></div></div>
     <div class="pctalk"><p>${msg}</p><div class="row" style="gap:8px"><button class="btn pcgo" id="pcsel" ${sel.length&&!PCBUSY?'':'disabled'}>${sel.length?`治疗选中的（${sel.length} 只）`:'治疗选中的'}</button><button class="btn alt pcgo" id="pcheal" ${need.length&&!PCBUSY?'':'disabled'}>${need.length?`全部治疗（${need.length} 只）`:'不需要治疗'}</button></div></div></div></div>
     <div class="card"><div class="row" style="justify-content:space-between;gap:8px;margin-bottom:10px"><div class="pz-seg" role="tablist"><button role="tab" aria-selected="${PCTAB==='team'}" data-pctab="team">队伍（${tm.length}/6）</button><button role="tab" aria-selected="${PCTAB==='box'}" data-pctab="box">牧场里要治疗的（${box.length}）</button></div>
       <div class="row" style="gap:6px"><span class="muted">已选 ${sel.length} 只</span><button class="btn alt" id="pcall" ${canSel.length&&canSel.some(m=>!PCSEL.has(m.uid))?'':'disabled'}>选这一页全部</button><button class="btn alt" id="pcnone" ${sel.length?'':'disabled'}>全不选</button></div></div>
@@ -18906,7 +18909,7 @@ function rCenter(){
   /* 治疗：球一颗一颗放上去，放 GBA「治疗」小曲（约 2.4 秒，背景音乐先停），治疗机一闪一闪，小曲放完就治好 */
   const heal=(ms,bt)=>{ if(PCBUSY||!ms.length) return; PCBUSY=true; document.querySelectorAll('#pcsel,#pcheal').forEach(x=>x.disabled=true);
     const ss=[...document.querySelectorAll('.pcmach .pcs')].slice(0,Math.min(6,ms.length)), scr=document.querySelector('.pcscr'), still=matchMedia('(prefers-reduced-motion: reduce)').matches, step=still?0:330;
-    ss.forEach((x,i)=>{ x.classList.add('has'); x.innerHTML=iImg(ms[i].ball||'ball',22); x.classList.remove('in'); });
+    ss.forEach((x,i)=>{ x.classList.add('has'); x.innerHTML=iImg(monBall(ms[i]),22); x.classList.remove('in'); });
     document.querySelector('.pctalk p').textContent=`好的，请把 ${ms.length} 只宝可梦交给我们一会儿……`;
     ss.forEach((x,i)=>setTimeout(()=>x.classList.add('in'),i*step));
     setTimeout(()=>{ if(scr) scr.classList.add('on'); ss.forEach(x=>x.classList.add('glow')); try{ window.__jingle&&window.__jingle('heal',2500,{force:1}); }catch(e){} },ss.length*step+150);
