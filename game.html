@@ -1556,7 +1556,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v746';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v747';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2912,8 +2912,9 @@ function gCine(list){ if(!list.length) return; let i=0, el=$('#gcine');
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden){ e.stopImmediatePropagation(); el.hidden=true; } },true); }
   el._l=list; el._i=0;
   el._show=()=>{ const p=el._l[el._i], id=p.id, lg=SP[id][10]>=2, n=el._l.length;
+    const gq=lg?'L':Math.min(3,p.bb?3:SP[id][3]), gbk=gq==='L'?'b_ultra':gq===3?'b_great':'ball';   /* 出场的球：神兽 / 幻兽 = 高级球，超稀有 = 超级球，其他 = 精灵球 */
     const lab=lg?(SP[id][10]===3?'幻兽':'神兽'):GQN[Math.min(3,SP[id][3])], st=p.snw?'异色 · 首次获得':p.nw?'首次获得':p.sh?'异色 · 重复获得':'重复获得';
-    el.innerHTML=`<div class="gcn ${lg?'lg':''} ${p.sh?'sh':''}" style="${tyFrame(id)}"><div class="gcball"><i></i></div><div class="gcflash"></div>
+    el.innerHTML=`<div class="gcn ${lg?'lg':''} ${p.sh?'sh':''}" style="${tyFrame(id)}"><div class="gcball">${iImg(gbk,84)}</div><div class="gcflash"></div>
       <div class="gcmon"><div class="gcaura"></div>${p.sh?'<span class="gcspk s1">✦</span><span class="gcspk s2">✦</span><span class="gcspk s3">✦</span>':''}<img src="${spf(id,p.sh)}" alt="${SP[id][0]}"></div>
       <div class="gcinfo"><div class="gcq2">${lab}${p.sh?' · 异色':''}</div><h3>${SP[id][0]}${gSym(p.g)}</h3><div class="gtys">${[SP[id][2],SP[id][8]].filter(Boolean).map(t=>`<span class="gty" style="background:${TYC[t]||'#888'}"><span style="display:inline-flex">${tyIcon(t,16)}</span>${t}</span>`).join('')}</div>
       <div class="gcst ${p.nw||p.snw?'nw':''}">Lv${p.lv} · ${st}</div>
@@ -7909,7 +7910,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 #gcine{position:fixed;inset:0;z-index:45;background:radial-gradient(circle at 50% 42%,#2a2340,#07060c 75%);display:flex;align-items:center;justify-content:center;padding:16px;animation:gcFade .35s both}#gcine[hidden]{display:none!important}
 @keyframes gcFade{from{opacity:0}}
 .gcn{position:relative;width:min(420px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
-.gcball{position:absolute;top:110px;left:50%;width:84px;height:84px;margin-left:-42px;border-radius:50%;border:4px solid #111;background:linear-gradient(#e3350d 0 46%,#111 46% 54%,#fff 54%);animation:gcBall 1.05s both;z-index:2;pointer-events:none}.gcball i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fff;border:4px solid #111}
+.gcball{position:absolute;top:110px;left:50%;width:84px;height:84px;margin-left:-42px;animation:gcBall 1.05s both;z-index:2;pointer-events:none}.gcball img{display:block;width:84px!important;height:84px!important;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 @keyframes gcBall{0%{transform:translateY(-160px) scale(.6);opacity:0}25%{transform:none;opacity:1}38%{transform:rotate(-18deg)}50%{transform:rotate(16deg)}62%{transform:rotate(-10deg)}74%{transform:rotate(0)}88%{transform:scale(1.15);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .gcflash{position:absolute;top:152px;left:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;opacity:0;animation:gcFl .7s .9s both;z-index:1;pointer-events:none}
 .gcn.lg .gcflash{background:#ffe08a}.gcn.sh .gcflash{background:#fff6c4}
