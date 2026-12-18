@@ -455,6 +455,74 @@ html.dark .tc-bd .bdg:not(.on) img{filter:brightness(0) invert(1) opacity(.14)}
 html.dark .tc-xp{box-shadow:inset 0 0 0 1px #fff2}
 /* 野外：各区域的背景图左边本来就有一层白雾（让卡片字清楚），黑色主题下压暗 */
 html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),rgba(14,18,16,.32) 45%,rgba(14,18,16,.1) 75%),var(--wbg) right center/cover no-repeat;border-color:#3a4038}
+/* 挑战卡片（道馆 / 四天王 / 冠军 / 传奇训练家 / 讨伐战，Kris 2026-12-18） */
+.chlist{display:flex;flex-direction:column;gap:10px}
+.chc{--ac:#3f8a4a;--acl:color-mix(in srgb,var(--ac) 10%,#fff);position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:14px;align-items:stretch;padding:12px 14px 12px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line));border-left:5px solid var(--ac);background:linear-gradient(110deg,var(--acl),var(--card,#fff) 45%);box-shadow:0 2px 0 #0000000a}
+.chc-gym{--ac:#3f8a4a}.chc-e4{--ac:#5b5fc7}.chc-ch{--ac:#c9971c}.chc-lg{--ac:#b8433a}
+.chc.st-lock,.chc.st-off,.chc.st-wait{filter:saturate(.55)}.chc.st-lock .chav,.chc.st-off .chav{opacity:.6}.chc.st-lock{background:var(--card,#fff)}
+.chc.st-next,.chc.st-cur{box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 45%,transparent),0 6px 16px -8px color-mix(in srgb,var(--ac) 70%,transparent)}
+.chst{position:absolute;top:10px;right:12px;font:800 11.5px var(--sans);border-radius:999px;padding:2px 10px;white-space:nowrap}.chst.ok{background:#e3f2df;color:#2f7a3a}.chst.go{background:var(--ac);color:#fff}.chst.wt{background:#eef0f6;color:#5b6275}.chst.lk{background:#ecebe6;color:#7a776c}
+.chav{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;border-radius:12px;background:radial-gradient(circle at 50% 62%,#fff,color-mix(in srgb,var(--ac) 14%,#fff) 80%);border:1px solid color-mix(in srgb,var(--ac) 25%,transparent);padding:6px 4px;min-width:0}
+.chk{font:400 12px var(--pix);letter-spacing:.06em;color:var(--ac);white-space:nowrap}.chk2{font-size:11.5px;color:var(--ink2);font-weight:700}
+.chimg{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:110px}.chimg img{height:112px!important;width:auto!important;max-width:140px;object-fit:contain}.chimg .row img{height:104px!important;max-width:64px}
+.chm0{min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:4px}
+.chh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-right:90px}.chh>b{font:400 22px var(--pix);color:var(--ink)}.chen{color:var(--muted);font-size:12.5px}
+.chty{font:700 11.5px var(--sans);color:#fff;background:var(--tc);border-radius:999px;padding:1px 9px;text-shadow:0 1px 0 #0003}
+.chtag{font:700 11px var(--sans);border-radius:999px;padding:1px 8px;background:color-mix(in srgb,var(--ac) 14%,#fff);color:color-mix(in srgb,var(--ac) 80%,#000);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}.chtag.gold{background:#fff3cf;color:#8a6408;border-color:#e6c25e}.chtag.td{background:#e8505a;color:#fff;border-color:#e8505a}.chtag.ok{background:#e3f2df;color:#2f7a3a;border-color:#a6d39f}
+.chsub{font-size:12.5px;color:var(--ink2)}
+.chcond{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px}.chcond li{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:8px;padding:2px 8px;background:#f1efe6}.chcond li i{font-style:normal;font-weight:800}.chcond li small{color:var(--muted);margin-left:2px}
+.chcond li.ok{background:#e6f3e2;color:#2f6b34}.chcond li.no{background:#fdecea;color:#b23a30}
+.chtmh{display:flex;align-items:baseline;gap:8px;margin-top:2px;font-size:12px;font-weight:700;color:var(--ink2)}.chtmh small{font-weight:500;color:var(--muted)}
+.chtm{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.chm{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;border-radius:10px;background:#fff;border:1px solid var(--line);padding:3px 2px 4px;min-width:0}.chm img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}.chm b{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 3px}.chm small{font:400 11px var(--pix);color:var(--muted)}
+.chgem{position:absolute;top:2px;right:3px;font-style:normal}
+.chmem{display:flex;flex-direction:column;align-items:center;border-radius:10px;background:#fff;border:1px solid var(--line);padding:4px 2px;min-width:0}.chmem img{height:56px!important;width:auto!important;max-width:72px}.chmem b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.chmem small{font-size:10.5px;color:var(--muted)}
+.chmem.boss{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 8%,#fff)}.chmem.boss small{color:var(--ac);font-weight:700}
+.chr{display:flex;flex-direction:column;gap:8px;justify-content:flex-end;min-width:0;padding-top:24px}
+.chbadge{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;padding:6px;background:#f4f2ea;border:1px solid var(--line)}.chbadge img{filter:grayscale(1) opacity(.35)}.chbadge.on{background:linear-gradient(135deg,#fff8dc,#fff);border-color:#e6c25e}.chbadge.on img{filter:drop-shadow(0 2px 2px #0003)}.chbadge b{font-size:12.5px}.chbadge small{font-size:11px;color:var(--muted)}.chbadge.on small{color:#a8740a;font-weight:700}
+.chrw{display:flex;flex-direction:column;gap:1px;font-size:12px;border-radius:10px;padding:6px 9px;background:#fff;border:1px dashed color-mix(in srgb,var(--ac) 40%,var(--line))}.chrw b{font-size:11.5px;color:var(--ac)}.chrw small{color:var(--muted);font-size:11px}.chrw.gold{background:#fffaea;border-color:#e6c25e}.chrw.gold b{color:#a87a0a}
+.chbtn{display:flex;justify-content:stretch}.chbtn>.btn{width:100%;padding:9px 10px;font-size:14px}.chbtn .grbtns{width:100%;justify-content:stretch}.chbtn .grbtns .btn{flex:1}
+.chc.chbig{grid-template-columns:190px minmax(0,1fr) 230px;border-width:2px 2px 2px 6px;background:linear-gradient(110deg,#fff4d0,#fffdf3 50%,#fff8e0);box-shadow:0 6px 20px -10px #c9971c}.chc.chbig .chimg img{height:140px!important;max-width:180px}.chc.chbig .chh>b{font-size:26px}.chc.chbig .chk{font-size:14px}
+.chc-ev .chst.go{background:var(--ac)}
+@media(max-width:860px){.chc,.chc.chbig{grid-template-columns:112px minmax(0,1fr);gap:10px}.chr{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:stretch;padding-top:0}.chr>*{flex:1 1 140px}.chbtn{flex:1 1 100%}.chimg{min-height:86px}.chimg img{height:90px!important;max-width:104px}.chh{padding-right:76px}.chh>b{font-size:19px}}
+@media(max-width:520px){.chc,.chc.chbig{grid-template-columns:minmax(0,1fr);padding:10px}.chav{flex-direction:row;justify-content:flex-start;gap:10px;padding:4px 8px}.chimg{flex:none;min-height:0}.chimg img{height:70px!important}.chtm{grid-template-columns:repeat(3,minmax(0,1fr))}.chm img{width:46px;height:46px}}
+/* 连战路线、规则、奖励、队伍（挑战弹窗） */
+.chpv{max-width:900px;width:100%;box-sizing:border-box}.chpvh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.chpvh h2{margin:2px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chpv-gym{--ac:#3f8a4a}.chpv .chk{color:var(--ac)}
+.chroute{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:2px 2px 6px}.charr{align-self:center;font-size:22px;color:var(--muted);flex:none}
+.chstep{flex:1 1 0;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:6px 8px 8px;text-align:center}
+.chstep.boss{border:2px solid var(--ac,#e0a020);background:color-mix(in srgb,var(--ac,#e0a020) 8%,#fff)}
+.chsk{font:800 11px var(--sans);color:#fff;background:#7a8396;border-radius:999px;padding:1px 9px}.chstep.boss .chsk{background:var(--ac,#e0a020)}
+.chsav{height:78px;display:flex;align-items:flex-end}.chsav img{height:76px!important;width:auto!important;max-width:110px}.chsav .row img{height:70px!important;max-width:50px}
+.chstep>b{font-size:13px}.chstep>small{font-size:11.5px;color:var(--muted)}
+.chsm{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:2px}.chsm span{display:flex;flex-direction:column;align-items:center}.chsm img{width:38px;height:38px;image-rendering:pixelated}.chsm small{font:400 10.5px var(--pix);color:var(--muted)}
+.chpvg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.chrules{border-radius:12px;background:#f6f4ec;border:1px solid var(--line);padding:8px 12px}.chrules b{font-size:13px}.chrules ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.chrwbox{border-radius:12px;background:#fffaea;border:1px solid #ecd9a0;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}.chrwbox>b{font-size:13px;color:#8a6408}.chrwl{display:flex;align-items:center;gap:6px}
+.chmy{border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px 12px}.chmyh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.chmyh b{font-size:13px}.chmyh span{font-size:12px;color:var(--muted)}
+.chmyg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.chmyc{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:10px;background:#f6f4ec;padding:4px 3px 5px;min-width:0}.chmyc img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated}.chmyc b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.chmyc small{font:400 11px var(--pix);color:var(--muted)}
+.chmyc.ko{opacity:.5;filter:grayscale(1)}.chld{position:absolute;top:2px;left:3px;font:800 9.5px var(--sans);font-style:normal;color:#fff;background:#e0a020;border-radius:6px;padding:0 4px}
+.chhp{display:block;width:90%;height:5px;border-radius:3px;background:#e4e0d4;overflow:hidden;margin-top:2px}.chhp i{display:block;height:100%}
+.chwarn{margin-top:6px;font-size:12.5px;color:#b23a30;font-weight:700}.chmyn{margin-top:6px;font-size:12px}
+.chgo{display:flex;justify-content:center;margin-top:12px}.chgo .btn{min-width:220px;font-size:16px;padding:11px 26px}
+@media(max-width:700px){.chpvg{grid-template-columns:minmax(0,1fr)}.chmyg{grid-template-columns:repeat(3,minmax(0,1fr))}.chstep{min-width:132px}}
+/* 四天王：进度 + 路线 */
+.e4top{display:flex;flex-direction:column;gap:10px}.e4pg{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.e4pgl{display:flex;flex-direction:column}.e4pgl small{font-weight:700;color:#5b5fc7}.e4pgl b{font:400 30px var(--pix);color:var(--ink)}.e4pgl span{font-size:12.5px;color:var(--ink2)}.e4pg .chcond{flex:1 1 260px}
+.e4rt{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:4px}.e4arr{align-self:center;font-style:normal;font-size:20px;color:var(--muted);flex:none}
+.e4n{flex:1 1 0;min-width:96px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:5px 6px;text-align:center}.e4n b{font-size:13px}.e4n small{font-size:11px;color:var(--muted)}
+.e4na{height:58px;display:flex;align-items:flex-end}.e4na img{height:56px!important;width:auto!important;max-width:70px}.e4na .row img{height:52px!important;max-width:34px}
+.e4n.beat{background:#eef7ec;border-color:#a6d39f}.e4n.beat small{color:#2f7a3a;font-weight:700}.e4n.cur{border:2px solid #5b5fc7;background:#f0f0fc}.e4n.cur small{color:#5b5fc7;font-weight:700}.e4n.lock,.e4n.wait{opacity:.7}
+.e4n.ch{border-color:#e6c25e;background:linear-gradient(135deg,#fff6d8,#fff)}.e4n.ch.cur{border:2px solid #c9971c}
+.e4top .chrules{background:#f3f3fb;border-color:#d8d9f0}
+/* 传奇训练家 / 讨伐战：总览 + 地区 */
+.lgov{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:1}.lgov>div{display:flex;flex-direction:column;background:#fffc;border:1px solid var(--line);border-radius:12px;padding:5px 12px;min-width:92px}.lgov b{font:400 22px var(--pix);color:var(--ink)}.lgov b small{font-size:13px;color:var(--muted)}.lgov span{font-size:11.5px;color:var(--muted)}
+.lgov .lgovb{flex:1 1 220px;flex-direction:row;align-items:center;gap:8px}.lgovb b{font-size:16px}.chbar{flex:1;height:9px;border-radius:5px;background:#ece8dc;overflow:hidden}.chbar i{display:block;height:100%;background:linear-gradient(90deg,#b8433a,#e8a23a)}
+.lgregs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}.lgreg{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff);padding:7px 11px;cursor:pointer;font:inherit;color:inherit;text-align:left}.lgreg b{font-size:14px}.lgreg small{font-size:11.5px;color:var(--muted)}
+.lgreg:hover{border-color:#b8433a88}.lgreg.on{border:2px solid #b8433a;background:#fdf0ee}.lgreg.on b{color:#b8433a}.lgreg.full small{color:#2f7a3a;font-weight:700}
+.evsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.evlogl{display:flex;flex-direction:column}.evlr{display:grid;grid-template-columns:96px minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:13px}.evlr:last-child{border-bottom:0}.evlt{font:400 12px var(--pix);color:var(--muted)}
+.evlres{font:700 11.5px var(--sans);border-radius:999px;padding:1px 9px}.evlres.ok{background:#e3f2df;color:#2f7a3a}.evlres.no{background:#f1efe6;color:#7a776c}.evlres.run{background:#fff3c4;color:#8a5a00}
+@media(max-width:520px){.evlr{grid-template-columns:auto 1fr auto}.evlr .muted{display:none}}
 /* 称号收藏 */
 .ttgot{font-size:13px;color:var(--muted)}.ttgot b{font:400 20px var(--pix);color:var(--ink)}
 .ttcur{display:flex;align-items:center;gap:12px;border:2px solid var(--tc);border-radius:14px;padding:10px 14px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 14%,#fff),#fff 70%);margin-bottom:10px}
@@ -1396,7 +1464,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v740';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v741';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5896,6 +5964,30 @@ function npcGm(team){ if((S.tl||1)<NPC_GM_LV||!team||!team.length||Math.random()
 function startTrainer(tag,title,team,reward,onWin,onLose,gk,gtype,extra){ const foes=team.map(([id,lv])=>({id,lv}));
   if(gk){ let idx=-1; for(let i=foes.length-1;i>=0;i--){ if((gk!=='mega'||MEGA[foes[i].id])&&(gk!=='dyn'||!NODYN.has(foes[i].id))){ idx=i; break; } } if(idx>=0) foes[idx].gm={k:gk,t:gk==='tera'&&gtype&&CHART[gtype]?gtype:null}; } startBattle({kind:'npc',tag,foe:foes[0],foes,reward,title,onWin,onLose,...(extra||{}),av:(extra&&extra.av)||window.__trAvNext||null}); window.__trAvNext=null; }   /* av：训练家的人物图，打赢后上场（Kris 2026-11-18） */
 
+/* ---------- 挑战卡片（Kris 2026-12-18）：道馆、四天王、冠军、传奇训练家、讨伐战共用一套卡片，按等级换颜色（道馆绿、四天王蓝紫、冠军金、传奇训练家红、讨伐战跟组织颜色）
+   左：大立绘 + 编号；中：名字、标签、说明、解锁条件、阵容（每只独立一格，名字 + 等级）；右：徽章 / 奖励 + 按钮；右上角状态 ---------- */
+const CH_ST={done:['已通关','ok'],beat:['已击败','ok'],open:['可挑战','go'],next:['下一个挑战','go'],cur:['当前挑战','go'],wait:['等待挑战','wt'],lock:['未解锁','lk'],champ:['已是冠军','ok'],off:['今天没出现','lk']};
+const chMon=(id,lv,extra)=>`<span class="chm" title="${SP[id][0]} Lv${lv}"><img src="${SPR[id]}" alt="" loading="lazy">${extra||''}<b>${SP[id][0]}</b><small>Lv ${lv}</small></span>`;
+const chMons=t=>t.map(([id,lv,x])=>chMon(id,lv,x)).join('');
+const chTy=t=>t?`<span class="chty" style="--tc:${TYC[t]||'#999'}">${t}系</span>`:'';
+function chCard(o){ const st=CH_ST[o.st]||CH_ST.open;
+  return `<div class="chc chc-${o.tier||'gym'} st-${o.st}${o.cls?' '+o.cls:''}"${o.ac?` style="--ac:${o.ac}"`:''}${o.id?` id="${o.id}"`:''}>
+    <span class="chst ${st[1]}">${o.stTxt||st[0]}</span>
+    <div class="chav"><span class="chk">${o.k||''}</span><div class="chimg">${o.av||''}</div>${o.k2?`<small class="chk2">${o.k2}</small>`:''}</div>
+    <div class="chm0"><div class="chh"><b>${o.name}</b>${o.en?`<span class="chen">${o.en}</span>`:''}${o.tags||''}</div>${o.sub?`<div class="chsub">${o.sub}</div>`:''}${o.cond||''}
+      ${o.team?`<div class="chtmh"><span>${o.teamH||'阵容'}</span>${o.teamN?`<small>${o.teamN}</small>`:''}</div><div class="chtm">${o.team}</div>`:''}</div>
+    <div class="chr">${o.side||''}<div class="chbtn">${o.btn||''}</div></div></div>`; }
+/* 解锁条件逐条：[[文字, 完成?, 进度]] */
+const chCond=L=>`<ul class="chcond">${L.map(([t,ok,pg])=>`<li class="${ok?'ok':'no'}"><i aria-hidden="true">${ok?'✓':'✗'}</i>${t}${pg?`<small>${pg}</small>`:''}</li>`).join('')}</ul>`;
+/* 挑战弹窗里「你的挑战队伍」：图、等级、HP 条；倒下的变灰 */
+function chMyTeam(){ const ms=S.team.map(mon).filter(Boolean), avg=ms.length?Math.round(ms.reduce((a,m)=>a+m.lv,0)/ms.length):0, fn=ms.filter(isFnt).length;
+  return `<div class="chmy"><div class="chmyh"><b>你的挑战队伍</b><span>${ms.length} / 6 只 · 平均 Lv ${avg}</span></div>
+    <div class="chmyg">${ms.map((m,i)=>{ const mx=maxhp(m), h=curHp(m), r=h/mx; return `<div class="chmyc${isFnt(m)?' ko':''}"><img src="${spfM(m,m.shiny)}" alt="">${i===0?'<i class="chld">首发</i>':''}<b>${SP[m.id][0]}</b><small>Lv ${m.lv}</small><span class="chhp"><i style="width:${Math.round(r*100)}%;background:${r>.5?'var(--leaf)':r>.2?'var(--sun)':'var(--red)'}"></i></span></div>`; }).join('')||'<span class="muted">还没有队伍</span>'}</div>
+    ${fn?`<div class="chwarn">有 ${fn} 只已经倒下了，不能上场——先到宝可梦中心治疗。</div>`:'<div class="muted chmyn">战斗开始前确认阵容；连续挑战过程中注意 HP 和状态。</div>'}</div>`; }
+/* 连战路线：[{k:'第一战', av, name, sub, mons:[[id,lv]], boss}] */
+const chRoute=L=>`<div class="chroute">${L.map((s,i)=>`${i?'<span class="charr" aria-hidden="true">›</span>':''}<div class="chstep${s.boss?' boss':''}"><span class="chsk">${s.k}</span><div class="chsav">${s.av}</div><b>${s.name}</b><small>${s.sub||''}</small><div class="chsm">${s.mons.map(([id,lv])=>`<span title="${SP[id][0]} Lv${lv}"><img src="${SPR[id]}" alt=""><small>Lv${lv}</small></span>`).join('')}</div></div>`).join('')}</div>`;
+const chRules=L=>`<div class="chrules"><b>挑战规则</b><ul>${L.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+
 /* gyms */
 /* 道馆重赛（Kris 2026-11-25）：不再单独一张「道馆重赛」卡片；集齐这个地区全部徽章后，「道馆」标题旁边出现「重赛」按钮，
    点了以后每位馆主那一行的「挑战」换成 普通 / 困难 / 地狱 三个难度（再点一次回到普通挑战） */
@@ -5904,13 +5996,28 @@ let gymRM=false;
 const gymCurDk=(ri,gi)=>GRK.find(dk=>grOK(ri,gi,dk)&&!(grGet(ri+'-'+gi)[dk]||{}).c)||GRK[GRK.length-1];
 function rGym(){
   const ri=trTab.gym, R=TR.regions[ri], got=R.gyms.filter((g,i)=>S.badges[ri+'-'+i]).length, best=myBest(), reOK=DEVALL()||got===R.gyms.length, RM=gymRM&&reOK;
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">道馆${reOK?`<button class="btn ${RM?'':'alt'}" id="gymrm" aria-pressed="${RM}" style="font-size:14px;padding:4px 14px">${RM?'重赛中 · 返回':'重赛'}</button>`:''}</h2><div class="muted">${RM?`道馆重赛：普通 Lv${GRD[GRK[0]].lv}（馆员 2 位 × 3 只）→ 困难 Lv${GRD[GRK[1]].lv}（2 位 × 4 只）→ 地狱 Lv${GRD[GRK[2]].lv}（3 位 × 5 只），通关前一个难度才开放下一个。馆主带 6 只，会特殊能力和回复道具；开场有道馆属性的天气。点难度看对手阵容；同一位馆主三个难度合计 9 星送 1 个粘糕。`:`每个地区 ${R.gyms.length} 个道馆。挑战馆主前要先连战 2 位馆员（中间 HP 不回复）。第一次打赢得徽章、TM、金币和星尘，之后只给少量金币；集齐徽章去「四天王」${reOK?'，也可以点「重赛」挑战更高难度':'；集齐这个地区的徽章后可以重赛'}。你是训练家 Lv${S.tl||1}。`}</div>${trTabs('gym')}
+  const nextI=R.gyms.findIndex((g,i)=>!S.badges[ri+'-'+i]&&!gymSeqLock(ri,i)&&!gate(g.team,ri));
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">道馆${reOK?`<button class="btn ${RM?'':'alt'}" id="gymrm" aria-pressed="${RM}" style="font-size:14px;padding:4px 14px">${RM?'重赛中 · 返回':'重赛'}</button>`:''}</h2><div class="muted">${RM?`道馆重赛：普通 Lv${GRD[GRK[0]].lv}（馆员 2 位 × 3 只）→ 困难 Lv${GRD[GRK[1]].lv}（2 位 × 4 只）→ 地狱 Lv${GRD[GRK[2]].lv}（3 位 × 5 只），通关前一个难度才开放下一个。馆主带 6 只，会特殊能力和回复道具；开场有道馆属性的天气。点难度看对手阵容；同一位馆主三个难度合计 9 星送 1 个粘糕。`:`每个地区 ${R.gyms.length} 座道馆，<b>按顺序挑战</b>：打赢前一座才开放下一座。挑战馆主前要先连战馆员（中间 HP 不回复）。第一次打赢得徽章、TM、金币和星尘，之后只给少量金币；集齐徽章去「四天王」${reOK?'，也可以点「重赛」挑战更高难度':'；集齐这个地区的徽章后可以重赛'}。你是训练家 Lv${S.tl||1}。`}</div>${trTabs('gym')}
   <div class="muted">${R.region_zh}（${R.games}）· 已获得徽章 ${got}/${R.gyms.length}${regOpen(ri)?'':` · <b style="color:var(--red)">未开放：要先成为${TR.regions[ri-1].region_zh}冠军</b>`}</div><div class="row" style="margin-top:6px">${R.gyms.map((g,i)=>badgeIcon(g,S.badges[ri+'-'+i],ri,i)).join('')}</div></div>
-  <div class="list">${R.gyms.map((g,i)=>{ const done=S.badges[ri+'-'+i], ace=g.team[g.team.length-1][0]; return `<div class="item trc"><div class="l">${trAv(g,ace)}<div style="min-width:0"><b>${g.zh}</b> <span class="muted">${g.en}</span>${g.en.includes('&')?' <span class="tag r3" title="双打：场上两边各 2 只，队伍至少要 2 只">双打</span>':''} <span class="tag" style="background:${TYC[g.type_zh]||'#ccc'}33;border-color:${TYC[g.type_zh]||'#ccc'}">${g.type_zh}系</span>${done?' <span class="tag r4">已通关</span>':''}${RM?(()=>{ const dk=gymCurDk(ri,i), P=grPlan(ri,i,dk), D0=GRD[dk]; return `<div class="muted">重赛天气：<b>${WXN[P.wx][0]}</b>（${WXN[P.wx][1]}） · 现在的难度：<b>${D0.nm}</b> Lv${D0.lv}</div><div class="row" style="gap:2px;margin-top:4px">${teamImgs(P.lead.map(id=>[id,D0.lv]))}</div>`; })():`<div class="muted">${g.city_zh} · ${bImg(ri,i,20)}${g.badge_zh||''}${g.tm_zh?` · 奖励 TM「${g.tm_zh}」`:''} · 平均 Lv${avgLv(g.team)} · <b style="color:${S.tl>=reqLv(g.team)?'var(--leaf)':'var(--red)'}">需要训练家 Lv${reqLv(g.team)}</b> · ${gateTxt(g.team,ri)}</div><div class="row" style="gap:2px;margin-top:4px">${teamImgs(g.team)}</div>`}</div></div>${RM?(()=>{ const st=grGet(ri+'-'+i); return `<div class="row grbtns">${GRK.map(dk=>grBtns(grOK(ri,i,dk),st[dk]||{},dk,`pv:${ri}:${i}:${dk}`,'Lv'+GRD[dk].lv)).join('')}</div>`; })():`<button class="btn red" data-gfight="${i}" ${gate(g.team,ri)?'disabled':''} title="${gate(g.team,ri)}">${gate(g.team,ri)?(regOpen(ri)?'等级不够':'地区未开放'):(done?'再次挑战':'挑战')}</button>`}</div>`; }).join('')}</div></section>`;
+  <div class="chlist">${R.gyms.map((g,i)=>{ const done=!!S.badges[ri+'-'+i], ace=g.team[g.team.length-1][0], seq=gymSeqLock(ri,i), gt=gate(g.team,ri), dbl=g.en.includes('&'), no=String(i+1).padStart(2,'0');
+    const first={coins:500+200*i,stars:10+5*i}, again={coins:80+30*i};
+    const tags=chTy(g.type_zh)+(dbl?'<span class="tag r3" title="双打：场上两边各 2 只，队伍至少要 2 只">双打</span>':'');
+    const badge=`<div class="chbadge${done?' on':''}">${bImg(ri,i,46)||badgeIcon(g,done,ri,i)}<b>${g.badge_zh||'徽章'}</b><small>${done?'已获得':'未获得'}</small></div>`;
+    if(RM){ const dk=gymCurDk(ri,i), P=grPlan(ri,i,dk), D0=GRD[dk], st=grGet(ri+'-'+i);
+      return chCard({tier:'gym',st:GRK.some(k=>(st[k]||{}).c)?'done':'open',stTxt:`重赛 · ${D0.nm}`,k:`GYM · ${no}`,k2:`第 ${i+1} 道馆`,av:trAv(g,ace),name:g.zh,en:g.en,tags,sub:`${g.city_zh} · 重赛天气：<b>${WXN[P.wx][0]}</b>（${WXN[P.wx][1]}） · 现在的难度：<b>${D0.nm}</b> Lv${D0.lv}`,
+        team:chMons(P.lead.map(id=>[id,D0.lv])),teamH:'馆主阵容（重赛）',side:badge,btn:`<div class="row grbtns">${GRK.map(k=>grBtns(grOK(ri,i,k),st[k]||{},k,`pv:${ri}:${i}:${k}`,'Lv'+GRD[k].lv)).join('')}</div>`}); }
+    const lock=!!(seq||gt), stt=done?'done':lock?'lock':i===nextI?'next':'open';
+    const cond=done?'':chCond([...(regOpen(ri)?[]:[[`先成为${TR.regions[ri-1].region_zh}冠军`,false,'']]),...(i>0?[[`打赢第 ${i} 道馆（${R.gyms[i-1].zh}）`,!seq,'']]:[]),[`训练家 Lv${reqLv(g.team)}`,DEVALL()||S.tl>=reqLv(g.team),`现在 Lv${S.tl||1}`],[`队伍平均 Lv${needTeam(g.team)}`,DEVALL()||teamAvgLv()>=needTeam(g.team),`现在 Lv${teamAvgLv()}`]]);
+    return chCard({tier:'gym',st:stt,k:`GYM · ${no}`,k2:`第 ${i+1} 道馆`,av:trAv(g,ace),name:g.zh,en:g.en,tags,sub:`${g.city_zh} · 道馆馆主 · 平均 Lv${avgLv(g.team)} · ${g.type_zh}系专精`,cond,
+      team:chMons(g.team),teamH:'馆主阵容',teamN:`${g.team.length} 只${dbl?'':` · 另有 ${gymStaff(ri,i).length} 位馆员`}`,
+      side:badge+`<div class="chrw"><b>${done?'再次挑战':'首次奖励'}</b><span>${done?rtext(again):`徽章${g.tm_zh?` · TM「${g.tm_zh}」`:''} · ${rtext(first)}`}</span>${done?'<small>首次奖励已领取</small>':''}</div>`,
+      btn:`<button class="btn red" data-gfight="${i}" ${lock?'disabled':''} title="${seq?`要先打赢第 ${i} 道馆`:gt}">${lock?(seq?'未解锁':!regOpen(ri)?'地区未开放':'等级不够'):(done?'再次挑战':'挑战')}</button>`}); }).join('')}</div></section>`;
   bindTrTabs(rGym); { const t=$('#gymrm'); if(t) t.onclick=()=>{ gymRM=!gymRM; rGym(); }; }
   document.querySelectorAll('[data-gfight]').forEach(b=>b.onclick=()=>fightGym(ri,+b.dataset.gfight));
 }
-function fightGym(ri,gi,go){ const R=TR.regions[ri], g=R.gyms[gi], key=ri+'-'+gi, first=!S.badges[key]; { const gt=gate(g.team,ri); if(gt) return toast(gt); }
+/* 道馆按顺序解锁（Kris 2026-12-18）：前一座还没打赢就不能第一次挑战这一座；打赢过的随时可以再挑战；开发者模式不锁 */
+const gymSeqLock=(ri,gi)=>!DEVALL()&&gi>0&&!S.badges[ri+'-'+gi]&&!S.badges[ri+'-'+(gi-1)];
+function fightGym(ri,gi,go){ const R=TR.regions[ri], g=R.gyms[gi], key=ri+'-'+gi, first=!S.badges[key]; { const gt=gate(g.team,ri); if(gt) return toast(gt); } if(gymSeqLock(ri,gi)) return toast(`要先打赢第 ${gi} 道馆（${R.gyms[gi-1].zh}）`);
   const rw=first?{coins:500+200*gi,stars:10+5*gi}:{coins:80+30*gi};
   const onw=()=>{ if(!first) return ''; S.badges[key]=1; const n=tmFor(g); S.tm[n]=1; return `获得 ${g.badge_zh||'徽章'}！还得到了 TM${String(n).padStart(2,'0')} ${MV[TMS[n]][0]}；`+tgain(60+gi*10); };
   if(g.en.includes('&')){ startDouble(`${R.region_zh}道馆 · ${g.zh}（双打）`,g.team.map(([id,lv])=>({id,lv})),rw,undefined,onw,undefined,undefined,{gk:GMR[ri],gt:g.type_zh,av:trAv(g,g.team[g.team.length-1][0]),vs:1}); return; }
@@ -5919,13 +6026,14 @@ function fightGym(ri,gi,go){ const R=TR.regions[ri], g=R.gyms[gi], key=ri+'-'+gi
   const fights=[...st.map(o=>({name:o.cls,team:o.foes.map(x=>x.id),foes:o.foes,lv:o.lv,tag:'道馆馆员',av:grNpc(o.cls,80)})),{name:'馆主 '+g.zh,team:g.team.map(x=>x[0]),foes:g.team.map(([id,lv])=>({id,lv})),lv:avg,gk:GMR[ri],tt:g.type_zh,av:trAv(g,g.team[g.team.length-1][0])}];
   chnStart({tag:'道馆挑战',label:`${R.region_zh}道馆 · ${g.zh}`,fights,finish:b=>{ give(rw); const t=onw(); save(); return `打败了馆主 ${g.zh}！获得 ${rtext(rw)}`+(t?'；'+t:''); }}); }
 function gymPreview(ri,gi,rw,first){ const R=TR.regions[ri], g=R.gyms[gi], st=gymStaff(ri,gi), ace=g.team[g.team.length-1][0], gk=GMR[ri], n=tmFor(g); B=null; D=null;
-  const mons=L=>`<div class="row" style="gap:2px;flex-wrap:wrap">${L.map(([id,lv])=>`<span style="display:inline-flex;flex-direction:column;align-items:center"><img src="${SPR[id]}" alt="${SP[id][0]}" title="${SP[id][0]} Lv${lv}" style="width:40px;height:40px;image-rendering:pixelated"><small class="muted">Lv${lv}</small></span>`).join('')}</div>`;
-  $('#battle').innerHTML=`<div class="grpv"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${R.region_zh}道馆 · ${g.zh} <span class="tag" style="background:${TYC[g.type_zh]||'#ccc'}33;border-color:${TYC[g.type_zh]||'#ccc'}">${g.type_zh}系</span></h2><button class="btn alt" id="gpvx">关闭</button></div>
-    <div class="muted" style="margin:6px 0">${g.city_zh} · 先连战 ${st.length} 位馆员，再挑战馆主，<b>中间 HP 不回复</b>，倒下的宝可梦不能再上场。${gk?`馆主的王牌会${GKN(gk,g.type_zh)}。`:''}</div>
-    <div class="grchain">${st.map((o,i)=>`<div class="grst">${grNpc(o.cls,56)}<div><b>${i+1}. 馆员 · ${o.cls}</b><div class="muted">${o.foes.length} 只</div>${mons(o.foes.map(f=>[f.id,f.lv]))}</div></div>`).join('<span class="grarr">›</span>')}<span class="grarr">›</span><div class="grst ldr">${trAv(g,ace)}<div><b>馆主 ${g.zh}</b><div class="muted">${g.team.length} 只 · 平均 Lv${avgLv(g.team)}</div>${mons(g.team)}</div></div></div>
-    <div class="grinfo"><div><b>奖励</b><div class="muted">${first?`第一次通关：${g.badge_zh||'徽章'} ${bImg(ri,gi,18)}、TM${String(n).padStart(2,'0')}「${MV[TMS[n]][0]}」、${rtext(rw)}`:`再次挑战：${rtext(rw)}`}<br>打赢馆员：训练家经验</div></div>
-    <div><b>你的队伍</b><div class="muted">${S.team.map(mon).filter(Boolean).map(m=>`${SP[m.id][0]} Lv${m.lv}`).join('、')||'还没有队伍'}</div></div></div>
-    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="gpvgo">开始挑战</button></div></div>`;
+  const KN=['第一战','第二战','第三战','第四战'];
+  const steps=[...st.map((o,k)=>({k:KN[k],av:grNpc(o.cls,72),name:'馆员 · '+o.cls,sub:`${o.foes.length} 只 · Lv${o.lv}`,mons:o.foes.map(f=>[f.id,f.lv])})),{k:'最终战',boss:1,av:trAv(g,ace),name:'馆主 '+g.zh,sub:`${g.team.length} 只 · 平均 Lv${avgLv(g.team)}`,mons:g.team}];
+  $('#battle').innerHTML=`<div class="grpv chpv chpv-gym"><div class="chpvh"><div><small class="chk">GYM · ${String(gi+1).padStart(2,'0')} · ${R.region_zh}</small><h2>${R.region_zh}道馆 · ${g.zh} ${chTy(g.type_zh)}</h2><div class="muted">${g.city_zh} · 第 ${gi+1} 道馆 · 挑战路线：${steps.length} 连战</div></div><button class="btn alt" id="gpvx">关闭</button></div>
+    ${chRoute(steps)}
+    <div class="chpvg">${chRules([`依次击败 ${st.length} 位馆员，最后挑战馆主`,'连续战斗期间 HP 不会自动恢复','倒下的宝可梦不能再上场；中间可以调整出场顺序',gk?`馆主的王牌会${GKN(gk,g.type_zh)}`:'',first?'胜利后获得徽章和首次奖励':'已经通关过：胜利后只给少量金币'].filter(Boolean))}
+      <div class="chrwbox"><b>奖励</b>${first?`<div class="chrwl">${bImg(ri,gi,26)}<span>${g.badge_zh||'徽章'}</span></div><div class="chrwl">${iImg('tm_'+MV[TMS[n]][1],22)}<span>TM${String(n).padStart(2,'0')}「${MV[TMS[n]][0]}」</span></div>`:'<div class="muted">首次奖励已领取</div>'}<div class="chrwl">${coinIcon(18)}<span>${rtext(rw)}</span></div><div class="muted">打赢馆员：训练家经验</div></div></div>
+    ${chMyTeam()}
+    <div class="chgo"><button class="btn big" id="gpvgo">开始挑战</button></div></div>`;
   $('#modal').hidden=false;
   $('#gpvx').onclick=()=>{ $('#modal').hidden=true; render(); };
   $('#gpvgo').onclick=()=>{ $('#modal').hidden=true; fightGym(ri,gi,true); }; }
@@ -6053,8 +6161,10 @@ document.addEventListener('click',e=>{ const x=e.target.closest('[data-mpick]');
 function rE4RM(ri,R,seq,got,need){ const dk=e4CurDk(ri), L=e4Plan(ri,dk), D0=GRD[dk], E=E4D[dk], st=e4Get(ri);
   $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">四天王<button class="btn" id="e4rm" aria-pressed="true" style="font-size:14px;padding:4px 14px">重赛中 · 返回</button></h2><div class="muted">四天王重赛：从第一位连战到冠军，<b>中间 HP 不回复</b>。四天王 普通 Lv${E4D.n.lv} / 困难 Lv${E4D.h.lv} / 地狱 Lv${E4D.x.lv}，冠军 Lv${E4D.n.ch} / Lv${E4D.h.ch} / Lv${E4D.x.ch}；通关前一个难度才开放下一个。每位带 6 只，王牌会特殊能力，带回复道具，开场有各自属性的天气。点难度看对手阵容。</div>${trTabs('e4')}
   <div class="muted">${R.region_zh}（${R.games}）· 徽章 ${got}/${need} · 已是冠军</div><div class="row" style="margin-top:6px">${R.gyms.map((g,i)=>badgeIcon(g,S.badges[ri+'-'+i],ri,i)).join('')}</div></div>
-  <div class="list">${L.map((f,i)=>{ const o=f.o, isC=!!f.champ;
-    return `<div class="item trc"><div class="l">${trAv(o,f.team[5])}<div style="min-width:0"><b>${o.zh}</b> <span class="muted">${o.en}</span> ${f.t?`<span class="tag" style="background:${TYC[f.t]||'#ccc'}33;border-color:${TYC[f.t]||'#ccc'}">${f.t}系</span>`:''} <span class="tag ${isC?'r4':''}">${isC?'冠军':'四天王 '+(i+1)}</span><div class="muted">重赛天气：<b>${WXN[f.wx][0]}</b>（${WXN[f.wx][1]}） · 现在的难度：<b>${D0.nm}</b> Lv${f.lv}</div><div class="row" style="gap:2px;margin-top:4px">${teamImgs(f.team.map(id=>[id,f.lv]))}</div></div></div>${i===0?`<div class="row grbtns">${GRK.map(k=>grBtns(e4OK(ri,k),st[k]||{},k,`e4pv:${ri}:${k}`,'Lv'+E4D[k].lv+'/'+E4D[k].ch)).join('')}</div>`:`<div class="row grbtns"><span class="muted">连战第 ${i+1} / ${L.length} 位</span></div>`}</div>`; }).join('')}</div></section>`;
+  <div class="chlist">${L.map((f,i)=>{ const o=f.o, isC=!!f.champ, CN=['一','二','三','四'];
+    return chCard({tier:isC?'ch':'e4',cls:isC?'chbig':'',st:i===0?((st[dk]||{}).c?'done':'open'):'wait',stTxt:i===0?`重赛 · ${D0.nm}`:`连战第 ${i+1} / ${L.length} 位`,k:isC?'FINAL CHAMPION':`ELITE FOUR · 0${i+1}`,k2:isC?`${R.region_zh}冠军`:`第${CN[i]}席`,av:trAv(o,f.team[5]),name:o.zh,en:o.en,tags:chTy(f.t),
+      sub:`重赛天气：<b>${WXN[f.wx][0]}</b>（${WXN[f.wx][1]}） · 现在的难度：<b>${D0.nm}</b> Lv${f.lv}`,team:chMons(f.team.map(id=>[id,f.lv])),teamH:isC?'冠军宝可梦队伍（重赛）':'对手阵容（重赛）',
+      btn:i===0?`<div class="row grbtns">${GRK.map(k=>grBtns(e4OK(ri,k),st[k]||{},k,`e4pv:${ri}:${k}`,'Lv'+E4D[k].lv+'/'+E4D[k].ch)).join('')}</div>`:''}); }).join('')}</div></section>`;
   bindTrTabs(rE4); { const t=$('#e4rm'); if(t) t.onclick=()=>{ e4RM=false; rE4(); }; } }
 { const _rGym=rGym; rGym=function(){ _rGym(); const sec=$('#main section.panel'), h=sec&&sec.querySelector('.xhero'); if(h) h.insertAdjacentHTML('afterend',mochiPickCard()); }; }   /* 粘糕领取卡还是放在道馆页（以前跟着重赛卡） */
 
@@ -6067,10 +6177,23 @@ const e4CurDk=ri=>GRK.find(dk=>e4OK(ri,dk)&&!(e4Get(ri)[dk]||{}).c)||GRK[GRK.len
 function rE4(){
   const ri=trTab.e4, R=TR.regions[ri], need=R.gyms.length, got=R.gyms.filter((g,i)=>S.badges[ri+'-'+i]).length, seq=[...R.elite4,R.champion], prog=S.e4[ri]||0, ok=DEVALL()||got>=need, reOK=DEVALL()||!!S.champ[ri], RM=e4RM&&reOK;
   if(RM) return rE4RM(ri,R,seq,got,need);
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">四天王${reOK?'<button class="btn alt" id="e4rm" aria-pressed="false" style="font-size:14px;padding:4px 14px">重赛</button>':''}</h2><div class="muted"><b>集齐该地区全部徽章 + 训练家等级够</b>才能挑战；要连续打败${R.elite4.length?'四天王':''}和冠军，中途输了从头再来${reOK?'。已是冠军，可以点「重赛」挑战更高难度':'；成为冠军后可以重赛'}。</div>${trTabs('e4')}
-  <div class="muted">${R.region_zh}（${R.games}）· 徽章 ${got}/${need}${ok?'，可以挑战':'，还没集齐'}${S.champ[ri]?' · 已是冠军':''}</div><div class="row" style="margin-top:6px">${R.gyms.map((g,i)=>badgeIcon(g,S.badges[ri+'-'+i],ri,i)).join('')}</div></div>
-  <div class="list">${seq.map((o,i)=>{ const isC=i===seq.length-1, st=i<prog?'done':i===prog?'next':'lock', ace=o.team[o.team.length-1][0];
-    return `<div class="item trc" style="${st==='lock'?'opacity:.6':''}"><div class="l">${trAv(o,ace)}<div style="min-width:0"><b>${o.zh}</b> <span class="muted">${o.en}</span> ${o.type_zh?`<span class="tag" style="background:${TYC[o.type_zh]||'#ccc'}33;border-color:${TYC[o.type_zh]||'#ccc'}">${o.type_zh}系</span>`:''} <span class="tag ${isC?'r4':''}">${isC?'冠军':'四天王 '+(i+1)}</span>${st==='done'?' <span class="tag r4">本轮已击败</span>':''}<div class="muted">平均 Lv${avgLv(o.team)} · <b style="color:${S.tl>=reqLv(o.team)?'var(--leaf)':'var(--red)'}">需要训练家 Lv${reqLv(o.team)}</b> · ${gateTxt(o.team,ri)}</div><div class="row" style="gap:2px;margin-top:4px">${teamImgs(o.team)}</div></div></div><button class="btn red" data-e4="${i}" ${(ok&&(st==='next'||DEVALL())&&!gate(o.team,ri))?'':'disabled'} title="${st==='next'?gate(o.team,ri):''}">${st==='done'?'已击败':st==='next'?(!ok?'没集齐徽章':gate(o.team,ri)?'等级不够':i===0?'开始挑战':'下一位'):'未到'}</button></div>`; }).join('')}</div>
+  const isCh=!!S.champ[ri], CN=['一','二','三','四','五'], last=seq.length-1;
+  const stOf=i=>!ok?'lock':i<prog?'beat':i===prog?'cur':'wait';
+  const nowO=seq[Math.min(prog,last)];
+  const btn=i=>{ const o=seq[i], st=stOf(i), en=ok&&(st==='cur'||DEVALL())&&!gate(o.team,ri); return `<button class="btn red" data-e4="${i}" ${en?'':'disabled'} title="${st==='cur'?gate(o.team,ri):''}">${st==='beat'?'已击败':st==='cur'?(i===0?'开始挑战':i===last?'挑战冠军':'继续挑战'):!ok?'未解锁':'等待挑战'}</button>`; };
+  const nodes=seq.map((o,i)=>{ const st=stOf(i); return `<div class="e4n ${st}${i===last?' ch':''}"><span class="e4na">${trAv(o,o.team[o.team.length-1][0])}</span><b>${o.zh}</b><small>${i===last?'冠军':'第'+CN[i]+'席'} · ${({beat:'已击败',cur:'当前挑战',wait:'等待挑战',lock:'未解锁'})[st]}</small></div>`; }).join('<i class="e4arr" aria-hidden="true">›</i>');
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">四天王${reOK?'<button class="btn alt" id="e4rm" aria-pressed="false" style="font-size:14px;padding:4px 14px">重赛</button>':''}</h2><div class="muted">道馆之后的最终考验：连续打败${R.elite4.length?'四天王':''}和冠军，成为地区冠军${reOK?'。已是冠军，可以点「重赛」挑战更高难度':''}。</div>${trTabs('e4')}
+  <div class="muted">${R.region_zh}（${R.games}）· 徽章 ${got}/${need}${isCh?' · 已是冠军':''}</div><div class="row" style="margin-top:6px">${R.gyms.map((g,i)=>badgeIcon(g,S.badges[ri+'-'+i],ri,i)).join('')}</div></div>
+  <div class="card e4top"><div class="e4pg"><div class="e4pgl"><small>${R.region_zh}${R.elite4.length?'四天王':'冠军'}挑战</small><b>${Math.min(prog,seq.length)} / ${seq.length}</b><span>${!ok?'集齐这个地区的全部徽章后开放':prog===0?`从${R.elite4.length?'第一席':'冠军'}开始，中途输了要从头再来`:prog<last?`已击败 ${prog} 位，下一位：${nowO.zh}`:'已击败全部四天王，只差冠军一步！'}</span></div>
+    ${chCond([[`${R.region_zh}全部徽章`,ok,`${got}/${need}`],[`训练家 Lv${reqLv(nowO.team)}`,DEVALL()||S.tl>=reqLv(nowO.team),`现在 Lv${S.tl||1}`],[`队伍平均 Lv${needTeam(nowO.team)}`,DEVALL()||teamAvgLv()>=needTeam(nowO.team),`现在 Lv${teamAvgLv()}`],['冠军挑战',prog>=last||isCh,isCh?'已是冠军':prog>=last?'已解锁':'击败四天王后解锁']])}</div>
+    <div class="e4rt">${nodes}</div>
+    ${chRules(['必须拥有这个地区全部道馆徽章，训练家等级也要够',`按顺序连续击败${R.elite4.length?'四天王和':''}冠军`,'中途输了或放弃，要从第一位重新挑战','每一场之后宝可梦的 HP 和状态会带到下一场','首次获胜成为冠军并入选殿堂，之后再挑战奖励较少'])}</div>
+  <div class="chlist">${R.elite4.map((o,i)=>{ const st=stOf(i), ace=o.team[o.team.length-1][0];
+    return chCard({tier:'e4',st,k:`ELITE FOUR · 0${i+1}`,k2:`第${CN[i]}席`,av:trAv(o,ace),name:o.zh,en:o.en,tags:chTy(o.type_zh),sub:`四天王第${CN[i]}席 · 平均 Lv${avgLv(o.team)}${o.type_zh?` · ${o.type_zh}系专精`:''}`,
+      team:chMons(o.team),teamH:'对手阵容',teamN:`${o.team.length} 只`,side:`<div class="chrw"><b>击败奖励</b><span>${rtext({coins:800+200*i,stars:20})}</span><small>连战中，之后不能回复</small></div>`,btn:btn(i)}); }).join('')}
+  ${(()=>{ const o=R.champion, i=last, st=isCh&&prog===0?'champ':stOf(i), ace=o.team[o.team.length-1][0];
+    return chCard({tier:'ch',cls:'chbig',st,k:'FINAL CHAMPION',k2:`${R.region_zh}冠军`,av:trAv(o,ace),name:o.zh,en:o.en,tags:chTy(o.type_zh)+'<span class="chtag gold">最终试炼</span>',sub:`${R.region_zh}地区冠军 · 平均 Lv${avgLv(o.team)} · ${R.elite4.length?'击败四天王后解锁最终冠军挑战':'这个地区直接挑战冠军'}`,
+      team:chMons(o.team),teamH:'冠军宝可梦队伍',teamN:`${o.team.length} 只`,side:`<div class="chrw gold"><b>冠军挑战奖励</b><span>${rtext({coins:5000,stars:100})} · 神奇糖果 ×5</span><small>${isCh?'已是冠军 · 再次夺冠也会入选殿堂':'成为冠军、入选殿堂，解锁更多传奇训练家'}</small></div>`,btn:btn(i)}); })()}</div>
   ${prog>0?`<div class="row"><button class="btn alt" id="e4reset">放弃本轮，重新开始</button></div>`:''}</section>`;
   bindTrTabs(rE4); { const t=$('#e4rm'); if(t) t.onclick=()=>{ e4RM=true; rE4(); }; }
   const rs=$('#e4reset'); if(rs) rs.onclick=()=>{ S.e4[ri]=0; rE4(); };
@@ -6129,12 +6252,36 @@ function lgPreview(i,dk){ const o=TR.legend[i], L=lgTeam(o,dk), D0=LGD[dk], E=E4
 function lgStart(i,dk){ const o=TR.legend[i]; if(!lgOK(o,dk)) return toast('还没开放'); const L=lgTeam(o,dk), E=E4D[dk], ace=L[L.length-1];
   chnStart({tag:'传奇训练家重赛',gimNow:dk==='x',label:`传奇训练家重赛 · ${GRD[dk].nm}`,fights:[{name:o.zh,team:L.map(f=>f.id),foes:L,lv:100,gk:GM_LEGEND[o.en]||null,tt:SP[ace.id][2],av:trAv(o,ace.id)}],
     finish:b=>{ S.lgR=S.lgR||{}; const st=S.lgR[o.en]=S.lgR[o.en]||{}, rec=st[dk]=st[dk]||{}; return `打败了传奇训练家 ${o.zh}（${GRD[dk].nm}）！`+grSettle(rec,b,[SP[ace.id][2],SP[ace.id][8]].filter(Boolean),E.first,E.daily,E.star); }}); }
+/* 传奇训练家页（Kris 2026-12-18 改版）：上面总览；点地区只显示那个地区的训练家（动画单独一类）；卡片放大人物，标出训练家类型，解锁条件逐条打勾 */
+let lgReg=null;
+const LG_KIND={Red:'传奇训练家',Blue:'前任冠军',Lance:'地区冠军','Steven Stone':'地区冠军',Cynthia:'地区冠军',Iris:'地区冠军',Diantha:'地区冠军',Leon:'地区冠军',Geeta:'地区冠军',Nemona:'冠军级训练家',Alain:'动画训练家'};
+const lgKind=o=>/^Ash/.test(o.en)?'动画训练家':LG_KIND[o.en]||'传奇训练家';
+/* 条件拆成一条一条：条件文字按「，」拆、进度按「 · 」拆，两边对得上就逐条显示，对不上就整条显示 */
+function lgParts(o){ const c=legC(o), T=c.t.split('，').map(s=>s.replace(/^并/,'')), P=String(c.pg()).split(' · ');
+  if(T.length!==P.length) return [[c.t,c.ok(),c.pg()]];
+  return T.map((t,i)=>{ const p=P[i].trim(), m=p.match(/(\d+)\s*\/\s*(\d+)/); return [t,m?+m[1]>=+m[2]:/^已/.test(p),m?`${m[1]}/${m[2]}`:'']; }); }
 function rLegend(){
-  const cc=champCount(), reOK=DEVALL()||TR.legend.some(o=>S.legendBeat[o.en]), RM=lgRM&&reOK;
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">传奇训练家${reOK?`<button class="btn ${RM?'':'alt'}" id="lgrm" aria-pressed="${RM}" style="font-size:14px;padding:4px 14px">${RM?'重赛中 · 返回':'重赛'}</button>`:''}</h2><div class="muted">${RM?`传奇训练家重赛：三个难度全员 Lv100，难度越高对手练得越足——普通：努力值每项 ${LGD.n.ev}%、粘糕每项 +${LGD.n.bp}；困难：努力值 ${LGD.h.ev}%、粘糕 +${LGD.h.bp}；地狱：努力值 ${LGD.x.ev}%、粘糕 +${LGD.x.bp}；每只都带自己最强招式属性的宝石。打赢过这一位才能重赛，通关前一个难度才开放下一个。点难度看对手阵容。`:`游戏里最强的几位训练家，队伍固定、等级很高。每位有<b>特定条件</b> + 训练家等级要求，第一次打赢奖励丰厚${reOK?'。打赢过的可以点「重赛」挑战更高难度':'；打赢以后可以重赛'}。`}</div></div>
-  ${legGroups().map(([reg,arr])=>`<div class="reghead"><b>${reg}</b><span class="muted">已击败 ${arr.filter(([o])=>S.legendBeat[o.en]).length}/${arr.length}</span></div><div class="list">${arr.map(([o,i])=>{ const lc=legC(o), cok=DEVALL()||lc.ok(), lvok=DEVALL()||S.tl>=reqLv(o.team), open=cok&&lvok, done=S.legendBeat[o.en]; const ace=o.team[o.team.length-1][0];
-    return `<div class="item trc" style="${(RM?(done||DEVALL()):open)?'':'opacity:.6'}"><div class="l">${trAv(o,ace)}<div style="min-width:0"><b>${o.zh}</b> <span class="muted">${o.en}</span>${done?' <span class="tag r4">已击败</span>':''}${RM?(()=>{ const dk=lgCurDk(o), L=lgTeam(o,dk); return `<div class="muted">${done||DEVALL()?`现在的难度：<b>${GRD[dk].nm}</b> · Lv100 · 努力值 ${LGD[dk].ev}% · 粘糕 +${LGD[dk].bp} · 带宝石`:'<b style="color:var(--red)">先打赢这一位才能重赛</b>'}</div><div class="row" style="gap:2px;margin-top:4px">${L.map(f=>`<span class="tmon"><img src="${SPR[f.id]}" alt="" title="${SP[f.id][0]} Lv100 · 带${ITEMS[f.gem][0]}"><small>${SP[f.id][0]} ${iImg(f.gem,12)}</small></span>`).join('')}</div>`; })():`<div class="muted">${o.game||''} · 平均 Lv${avgLv(o.team)}</div><div class="muted" title="${lc.t}"><b style="color:${cok?'var(--leaf)':'var(--red)'}">条件：${lc.t}</b>（${lc.pg()}） · <b style="color:${lvok?'var(--leaf)':'var(--red)'}">需要训练家 Lv${reqLv(o.team)}</b></div><div class="row" style="gap:2px;margin-top:4px">${teamImgs(o.team)}</div>`}</div></div>${RM?(()=>{ const st=lgGet(o); return `<div class="row grbtns">${GRK.map(dk=>grBtns(lgOK(o,dk),st[dk]||{},dk,`lgpv:${i}:${dk}`,'Lv100')).join('')}</div>`; })():`<button class="btn red" data-lg="${i}" ${open?'':'disabled'}>${done?'再次挑战':'挑战'}</button>`}</div>`; }).join('')}</div>`).join('')}</section>`;
+  const reOK=DEVALL()||TR.legend.some(o=>S.legendBeat[o.en]), RM=lgRM&&reOK, G=legGroups(), tot=TR.legend.length, beat=TR.legend.filter(o=>S.legendBeat[o.en]).length;
+  const isOpen=o=>(DEVALL()||legC(o).ok())&&(DEVALL()||S.tl>=reqLv(o.team));
+  if(!lgReg||!G.some(([r])=>r===lgReg)) lgReg=(G.find(([r,a])=>a.some(([o])=>!S.legendBeat[o.en]&&isOpen(o)))||G[0])[0];
+  const arr=(G.find(([r])=>r===lgReg)||G[0])[1], rmN=TR.legend.reduce((a,o)=>a+GRK.filter(k=>(lgGet(o)[k]||{}).c).length,0);
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.gym})"></div><h2 class="xt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">传奇训练家${reOK?`<button class="btn ${RM?'':'alt'}" id="lgrm" aria-pressed="${RM}" style="font-size:14px;padding:4px 14px">${RM?'重赛中 · 返回':'重赛'}</button>`:''}</h2><div class="muted">${RM?`传奇训练家重赛：三个难度全员 Lv100，难度越高对手练得越足——普通：努力值每项 ${LGD.n.ev}%、粘糕每项 +${LGD.n.bp}；困难：努力值 ${LGD.h.ev}%、粘糕 +${LGD.h.bp}；地狱：努力值 ${LGD.x.ev}%、粘糕 +${LGD.x.bp}；每只都带自己最强招式属性的宝石。打赢过这一位才能重赛，通关前一个难度才开放下一个。点难度看对手阵容。`:`挑战各地区最强的训练家、冠军和动画里的顶级训练家。队伍固定、等级很高；每位有<b>特定条件</b> + 训练家等级要求，第一次打赢奖励丰厚${reOK?'。打赢过的可以点「重赛」挑战更高难度':'；打赢以后可以重赛'}。`}</div>
+    <div class="lgov"><div><b>${beat}<small> / ${tot}</small></b><span>已击败训练家</span></div><div><b>${TR.legend.filter(isOpen).length}</b><span>已开放挑战</span></div><div><b>${G.length}</b><span>挑战地区</span></div><div><b>${rmN}<small> / ${tot*3}</small></b><span>重赛通关</span></div>
+      <div class="lgovb"><span>传奇挑战完成度</span><span class="chbar"><i style="width:${Math.round(100*beat/tot)}%"></i></span><b>${Math.round(100*beat/tot)}%</b></div></div></div>
+  <div class="lgregs" role="tablist" aria-label="选择挑战地区">${G.map(([r,a])=>{ const b=a.filter(([o])=>S.legendBeat[o.en]).length; return `<button type="button" role="tab" class="lgreg${r===lgReg?' on':''}${b===a.length?' full':''}" data-lgreg="${r}" aria-selected="${r===lgReg}"><b>${r}</b><small>${b}/${a.length} 已击败</small></button>`; }).join('')}</div>
+  <div class="reghead"><b>${lgReg}</b><span class="muted">已击败 ${arr.filter(([o])=>S.legendBeat[o.en]).length}/${arr.length}</span></div>
+  <div class="chlist">${arr.map(([o,i],k)=>{ const lc=legC(o), cok=DEVALL()||lc.ok(), lvok=DEVALL()||S.tl>=reqLv(o.team), open=cok&&lvok, done=!!S.legendBeat[o.en], ace=o.team[o.team.length-1][0], kind=lgKind(o);
+    const base={tier:'lg',k:`${lgReg} · 传奇 ${String(k+1).padStart(2,'0')}`,k2:kind,av:trAv(o,ace),name:o.zh,en:o.en,tags:`<span class="chtag kind">${kind}</span>`+(GM_LEGEND[o.en]?`<span class="chtag">${GMN[GM_LEGEND[o.en]]}</span>`:'')};
+    if(RM){ const dk=lgCurDk(o), L=lgTeam(o,dk), st=lgGet(o);
+      return chCard({...base,st:done||DEVALL()?(GRK.some(x=>(st[x]||{}).c)?'done':'open'):'lock',stTxt:done||DEVALL()?`重赛 · ${GRD[dk].nm}`:'先打赢才能重赛',sub:done||DEVALL()?`现在的难度：<b>${GRD[dk].nm}</b> · Lv100 · 努力值 ${LGD[dk].ev}% · 粘糕 +${LGD[dk].bp} · 带宝石`:'<b style="color:var(--red)">先打赢这一位才能重赛</b>',
+        team:L.map(f=>chMon(f.id,100,`<i class="chgem" title="带${ITEMS[f.gem][0]}">${iImg(f.gem,14)}</i>`)).join(''),teamH:'对手阵容（重赛）',btn:`<div class="row grbtns">${GRK.map(dk=>grBtns(lgOK(o,dk),st[dk]||{},dk,`lgpv:${i}:${dk}`,'Lv100')).join('')}</div>`}); }
+    return chCard({...base,st:done?'beat':open?'open':'lock',sub:`${String(o.game||'').replace(/\s*\(.*$/,'')||'—'} · 平均 Lv${avgLv(o.team)}`,
+      cond:done?'':chCond([...lgParts(o),[`训练家 Lv${reqLv(o.team)}`,lvok,`现在 Lv${S.tl||1}`]]),
+      team:chMons(o.team),teamH:'对手宝可梦阵容',teamN:`${o.team.length} / 6`,
+      side:`<div class="chrw"><b>${done?'再次挑战':'首次挑战奖励'}</b><span>${done?rtext({coins:300}):`${rtext({coins:3000,stars:50})} · 神奇糖果 ×10`}</span>${done?'<small>首次奖励已领取</small>':''}</div>`,
+      btn:`<button class="btn red" data-lg="${i}" ${open?'':'disabled'}>${!open?'未解锁':done?'再次挑战':'挑战'}</button>`}); }).join('')}</div></section>`;
   document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>fightLegend(+b.dataset.lg)); { const t=$('#lgrm'); if(t) t.onclick=()=>{ lgRM=!lgRM; rLegend(); }; }
+  document.querySelectorAll('[data-lgreg]').forEach(b=>b.onclick=()=>{ lgReg=b.dataset.lgreg; rLegend(); });
 }
 function fightLegend(i){ const o=TR.legend[i], first=!S.legendBeat[o.en]; if(!DEVALL()&&S.tl<reqLv(o.team)) return toast(`训练家等级不够，需要 Lv${reqLv(o.team)}`); if(!DEVALL()&&!legC(o).ok()) return toast('还没达成特定条件：'+legC(o).t); window.__trAvNext=trAv(o,o.team[o.team.length-1][0]);
   startTrainer('传奇训练家',`传奇训练家 · ${o.zh}`,o.team,first?{coins:3000,stars:50,items:{candy:10}}:{coins:300},()=>{ if(first){ S.legendBeat[o.en]=1; return `击败了传奇训练家 ${o.zh}！`+tgain(150); } return ''; },null,GM_LEGEND[o.en]); }
@@ -6381,7 +6528,6 @@ const evLvA=(lv,df)=>Math.min(100,lv+EV_DF[df].lv);
 const EV_GIM={2:'mega',5:'mega',6:'z',7:'dyn',8:'tera'};
 const EV_TT={'天星队恶组老大 皮拿':'恶','天星队炎组老大 梅洛可':'火','天星队毒组老大 秋明':'毒','天星队仙组老大 奥尔迪加':'妖精','天星队斗组老大 枇琶':'格斗'};
 const evAv=(a,ace,sz)=>{ const b=a&&a[0]==='@'?TRIMG[a.slice(1)]:EVIMG[a]; return b?`<img src="data:image/png;base64,${b}" alt="" style="width:${Math.round(sz*1.3)}px;height:${sz}px;object-fit:contain;object-position:center bottom;image-rendering:${sz>=100?'pixelated':'auto'};flex:none">`:`<img src="${SPR[ace]}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;image-rendering:pixelated;flex:none">`; };
-let evTab=0, evAll=0;
 /* 每日两组（Kris 2026-12-02）：用日期当种子，从全部地区的组织里抽两个，同一天谁看都一样 */
 const evToday=()=>{ const r=seedRnd('evil'+today()), L=EVORG.slice(); for(let i=L.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [L[i],L[j]]=[L[j],L[i]]; } return L.slice(0,2); };
 const EVF={g:'F'}, EVM={g:'M'}, EV_SET={   /* 照原作的队伍（Kris 2026-11-28，X·Y 弗拉达利研究所）：[id, 等级, 特性, 招式, 其他]；四位科学家的宝可梦全部是雌性，等级照原作，库瑟洛斯奇和弗拉达利也跟着原作的等级 */
@@ -6404,8 +6550,8 @@ const EVF={g:'F'}, EVM={g:'M'}, EV_SET={   /* 照原作的队伍（Kris 2026-11-
   '天星队老大 牡丹':[[197,62,28,[399,98,608,94],EVM],[134,62,11,[56,98,608,62],EVM],[135,62,95,[87,98,608,42],EVM],[136,62,18,[394,98,608,83],EVM],[470,62,102,[348,98,608,404],EVF],[700,63,56,[585,98,608,247],EVF]],
   '马洲集团总裁 洛兹':[[589,55,75,[529,442,224,14],EVM],[601,56,57,[544,508,528,372]],[598,55,160,[360,438,776,174],EVM],[863,55,181,[442,103,421,675],EVF],[879,57,125,[484,442,667,428],EVF]]};
 function evRange(o,df=0){ const L=evLv(o.ri), v=o.f.flatMap(([n,t,r])=>EV_SET[n]?EV_SET[n].map(x=>x[1]):[L+(r==='g'?-5:r==='a'?-2:3)]).map(x=>evLvA(x,df)), a=Math.min(...v), b=Math.max(...v); return a===b?a:`${a}–${b}`; }
-function evFin(o,df=0){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o,df), [ck,dk]=evKey(df), dn=df?`（${EV_DF[df].n}）`:''; let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
-function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); if(!evDfOK(o,df)) return toast(`要先打赢${EV_DF[df-1].n}难度`); const L=evLv(o.ri), A=lv=>evLvA(lv,df), dn=df?`（${EV_DF[df].n}）`:'';
+function evFin(o,df=0){ const k=o.k; evLogWin(k,df); S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o,df), [ck,dk]=evKey(df), dn=df?`（${EV_DF[df].n}）`:''; let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
+function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); if(!evDfOK(o,df)) return toast(`要先打赢${EV_DF[df-1].n}难度`); evLogAdd(o.k,df); const L=evLv(o.ri), A=lv=>evLvA(lv,df), dn=df?`（${EV_DF[df].n}）`:'';
   /* 火箭队三人组（Kris 2026-11-28）：双打，武藏和小次郎一起上，喵喵最后出来 */
   if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o,df),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
   const G=EV_GIM[o.ri]||null;
@@ -6414,18 +6560,46 @@ function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEV
     if(set) return {name,team,lv:A(Math.max(...set.map(x=>x[1]))),gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:set.map(([id,l,ab,mv,x])=>({id,lv:A(l),...(ab?{abO:ab}:{}),...(mv?{mv}:{}),...(x||{})}))};
     return {name,team,lv,gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:team.map(id=>({id,lv,...(shy&&shy.includes(id)?{shiny:true}:{})}))}; });   /* 弗拉达利的暴鲤龙是异色的（Kris 2026-11-28）；都给 foes，Mega 会挑队伍里能 Mega 的那只 */
   chnStart({tag:'讨伐战',label:`讨伐战 · ${o.nm}${dn}`,fights,finish:()=>evFin(o,df)}); }
-function rEvil(){ const all=DEVALL()&&evAll, T=evToday(), L=all?EVORG.filter(o=>o.ri===evTab):T, R=TR.regions[all?evTab:T[0].ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length;
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART['rg'+(R?TR.regions.indexOf(R)+1:0)]||XART.wild})"></div><h2 class="xt">讨伐战</h2><div class="muted">每天从全部地区随机刷新两组组织（${T.map(o=>`${TR.regions[o.ri].region_zh}·${o.nm}`).join('、')}），拿到该组织所在地区 ${EV_NEED} 个徽章才能讨伐。手下 → 干部 → 首领连战，中间 HP 不回复。丰缘、卡洛斯的干部和首领会 Mega 进化，阿罗拉用 Z 招式，伽勒尔极巨化，帕底亚太晶化；关都、城都、神奥、合众的不变身，手下都不变身。</div>
-  <div class="row" style="margin:10px 0 0;gap:6px;align-items:center"><b>难度</b>${EV_DF.map((d,i)=>`<button class="btn fchip ${evDf===i?'on':'alt'}" data-evd="${i}" aria-pressed="${evDf===i}">${d.n}</button>`).join('')}<span class="muted">${evDf?`等级 +${EV_DF[evDf].lv}（最高 Lv100），奖励 ×${EV_DF[evDf].m}；要先打赢${EV_DF[evDf-1].n}难度`:'困难：等级 +10、奖励 ×2；地狱：等级 +20、奖励 ×3'}</span></div>
-  ${DEVALL()?`<div class="row" style="margin:10px 0;gap:6px;align-items:center"><button class="btn fchip ${evAll?'alt':'on'}" data-eva="0">今日两组</button><button class="btn fchip ${evAll?'on':'alt'}" data-eva="1">开发者：全部</button>${evAll?TR.regions.map((r,i)=>`<button class="btn fchip ${evTab===i?'on':'alt'}" data-evt="${i}">${r.region_zh}</button>`).join(''):''}</div>`:'<div style="height:10px"></div>'}
-  <div class="muted">已讨伐 ${done}/${EVORG.length} 个组织</div></div>
-  <div class="list">${L.map(o=>{ const r=rec(o.k), [ck,dk]=evKey(evDf), dfok=evDfOK(o,evDf), ok=evOpen(o)&&dfok, RW=evRW(o,evDf), dd=r[ck]&&r[dk]===today(), lv=evLvA(evLv(o.ri)+3,evDf), last=o.f[o.f.length-1];
-    return `<div class="item trc" style="${ok?'':'opacity:.6'}"><div class="l">${evAv(last[3],last[1][last[1].length-1],122)}<div style="min-width:0"><span class="tag">${TR.regions[o.ri].region_zh}</span> <b style="color:${o.col}">${o.nm}</b>${EV_DF.map((d,i)=>r[evKey(i)[0]]?` <span class="tag r4">${i?d.n:'已讨伐'}</span>`:'').join('')}<div class="muted">${o.dbl?`双打 · ${last[1].length} 只 · Lv${lv}`:`${o.f.length} 连战 · Lv${evRange(o,evDf)} · 首领：${last[0].replace(/^.*? /,'')}`}</div>${!evOpen(o)?`<div class="muted"><b style="color:var(--red)">要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章（现在 ${regGyms(o.ri)} 个）</b></div>`:!dfok?`<div class="muted"><b style="color:var(--red)">要先打赢${EV_DF[evDf-1].n}难度</b></div>`:''}<div class="muted">${r[ck]?`每天第一次讨伐成功：${rtext(RW.daily)}${dd?'（今天已领）':''}`:`第一次讨伐成功：${rtext(RW.first)}`}</div>
-      <div class="row" style="gap:4px;margin-top:4px;flex-wrap:wrap">${o.dbl?last[1].map(id=>`<span class="tmon" title="${SP[id][0]}"><img src="${SPR[id]}" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated"><small>${SP[id][0]}</small></span>`).join(''):o.f.map(([n,t,,a])=>`<span class="tmon" title="${n}">${evAv(a,t[t.length-1],56)}<small>${n.replace(/^.*? /,'').replace(/^(.*)(手下|成员|职员|员工)$/,'$2')}</small></span>`).join('')}</div></div></div><button class="btn red" data-evf="${o.k}" ${ok?'':'disabled'}>${!ok?'未开放':r[ck]?'再次讨伐':'讨伐'}</button></div>`; }).join('')}</div></section>`;
-  document.querySelectorAll('[data-evt]').forEach(b=>b.onclick=()=>{ evTab=+b.dataset.evt; rEvil(); });
-  document.querySelectorAll('[data-eva]').forEach(b=>b.onclick=()=>{ evAll=+b.dataset.eva; rEvil(); });
+/* 讨伐战页（Kris 2026-12-18 改版）：上面讨伐大厅（进度、今日组织、难度、看今日 / 全部组织 + 地区）；组织卡片用组织的颜色；点「讨伐」先弹讨伐准备（连战路线、规则、奖励、队伍）；下面讨伐记录 */
+let evView='today', evReg=-1;
+const evShort=n=>n.replace(/^.*? /,'');
+const evRole=(r,isLast)=>isLast?'首领':r==='a'?'干部':r==='g'?'手下':'成员';
+function evSteps(o,df){ const L=evLv(o.ri), A=lv=>evLvA(lv,df);
+  if(o.dbl){ const [nm,team,,av]=o.f[0]; return [{k:'双打',boss:1,av:evAv(av,team[team.length-1],72),name:nm,sub:`${team.length} 只 · Lv${A(L+3)} · 两人一起上`,mons:team.map(id=>[id,A(L+3)])}]; }
+  return o.f.map(([name,team,r,av],i,a)=>{ const set=EV_SET[name], lv=set?A(Math.max(...set.map(x=>x[1]))):A(L+(r==='g'?-5:r==='a'?-2:3)), last=i===a.length-1;
+    return {k:last?'最终战':`第 ${i+1} 战`,boss:last,av:evAv(av,team[team.length-1],72),name:`${evRole(r,last)} · ${evShort(name)}`,sub:`${(set||team).length} 只 · Lv${lv}`,mons:set?set.map(x=>[x[0],A(x[1])]):team.map(id=>[id,lv])}; }); }
+function evLogAdd(k,df){ S.evLog=S.evLog||[]; S.evLog.unshift({t:Date.now(),k,df,r:'run'}); S.evLog.length=Math.min(S.evLog.length,30); save(); }
+function evLogWin(k,df){ const e=(S.evLog||[]).find(x=>x.k===k&&x.df===df&&x.r==='run'); if(e){ e.r='win'; e.t2=Date.now(); } }
+function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const df=evDf, r=(S.evil||{})[o.k]||{}, [ck,dk]=evKey(df), RW=evRW(o,df), first=!r[ck], dd=r[ck]&&r[dk]===today(), steps=evSteps(o,df), G=EV_GIM[o.ri], last=o.f[o.f.length-1]; B=null; D=null;
+  $('#battle').innerHTML=`<div class="grpv chpv chpv-ev" style="--ac:${o.col}"><div class="chpvh"><div><small class="chk">${TR.regions[o.ri].region_zh} · 讨伐准备${df?` · ${EV_DF[df].n}`:''}</small><h2 style="color:${o.col}">${o.nm}</h2><div class="muted">${o.dbl?'双打讨伐：两人一起上场。':`连续击败组织成员，最终挑战首领${evShort(last[0])}。`}</div></div><button class="btn alt" data-evx>关闭</button></div>
+    ${chRoute(steps)}
+    <div class="chpvg">${chRules([o.dbl?'双打：场上两边各 2 只，队伍至少要 2 只':`依次击败 ${steps.length-1} 位成员，最后挑战首领`,'战斗之间 HP 不恢复，倒下的宝可梦不能再上场',G?`干部和首领会${GMN[G]}；手下不变身`:'这个地区的组织不变身',df?`${EV_DF[df].n}难度：等级 +${EV_DF[df].lv}（最高 Lv100），奖励 ×${EV_DF[df].m}`:'困难、地狱难度要先打赢前一个难度'])}
+      <div class="chrwbox"><b>奖励</b><div class="chrwl">${coinIcon(18)}<span>${first?`第一次讨伐成功：${rtext(RW.first)}`:`每天第一次讨伐成功：${rtext(RW.daily)}${dd?'（今天已领）':''}`}</span></div>${first?'':'<div class="muted">首次奖励已领取</div>'}</div></div>
+    ${chMyTeam()}
+    <div class="chgo"><button class="btn big red" data-evgo="${o.k}">开始${o.dbl?'':'连续'}讨伐</button></div></div>`;
+  $('#modal').hidden=false; }
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; if(x.dataset.evgo) evFight(x.dataset.evgo,evDf); else render(); });
+function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>evReg<0||o.ri===evReg):T, R=TR.regions[(L[0]||T[0]).ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length, log=(S.evLog||[]).slice(0,10);
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh evhall"><div class="xart" style="background-image:url(${XART['rg'+(R?TR.regions.indexOf(R)+1:0)]||XART.wild})"></div><h2 class="xt">组织讨伐</h2><div class="muted">挑战各地区的邪恶组织：手下 → 干部 → 首领连战，击败首领领取奖励。每天随机刷新两组组织，拿到组织所在地区 ${EV_NEED} 个徽章才能讨伐。</div>
+    <div class="lgov"><div><b>${done}<small> / ${EVORG.length}</small></b><span>已讨伐组织</span></div><div><b>${T.length}</b><span>今日组织</span></div><div><b>${EV_DF.length}</b><span>挑战难度</span></div></div>
+    <div class="row" style="margin:10px 0 0;gap:6px;align-items:center"><b>难度</b>${EV_DF.map((d,i)=>`<button class="btn fchip ${evDf===i?'on':'alt'}" data-evd="${i}" aria-pressed="${evDf===i}">${d.n}</button>`).join('')}<span class="muted">${evDf?`等级 +${EV_DF[evDf].lv}（最高 Lv100），奖励 ×${EV_DF[evDf].m}；要先打赢${EV_DF[evDf-1].n}难度`:'困难：等级 +10、奖励 ×2；地狱：等级 +20、奖励 ×3'}</span></div>
+    <div class="row" style="margin:8px 0 0;gap:6px;align-items:center;flex-wrap:wrap"><b>查看</b><button class="btn fchip ${all?'alt':'on'}" data-evv="today">今日组织</button><button class="btn fchip ${all?'on':'alt'}" data-evv="all">全部组织</button>${all?`<span class="evsep"></span><button class="btn fchip ${evReg<0?'on':'alt'}" data-evr="-1">全部地区</button>${TR.regions.map((r,i)=>EVORG.some(o=>o.ri===i)?`<button class="btn fchip ${evReg===i?'on':'alt'}" data-evr="${i}">${r.region_zh}</button>`:'').join('')}`:''}</div></div>
+  <div class="chlist">${L.map(o=>{ const r=rec(o.k), [ck,dk]=evKey(evDf), dfok=evDfOK(o,evDf), td=T.includes(o), ok=evOpen(o)&&dfok&&(td||DEVALL()), RW=evRW(o,evDf), dd=r[ck]&&r[dk]===today(), last=o.f[o.f.length-1], ace=last[1][last[1].length-1];
+    const st=!td&&!DEVALL()?'off':!ok?'lock':r[ck]?'done':'open';
+    const mem=o.dbl?last[1].map(id=>chMon(id,evLvA(evLv(o.ri)+3,evDf))).join(''):o.f.map(([n,t,rr,a],i,A)=>`<span class="chmem${i===A.length-1?' boss':''}" title="${n}">${evAv(a,t[t.length-1],56)}<b>${evShort(n).replace(/^(.*)(手下|成员|职员|员工)$/,'$2')}</b><small>${evRole(rr,i===A.length-1)} · ${(EV_SET[n]||t).length} 只</small></span>`).join('');
+    return chCard({tier:'ev',ac:o.col,st,stTxt:st==='done'?'已讨伐':st==='open'?'未讨伐':undefined,k:TR.regions[o.ri].region_zh,k2:o.dbl?'三人组':'组织首领',av:evAv(last[3],ace,118),name:o.nm,
+      tags:(td?'<span class="chtag td">今日出现</span>':'')+EV_DF.map((d,i)=>r[evKey(i)[0]]?`<span class="chtag ok">${d.n} ✓</span>`:'').join(''),
+      sub:o.dbl?`首领：${evShort(last[0])} · 双打 · ${last[1].length} 只 · Lv${evLvA(evLv(o.ri)+3,evDf)}`:`首领：${evShort(last[0])} · <b>${o.f.length} 连战</b> · Lv${evRange(o,evDf)} · 组织成员 ${o.f.length} 人`,
+      cond:!evOpen(o)?chCond([[`${TR.regions[o.ri].region_zh}徽章 ${EV_NEED} 个`,false,`${regGyms(o.ri)}/${EV_NEED}`]]):!dfok?chCond([[`先打赢${EV_DF[evDf-1].n}难度`,false,'']]):'',
+      team:mem,teamH:o.dbl?'对手阵容':'组织成员',teamN:o.dbl?'':`${o.f.length} / ${o.f.length}`,
+      side:`<div class="chrw"><b>${r[ck]?'每天第一次':'首次讨伐奖励'}</b><span>${rtext(r[ck]?RW.daily:RW.first)}</span>${r[ck]?`<small>${dd?'今天已领取':'首次奖励已领取'}</small>`:''}</div>`,
+      btn:`<button class="btn red" data-evp="${o.k}" ${ok?'':'disabled'}>${st==='off'?'今天没出现':!ok?'未开放':r[ck]?'再次讨伐':'开始讨伐'}</button>`}); }).join('')||'<div class="card muted">这个地区没有组织。</div>'}</div>
+  <div class="card evlog"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">讨伐记录</h2><span class="muted">最近 10 次</span></div>
+    ${log.length?`<div class="evlogl">${log.map((x,j)=>{ const o=EVORG.find(y=>y.k===x.k); if(!o) return ''; const d=new Date(x.t); return `<div class="evlr"><span class="evlt">${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><b style="color:${o.col}">${o.nm}</b><span class="muted">${TR.regions[o.ri].region_zh} · ${EV_DF[x.df||0].n}</span><span class="evlres ${x.r==='win'?'ok':j===0&&CHN?'run':'no'}">${x.r==='win'?'讨伐成功':j===0&&CHN?'进行中':'未成功'}</span></div>`; }).join('')}</div>`:'<div class="muted">还没有讨伐记录。</div>'}</div></section>`;
+  document.querySelectorAll('[data-evv]').forEach(b=>b.onclick=()=>{ evView=b.dataset.evv; rEvil(); });
+  document.querySelectorAll('[data-evr]').forEach(b=>b.onclick=()=>{ evReg=+b.dataset.evr; rEvil(); });
   document.querySelectorAll('[data-evd]').forEach(b=>b.onclick=()=>{ evDf=+b.dataset.evd; rEvil(); });
-  document.querySelectorAll('[data-evf]').forEach(b=>b.onclick=()=>evFight(b.dataset.evf,evDf)); }
+  document.querySelectorAll('[data-evp]').forEach(b=>b.onclick=()=>evPrep(b.dataset.evp)); }
 
 /* ---------- dex ---------- */
 let dexN=60, dexF={q:'',g:'0',o:'0',t:'0',e:'0'};
