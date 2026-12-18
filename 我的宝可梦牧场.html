@@ -619,12 +619,9 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .lgregs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}.lgreg{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff);padding:7px 11px;cursor:pointer;font:inherit;color:inherit;text-align:left}.lgreg b{font-size:14px}.lgreg small{font-size:11.5px;color:var(--muted)}
 .lgreg:hover{border-color:#b8433a88}.lgreg.on{border:2px solid #b8433a;background:#fdf0ee}.lgreg.on b{color:#b8433a}.lgreg.full small{color:#2f7a3a;font-weight:700}
 .evsep{width:1px;height:22px;background:var(--line);margin:0 4px}
-.evlogl{display:flex;flex-direction:column}.evlr{display:grid;grid-template-columns:96px minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:13px}.evlr:last-child{border-bottom:0}.evlt{font:400 12px var(--pix);color:var(--muted)}
-.evlres{font:700 11.5px var(--sans);border-radius:999px;padding:1px 9px}.evlres.ok{background:#e3f2df;color:#2f7a3a}.evlres.no{background:#f1efe6;color:#7a776c}.evlres.run{background:#fff3c4;color:#8a5a00}
-@media(max-width:520px){.evlr{grid-template-columns:auto 1fr auto}.evlr .muted{display:none}}
 /* 超级进化挑战（Kris 2026-12-19） */
 .mgtop{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,#fff8e6,#f3ecff 60%,#eaf4ff);border:1px solid #e3d6f5}
-.mgtt small{font:400 12px var(--pix);letter-spacing:.12em;color:#8a6fc4}.mgtt h2{margin:2px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mgtt small{font:400 12px var(--pix);letter-spacing:.12em;color:#8a6fc4}.mgtt h2{margin:2px 0 4px}
 .mgall{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;border-radius:12px;background:#fffaea;border:1px solid #ecd9a0;padding:8px 12px;font-size:13px}.mgall>b{color:#8a6408}.mgall span{display:inline-flex;align-items:center;gap:4px}.mgall small{flex-basis:100%;color:var(--muted)}.mgall.got{background:#e9f5e3;border-color:#b9dca9}.mgall.got>b{color:#2f7a3a}
 .mgsec{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px}.mgsec b{font-size:15px}
 .mgregs .lgreg:hover{border-color:#2f7a3a88}.mgregs .lgreg.on{border:2px solid #2f7a3a;background:#eef6e6}.mgregs .lgreg.on b{color:#2f7a3a}.mgregs .lgreg.full{background:#e3f2df;border-color:#9fcf92}.mgregs .lgreg.lock{filter:saturate(.2);opacity:.7}
@@ -640,10 +637,9 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .mgmk{position:absolute;left:4px;top:2px;font:700 10px var(--sans);color:#fff;background:linear-gradient(90deg,#7a4fd6,#d0459a);border-radius:999px;padding:1px 7px}
 .mgrw{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border-radius:12px;background:#fffaea;border:1px solid #ecd9a0;padding:8px 4px}.mgrw small{font-size:10.5px;color:#8a6408}.mgrw b{font-size:12px;line-height:1.25}.mgrws{font:700 11px var(--sans);border-radius:999px;padding:1px 8px;background:#f1efe6;color:#7a776c}.mgrw.got{background:#fff1bf;border-color:#e2bf4f}.mgrw.got .mgrws{background:#e0a020;color:#fff}
 .mgcf{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}.mgcf .btn{min-width:96px}
-.mglr{display:grid;grid-template-columns:92px 36px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px dashed var(--line);font-size:13px}.mglr:last-child{border-bottom:0}.mglr img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
 .mgpvb{display:flex;align-items:center;justify-content:center;gap:16px;border-radius:14px;padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 14%,var(--card,#fff)),color-mix(in srgb,var(--c2) 14%,var(--card,#fff)))}
 .mgpvb .mgtri{height:96px}.mgpvb .mgtri img{max-height:96px}.mgmon.big img{width:150px;height:150px}.mgmon.big>b{font-size:17px}
-@media(max-width:520px){.mglist{grid-template-columns:minmax(0,1fr)}.mgcb{grid-template-columns:58px minmax(0,1fr) 80px}.mgmon img{width:84px;height:84px}.mglr{grid-template-columns:auto 32px 1fr}.mglr>span:last-child{grid-column:1/-1}}
+@media(max-width:520px){.mglist{grid-template-columns:minmax(0,1fr)}.mgcb{grid-template-columns:58px minmax(0,1fr) 80px}.mgmon img{width:84px;height:84px}}
 /* 称号收藏 */
 .ttgot{font-size:13px;color:var(--muted)}.ttgot b{font:400 20px var(--pix);color:var(--ink)}
 .ttcur{display:flex;align-items:center;gap:12px;border:2px solid var(--tc);border-radius:14px;padding:10px 14px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 14%,#fff),#fff 70%);margin-bottom:10px}
@@ -1578,9 +1574,9 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v752';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v753';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
-delete S.tower; delete S.wk; if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
+delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
 /* 多队伍：S.teams 是存档里的真数据；S.team 始终指向当前队伍那个数组，其余代码照旧读写 S.team。初始 3 个队伍，用金币扩充，上限 30。 */
@@ -6745,8 +6741,8 @@ const EVF={g:'F'}, EVM={g:'M'}, EV_SET={   /* 照原作的队伍（Kris 2026-11-
   '天星队老大 牡丹':[[197,62,28,[399,98,608,94],EVM],[134,62,11,[56,98,608,62],EVM],[135,62,95,[87,98,608,42],EVM],[136,62,18,[394,98,608,83],EVM],[470,62,102,[348,98,608,404],EVF],[700,63,56,[585,98,608,247],EVF]],
   '马洲集团总裁 洛兹':[[589,55,75,[529,442,224,14],EVM],[601,56,57,[544,508,528,372]],[598,55,160,[360,438,776,174],EVM],[863,55,181,[442,103,421,675],EVF],[879,57,125,[484,442,667,428],EVF]]};
 function evRange(o,df=0){ const L=evLv(o.ri), v=o.f.flatMap(([n,t,r])=>EV_SET[n]?EV_SET[n].map(x=>x[1]):[L+(r==='g'?-5:r==='a'?-2:3)]).map(x=>evLvA(x,df)), a=Math.min(...v), b=Math.max(...v); return a===b?a:`${a}–${b}`; }
-function evFin(o,df=0){ const k=o.k; evLogWin(k,df); S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o,df), [ck,dk]=evKey(df), dn=df?`（${EV_DF[df].n}）`:''; let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
-function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); if(!evDfOK(o,df)) return toast(`要先打赢${EV_DF[df-1].n}难度`); evLogAdd(o.k,df); const L=evLv(o.ri), A=lv=>evLvA(lv,df), dn=df?`（${EV_DF[df].n}）`:'';
+function evFin(o,df=0){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o,df), [ck,dk]=evKey(df), dn=df?`（${EV_DF[df].n}）`:''; let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
+function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); if(!evDfOK(o,df)) return toast(`要先打赢${EV_DF[df-1].n}难度`); const L=evLv(o.ri), A=lv=>evLvA(lv,df), dn=df?`（${EV_DF[df].n}）`:'';
   /* 火箭队三人组（Kris 2026-11-28）：双打，武藏和小次郎一起上，喵喵最后出来 */
   if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o,df),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
   const G=EV_GIM[o.ri]||null;
@@ -6755,7 +6751,7 @@ function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEV
     if(set) return {name,team,lv:A(Math.max(...set.map(x=>x[1]))),gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:set.map(([id,l,ab,mv,x])=>({id,lv:A(l),...(ab?{abO:ab}:{}),...(mv?{mv}:{}),...(x||{})}))};
     return {name,team,lv,gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:team.map(id=>({id,lv,...(shy&&shy.includes(id)?{shiny:true}:{})}))}; });   /* 弗拉达利的暴鲤龙是异色的（Kris 2026-11-28）；都给 foes，Mega 会挑队伍里能 Mega 的那只 */
   chnStart({tag:'讨伐战',label:`讨伐战 · ${o.nm}${dn}`,fights,finish:()=>evFin(o,df)}); }
-/* 讨伐战页（Kris 2026-12-18 改版）：上面讨伐大厅（进度、今日组织、难度、看今日 / 全部组织 + 地区）；组织卡片用组织的颜色；点「讨伐」先弹讨伐准备（连战路线、规则、奖励、队伍）；下面讨伐记录 */
+/* 讨伐战页（Kris 2026-12-18 改版）：上面讨伐大厅（进度、今日组织、难度、看今日 / 全部组织 + 地区）；组织卡片用组织的颜色；点「讨伐」先弹讨伐准备（连战路线、规则、奖励、队伍） */
 let evView='today', evReg=-1;
 const evShort=n=>n.replace(/^.*? /,'');
 const evRole=(r,isLast)=>isLast?'首领':r==='a'?'干部':r==='g'?'手下':'成员';
@@ -6763,8 +6759,6 @@ function evSteps(o,df){ const L=evLv(o.ri), A=lv=>evLvA(lv,df);
   if(o.dbl){ const [nm,team,,av]=o.f[0]; return [{k:'双打',boss:1,av:evAv(av,team[team.length-1],72),name:nm,sub:`${team.length} 只 · Lv${A(L+3)} · 两人一起上`,mons:team.map(id=>[id,A(L+3)])}]; }
   return o.f.map(([name,team,r,av],i,a)=>{ const set=EV_SET[name], lv=set?A(Math.max(...set.map(x=>x[1]))):A(L+(r==='g'?-5:r==='a'?-2:3)), last=i===a.length-1;
     return {k:last?'最终战':`第 ${i+1} 战`,boss:last,av:evAv(av,team[team.length-1],72),name:`${evRole(r,last)} · ${evShort(name)}`,sub:`${(set||team).length} 只 · Lv${lv}`,mons:set?set.map(x=>[x[0],A(x[1])]):team.map(id=>[id,lv])}; }); }
-function evLogAdd(k,df){ S.evLog=S.evLog||[]; S.evLog.unshift({t:Date.now(),k,df,r:'run'}); S.evLog.length=Math.min(S.evLog.length,30); save(); }
-function evLogWin(k,df){ const e=(S.evLog||[]).find(x=>x.k===k&&x.df===df&&x.r==='run'); if(e){ e.r='win'; e.t2=Date.now(); } }
 function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const df=evDf, r=(S.evil||{})[o.k]||{}, [ck,dk]=evKey(df), RW=evRW(o,df), first=!r[ck], dd=r[ck]&&r[dk]===today(), steps=evSteps(o,df), G=EV_GIM[o.ri], last=o.f[o.f.length-1]; B=null; D=null;
   $('#battle').innerHTML=`<div class="grpv chpv chpv-ev" style="--ac:${o.col}"><div class="chpvh"><div><small class="chk">${TR.regions[o.ri].region_zh} · 讨伐准备${df?` · ${EV_DF[df].n}`:''}</small><h2 style="color:${o.col}">${o.nm}</h2><div class="muted">${o.dbl?'双打讨伐：两人一起上场。':`连续击败组织成员，最终挑战首领${evShort(last[0])}。`}</div></div><button class="btn alt" data-evx>关闭</button></div>
     ${chRoute(steps)}
@@ -6774,7 +6768,7 @@ function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const df=evDf
     <div class="chgo"><button class="btn big red" data-evgo="${o.k}" data-chgo="开始${o.dbl?'':'连续'}讨伐" ${chTeOK(!!o.dbl).usable?'':'disabled'}>开始${o.dbl?'':'连续'}讨伐</button></div></div>`;
   $('#modal').hidden=false; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; chTeSel=null; if(x.dataset.evgo){ window.__tpOnce=1; evFight(x.dataset.evgo,evDf); window.__tpOnce=0; } else render(); });
-function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>evReg<0||o.ri===evReg):T, R=TR.regions[(L[0]||T[0]).ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length, log=(S.evLog||[]).slice(0,10);
+function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>evReg<0||o.ri===evReg):T, R=TR.regions[(L[0]||T[0]).ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length;
   $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh evhall"><div class="xart" style="background-image:url(${XART['rg'+(R?TR.regions.indexOf(R)+1:0)]||XART.wild})"></div><h2 class="xt">组织讨伐</h2><div class="muted">挑战各地区的邪恶组织：手下 → 干部 → 首领连战，击败首领领取奖励。每天随机刷新两组组织，拿到组织所在地区 ${EV_NEED} 个徽章才能讨伐。</div>
     <div class="lgov"><div><b>${done}<small> / ${EVORG.length}</small></b><span>已讨伐组织</span></div><div><b>${T.length}</b><span>今日组织</span></div><div><b>${EV_DF.length}</b><span>挑战难度</span></div></div>
     <div class="row" style="margin:10px 0 0;gap:6px;align-items:center"><b>难度</b>${EV_DF.map((d,i)=>`<button class="btn fchip ${evDf===i?'on':'alt'}" data-evd="${i}" aria-pressed="${evDf===i}">${d.n}</button>`).join('')}<span class="muted">${evDf?`等级 +${EV_DF[evDf].lv}（最高 Lv100），奖励 ×${EV_DF[evDf].m}；要先打赢${EV_DF[evDf-1].n}难度`:'困难：等级 +10、奖励 ×2；地狱：等级 +20、奖励 ×3'}</span></div>
@@ -6788,9 +6782,7 @@ function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>e
       cond:!evOpen(o)?chCond([[`${TR.regions[o.ri].region_zh}徽章 ${EV_NEED} 个`,false,`${regGyms(o.ri)}/${EV_NEED}`]]):!dfok?chCond([[`先打赢${EV_DF[evDf-1].n}难度`,false,'']]):'',
       team:mem,teamH:o.dbl?'对手阵容':'组织成员',teamN:o.dbl?'':`${o.f.length} / ${o.f.length}`,
       side:`<div class="chrw"><b>${r[ck]?'每天第一次':'首次讨伐奖励'}</b><span>${rtext(r[ck]?RW.daily:RW.first)}</span>${r[ck]?`<small>${dd?'今天已领取':'首次奖励已领取'}</small>`:''}</div>`,
-      btn:`<button class="btn red" data-evp="${o.k}" ${ok?'':'disabled'}>${st==='off'?'今天没出现':!ok?'未开放':r[ck]?'再次讨伐':'开始讨伐'}</button>`}); }).join('')||'<div class="card muted">这个地区没有组织。</div>'}</div>
-  <div class="card evlog"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">讨伐记录</h2><span class="muted">最近 10 次</span></div>
-    ${log.length?`<div class="evlogl">${log.map((x,j)=>{ const o=EVORG.find(y=>y.k===x.k); if(!o) return ''; const d=new Date(x.t); return `<div class="evlr"><span class="evlt">${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><b style="color:${o.col}">${o.nm}</b><span class="muted">${TR.regions[o.ri].region_zh} · ${EV_DF[x.df||0].n}</span><span class="evlres ${x.r==='win'?'ok':j===0&&CHN?'run':'no'}">${x.r==='win'?'讨伐成功':j===0&&CHN?'进行中':'未成功'}</span></div>`; }).join('')}</div>`:'<div class="muted">还没有讨伐记录。</div>'}</div></section>`;
+      btn:`<button class="btn red" data-evp="${o.k}" ${ok?'':'disabled'}>${st==='off'?'今天没出现':!ok?'未开放':r[ck]?'再次讨伐':'开始讨伐'}</button>`}); }).join('')||'<div class="card muted">这个地区没有组织。</div>'}</div></section>`;
   document.querySelectorAll('[data-evv]').forEach(b=>b.onclick=()=>{ evView=b.dataset.evv; rEvil(); });
   document.querySelectorAll('[data-evr]').forEach(b=>b.onclick=()=>{ evReg=+b.dataset.evr; rEvil(); });
   document.querySelectorAll('[data-evd]').forEach(b=>b.onclick=()=>{ evDf=+b.dataset.evd; rEvil(); });
@@ -7130,16 +7122,13 @@ setInterval(()=>{ if(tab!=='explore') return; const now=Date.now(); let re=false
 let D=null;
 function genDuos(){ S.duosDay=today(); S.duos=[]; for(let i=0;i<4;i++){ const n=2+Math.floor(Math.random()*3), team=[]; for(let j=0;j<n;j++){ const r=Math.random(), rar=r<.45?1:r<.8?2:r<.97?3:4, id=pickId(rar,S.tl||1); team.push({id,lv:rollLv(id,'npc')}); } const avg=Math.round(team.reduce((a,x)=>a+x.lv,0)/n); S.duos.push({n:`${pickNpc(NPC_FIRST)} & ${pickNpc(NPC_FIRST)}（双人组合）`,team,rating:teamRating(team),r:{coins:Math.floor(avg*14*n)+60,stars:Math.max(2,Math.floor(avg/3)*2)}}); } }
 /* ---------- 对战 NPC / 2v2 双打（Kris 2026-12-18 改版）：上面挑战信息（今日已打 / 剩余 / 刷新费用）；训练家挑战卡（大图、段位和积分分开、阵容一格一只、奖励和难度在右边）；
-   NPC 可以按段位 / 已挑战筛选、按积分 / 奖励 / 难度排序；2v2 用双人组合卡（两位训练家各自一张图，阵容标首发 / 后备）+ 规则面板；下面是挑战记录 ---------- */
+   NPC 可以按段位 / 已挑战筛选、按积分 / 奖励 / 难度排序；2v2 用双人组合卡（两位训练家各自一张图，阵容标首发 / 后备）+ 规则面板 ---------- */
 const RANKC={'青铜':'#b0703a','白银':'#7f8a9a','黄金':'#c9a020','铂金':'#3f9a96','钻石':'#4a7fd0','大师':'#8a4fc0','传说':'#d8473a'};
 let arF={r:'all',sort:'def'};
 const arAvg=t=>Math.round(t.reduce((a,x)=>a+x.lv,0)/t.length);
 const arDiff=t=>{ const my=teamAvgLv(), d=arAvg(t)-my; return d<=-5?['低','#2f7a3a']:d<=3?['中','#b06a10']:['高','#c0392b']; };
-function arLog(k,n,r,rw){ S.arLog=S.arLog||[]; S.arLog.unshift({t:Date.now(),k,n,r,rw:rw?rtext(rw):''}); S.arLog.length=Math.min(S.arLog.length,20); save(); }
 function duoAvs(o){ const ks=Object.keys(NPCIMG); let h=0; for(const c of o.n) h=(h*31+c.charCodeAt(0))%9973; return [NPCIMG[ks[h%ks.length]],NPCIMG[ks[(h*7+3)%ks.length]]]; }
 const arStats=(k,rk,lab)=>`<div class="lgov arov"><div><b>${ARN_DAY-arLeft(k)}<small> / ${ARN_DAY}</small></b><span>今日已挑战</span></div><div><b>${arLeft(k)}</b><span>剩余次数</span></div><div><b>${(cnt()[rk]||0)===0?'免费':REF_COST}</b><span>${(cnt()[rk]||0)===0?'刷新对手（第一次）':'刷新费用（金币）'}</span></div></div>`;
-function arLogCard(){ const L=(S.arLog||[]).slice(0,10); return `<div class="card evlog"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">挑战记录</h2><span class="muted">最近 10 场（NPC 和 2v2）</span></div>
-  ${L.length?`<div class="evlogl">${L.map(x=>{ const d=new Date(x.t); return `<div class="evlr"><span class="evlt">${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><b>${x.n.replace(/（.*）$/,'')}</b><span class="muted">${x.k==='duo'?'2v2 双打':'对战 NPC'}${x.r==='win'&&x.rw?' · '+x.rw:''}</span><span class="evlres ${x.r==='win'?'ok':'no'}">${x.r==='win'?'胜利':'失败'}</span></div>`; }).join('')}</div>`:'<div class="muted">还没有挑战记录。</div>'}</div>`; }
 function rArena(){
   if(!S.npcs||S.npcsDay!==today()||!S.npcs[0].team||S.npcs[0].rating===undefined||S.npcsVer!==2) genNpcs();
   const left=arLeft('npc'), ranks=[...new Set(S.npcs.map(o=>rankInfo(o.rating).n))];
@@ -7154,14 +7143,14 @@ function rArena(){
   $('#main').innerHTML=`<section class="panel"><div class="card"><div class="row cbn" style="justify-content:space-between;--bg:url(${XART.arena})"><h2 style="margin:0">对战 NPC</h2><button class="btn alt" id="nref">刷新 NPC 对手（${refTxt('rn')}）</button></div><div class="muted" style="margin-top:6px">挑战各地训练家：打赢得金币、星尘和段位分。NPC 带的数量和你的队伍一样多（你现在带 ${S.team.length} 只）；每天 0 点刷新，对战和刷新次数也在 0 点重置。</div>${arStats('npc','rn')}
     <div class="row arfb"><span class="aucf">${[['all','全部'],...ranks.map(r=>[r,r]),['done','已挑战']].map(([k,n])=>`<button type="button" class="${arF.r===k?'on':''}" data-arf="${k}">${n} <small>${k==='all'?S.npcs.length:k==='done'?S.npcs.filter(o=>o.done).length:S.npcs.filter(o=>rankInfo(o.rating).n===k).length}</small></button>`).join('')}</span>
       <select class="bags" data-ars aria-label="排序"><option value="def">默认顺序</option><option value="pt">积分高→低</option><option value="rw">奖励高→低</option><option value="lv">难度低→高</option></select></div>
-    <div class="chlist">${L.map(([o,i])=>card(o,i)).join('')||'<div class="muted">没有符合条件的对手。</div>'}</div></div>${duoCard()}${arLogCard()}</section>`;
+    <div class="chlist">${L.map(([o,i])=>card(o,i)).join('')||'<div class="muted">没有符合条件的对手。</div>'}</div></div>${duoCard()}</section>`;
   $('#main').querySelector('[data-ars]').value=arF.sort;
   $('#nref').onclick=()=>{ if(!refPay('rn')) return; genNpcs(); toast('NPC 对手已刷新'); render(); };
   bindDuo();
   document.querySelectorAll('[data-arf]').forEach(b=>b.onclick=()=>{ arF.r=b.dataset.arf; rArena(); });
   $('#main').querySelector('[data-ars]').onchange=e=>{ arF.sort=e.target.value; rArena(); };
   document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ const o=S.npcs[+b.dataset.b.slice(1)]; if(!o) return; if(!arLeft('npc')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team);
-    startBattle({cnt:'npc',kind:'npc',foe:o.team[0],foes:o.team.map((x,i)=>({...x,gm:ng&&ng.ix===i?ng.gm:undefined})),reward:o.r,title:o.n,av:npcAv(o),onWin:()=>{ o.done=1; arLog('npc',o.n,'win',o.r); return npcRate(o.rating); },onLose:()=>{ arLog('npc',o.n,'lose'); }}); });
+    startBattle({cnt:'npc',kind:'npc',foe:o.team[0],foes:o.team.map((x,i)=>({...x,gm:ng&&ng.ix===i?ng.gm:undefined})),reward:o.r,title:o.n,av:npcAv(o),onWin:()=>{ o.done=1; return npcRate(o.rating); }}); });
 }
 function duoCard(){
   if(S.tl<DUO_LV&&!DEVALL()) return `<div class="card"><div class="row cbn" style="--bg:url(${XART.arena})"><h2 style="margin:0">2v2 双打</h2></div><div class="muted">训练家 Lv${DUO_LV} 开放（你现在 Lv${S.tl}）。</div></div>`;
@@ -7179,7 +7168,7 @@ function duoCard(){
         btn:`<button class="btn red" data-duo="${i}" ${left?'':'disabled'}>${left?'双打对战':'今天打满了'}</button>`}); }).join('')}</div></div>`;
 }
 function bindDuo(){ const r=$('#dref'); if(r) r.onclick=()=>{ if(!refPay('rd')) return; genDuos(); render(); }; document.querySelectorAll('[data-duo]').forEach(b=>b.onclick=()=>{ const o=S.duos[+b.dataset.duo]; if(!arLeft('duo')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team);
-  startDouble(o.n,o.team,o.r,o.rating,()=>{ o.done=1; arLog('duo',o.n,'win',o.r); },()=>{ arLog('duo',o.n,'lose'); },'duo',{gm:o.gm,items:o.items,gk:ng&&ng.gm.k,gt:ng&&ng.gm.t,av:npcAv(o)}); }); }
+  startDouble(o.n,o.team,o.r,o.rating,()=>{ o.done=1; },undefined,'duo',{gm:o.gm,items:o.items,gk:ng&&ng.gm.k,gt:ng&&ng.gm.t,av:npcAv(o)}); }); }
 function startDouble(title,team,reward,rating,onWin,onLose,ckey,opts){
   fixTeam(); const pm=opts&&opts.partyMons, mine=pm||S.team.map(mon).filter(m=>m&&!isBusy(m)&&!isFnt(m)).slice(0,6);   /* 真人对战（opts.partyMons）：用指定的那几只（复制品），全部回满 */   /* 双打队伍 6 只全部可以上场（Kris 2026-11-29） */ if(mine.length<2) return toast(S.team.map(mon).some(m=>m&&isFnt(m))?'2v2 需要至少 2 只能上场的宝可梦：倒下的先到「牧场 → 宝可梦中心」治疗':'2v2 需要队伍里至少 2 只宝可梦（到「队伍」里再加）');
   if(ckey) cnt()[ckey]=(cnt()[ckey]||0)+1;
@@ -20943,7 +20932,7 @@ function mgcFight(f,go){ const x=mgcList().find(o=>o.f===f); if(!x) return; cons
   if(!go) return mgcPreview(x);   /* 先看对手资料、奖励、规则、调整出战队伍，再开始（Kris 2026-12-19） */
   const lv=mgcLv(x.b), t=mgcTr(f), fo={id:x.b,lv,mv:initMoves(x.b,lv).slice(-4),...(abHid(x.b)?{ab:2}:{})};
   startBattle({kind:'npc',tag:'超级进化挑战',title:`超级进化挑战 · ${t.zh} 的 ${SP[x.b][0]}`,foe:{...fo},foes:[fo],reward:null,bossFm:{k:'mega',f},av:trAv(t,f),
-    onWin:()=>{ S.mgc=S.mgc||{}; const r=S.mgc[f]=S.mgc[f]||{}; r.n=(r.n||0)+1; r.last=today(); let msg; if(!r.c){ r.c=1; r.d=today(); const R=mgcRw(f); give(R); msg=`第一次打赢 ${t.zh} 的 ${SP[f][0]}！奖励：${rtext(R)}`; } else msg=`打赢了 ${t.zh} 的 ${SP[f][0]}（奖励已经领过了）`;
+    onWin:()=>{ S.mgc=S.mgc||{}; const r=S.mgc[f]=S.mgc[f]||{}; r.n=(r.n||0)+1; let msg; if(!r.c){ r.c=1; r.d=today(); const R=mgcRw(f); give(R); msg=`第一次打赢 ${t.zh} 的 ${SP[f][0]}！奖励：${rtext(R)}`; } else msg=`打赢了 ${t.zh} 的 ${SP[f][0]}（奖励已经领过了）`;
       if(!S.mgcAll&&mgcAllDone()){ S.mgcAll=1; give(MGC_RW_ALL); msg+=`。超级进化挑战全部打赢！大奖励：${rtext(MGC_RW_ALL)}，还拿到称号「超级进化大师」`; }
       save(); return msg; } }); }
 const mgcPrimal=f=>f===10077||f===10078;
@@ -20963,9 +20952,8 @@ function mgcItem(x,no,open){ const r=mgcRec(x.f), t=mgcTr(x.f), R=mgcRw(x.f), st
     <div class="mgcf"><span class="muted">地区：${TR.regions[mgcRegion(x.b,x.f)].region_zh} · 关卡 ${no}${r.n?` · 打赢 ${r.n} 次`:''}</span><button class="btn ${r.c?'alt':''}" data-mgc="${x.f}" ${open?'':'disabled'}>${!open?'🔒 未解锁':r.c?'再次挑战':'挑战'}</button></div></div>`; }
 function mgcCard(){ const L=mgcList(), RR=TR.regions, ri=mgcTab, sub=L.filter(x=>mgcRegion(x.b,x.f)===ri), done=L.filter(x=>mgcRec(x.f).c).length, open=lgcOpen(ri), pct=Math.round(100*done/L.length);
   const stones=L.filter(x=>mgcRec(x.f).c&&mgcStone(x.f)).length, shown=mgcOnlyNew?sub.filter(x=>!mgcRec(x.f).c):sub, sd=sub.filter(x=>mgcRec(x.f).c).length;
-  const log=L.filter(x=>mgcRec(x.f).c).sort((a,b)=>String(mgcRec(b.f).last||mgcRec(b.f).d||'').localeCompare(String(mgcRec(a.f).last||mgcRec(a.f).d||'')));
   return `<div class="card mgcwrap" id="mgccard">
-    <div class="mgtop"><div class="mgtt"><small>MEGA EVOLUTION CHALLENGE</small><h2>⚔ 超级进化挑战 <span class="chtag">终极挑战</span>${S.mgcAll?' <span class="tag r4">全部通关</span>':''}</h2><div class="muted">每一种超级进化（含原始回归）一关：对手是用那只 Mega 的训练家，只带那一只，开场就${'超级进化'}。关卡按训练家所在的地区分，成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。</div></div>
+    <div class="mgtop"><div class="mgtt"><small>MEGA EVOLUTION CHALLENGE · 终极挑战</small>${S.mgcAll?' <span class="tag r4">全部通关</span>':''}<h2>超级进化挑战</h2><div class="muted">每一种超级进化（含原始回归）一关：对手是用那只 Mega 的训练家，只带那一只，开场就${'超级进化'}。关卡按训练家所在的地区分，成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。</div></div>
       <div class="lgov"><div><b>${done}<small> / ${L.length}</small></b><span>挑战进度</span></div><div><b>${L.length}</b><span>超级进化关卡</span></div><div><b>${stones}</b><span>已获得超级石</span></div>
         <div class="lgovb"><span>总挑战进度</span><span class="chbar"><i style="width:${pct}%"></i></span><b>${pct}%</b></div></div>
       <div class="mgall ${S.mgcAll?'got':''}"><b>${S.mgcAll?'✓ 通关奖励已领取':'全部通关奖励'}</b><span>${coinIcon(18)} 金币 +${(MGC_RW_ALL.coins||0).toLocaleString()}</span><span>${starIcon(18)} 星尘 +${MGC_RW_ALL.stars||0}</span><span>${iImg('candy',20)} 神奇糖果 ×${(MGC_RW_ALL.items||{}).candy||0}</span><small>全部 ${L.length} 关通关后还能拿到称号「超级进化大师」</small></div></div>
@@ -20974,8 +20962,6 @@ function mgcCard(){ const L=mgcList(), RR=TR.regions, ri=mgcTab, sub=L.filter(x=
     <div class="reghead mgrh"><b>${RR[ri].region_zh}</b><span class="muted">已通关 ${sd}/${sub.length}</span><label class="mgnew"><input type="checkbox" id="mgcnew" ${mgcOnlyNew?'checked':''}> 仅显示未通关</label></div>
     ${open?'':`<div class="chwarn">未开放：要先成为${RR[ri].region_zh}冠军</div>`}
     <div class="mglist">${shown.map(x=>mgcItem(x,sub.indexOf(x)+1,open)).join('')||'<div class="muted" style="padding:14px;text-align:center">这个地区的关卡全部通关了 🎉</div>'}</div>
-    <div class="mgsec" style="margin-top:14px"><b>已通关记录</b><span class="muted">${log.length} 关</span></div>
-    ${log.length?`<div class="evlogl mglog">${log.map(x=>{ const r=mgcRec(x.f), t=mgcTr(x.f), st=mgcStone(x.f); return `<div class="mglr"><span class="evlt">${r.last||r.d||'—'}</span><img src="${spf(x.f,false)}" alt=""><span><b>${SP[x.f][0]}</b> <span class="muted">· ${t.zh} · ${TR.regions[mgcRegion(x.b,x.f)].region_zh}</span></span><span class="muted">${st?iImg(st,18)+' '+ITEMS[st][0]:rtext(mgcRw(x.f))}${r.n>1?` · 打赢 ${r.n} 次`:''}</span></div>`; }).join('')}</div>`:'<div class="muted" style="padding:6px 2px">还没有通关的关卡。</div>'}
   </div>`; }
 /* 挑战前的资料弹窗：对手、首通奖励、规则、出战队伍 */
 function mgcPreview(x){ const t=mgcTr(x.f), r=mgcRec(x.f), st=mgcStone(x.f), ri=mgcRegion(x.b,x.f), ty=[SP[x.f][2],SP[x.f][8]].filter(Boolean), lv=mgcLv(x.b), sub=mgcList().filter(o=>mgcRegion(o.b,o.f)===ri); B=null; D=null;
