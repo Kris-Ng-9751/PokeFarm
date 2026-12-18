@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v736';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v737';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -8517,7 +8517,7 @@ function gachaMonPop(){ const ev=lastEv, P=ev?EVP[ev]:null, E=ev?eventNow(ev):nu
   const rows=ev?[['活动保底',S.aweek===E.key?(S[P.cnt]||0):0,EVENT_PITY,'#d8473a',`还差 ${EVENT_PITY-(S.aweek===E.key?(S[P.cnt]||0):0)} 抽必出${SP[E.id][0]}`],['超稀有保底',S[P.pity]||0,30,'']]:[['超稀有保底',S.pity||0,30,''],['传说保底',Math.min(S.pulls||0,LEGEND_PULLS),LEGEND_PULLS,'var(--sun)']];
   const note=`${(window.__pkGot||[]).length&&!ev?`<span class="pkn" title="到「自选 · 宝可梦」里用">累计 300 抽！获得 ${window.__pkGot.join('、')}</span>`:''}${lastPull.some(p=>p.cv)?`<span class="pkn sd">重复转星尘 +${lastPull.reduce((a,p)=>a+(p.cv||0),0)}（${lastPull.filter(p=>p.cv).length} 只）</span>`:''}`;
   showRes({title:ev?P.name+' · '+SP[E.id][0]:'抽宝可梦',body:`${gResHead(rows,'stars',note)}<div class="burst r${Math.max(...lastPull.map(p=>SP[p.id][10]>=2?4:Math.min(3,p.bb?3:SP[p.id][3])))}"></div><div class="pulls fixed">${lastPull.map(gMonCard).join('')}</div>`,actions:[['单抽（10 星尘）',()=>pull(1,ev),'',S.stars<10],['十连抽（100 星尘）',()=>pull(10,ev),'alt',S.stars<100],['召唤记录',()=>{ GHF.p=ev?(ev===2?'ev2':'ev1'):'std'; GHF.hi=0; gHist(); },'alt']]});
-  gCine(lastPull.filter(p=>SP[p.id][10]>=2||p.sh)); }
+  gCine(lastPull.filter(p=>SP[p.id][10]>=2||(p.sh&&p.snw))); }
 function itemDraw(n){ const cost=n===10?18000:2000; window.__ipkGot=[];   /* 抽道具涨价：单抽 2000、十连 18000 金币（Kris 2026-11-04） */ if(S.coins<cost) return toast('金币不够'); progP('pull',n===10?10:1); S.coins-=cost;
   const ds=Array.from({length:n===10?10:1},drawItemOnce), r=mergeR(ds.map(d=>d.r)); give(r); render();
   gLog('item','',n,ds.map(d=>gLogItem(d)));
