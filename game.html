@@ -1556,7 +1556,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v745';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v746';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -3467,8 +3467,13 @@ function fntSync(){ const b=B; if(!b||!b.foe) return; { const ms=document.queryS
 { const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); try{ fntSync(); }catch(e){} return r; }; }
 { const st=document.createElement('style'); st.textContent='#battle .gsp.fnt{animation:fntdrop .45s ease-in forwards}#battle .gsp.fntd,#battle .gsp.fntd *,#battle .gsp.fnt.dn{visibility:hidden!important}#battle .ginfo.fntinfo{opacity:0;transition:opacity .3s}#blog .gfxwait,#dlog .gfxwait{display:none}#battle .ginfo.f.fntinfo{opacity:0;transition:opacity .3s}@keyframes fntdrop{from{transform:none;clip-path:inset(0 0 0 0)}to{transform:translateY(100%);clip-path:inset(0 0 100% 0)}}'; document.head.appendChild(st); }
 /* 两回合招式的第 2 回合（Kris 2026-11-18）：蓄力 / 躲起来之后，不用再按「战斗」，自己放出蓄好的招式 */
-function chgAuto(){ const b=B; if(!b||b.busy||b.over||b.pick||b.shift||(b.beats&&b.beats.length)||window.__opening) return; const id=b.me&&b.me._chg; if(!id||!MV[id]||b.__chgAuto===b.log.length+':'+id) return;
-  b.__chgAuto=b.log.length+':'+id; setTimeout(()=>{ if(B!==b||b.busy||b.over||b.pick||b.shift||!b.me||b.me._chg!==id||document.querySelector('#modal').hidden) return; const k=getMoves(b.mon).findIndex(x=>+x===+id); bTurn(Math.max(0,k)); },650); }
+function chgAuto(){ const b=B; if(!b||b.over||b.__chgT) return; const id=b.me&&b.me._chg; if(!id||!MV[id]) return;   /* 两回合招式第 2 回合自动出招：被挡住（动画/等对手/对方换人）就过一会再试，不会卡住 */
+  const tick=()=>{ b.__chgT=0; if(B!==b||b.over||!b.me||b.me._chg!==id) return; const mo=document.querySelector('#modal'); if(!mo||mo.hidden) return;
+    const key=(b.turns||0)+':'+id; if(b.__chgAuto===key&&(b.busy||b.__pvWait)) return;
+    if(b.busy||b.pick||b.shift||(b.beats&&b.beats.length)||window.__opening||b.__pvWait||b.__fWait||b.__hPick){ b.__chgT=setTimeout(tick,400); return; }
+    let k=(b.mvs||[]).findIndex(x=>+x===+id); if(k<0) k=Math.max(0,getMoves(b.mon).findIndex(x=>+x===+id));
+    b.__chgAuto=key; bTurn(k); if(B===b&&!b.over&&b.me&&b.me._chg===id&&!b.busy&&!b.__pvWait) b.__chgT=setTimeout(tick,600); };
+  b.__chgT=setTimeout(tick,650); }
 { const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); try{ chgAuto(); }catch(e){} return r; }; }
 function bReplay(b,bs){ b.busy=true; let i=0; const st={over:b.over,pick:b.pick,shift:b.shift,menu:b.menu}; b.over=null; b.pick=false; b.shift=false; b.menu='main';   /* 放的时候先不显示战斗结束 / 换人的界面 */
   let pm=b.bd0?b.bd0.m:bs[0].mh, pf=b.bd0?b.bd0.f:bs[0].fh;
@@ -5487,7 +5492,7 @@ function bTurn(m){
     else if(t==='xdef'){ b.xdef=1; b.log.push(`使用了${ITEMS[k][0]}，${nm} 的防御提升了！`); }
     else if(t==='xspd'){ b.xspd=1; b.log.push(`使用了${ITEMS[k][0]}，${nm} 的速度提升了！`); }
     S.items[k]--; if(b.mh>0) foeAct(); }
-  else { const sh=m==='s'?plain(33):shown(b,m); if(m!=='s'&&!isDgMv(b.mvs[m])){ if(b.pp[m]<=0) return; b.pp[m]--; if(abOf(b.foe)===46&&b.pp[m]>0) b.pp[m]--; }   /* 压迫感 */ b.turns=(b.turns||0)+1;
+  else { const sh=m==='s'?plain(33):shown(b,m); if(m!=='s'&&!isDgMv(b.mvs[m])&&!(b.me&&b.me._chg)){ if(b.pp[m]<=0) return; b.pp[m]--; if(abOf(b.foe)===46&&b.pp[m]>0) b.pp[m]--; }   /* 压迫感 */ b.turns=(b.turns||0)+1;
     if(b.fh>0) foeGim(); nmBoostStart1(b);   /* 对方的 Mega / 极巨化 / 太晶化在回合一开始、双方出招之前就发动（照原作；Kris 2026-11-29：极巨化背景先出来、对手还没变身就先挨了我方的攻击） */
     const fb=foeChoose(), pM=prioOf(sh), pF=prioOf(fb), first=pM!==pF?pM>pF:(b.xspd||effSpd(b.me)>=effSpd(b.foe)); const mine=()=>{ window.__nx=sh; if(!canAct(SC1,b.me)) return; if(b.zOn){ b.zOn=false; if(sh.tag==='Z招式'){ b.gu[b.mon.uid]='z'; b.log.push(`${SP[b.me.id][0]} 全身充满了 Z 力量！`); } } if(sh.pow===0&&MVS[sh.id]) useStatus(SC1,b.me,b.foe,sh,true); else { const dd=hitBy(b.me,b.foe,sh,true); b.fh=Math.max(0,b.fh-dd); if(PIVOT.has(sh.id)&&dd>0&&b.fh>0&&b.mh>0&&b.party.some((p,i)=>i!==b.cur&&p.mh>0)) b.pivotGo=1; } };   /* 快速折返：打中后要换人 */
     if(first){ mine(); dynTick(b); if(b.pivotGo) return bPivotAsk(fb); if(b.fh>0&&b.mh>0&&!b.over) foeAct(fb); } else { foeAct(fb); if(b.mh>0&&!b.over) mine(); dynTick(b); if(b.pivotGo) return bPivotAsk(null); } }
@@ -21298,7 +21303,7 @@ function pvlApply(pk,opening){ const b=PVL.b; if(!pvlOn(b)) return; const st=pk.
     if(m==='run'){ if(b.over) return; if(PVL.role==='host'){ b.log.push('你认输了。'); return pvlEnd(b,'guest'); } PVL.net.send('resign',{}); b.__pvWait=1; return bRender(); }
     if(typeof m==='string'&&m!=='s'){ if(/^(i|pl):/.test(m)) toast('真人对战不能用背包里的道具（携带道具照常生效）'); return; }
     if(b.over||b.pick||b.shift||b.busy||b.__pvWait||b.__fWait) return;
-    if(m!=='s'&&!isDgMv(b.mvs[m])&&!(b.pp[m]>0)) return;
+    if(m!=='s'&&!isDgMv(b.mvs[m])&&!(b.pp[m]>0)&&!(b.me&&b.me._chg)) return;   /* 蓄力好的招式第 2 回合不需要 PP */
     const gim=b.__pgim||null; b.__pgim=null; b.menu='main';
     if(PVL.role==='host'){ PVL.hAct={t:'mv',m,gim}; b.__pvWait=1; }
     else { const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.actSeq=seq; PVL.net.send('act',{seq,t:'mv',i:m,gim,z:!!b.zOn}); b.zOn=false; b.__pvWait=1; }
