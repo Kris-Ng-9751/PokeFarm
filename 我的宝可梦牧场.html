@@ -603,6 +603,8 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .duocard .lgov>div{background:#fff}
 @media(max-width:860px){.chc-duo{grid-template-columns:150px minmax(0,1fr)}}
 @media(max-width:520px){.duorn{grid-template-columns:repeat(2,minmax(0,1fr))}.chc-duo{grid-template-columns:minmax(0,1fr)}.duoav img{height:56px!important}}
+.pvimpl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.pvimp{display:flex;flex-direction:column;gap:4px;text-align:left;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}.pvimp:hover:not(:disabled){border-color:#2d6a33;background:#f1f7e4}.pvimp.no{opacity:.6;cursor:default}
+.pvimph{display:flex;align-items:center;gap:8px}.pvimph b{font-size:14px}.pvimpm{display:flex;flex-wrap:wrap;gap:4px}.pvimpm span{display:flex;flex-direction:column;align-items:center;width:62px}.pvimpm img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}.pvimpm small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pvimpm span.bad{outline:2px solid #e3a39a;border-radius:8px;background:#fdecea}.pvimpw{color:#b23a30;font-weight:700;font-size:12px}
 /* 四天王：进度 + 路线 */
 .e4top{display:flex;flex-direction:column;gap:10px}.e4pg{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.e4pgl{display:flex;flex-direction:column}.e4pgl small{font-weight:700;color:#5b5fc7}.e4pgl b{font:400 30px var(--pix);color:var(--ink)}.e4pgl span{font-size:12.5px;color:var(--ink2)}.e4pg .chcond{flex:1 1 260px}
 .e4rt{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:4px}.e4arr{align-self:center;font-style:normal;font-size:20px;color:var(--muted);flex:none}
@@ -1554,7 +1556,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v744';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v745';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -21810,7 +21812,7 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
   el.querySelectorAll('[data-pve]').forEach(x=>x.onchange=()=>pvlEdit(k,x.dataset.pve,x.type==='checkbox'?x.checked:x.value));
   el.querySelectorAll('[data-pvgim]').forEach(b=>b.onclick=()=>pvlEdit(k,'gim',b.dataset.pvgim));
   el.querySelectorAll('[data-pvmc]').forEach(c=>c.onclick=e=>{ if(pvlLocked()||e.target.closest('.opb')) return; const b=c.querySelector('.opb'); if(b) b.click(); });   /* 招式卡片：打开带图的招式弹窗（藏起来的下拉被换成的那个按钮） */
-  el.querySelectorAll('[data-pvimp]').forEach(b=>b.onclick=pvlImport);
+  el.querySelectorAll('[data-pvimp]').forEach(b=>b.onclick=pvlImpPick);
   /* 调顺序（Kris 2026-12-17）：拖动队伍那 6 格（电脑、手机都可以），或用「往前 / 往后」移动选中的那只；第 1 只就是先上场的 */
   el.querySelectorAll('[data-pvmv]').forEach(b=>b.onclick=()=>pvlMove(PVL.sel,PVL.sel+(+b.dataset.pvmv)));
   if(!lk) el.querySelectorAll('.pvltab').forEach(b=>{ b.addEventListener('dragstart',e=>e.preventDefault());   /* 不要让浏览器自己拖图片（会打断拖动） */
@@ -21823,13 +21825,21 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
 function pvlMove(i,j){ const T=PVL.spec, r=PVL.rm; if(!T||i<0||j<0||i>=T.length||j>=T.length||i===j) return; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; const [x]=T.splice(i,1); T.splice(j,0,x); PVL.sel=j; pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); }
 /* 从「队伍」导入（Kris 2026-12-11）：把牧场队伍里的宝可梦（招式、特性、携带道具、携带宝石、变身设定、异色、性别）照搬到真人对战的队伍，等级照旧 Lv50。
    队伍里有传说 / 幻之宝可梦（或其他真人对战不能用的）就整个不导入，告诉玩家是哪几只；队伍不满 6 只的，后面几格保留原本的 */
-function pvlImport(){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; const ms=(S.team||[]).map(mon).filter(Boolean);
-  if(!ms.length) return toast('「队伍」里还没有宝可梦');
+/* 导入哪一队可以自己选（Kris 2026-12-18）：先弹出全部队伍（队伍 1、队伍 2……），每队显示宝可梦和能不能导入，点一队就导入那一队 */
+function pvlImpPick(){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; fixTeam();
+  const L=S.teams.map((t,k)=>{ const ms=(k===S.ti?S.team:t.u).map(mon).filter(Boolean), bad=ms.filter(m=>!pvlOK(m.id)); return {k,n:t.n,ms,bad}; });
+  showRes({title:'从「队伍」导入',body:`<div class="muted" style="margin-bottom:8px">选一队导入真人对战（招式、特性、携带道具、变身设定都照搬，等级统一 Lv50）。有传说 / 幻之宝可梦的队伍不能导入。</div>
+    <div class="pvimpl">${L.map(o=>`<button type="button" class="pvimp${o.ms.length&&!o.bad.length?'':' no'}" data-pvik="${o.k}" ${o.ms.length&&!o.bad.length?'':'disabled'}><div class="pvimph"><b>${o.n}</b>${o.k===S.ti?'<span class="tag">现在使用</span>':''}<small class="muted">${o.ms.length} 只</small></div>
+      <div class="pvimpm">${o.ms.map(m=>`<span class="${pvlOK(m.id)?'':'bad'}" title="${SP[m.id][0]} Lv${m.lv}${pvlOK(m.id)?'':'（不能导入）'}"><img src="${spfM(m,m.shiny)}" alt=""><small>${SP[m.id][0]}</small></span>`).join('')||'<small class="muted">空的</small>'}</div>
+      ${o.bad.length?`<small class="pvimpw">不能导入：${o.bad.map(m=>SP[m.id][0]).join('、')}</small>`:''}</button>`).join('')}</div>`,actions:[['取消',()=>{ $('#gpop').hidden=true; },'alt']]});
+  $('#gpop').querySelectorAll('[data-pvik]').forEach(b=>b.onclick=()=>{ const o=L[+b.dataset.pvik]; $('#gpop').hidden=true; pvlImport(o.ms,o.n); }); }
+function pvlImport(ms0,tn){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; const ms=(ms0||(S.team||[]).map(mon)).filter(Boolean);
+  if(!ms.length) return toast('这一队还没有宝可梦');
   const bad=ms.filter(m=>!pvlOK(m.id)); if(bad.length){ const lg=bad.filter(m=>SP[m.id]&&SP[m.id][10]>=2); return toast(`不能导入：队伍里有${lg.length?'传说 / 幻之宝可梦':'真人对战不能用的宝可梦'}（${bad.map(m=>SP[m.id][0]).join('、')}）`); }
   const T=ms.slice(0,6).map(m=>{ const g=gimSel(m), t={id:m.id,g:m.g,shiny:!!m.shiny,ab:m.ab||0,mv:(m.mv||[]).slice(0,4),hd:m.held||'',gm:m.gem||''};
     if(g==='mega'){ t.gim='mega'; t.mf=pvlMegaF(m.id).find(f=>FORM_STONE[f]===m.ms)||pvlMegaF(m.id)[0]; } else if(g==='z'){ t.gim='z'; t.zc=m.ms; } else if(g==='tera'){ t.gim='tera'; t.tt=m.tera||SP[m.id][2]; } else if(g==='dyn') t.gim='dyn';
     return pvlFix(t); });
-  T.forEach((t,i)=>{ if(t) PVL.spec[i]=t; }); PVL.sel=0; PVL.pk&&(PVL.pk.open=0); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); toast(`已从「队伍」导入 ${T.filter(Boolean).length} 只宝可梦`); }
+  T.forEach((t,i)=>{ if(t) PVL.spec[i]=t; }); PVL.sel=0; PVL.pk&&(PVL.pk.open=0); pvlSaveTeam(); pvlEdRender(); pvlRoomRender(); toast(`已从「${tn||'队伍'}」导入 ${T.filter(Boolean).length} 只宝可梦`); }
 function pvlEdit(k,f,v){ const r=PVL.rm; if(r&&(PVL.role==='host'?r.hr:r.gr)) return; const T=PVL.spec, t=T[k];
   if(f==='shiny') t.shiny=!!v; else if(f==='ab') t.ab=+v;
   else if(/^mv\d$/.test(f)){ const j=+f[2], m=+v||0, mv=t.mv.slice(); if(m&&mv.includes(m)&&mv[j]!==m){ toast('这个招式已经选了'); return pvlEdRender(); } mv[j]=m; t.mv=mv.filter(Boolean); }
