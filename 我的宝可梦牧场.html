@@ -440,6 +440,22 @@ button.tc-rd{cursor:pointer}button.tc-rd:hover{box-shadow:0 0 0 2px color-mix(in
 @container (max-width:560px){.tc-cs,.tc-rch{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-bsum{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-dx2{width:100%}.tc-dx2>div{flex:1}}
 @container (max-width:420px){.tc-team{grid-template-columns:repeat(3,minmax(0,1fr))}.tc-c>b{font-size:18px}.tc-rch{grid-template-columns:minmax(0,1fr)}.tcmini .tcm-b{grid-template-columns:minmax(0,1fr)}.tcmini .tc-stage{height:130px}}
 @media(prefers-reduced-motion:reduce){.tc-bd .bdg.on::after,.tcflash{animation:none}}
+/* 黑色主题下的训练家卡片（Kris 2026-12-18）：卡片不跟着自动换色（会乱），这里给它一套深色的：边框和顶条的颜色（星级）不变，底、格子、文字换深 */
+html.dark .tcard{--tcl:color-mix(in srgb,var(--tc) 22%,#171b19);--tile:#ffffff0c;--tx:#e9ece6;--mu:#a3ab9f;--trk:color-mix(in srgb,var(--tc) 22%,#262b28);--ln:color-mix(in srgb,var(--tc) 40%,transparent);--dk:#1c201e;background:linear-gradient(135deg,var(--tcl),var(--dk) 60%,var(--tcl));color:var(--tx);box-shadow:0 4px 0 var(--tc2),0 10px 22px #0008}
+html.dark .tcard.s5{background:linear-gradient(135deg,#3a2232,#1c2430 35%,#33301c 65%,#2a2440)}
+html.dark .tc-stage{background:radial-gradient(circle at 50% 70%,#2c322e,var(--tcl) 75%)}html.dark .tc-stage::after{background:#0005}
+html.dark .tc-ring b{background:var(--dk);color:var(--tx)}
+html.dark .tc-seg{background:#0003;box-shadow:inset 0 0 0 1px #fff3}html.dark .tc-seg button{color:#fff}html.dark .tc-seg button:not([aria-pressed=true]):hover{background:#fff2}
+html.dark .tc-hr,html.dark .tc-dx2>div,html.dark .tc-pbtn button,html.dark .tc-more{background:#ffffff10;color:var(--tx)}html.dark .tc-pbtn button,html.dark .tc-more,html.dark .tc-mo summary,html.dark .tc-rchh b,html.dark .tc-h b,html.dark .tc-lvb{color:color-mix(in srgb,var(--tc) 70%,#fff)}
+html.dark .tc-pbtn button:hover,html.dark .tc-more:hover{background:#ffffff1c}
+html.dark .tc-m,html.dark .tcm-t span{background:radial-gradient(circle at 50% 55%,#2c322e,var(--tcl) 85%)}html.dark .tc-m.e{background:var(--tile)}
+html.dark .tc-m.lead{background:radial-gradient(circle at 50% 45%,#3a3420,#2a2516 85%)}html.dark .tc-fv{text-shadow:none}
+html.dark .tc-bs.full,html.dark .tc-rg.full{background:linear-gradient(135deg,#3a3219,#24221a)}html.dark .tc-rg.full .tc-rgh span,html.dark .tc-bs.full small{color:#f0c860}
+html.dark .tc-rd.done{background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 18%,#1c201e),#1c201e)}html.dark .tc-rd em.ok{color:#7fd08a}
+html.dark .tc-bd .bdg:not(.on) img{filter:brightness(0) invert(1) opacity(.14)}
+html.dark .tc-xp{box-shadow:inset 0 0 0 1px #fff2}
+/* 野外：各区域的背景图左边本来就有一层白雾（让卡片字清楚），黑色主题下压暗 */
+html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),rgba(14,18,16,.32) 45%,rgba(14,18,16,.1) 75%),var(--wbg) right center/cover no-repeat;border-color:#3a4038}
 /* 称号收藏 */
 .ttgot{font-size:13px;color:var(--muted)}.ttgot b{font:400 20px var(--pix);color:var(--ink)}
 .ttcur{display:flex;align-items:center;gap:12px;border:2px solid var(--tc);border-radius:14px;padding:10px 14px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 14%,#fff),#fff 70%);margin-bottom:10px}
@@ -1381,7 +1397,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v738';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v739';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -8052,7 +8068,7 @@ function cardX(){ const dex=Object.keys(S.dex||{}).map(Number).filter(i=>i<=1025
 let tcSide='f';   /* 自己的卡片记住看到哪一面；别人的卡片每次从正面开始 */
 /* 训练家卡片改版（Kris 2026-12-18）：正面＝身份（形象、称号、等级、图鉴、队伍、徽章），背面＝成就（地区图鉴、战斗、收藏、牧场）；两面叠在一起，高度取较高的一面，翻面不跳 */
 let tcBdOpen=true;   /* 正面的徽章：默认全部展开（正反面一样高，展开不会更占位置）；可以收起成只看各地区进度 */
-const tcNB=v=>{ if(v==null) return '—'; v=Number(v)||0; const a=Math.abs(v), f=(x,u)=>(x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2))+u; return a>=1e9?f(v/1e9,'B'):a>=1e6?f(v/1e6,'M'):a>=1e5?f(v/1e3,'K'):v.toLocaleString(); };   /* 大数字缩写：1,023,881,072 → 1.02B */
+const tcNB=v=>{ if(v==null) return '—'; v=Number(v)||0; const a=Math.abs(v), f=(x,u)=>(x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2))+u; return a>=999.5e6?f(v/1e9,'B'):a>=999.5e3?f(v/1e6,'M'):a>=1e5?f(v/1e3,'K'):v.toLocaleString(); };   /* 999,999,999 要显示 1.00B，不是 1000M */   /* 大数字缩写：1,023,881,072 → 1.02B */
 function tcBase(d){ const h=HEROES.find(x=>x[0]===d.hero)||HEROES[0], c=d.card||{}, a=[d.ace,c.team&&c.team[0]].find(x=>x&&SP[x.id])||null;
   const E=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
   return {h,c,a,E,st:starsOf(d),pct:Math.floor(100*Math.min(1025,d.caught||0)/1025),ttl:d.ttl&&typeof titleTag==='function'?titleTag(d.ttl,d.ttlN,1):'',gyms:TR.regions.reduce((s,r)=>s+r.gyms.length,0),
@@ -18523,7 +18539,7 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
   const rgb=(h,s,l)=>{ if(!s){ const v=Math.round(l*255); return [v,v,v]; } const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q, f=t=>{ t<0&&(t+=1); t>1&&(t-=1); return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3),f(h),f(h-1/3)].map(x=>Math.round(x*255)); };
   /* kind：bg 背景 / fg 文字 / bd 边框 */
   const MAP={
-    bg:(h,s,l)=>l<.45?[h,s,l]:[h,s*(l>.9?.55:.8),.09+(1-l)*.62],
+    bg:(h,s,l)=>l<.45?[h,s,l]:[h,s*(l>.9?.2:l>.8?.4:.8),.09+(1-l)*.62],   /* 很浅的底色（米色纸、奶油色卡片）几乎去掉颜色，不然换深以后整片变成橄榄绿 / 土黄 */
     fg:(h,s,l)=>[h,s*.85,l>.62?l:.62+(.62-l)*.5],
     bd:(h,s,l)=>[h,s*.6,l>.5?.2+(1-l)*.55:l]
   };
@@ -18580,7 +18596,7 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
     for(const sh of document.styleSheets){ if(sh.ownerNode===ST) continue; try{ css+=walk(sh.cssRules); }catch(e){} }
     css+=Object.values(KF).map(kfCss).join('');
     const rv=Object.entries(ROOTV).map(([p,v])=>`${p}:${v}`).join(';');
-    css+=`html.dark{color-scheme:dark}html.dark body{background:#141a16}html.dark ${SKIP}{color-scheme:light;${rv};color:var(--ink)}`;   /* 对战画面、卡片里继承的文字颜色也还原 */
+    css+=`html.dark{color-scheme:dark}html.dark body{background:#141a16}html.dark #battle:has(.garena){color-scheme:light;${rv};color:var(--ink)}`;   /* 对战画面里继承的文字颜色也还原（训练家卡片有自己的深色版，不还原） */
     css+=`html.dark :where(img,video,canvas):not(${SKIP} *){filter:brightness(.92)}`;
     if(!ST){ ST=document.createElement('style'); ST.id='darkcss'; document.head.appendChild(ST); }
     ST.textContent=css; }
@@ -18590,9 +18606,9 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
   const inSkip=el=>!!(el.closest&&(el.closest('.tcard')||(el.closest('#battle')&&document.querySelector('#battle .garena'))));
   function fixEl(el){ if(!el.style||!el.getAttribute('style')||inSkip(el)) return; const O=el.__dko||(el.__dko={}), D=el.__dkd||(el.__dkd={});
     for(const p of PROPS){ const v=el.style.getPropertyValue(p); if(!v){ delete O[p]; delete D[p]; continue; } if(D[p]===v) continue; CRE.lastIndex=0; const hc=CRE.test(v); CRE.lastIndex=0; if(!hc&&!v.includes('var(--')) continue;
-      const k=p==='box-shadow'?null:KIND(p); if(!k) continue; O[p]=v; const nv=convVal(subVars(v,k),k); D[p]=nv; el.style.setProperty(p,nv,el.style.getPropertyPriority(p)); }
+      const k=p==='box-shadow'?null:KIND(p); if(!k) continue; O[p]=v; const nv=convVal(subVars(v,k),k); if(nv!==v) el.style.setProperty(p,nv,el.style.getPropertyPriority(p)); D[p]=el.style.getPropertyValue(p); }   /* 记下浏览器整理过的写法（rgb(1, 2, 3) 有空格），不然下次比对不上，会一直重换、页面卡死 */
     /* 画面里直接写的变量（--c:#xxx 之类） */
-    for(let i=0;i<el.style.length;i++){ const p=el.style[i]; if(!p.startsWith('--')) continue; const v=el.style.getPropertyValue(p); if(D[p]===v) continue; CRE.lastIndex=0; if(!CRE.test(v)){ CRE.lastIndex=0; continue; } CRE.lastIndex=0; const k=varKind(p,v); if(!k) continue; O[p]=v; const nv=convVal(v,k); D[p]=nv; el.style.setProperty(p,nv); } }
+    for(let i=0;i<el.style.length;i++){ const p=el.style[i]; if(!p.startsWith('--')) continue; const v=el.style.getPropertyValue(p); if(D[p]===v) continue; CRE.lastIndex=0; if(!CRE.test(v)){ CRE.lastIndex=0; continue; } CRE.lastIndex=0; const k=varKind(p,v); if(!k) continue; O[p]=v; const nv=convVal(v,k); if(nv!==v) el.style.setProperty(p,nv); D[p]=el.style.getPropertyValue(p); } }
   function unfixEl(el){ const O=el.__dko, D=el.__dkd; if(!O) return; for(const p in O){ if(el.style.getPropertyValue(p)===D[p]) el.style.setProperty(p,O[p]); } el.__dko=el.__dkd=null; }
   const fixTree=root=>{ if(root.nodeType!==1) return; if(root.hasAttribute('style')) fixEl(root); root.querySelectorAll('[style]').forEach(fixEl); };
   let MO=null;
