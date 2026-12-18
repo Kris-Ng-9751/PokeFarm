@@ -68,7 +68,7 @@
 #main .gcarr{font-size:11px;color:var(--muted);flex:none}
 #main .gcr{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.65)}
 #main .gct{display:flex;flex-direction:column;align-items:center;gap:1px}#main .gct small{font-size:10px;color:var(--muted)}
-#main .gcc{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}#main .gcc svg{color:#fff}
+#main .gcc,.gcc{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}#main .gcc svg,.gcc svg{color:#fff}
 #main .gcpick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-bottom:8px}#main .gcpb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid transparent;border-radius:10px;background:#fff;cursor:pointer;font:inherit}#main .gcpb small{font-size:11px}#main .gcpb.on{border-color:#3a8ee8;background:#e6f2ff}
 #main .gcsel{margin:6px 0 8px;font-weight:700}#main .gcrow{display:flex;align-items:center;gap:10px;margin:6px 0}#main .gcrow>b{min-width:96px;font-size:13px}#main .gcone summary{cursor:pointer;color:var(--muted);font-size:13px;margin:6px 0}
 @media(max-width:700px){#main .gcpick{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -1556,8 +1556,9 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v748';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v749';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
+delete S.tower; delete S.wk; if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
 /* 多队伍：S.teams 是存档里的真数据；S.team 始终指向当前队伍那个数组，其余代码照旧读写 S.team。初始 3 个队伍，用金币扩充，上限 30。 */
@@ -1701,11 +1702,11 @@ const needTeam=team=>Math.max(1,Math.ceil(avgLv(team)*.75));
 const regOpen=ri=>DEVALL()||ri===0||!!(S.champ&&S.champ[ri-1]);
 const gate=(team,ri)=>DEVALL()?'':!regOpen(ri)?`要先成为${TR.regions[ri-1].region_zh}冠军`:S.tl<reqLv(team)?`训练家等级不够，需要 Lv${reqLv(team)}`:teamAvgLv()<needTeam(team)?`队伍平均等级不够：需要 Lv${needTeam(team)}（现在 Lv${teamAvgLv()}）`:'';
 const gateTxt=(team,ri)=>`<b style="color:${teamAvgLv()>=needTeam(team)?'var(--leaf)':'var(--red)'}">队伍平均需要 Lv${needTeam(team)}（现在 ${teamAvgLv()}）</b>`;
-const FEAT={nursery:15,wk:10,arena:3,gym:5,e4:15,legend:30,farm:8,explore:12,mine:10,fish:10,fossil:20,urg:5,sq:10,auction:15,trade:10};
+const FEAT={nursery:15,arena:3,gym:5,e4:15,legend:30,farm:8,explore:12,mine:10,fish:10,fossil:20,urg:5,sq:10,auction:15,trade:10};
 /* 开发者模式下等级门槛当作 0：devZero(对象, 要改的键) 把那些数字改成「开发者模式回 0，不然回原本的值」 */
 function devZero(o,keys){ if(!o) return; (keys||Object.keys(o)).forEach(k=>{ const d=Object.getOwnPropertyDescriptor(o,k); if(!d||d.get||typeof d.value!=='number') return; const v=d.value; Object.defineProperty(o,k,{get:()=>DEVALL()?0:v,enumerable:true,configurable:true}); }); }
 function featDev(){ devZero(FEAT); try{ devZero(FARM_BULK); EXA.forEach(A=>devZero(A,['lv'])); SQ.forEach(q=>devZero(q,['tl'])); devZero(EX_SLOT_LV); }catch(e){} }
-featDev(); setTimeout(()=>{ featDev(); if(DEVALL()) try{ render(); }catch(e){} },0);   /* 后面才定义的（农场一键、探索地图、支线任务、对战塔）等脚本跑完再补一次 */   /* 开发者模式：所有功能都不看训练家等级（Kris 2026-11-28）；后面才加的（例如对战塔）等脚本跑完再补一次 */
+featDev(); setTimeout(()=>{ featDev(); if(DEVALL()) try{ render(); }catch(e){} },0);   /* 后面才定义的（农场一键、探索地图、支线任务）等脚本跑完再补一次 */   /* 开发者模式：所有功能都不看训练家等级（Kris 2026-11-28）；后面才加的功能等脚本跑完再补一次 */
 const DUO_LV=20;
 const okSp=(id,cap)=>{ const l=legendLv(id); return l?l<=cap:minLv(id)<=cap; };
 function pickId(rar,cap){ for(let r=rar;r>=1;r--){ const q=POOL[r].filter(id=>okSp(id,cap)); if(q.length) return formRoll(q[Math.floor(Math.random()*q.length)],cap); } return 10; }
@@ -1838,10 +1839,10 @@ const biNeed=k=>{ const c=BICOND[k]; return c[0]==='g'?`赢下同一地区 ${c[1
 const unlockText=k=>{ const b=BI.find(x=>x[0]===k); return b&&!biOK(k)?biNeed(k):''; };
 
 /* ---------- shell ---------- */
-const TABS=[['diary','日记'],['ranch','主页'],['team','队伍'],['box','我的宝可梦'],['daily','签到 / 任务'],['cm','委托任务'],['urg','紧急任务'],['wk','周挑战'],['nursery','培育中心'],['pcenter','宝可梦中心'],['gacha','珍宝阁'],['wild','野外'],['arena','对战'],['gym','道馆'],['e4','四天王'],['legend','传奇训练家'],['bag','背包'],['craft','制作'],['shop','商场'],['dex','图鉴'],['lab','图鉴研究所'],['card','训练家卡片'],['farm','农场'],['explore','地图探索'],['sq','特别任务'],['ms','里程碑'],['mine','矿洞'],['fish','钓鱼池'],['fossil','化石复原'],['boss','世界 Boss'],['auction','拍卖'],['trade','交换'],['map','全地图'],['rank','排行榜'],['guide','游玩指南'],['devtools','开发者工具'],['devfx','技能特效'],['digi','数码宝贝'],['lgc','传说宝可梦挑战'],['ttm','霸主宝可梦挑战'],['evil','讨伐战']];
+const TABS=[['diary','日记'],['ranch','主页'],['team','队伍'],['box','我的宝可梦'],['daily','签到 / 任务'],['cm','委托任务'],['urg','紧急任务'],['nursery','培育中心'],['pcenter','宝可梦中心'],['gacha','珍宝阁'],['wild','野外'],['arena','对战'],['gym','道馆'],['e4','四天王'],['legend','传奇训练家'],['bag','背包'],['craft','制作'],['shop','商场'],['dex','图鉴'],['lab','图鉴研究所'],['card','训练家卡片'],['farm','农场'],['explore','地图探索'],['sq','特别任务'],['ms','里程碑'],['mine','矿洞'],['fish','钓鱼池'],['fossil','化石复原'],['boss','世界 Boss'],['auction','拍卖'],['trade','交换'],['map','全地图'],['rank','排行榜'],['guide','游玩指南'],['devtools','开发者工具'],['devfx','技能特效'],['digi','数码宝贝'],['lgc','传说宝可梦挑战'],['ttm','霸主宝可梦挑战'],['evil','讨伐战']];
 let tab='ranch';
 /* 14 个分页分成 5 组：上面一排是大类，有子页的再显示第二排（Kris 2026-10-24） */
-const GROUPS=[['home','牧场',['ranch','map','explore','farm','mine','fish','fossil','nursery','pcenter']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['gacha','珍宝阁',['gacha']],['adv','冒险',['wild','boss','lgc','ttm']],['battle','对战',['arena','gym','evil','e4','legend','tower','wk']],['rank','排行榜',['rank']],['items','背包',['bag','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
+const GROUPS=[['home','牧场',['ranch','map','explore','farm','mine','fish','fossil','nursery','pcenter']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['gacha','珍宝阁',['gacha']],['adv','冒险',['wild','boss','lgc','ttm']],['battle','对战',['arena','gym','evil','e4','legend']],['rank','排行榜',['rank']],['items','背包',['bag','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
 const TABNAME=Object.fromEntries(TABS);
 let cardFrom='ranch';
 const groupOf=t=>GROUPS.find(g=>g[2].includes(t))||GROUPS[0];
@@ -1932,7 +1933,7 @@ function polish(){
   if(tab==='map'&&cards[0]){ const t=cards[0].querySelector(':scope>.muted'); if(t&&/紫色是各个地区/.test(t.textContent)){ const lv=(t.textContent.match(/你是训练家 Lv\d+/)||[''])[0];
       t.innerHTML=`点一个地点会弹出介绍窗口，再点「前往」。${lv?lv+'。':''}<span class="pz-legend"><span><i style="background:#8a63d2"></i>地区（道馆、四天王）</span><span><i style="background:#3f8a6b"></i>地图探索</span><span><i style="background:#7fb857"></i>牧场、农场、矿洞等</span><span><i style="background:#5ba0d8"></i>对战场</span><span><i style="background:#7a6a55"></i>野外区域（写着这一批有几只）</span><span><i style="background:#e0a84a"></i>城镇（商场等）</span><span><i style="background:#d8473a"></i>世界 Boss</span><span><i style="background:#9aa4ae"></i>等级还不够</span></span>`; } }
 }
-function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,wk:rWk,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
+function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
 /* 某一页出错时不要卡在上一页的内容上：显示提示，其他页面还能照常点（Kris 2026-10-27） */
 { const _render=render; render=function(){ try{ return _render.apply(this,arguments); }catch(e){ console.error(e); try{ $('#main').innerHTML=`<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">${String(e&&e.message||e)}。换一页再回来试试；如果一直这样，把这行字告诉我。</div></div></section>`; }catch(x){} } }; }
 $('#nav').onclick=e=>{const b=e.target.closest('[data-grp]'); if(!b) return; const g=GROUPS.find(x=>x[0]===b.dataset.grp); go(g[2].includes(lastSub[g[0]])?lastSub[g[0]]:g[2][0]); };
@@ -3338,7 +3339,7 @@ function startBattle(cfg){
   const avail=m=>m&&!isBusy(m)&&!isFnt(m)&&(!cfg.only||cfg.only(m))&&!(cfg.carry&&cfg.carry[m.uid]===0);   /* 连战：上一场倒下的不能再上 */
   if(!cfg.partyMons&&!S.team.map(mon).filter(avail).length){ const fn=S.team.map(mon).filter(m=>m&&!isBusy(m)&&isFnt(m)); return toast(fn.length?'队伍里能上场的宝可梦都倒下了，先到「牧场 → 宝可梦中心」治疗':'队伍里的宝可梦都在探索中，先召回再来'); }
   if(cfg.cnt) cnt()[cfg.cnt]=(cnt()[cfg.cnt]||0)+1;
-  const party=cfg.partyMons?cfg.partyMons.map(real=>{ gOf(real); const me={...real}; delete me.tera; const mvs=getMoves(real).slice(), mx=maxhp(me); return {real,me,mh:mx,mx,mvs,pp:mvs.map(i=>ppMax(real,i))}; }):S.team.map(mon).filter(avail).map(real=>{   /* 真人对战（cfg.partyMons）：用指定的那几只（复制品），全部回满（Kris 2026-12-04） */ gOf(real); const me={...real}; delete me.tera; if(cfg.lvCap&&me.lv>cfg.lvCap) me.lv=cfg.lvCap;   /* 周挑战：等级压到本周的上限 */ const mvs=getMoves(real).slice(); return {real,me,mh:cfg.carry&&cfg.carry[real.uid]!=null?Math.min(maxhp(me),cfg.carry[real.uid]):Math.max(1,Math.round(maxhp(me)*monHpR(real))),mx:maxhp(me),mvs,pp:mvs.map(i=>ppLeft(real,i))}; });   /* HP / PP 接着上次（宝可梦的状态不再每场重置） */   /* 连战：HP 接着上一场 */
+  const party=cfg.partyMons?cfg.partyMons.map(real=>{ gOf(real); const me={...real}; delete me.tera; const mvs=getMoves(real).slice(), mx=maxhp(me); return {real,me,mh:mx,mx,mvs,pp:mvs.map(i=>ppMax(real,i))}; }):S.team.map(mon).filter(avail).map(real=>{   /* 真人对战（cfg.partyMons）：用指定的那几只（复制品），全部回满（Kris 2026-12-04） */ gOf(real); const me={...real}; delete me.tera; const mvs=getMoves(real).slice(); return {real,me,mh:cfg.carry&&cfg.carry[real.uid]!=null?Math.min(maxhp(me),cfg.carry[real.uid]):Math.max(1,Math.round(maxhp(me)*monHpR(real))),mx:maxhp(me),mvs,pp:mvs.map(i=>ppLeft(real,i))}; });   /* HP / PP 接着上次（宝可梦的状态不再每场重置） */   /* 连战：HP 接着上一场 */
   const foes=(cfg.foes||[cfg.foe]).map(f=>({...f,g:f.g||gRoll(f.id),fx:Math.round(maxhp(f)*(f.hpm||1)),fh:Math.round(maxhp(f)*(f.hpm||1)),fmv:f.mv?f.mv.filter(x=>MV[x]).slice(0,4):initMoves(f.id,f.lv)})); foes.forEach(f=>{ S.seen=S.seen||{}; S.seen[f.id]=1; });   /* 对手可以指定招式（f.mv，Kris 2026-11-28：闪焰队照原作） */
   B={cfg,party,cur:0,foes,fcur:0,log:[cfg.intro||`${cfg.title} 出现了！`],over:null,used:{},gu:{},dyn:0,zOn:false,turns:0,ball:'ball',menu:'main',part:new Set([party[0].real.uid]),xp:0,pick:false};
   loadActive(); if(cfg.fld) lgFldApply(B,cfg.fld); if(cfg.fldAll) B.lgFldOn=1; if(cfg.wx&&WXN[cfg.wx]){ B.wx=cfg.wx; B.log.push(`对方的 ${SP[B.foe.id][0]} 的特性：${WXN[cfg.wx][1]}！${WXN[cfg.wx][2]}`); }   /* 道馆重赛：开场天气 */
@@ -5531,7 +5532,7 @@ function battleBg(b){ if(b&&b._bg) return b._bg; const r=battleBg0(b); if(b) b._
 /* 传说宝可梦挑战、霸主宝可梦挑战：按对手（第一只）的属性配背景（Kris 2026-11-29） */
 const LG_BG_TY={火:'volcano',水:'water',冰:'snow',岩石:'desert',地面:'desert',超能力:'ruins',幽灵:'ruins',恶:'ruins',龙:'ruins',草:'forest',虫:'forest',妖精:'forest'};
 const lgBgOf=id=>{ const s=SP[id]; if(!s) return 'arena'; for(const t of [s[2],s[8]]) if(t&&LG_BG_TY[t]) return LG_BG_TY[t]; return 'moon'; };
-function battleBg0(b){ const c=b.cfg||{}; if(c.bg) return c.bg; if(c.tag==='传说宝可梦挑战'&&c.foe) return lgBgOf(c.foe.id); if(c.kind&&c.kind!=='wild') return 'arena';   /* 道馆、四天王、传奇训练家、周挑战、对战 NPC：对战场（Kris 2026-10-30） */ const w=c.wid&&(S.wild||[]).find(x=>x.wid===c.wid); if(w){ if(w.src==='mine') return 'moon'; if(w.src==='fish') return 'water'; if(BG_AREA[w.ar]) return BG_AREA[w.ar]; } if(/山洞|矿洞/.test(c.title||'')) return 'cave'; return 'forest'; }
+function battleBg0(b){ const c=b.cfg||{}; if(c.bg) return c.bg; if(c.tag==='传说宝可梦挑战'&&c.foe) return lgBgOf(c.foe.id); if(c.kind&&c.kind!=='wild') return 'arena';   /* 道馆、四天王、传奇训练家、对战 NPC：对战场（Kris 2026-10-30） */ const w=c.wid&&(S.wild||[]).find(x=>x.wid===c.wid); if(w){ if(w.src==='mine') return 'moon'; if(w.src==='fish') return 'water'; if(BG_AREA[w.ar]) return BG_AREA[w.ar]; } if(/山洞|矿洞/.test(c.title||'')) return 'cave'; return 'forest'; }
 { const st=document.createElement('style'); let css='', mob=''; const s0=.375*.53*100, vis=62.5;
   Object.keys(BG_IMG).forEach(k=>{ const P=BG_POS[k], g=`.garena.bg-${k}`; css+=`${g}{background:url(${BG_IMG[k]}) center/100% 100% no-repeat}${g} .gplat.f,${g} .gplat.m{display:none}${g} .gsp.foe{right:${(100-P.f[0]-15).toFixed(1)}%;bottom:${(100-P.f[1]-2).toFixed(1)}%;width:30%}${g} .gsp.me{left:${(P.m[0]-18).toFixed(1)}%;bottom:${(100-P.m[1]).toFixed(1)}%;width:36%}\n`;
     const fx=(P.f[0]-s0)/vis*100, mx=(P.m[0]-s0)/vis*100; mob+=`${g}{background-size:160% 100%;background-position:53% 50%}${g} .gsp.foe{right:${Math.max(3,100-fx-14).toFixed(1)}%;bottom:${(100-P.f[1]-2).toFixed(1)}%;width:28%}${g} .gsp.me{left:${Math.max(9,mx-16).toFixed(1)}%;bottom:${(100-P.m[1]+1).toFixed(1)}%;width:32%}\n`; });
@@ -6387,26 +6388,6 @@ function fightE4(ri,i){ const R=TR.regions[ri], seq=[...R.elite4,R.champion], o=
    ()=>{ S.e4[ri]=0; },ri===2?(isC?'mega':null):GMR[ri],o.type_zh); }
 
 
-/* ---------- 周挑战 + 赛季（Kris 2026-10-27，难度第三期）：每周一个属性主题，三档挑战；队伍只能带这个属性的宝可梦、等级压到本周上限；每档每周第一次通关有奖励 + 赛季积分，积分攒到一定数有赛季奖励（每月重置） ---------- */
-const WK_TIERS=[{n:'入门',cnt:3,d:-5,pts:1,rw:{coins:1500,stars:20}},{n:'进阶',cnt:4,d:0,pts:2,rw:{coins:3000,stars:50,items:{m_xp2:2}}},{n:'精英',cnt:6,d:5,pts:3,rw:{coins:6000,stars:100,rare:1}}];
-const WK_SEASON=[[3,'金币 +5000，星尘 +50',{coins:5000,stars:50}],[6,'经验糖果 M ×3，稀有道具 ×1',{items:{m_xp3:3},rare:1}],[9,'金币 +15000，星尘 +150',{coins:15000,stars:150}],[12,'稀有道具 ×3，经验糖果 L ×2',{items:{m_xp4:2},rare:3}]];
-const wkHash=k=>{ let h=7; for(const c of String(k)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
-const wkTheme=()=>{ const k=weekInfo().key, ts=Object.keys(TYC).filter(t=>t!=='???'), h=wkHash(k); return {key:k,type:ts[h%ts.length],cap:[30,40,50,60][(h>>>5)%4]}; };
-function wkSt(){ const T=wkTheme(), m=today().slice(0,7); S.wk=S.wk||{}; if(S.wk.key!==T.key) S.wk={...S.wk,key:T.key,clear:[]}; if(S.wk.season!==m){ S.wk.season=m; S.wk.pts=0; S.wk.got=[]; } S.wk.clear=S.wk.clear||[]; S.wk.got=S.wk.got||[]; S.wk.pts=S.wk.pts||0; return S.wk; }
-const wkOnly=T=>m=>[SP[m.id][2],SP[m.id][8]].includes(T.type);
-function wkTeam(T,ti){ const t=WK_TIERS[ti], lv=Math.max(5,Math.min(100,T.cap+t.d)), out=[]; for(let i=0;i<t.cnt;i++){ const id=pickTyped([T.type],i>=t.cnt-1&&ti>0?3:2,Math.min(100,Math.max(S.tl||1,T.cap))); out.push([id,lv+(i===t.cnt-1?2:0)]); } return out; }
-function wkFight(ti){ const T=wkTheme(), W=wkSt(), t=WK_TIERS[ti], first=!W.clear.includes(ti);
-  if(!S.team.map(mon).some(m=>m&&wkOnly(T)(m))) return toast(`队伍里没有${T.type}系的宝可梦，先到「队伍」页换上`);
-  startTrainer('周挑战',`周挑战 · ${T.type}系 ${t.n}`,wkTeam(T,ti),first?t.rw:{coins:Math.round((t.rw.coins||0)/10)},()=>{ if(!first) return '这一档本周已经通关过了，只给少量金币；'; W.clear.push(ti); W.pts+=t.pts; return `本周${t.n}通关！赛季积分 +${t.pts}（现在 ${W.pts}）；`+tgain(30+ti*20); },null,null,null,{only:wkOnly(T),lvCap:T.cap}); }
-function rWk(){
-  const T=wkTheme(), W=wkSt(), wi=weekInfo(), mine=S.team.map(mon).filter(m=>m&&wkOnly(T)(m)), col=TYC[T.type]||'#888';
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.wk})"></div><h2 class="xt">周挑战 · 本周主题 <span class="tag" style="background:${col}33;border-color:${col}">${T.type}系</span></h2><div class="muted">每周一个属性主题：<b>队伍里只有${T.type}系的宝可梦能上场</b>，上场的宝可梦等级会压到 <b>Lv${T.cap}</b>（高等级也没用，要靠搭配和招式）。三档挑战，每档每周第一次通关有奖励和赛季积分；还剩 ${wi.left} 天换主题。</div>
-    <div class="row" style="margin-top:8px"><span class="chip">能上场的宝可梦 <b>${mine.length}</b> 只</span><span class="chip">赛季（${W.season}）积分 <b>${W.pts}</b></span></div></div>
-  <div class="list">${WK_TIERS.map((t,i)=>{ const done=W.clear.includes(i), tm=wkTeam(T,i), avg=Math.round(tm.reduce((a,x)=>a+x[1],0)/tm.length); return `<div class="item trc"><div class="l"><div style="min-width:0"><b>${t.n}</b> ${done?'<span class="tag r4">本周已通关</span>':''}<div class="muted">对手 ${t.cnt} 只 · 平均 Lv${avg} · 奖励 金币 ${t.rw.coins}${t.rw.stars?`，星尘 ${t.rw.stars}`:''}${t.rw.items?'，经验糖果':''}${t.rw.rare?'，稀有道具':''} · 赛季积分 +${t.pts}</div></div></div><button class="btn red" data-wk="${i}" ${mine.length?'':'disabled'}>${done?'再次挑战':'挑战'}</button></div>`; }).join('')}</div>
-  <div class="card"><h2>赛季奖励</h2><div class="muted">每月重置。积分来自每周的挑战通关。</div><div class="list" style="margin-top:6px">${WK_SEASON.map(([n,txt,rw],i)=>{ const got=W.got.includes(i), ok=W.pts>=n; return `<div class="item"><div class="l"><div><b>${n} 分</b> <span class="muted">${txt}</span></div></div><button class="btn ${got?'alt':''}" data-wks="${i}" ${ok&&!got?'':'disabled'}>${got?'已领取':ok?'领取':'积分不够'}</button></div>`; }).join('')}</div></div></section>`;
-  document.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>wkFight(+b.dataset.wk));
-  document.querySelectorAll('[data-wks]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.wks, [n,txt,rw]=WK_SEASON[i]; if(W.got.includes(i)||W.pts<n) return; W.got.push(i); rwRun('赛季奖励',()=>{ give(rw); return `赛季奖励（${n} 分）：${txt}`; }); save(); rWk(); renderShell(); });
-}
 
 /* legendary trainers */
 const LEG_REG={'Red':'关都','Blue':'关都','Lance':'城都','Steven Stone':'丰缘','Cynthia':'神奥','Iris':'合众','Diantha':'卡洛斯','Alain':'卡洛斯','Leon':'伽勒尔','Geeta':'帕底亚','Nemona':'帕底亚','Ash':'动画'};
@@ -8478,7 +8459,7 @@ function cardHtml(d){
   const N=v=>v==null?'—':Number(v).toLocaleString();
   const tile=(ic,k,v,id,full)=>`<div class="tc-tl"><span class="tc-tli">${ic}</span><div><small>${k}</small><b${id?` id="${id}"`:''}${full?` title="${full}"`:''}>${v}</b></div></div>`;
   const num=(ic,k,v,sub,note)=>`<div class="tc-c"><b>${v}${sub?`<em>${sub}</em>`:''}</b><small><span class="tc-ci">${ic}</span>${k}</small>${note?`<small class="tc-sn">${note}</small>`:''}</div>`;
-  const tw=d.tower==null?'—':d.tower?`第 ${d.tower} 层`:'还没挑战', xp=d.tl>=100?100:Math.round(100*(d.tx||0)/tneed(d.tl));
+  const xp=d.tl>=100?100:Math.round(100*(d.tx||0)/tneed(d.tl));
   const tm=c.team||[], fav=a?tm.map((m,i)=>m&&m.id===a.id&&m.lv===a.lv?i:-1).filter(i=>i>=0).pop():-1;
   const team=Array.from({length:6},(_,i)=>{ const m=tm[i]; if(!(m&&SP[m.id])) return '<div class="tc-m e" aria-hidden="true"></div>';
     return `<div class="tc-m${i===0?' lead':''}" title="${E(SP[m.id][0])} Lv${m.lv}${i===0?'（首发）':''}${i===fav?'（伙伴）':''}${m.shiny?'（异色）':''}">${i===0?'<i class="tc-ld">首发</i>':''}<span class="tc-mk">${i===fav?'<i class="tc-fv" aria-label="伙伴">♥</i>':''}${m.shiny?'<i class="tc-sh" aria-label="异色">✦</i>':''}</span><img src="${spf(m.id,m.shiny)}" alt=""><b class="tc-mn">${E(SP[m.id][0])}</b><small>Lv ${m.lv}</small></div>`; }).join('');
@@ -8499,7 +8480,7 @@ function cardHtml(d){
         <div class="tc-lv"><span class="tc-lvb">训练家 Lv ${d.tl}</span><span class="tc-xp"><i style="width:${xp}%"></i></span><small>${d.tl>=100?'已满级':`${N(d.tx||0)} / ${N(tneed(d.tl))}`}</small></div>
         <div class="tc-dex"><span class="tc-ring" style="--p:${pct}"><b>${pct}%</b></span><div class="tc-dxm"><small>全国图鉴（已捕获）</small><b class="tc-dn"><em>${N(d.caught)}</em> / 1,025</b><span class="tc-dsub">${d.caught==null?'':rem?`还差 ${rem.toLocaleString()} 种`:'已完成全部图鉴收集！'}</span></div>
           <div class="tc-dx2"><div><small><i class="tc-sx">✦</i>异色收集</small><b>${N(d.shiny)}<em>种</em></b></div><div><small>已见过</small><b>${N(d.seen)}<em>种</em></b></div></div></div></div></div>
-    <div class="tc-tls">${tile(iImg('b_premier',26),'冒险开始',E(d.start))}${tile(iImg('b_timer',26),'游戏时间',d.me?playStr():pStr(d.play),d.me?'tcplay':'')}${tile(trophy(24),'对战段位',(r=>r.n+(r.d?' '+r.d:''))(rankInfo(d.rating||0)),'',rankText(d.rating||0))}${tile(iImg('b_luxury',26),'对战塔',tw)}${tile(coinIcon(22),'金钱',`₱ ${tcNB(d.coins)}`,'',`₱ ${N(d.coins)}`)}${tile(starIcon(22),'星尘',tcNB(d.stars),'',N(d.stars))}</div>
+    <div class="tc-tls">${tile(iImg('b_premier',26),'冒险开始',E(d.start))}${tile(iImg('b_timer',26),'游戏时间',d.me?playStr():pStr(d.play),d.me?'tcplay':'')}${tile(trophy(24),'对战段位',(r=>r.n+(r.d?' '+r.d:''))(rankInfo(d.rating||0)),'',rankText(d.rating||0))}${tile(iImg('b_luxury',26),'地区冠军',`${N(d.champ)} / ${TR.regions.length}`)}${tile(coinIcon(22),'金钱',`₱ ${tcNB(d.coins)}`,'',`₱ ${N(d.coins)}`)}${tile(starIcon(22),'星尘',tcNB(d.stars),'',N(d.stars))}</div>
     <div class="tc-h"><b>队伍</b><span>${tm.length} / 6</span></div><div class="tc-team">${team}</div>
     <div class="tc-h"><b>徽章</b><span>${d.badgeN} / ${gyms}</span></div>
     <div class="tc-bwrap${tcBdOpen?' open':''}"><div class="tc-bsum">${bsum}</div><div class="tc-bw">${badges}</div></div>
@@ -8510,7 +8491,7 @@ function cardHtml(d){
       ${num(iImg('b_ultra',18),'捕获',N(L.cat))}${num(iImg('b_beast',18),'Boss 胜利',N(L.bossW),L.boss!=null?`/ ${N(L.boss)}`:'')}${num(top?pin(top):iImg('candy',18),'最高等级',top?`Lv ${top.lv}`:'—','',top?E(SP[top.id][0]):'')}</div>
     <details class="tc-mo"><summary>更多战斗记录</summary><div class="tc-cs">
       ${num(iImg('ball',18),'扔出的球',N(L.ball))}${num(iImg('b_master',18),'传说宝可梦挑战',c.lgcT?N(c.lgc):'—',c.lgcT?`/ ${c.lgcT}`:'')}${num(iImg('b_dusk',18),'霸主宝可梦挑战',c.ttmT?N(c.ttm):'—',c.ttmT?`/ ${c.ttmT}`:'')}
-      ${num(iImg('b_luxury',18),'对战塔最高',d.tower==null?'—':d.tower,d.tower?'层':'')}${num(trophy(18),'地区冠军',N(d.champ),`/ ${TR.regions.length}`)}${num(iImg('b_great',18),'传奇训练家',N(d.legend),`/ ${TR.legend.length}`)}</div></details>
+      ${num(iImg('b_great',18),'传奇训练家',N(d.legend),`/ ${TR.legend.length}`)}</div></details>
     <div class="tc-h"><b>收藏记录</b></div><div class="tc-cs">
       ${num(iImg('b_premier',18),'宝可梦',N(c.mons),'只')}${num('<i class="tc-sx">✦</i>','异色宝可梦',N(c.shOwn),'只')}${num(iImg('b_master',18),'传说 / 幻之',N(c.leg),`/ ${LEGN}`)}
       ${num(iImg('i83',18),'进化',N(L.evo),'次')}${num(`<img src="${EGGIMG}" alt="" width="18" height="18" style="image-rendering:pixelated">`,'孵化的蛋',N(L.egg),'个')}${num(iImg('link',18),'交换',N(L.trade),'次')}</div>
@@ -8900,7 +8881,7 @@ document.addEventListener('mouseover',e=>{ const c=e.target.closest&&e.target.cl
 const GSEC={
  start:()=>[
   gBox(gH('这是什么'),`<p>我的宝可梦牧场是一个小游戏：养宝可梦、打道馆、探索、种树果，打赢可以升<b>训练家等级</b>，等级越高开放的功能越多。每日签到和任务都能得到奖励。</p><div class="row" style="gap:4px">${[1,4,7,25,133].map(id=>gSp(id,56)).join('')}</div>`),
-  gBox(gH('每天可以这样玩'),`<ol class="gol"><li><b>签到</b>（每日 → 签到 / 任务）领奖励，第 7 天有宝箱。</li><li>做<b>每日任务</b>（前 3 条保底、后 3 条随等级变难），顺便推进<b>每周任务</b>和<b>每月任务</b>，全部完成还有大奖。</li><li>到「主页」逛逛：中间的牧场图上点设施，就能进农场、矿洞、钓鱼池、化石复原、培育中心，收获、重新种上、派宝可梦出去。</li><li>给宝可梦<b>培育</b>（喂树果、训练）：每只每天合计 ${BRMAX} 次。</li><li>打对战（每天 ${ARN_DAY} 次）、道馆、周挑战：赢了得经验、金币、徽章、TM、段位分。</li><li>看「商场 → 购买 → 每日特惠」，每天换一批特价；用不上的道具可以到「商场 → 出售」换金币，材料够了去「背包 → 制作」合成。</li></ol>`),
+  gBox(gH('每天可以这样玩'),`<ol class="gol"><li><b>签到</b>（每日 → 签到 / 任务）领奖励，第 7 天有宝箱。</li><li>做<b>每日任务</b>（前 3 条保底、后 3 条随等级变难），顺便推进<b>每周任务</b>和<b>每月任务</b>，全部完成还有大奖。</li><li>到「主页」逛逛：中间的牧场图上点设施，就能进农场、矿洞、钓鱼池、化石复原、培育中心，收获、重新种上、派宝可梦出去。</li><li>给宝可梦<b>培育</b>（喂树果、训练）：每只每天合计 ${BRMAX} 次。</li><li>打对战（每天 ${ARN_DAY} 次）、道馆：赢了得经验、金币、徽章、TM、段位分。</li><li>看「商场 → 购买 → 每日特惠」，每天换一批特价；用不上的道具可以到「商场 → 出售」换金币，材料够了去「背包 → 制作」合成。</li></ol>`),
   
   gBox(gH('页面在哪里','最上面一排是大类（手机上可以左右滑），点进去下面可以切换分页'),gTable(['大类','里面有'],GROUPS.filter(g=>g[1]!=='开发者').map(g=>[`<b>${g[1]}</b>`,g[2].map(t=>(TABS.find(x=>x[0]===t)||[t,t])[1]).join('、')]))),
   gBox(gH('训练家卡片'),`<ul class="gul"><li><b>在哪里</b>：点主页左上角的训练家资料卡（手机上点最上面的训练家）。别人的卡片：「排行榜」里点那位训练家，所有人的卡片都能看。</li><li><b>名字和头像</b>：名字跟着你的登录账号（原型里是示例名），头像是你选的主角。主角选好后可以<b>锁定</b>，锁定后再换要花 ${HERO_COST} 金币。</li><li><b>训练家经验</b>：来自签到、每日任务、对战和捕捉。</li><li><b>卡片上的资料</b>：训练家等级、对战段位、金钱和星尘、图鉴（见到、捉到、异色）、宝可梦数量和队伍数、游戏时间、冒险开始，最下面是各地区的徽章。</li><li><b>卡片星星</b>：颜色随星星升级：绿 → 铜 → 银 → 金 → 蓝 → 5 星彩虹。条件：当上任意地区冠军、集齐 1025 种图鉴、集齐全部徽章、击败全部传奇训练家、收集 100 种异色。</li></ul>`)].join(''),
@@ -8925,7 +8906,6 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    ['矿洞',FEAT.mine,`主页 → 矿洞。第 1 支矿工队免费，Lv30 开第 2 支，之后用金币再买 ${MINE_BUY.length} 支；越深越容易挖到化石`],
    ['钓鱼池',FEAT.fish,`主页 → 钓鱼池。派钓鱼队去钓宝可梦和道具（水系、冰系帮手效率 ×2），每天最多 ${FISH_DAY} 次；钓鱼队 Lv30 开第 2 支，之后用金币再买 ${FISH_BUY.length} 支`],
    ['特别任务',FEAT.sq,'每日 → 特别任务。每周一随机刷新 4 个击败任务和 4 个提交任务'],
-   ['周挑战',FEAT.wk,'对战 → 周挑战。每周一个属性主题，只能用该属性，等级会被压低'],
    ['交换',FEAT.trade,'商场 → 交换。用道具或宝可梦和别人交换'],
    ['地图探索',FEAT.explore,`主页 → 地图探索。探索队 Lv12、Lv30 各开一支，之后用金币再买 ${EX_BUY.length} 支`],
    ['四天王',FEAT.e4,'对战 → 四天王。要集齐该地区全部徽章，并达到每位的等级要求'],
@@ -8974,9 +8954,8 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
 
   ].join(''),
  rank:()=>[
-  gBox(gH('对战和段位'),`<p>「对战 → 对战」打 NPC、2v2 双打（训练家 Lv${DUO_LV}）。每种每天最多 ${ARN_DAY} 次，0 点重置；手动刷新对手第一次免费，之后每次 ${REF_COST} 金币。</p>`+gTable(['结果','段位分'],[['赢 NPC','+3 到 +8（对手越强越多）']])+gTable(['段位','需要的段位分'],RANKS.map(([n,v])=>[n,v]))+`<p class="muted">「排行榜」可以按段位、图鉴、异色、对战塔、本周紧急任务排名，点一位训练家能看他的卡片。</p>`),
+  gBox(gH('对战和段位'),`<p>「对战 → 对战」打 NPC、2v2 双打（训练家 Lv${DUO_LV}）。每种每天最多 ${ARN_DAY} 次，0 点重置；手动刷新对手第一次免费，之后每次 ${REF_COST} 金币。</p>`+gTable(['结果','段位分'],[['赢 NPC','+3 到 +8（对手越强越多）']])+gTable(['段位','需要的段位分'],RANKS.map(([n,v])=>[n,v]))+`<p class="muted">「排行榜」可以按段位、图鉴、异色、本周紧急任务排名，点一位训练家能看他的卡片。</p>`),
   gBox(gH('道馆、四天王、传奇训练家'),`<ul class="gul"><li><b>道馆</b>：每个地区有自己的一组馆主，第一次打赢得徽章、TM、金币和星尘，之后只给少量金币。集齐一个地区的徽章去挑战<b>四天王</b>，打赢冠军就成为那个地区的冠军。</li><li><b>道馆重赛</b>：集齐一个地区的徽章后，在「道馆」标题旁边点「重赛」，每位馆主都有普通（Lv60）、困难（Lv80）、地狱（Lv100）三个难度，先连战馆员再打馆主；通关前一个难度才开放下一个。</li><li><b>传奇训练家重赛</b>：打赢过的传奇训练家，在「传奇训练家」标题旁边点「重赛」。三个难度全员 Lv100：普通 努力值每项 25% + 粘糕 +10，困难 50% + 粘糕 +20，地狱 100% + 粘糕 +30，每只都带宝石；通关前一个难度才开放下一个。</li><li><b>四天王重赛</b>：成为该地区冠军后，在「四天王」标题旁边点「重赛」，普通 / 困难 / 地狱，连续打四天王和冠军。</li><li>重赛中间 HP 不回复；对手每位都带 6 只，王牌会 Mega / 太晶 / 极巨化（地狱难度的王牌一出场就变身），还会用回复道具；每场开场有天气。</li><li><b>星级评价</b>（每场最多 3 星）：① 打完还剩 3 只以上没倒下 ② 最后一击用效果拔群的招式 ③ 队伍里有 3 只以上克制对手属性的宝可梦。同一位馆主三个难度合计 9 星送 1 个粘糕。</li><li><b>传奇训练家</b>：游戏里最强的几位，队伍固定、等级很高，每位有特定条件。</li></ul>`),
-  gBox(gH('周挑战'),`<p>「对战 → 周挑战」每周一个属性主题，分几档难度，对手越多、等级越高奖励越好；通关得赛季积分，<b>赛季每月重置</b>。训练家 Lv${FEAT.wk} 开放。</p>`),
     gBox(gH('超级进化挑战'),`<p>「对战 → 超级进化挑战」：每一种超级进化（含原始回归）一关，对手是游戏或动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。第一次打赢送那只宝可梦的超级石（原始回归送宝珠）；全部打赢再送大奖励和称号「超级进化大师」。</p>`),
     gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。大 Boss 不受封印类招式影响（挑衅、再来一次、定身法、无理取闹、回复封锁、查封、封印、地狱突刺的封声）。称号：打赢 10 只「传说的见证者」、打赢任一地区大 Boss「地区守护神」、全部打赢（含组合）「传说征服者」、地狱全部通关「地狱行者」、梦魇全部通关「梦魇终结者」。</p>`),
     gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。称号：打赢 6 只「试炼挑战者」、12 只全部打赢「岛之霸者」。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。称号：讨伐任一组织「正义使者」、全部组织「邪恶克星」、全部组织的地狱难度「终极制裁者」。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
@@ -18118,7 +18097,7 @@ nav#subnav [data-tab="map"]{display:none!important}
   setTimeout(()=>{ try{ if(typeof S!=='undefined'&&S&&S.chosen){ renderShell(); render(); } }catch(e){} },0);   /* 开页时第一次画面在这段代码之前就画好了，这里重画一次，主页和新标签才会出现 */
 })();
 /* ===== 第十三阶段 · 主页结束 ===== */
-/* ===== 第十四阶段（Kris 2026-11-18）：对战塔 · 称号 · 排行榜 =====
+/* ===== 第十四阶段（Kris 2026-11-18）：称号 · 排行榜（对战塔 2026-12-18 移除） =====
    别的账号的资料来自 Console 后台：players 每一行带上存档里的 S.pub（公开资料）。
    后台还没加 pub 时，排行榜照样能用（看不到的那一栏显示「—」）。好友页面（拜访牧场、送礼物）已经拿掉（Kris 2026-11-19）。 */
 (function(){
@@ -18126,12 +18105,9 @@ nav#subnav [data-tab="map"]{display:none!important}
   const SYNC=()=>window.__POKEFARM_SYNC;
 
   /* ---------- 页面、分组 ---------- */
-  TABS.push(['tower','对战塔']); TABNAME.tower='对战塔'; TABNAME.rank='排行榜';
-  { const bt=GROUPS.find(g=>g[0]==='battle'); if(bt&&!bt[2].includes('tower')) bt[2].splice(bt[2].indexOf('arena')+1,0,'tower'); }
-  FEAT.tower=20;
+  TABNAME.rank='排行榜';
 
   /* ---------- 存档里的新资料 ---------- */
-  const TW=()=>{ const t=(S.tower=S.tower||{best:0,day:'',n:0,mile:{},run:null,wk:{k:'',best:0}}); t.mile=t.mile||{}; t.wk=t.wk||{k:'',best:0}; if(t.day!==today()){ t.day=today(); t.n=0; } const wk=weekInfo().key; if(t.wk.k!==wk) t.wk={k:wk,best:0}; return t; };
   const urgWeek=()=>{ const u=(S.urg=S.urg||{}), k=weekInfo().key; if(!u.wk||u.wk.k!==k) u.wk={k,n:0}; return u.wk; };
   { const _ud=urgDone; urgDone=function(){ const r=_ud.apply(this,arguments); try{ urgWeek().n++; }catch(e){} return r; }; }
 
@@ -18153,10 +18129,6 @@ nav#subnav [data-tab="map"]{display:none!important}
     ['ch1','地区冠军','成为任何一个地区的冠军',()=>champCount()>=1,2],
     ['chall','九冠王','成为全部 9 个地区的冠军',()=>champCount()>=TR.regions.length,4],
     ['lg5','传奇挑战者','打败 5 位传奇训练家',()=>Object.keys(S.legendBeat||{}).length>=5,3],
-    ['tw10','塔的挑战者','对战塔打到第 10 层',()=>TW().best>=10,1],
-    ['tw30','塔之精英','对战塔打到第 30 层',()=>TW().best>=30,2],
-    ['tw50','塔的霸主','对战塔打到第 50 层',()=>TW().best>=50,3],
-    ['tw100','无尽之塔','对战塔打到第 100 层',()=>TW().best>=100,4],
     ['rk','段位大师','对战段位达到大师（1500 分）',()=>((S.pvp&&S.pvp.rating)||0)>=1500,3],
     ['ug50','救援先锋','紧急任务累计完成 50 个',()=>((S.urg&&S.urg.total)||0)>=50,2],
     ['mega','超级进化大师','超级进化挑战全部打赢',()=>!!S.mgcAll,4],
@@ -18171,10 +18143,9 @@ nav#subnav [data-tab="map"]{display:none!important}
     ['ev1','正义使者','讨伐战打赢任何一个组织',()=>EVORG.some(o=>evDone(o,0)),1],
     ['evall','邪恶克星','讨伐战全部组织都讨伐成功',()=>EVORG.every(o=>evDone(o,0)),3],
     ['evx','终极制裁者','讨伐战全部组织的地狱难度都讨伐成功',()=>EVORG.every(o=>evDone(o,2)),4],
-    /* 更多玩法的称号（Kris 2026-12-10）。以前没有记录的次数（收成、抽卡、签到、闪光孵化、委托、变身、周挑战）从 v696 开始记 */
+    /* 更多玩法的称号（Kris 2026-12-10）。以前没有记录的次数（收成、抽卡、签到、闪光孵化、委托、变身）从 v696 开始记 */
     ['boss10','Boss 讨伐队','累计参加 10 次世界 Boss',()=>ttlL('boss')>=10,2],
     ['boss50','Boss 杀手','累计打赢 50 次世界 Boss',()=>ttlL('bossW')>=50,3],
-    ['wk4','每周挑战王','连续 4 周把周挑战三档全部通关',()=>wkStreak()>=4,3],
     ['e4all','四天王克星','全部地区的四天王重赛都打赢',()=>TR.regions.every((r,ri)=>Object.values((S.e4R||{})[ri]||{}).some(x=>x&&x.c)),3],
     ['fish100','钓鱼大师','钓鱼池累计钓 100 次',()=>((S.fish&&S.fish.cast)||0)>=100,1],
     ['mine100','矿工','矿洞累计挖 100 次',()=>((S.mine&&S.mine.dug)||0)>=100,1],
@@ -18203,18 +18174,17 @@ nav#subnav [data-tab="map"]{display:none!important}
   function titleCheck(){ const got=TITLES.filter(t=>titleOK(t[0])).map(t=>t[0]); S.titleGot=S.titleGot||null; if(!S.titleGot){ S.titleGot=got; return; } const nw=got.filter(k=>!S.titleGot.includes(k)); if(nw.length){ S.titleGot=got; const ta=S.titleAt=S.titleAt||{}; nw.forEach(k=>{ if(!ta[k]) ta[k]=Date.now(); }); toast('获得新称号：'+nw.map(k=>'「'+TT[k][1]+'」').join('、')+'，到训练家卡片里佩戴'); dlog('reward','获得称号 '+nw.map(k=>TT[k][1]).join('、')); } }
 
   /* ---------- 公开资料：别人在排行榜、训练家卡片里看到的（存档时一起更新） ---------- */
-  function pubSnap(){ const t=TW(), uw=urgWeek();
-    const id=myTitle(); return {v:1,title:id,titleN:TT[id][1],tower:t.best||0,towerW:{k:t.wk.k,best:t.wk.best||0},urgW:{k:uw.k,n:uw.n},urgT:(S.urg&&S.urg.total)||0,dex:caughtN(),shiny:shinyN(),farm:cardInfo().farm,card:cardX()}; }
+  function pubSnap(){ const uw=urgWeek();
+    const id=myTitle(); return {v:1,title:id,titleN:TT[id][1],urgW:{k:uw.k,n:uw.n},urgT:(S.urg&&S.urg.total)||0,dex:caughtN(),shiny:shinyN(),farm:cardInfo().farm,card:cardX()}; }
   window.__pubSnap=pubSnap;   /* save() 每次存档时调用 */
   const pubOf=o=>o&&o.pub&&typeof o.pub==='object'?o.pub:null;
   const wkNow=()=>weekInfo().key;
-  const towerOf=o=>{ const p=pubOf(o); return p?(p.tower||0):null; };
   const urgOf=o=>{ const p=pubOf(o); return p?(p.urgW&&p.urgW.k===wkNow()?p.urgW.n:0):null; };
 
   /* 不在 Console 里（单机预览）：示例训练家补上一份假的公开资料，页面才看得出样子 */
-  function fakePub(o,i){ const r=grRng(grHash('pub'+o.n)), tl=o.tl||10, best=Math.max(0,Math.round(tl/2.2+r()*12-4));
+  function fakePub(o,i){ const r=grRng(grHash('pub'+o.n)), tl=o.tl||10;
     const tlist=TITLES.filter(t=>t[4]<=(tl>60?4:tl>40?3:tl>20?2:1)); const tt=tlist[Math.floor(r()*tlist.length)];
-    return {v:1,title:tt[0],titleN:tt[1],tower:best,towerW:{k:wkNow(),best:Math.round(best*r())},urgW:{k:wkNow(),n:Math.floor(r()*36)},dex:o.caught,shiny:o.shiny||0,card:fakeCard(o,r)}; }
+    return {v:1,title:tt[0],titleN:tt[1],urgW:{k:wkNow(),n:Math.floor(r()*36)},dex:o.caught,shiny:o.shiny||0,card:fakeCard(o,r)}; }
   /* 示例训练家的卡片背面：按等级、图鉴数编一份看起来合理的统计 */
   function fakeCard(o,r){ const tl=o.tl||10, cg=o.caught||0, w=Math.round(tl*tl*1.6+r()*400), bt=Math.round(w*(1.05+r()*.15)), cat=Math.round(cg*(1.6+r()*1.4)), boss=Math.round(tl*(.8+r()));
     let left=cg; const rdex=REGDEX.map(([a,b])=>{ const n=Math.min(b-a+1,Math.round(left*(.55+r()*.25))); left-=n; return n; }); rdex[0]+=Math.min(151-rdex[0],left);
@@ -18226,13 +18196,13 @@ nav#subnav [data-tab="map"]{display:none!important}
   OTHERS.forEach((o,i)=>{ if(!SYNC()&&!o.pub) o.pub=fakePub(o,i); });
   const people=()=>{ const L=SYNC()?OTHERS:RANKERS; return L.map(o=>({...otherCard(o),uid:o.u||o.n})); };
 
-  /* 训练家卡片：称号 + 对战塔（卡片本体在 cardHtml 里读 d.ttl / d.tower） */
-  window.__cardX=()=>({ttl:myTitle(),tower:TW().best||0,urgW:urgWeek().n});   /* myCard() / otherCard() 会把这些并进去 */
-  window.__ocX=o=>{ const p=pubOf(o); return {ttl:p?p.title:null,ttlN:p?p.titleN:null,tower:towerOf(o),urgW:urgOf(o),card:p&&p.card?p.card:null}; };
+  /* 训练家卡片：称号（卡片本体在 cardHtml 里读 d.ttl） */
+  window.__cardX=()=>({ttl:myTitle(),urgW:urgWeek().n});   /* myCard() / otherCard() 会把这些并进去 */
+  window.__ocX=o=>{ const p=pubOf(o); return {ttl:p?p.title:null,ttlN:p?p.titleN:null,urgW:urgOf(o),card:p&&p.card?p.card:null}; };
   window.myTitleTag=()=>titleTag(myTitle());
   /* 训练家卡片页：称号收藏（Kris 2026-12-18 改版）：上面是正在佩戴的称号；下面可以按状态 / 分类 / 稀有度筛选、搜索；点一个称号弹出详情再佩戴 */
-  const TCAT=[['collect','收集',['dex200','dex500','dex1025','sh10','sh50','sh100','fos','tmall']],['battle','战斗',['rk','tw10','tw30','tw50','tw100','mlv100','team100','ev510','gim4','boss10','boss50']],
-    ['region','地区',['bd16','bdall','ch1','chall','lg5','e4all']],['chal','挑战',['mega','lgc10','lgcb','lgcall','lgcx','lgcm','ttm6','ttmall','ev1','evall','evx','wk4','ug50']],
+  const TCAT=[['collect','收集',['dex200','dex500','dex1025','sh10','sh50','sh100','fos','tmall']],['battle','战斗',['rk','mlv100','team100','ev510','gim4','boss10','boss50']],
+    ['region','地区',['bd16','bdall','ch1','chall','lg5','e4all']],['chal','挑战',['mega','lgc10','lgcb','lgcall','lgcx','lgcm','ttm6','ttmall','ev1','evall','evx','ug50']],
     ['ranch','牧场',['fish100','mine100','harv100','egg100','eggS','cm50']],['special','特殊',['rookie','lv50','lv100','ck100','rich','pull100']]];
   const TCATOF={}; TCAT.forEach(([k,n,l])=>l.forEach(id=>TCATOF[id]=k)); TITLES.forEach(t=>{ if(!TCATOF[t[0]]) TCATOF[t[0]]='special'; });
   const TRN=['','普通','稀有','超稀有','传说'];
@@ -18267,59 +18237,10 @@ nav#subnav [data-tab="map"]{display:none!important}
       el.querySelector('.ttq').addEventListener('input',e=>{ ttF.q=e.target.value; ttDraw(el); });
       el.querySelector('.ttr').addEventListener('change',e=>{ ttF.r=+e.target.value; ttDraw(el); }); }; }
 
-  /* ---------- 对战塔 ---------- */
-  const TW_DAY=3, TW_PICK=3;
-  const twLv=f=>Math.min(100,45+f), twHpm=f=>f>55?+(1+.04*(f-55)).toFixed(2):1;
-  const twBoss=f=>f%10===0;
-  const twFloorRw=f=>({coins:30+f*8,stars:f});
-  const twMileRw=f=>f%50===0?{coins:3000*f/50,rare:3,items:{candy:5}}:{coins:500+f*20,rare:1,items:{candy:2}};
-  function twFoe(run,f){ const rnd=grRng(grHash('tw'+run.seed+'-'+f)), t=TYPES[Math.floor(rnd()*TYPES.length)], pool=grPool(t), n=pool.length;
-    const lo=f<15?Math.floor(n*.4):f<35?Math.floor(n*.15):0, hi=f<15?n:f<35?Math.ceil(n*.7):Math.ceil(n*.4), used=new Set(), ids=[];
-    while(ids.length<3&&used.size<n){ const id=pool[lo+Math.floor(rnd()*Math.max(1,hi-lo))]; if(id&&!used.has(id)){ used.add(id); ids.push(id); } else used.add(id); }
-    while(ids.length<3) ids.push(pool[ids.length]);
-    if(twBoss(f)&&f>=30){ const big=i=>i<=1025&&SP[i][10]===2&&bstOf(i)>=570, leg=Object.keys(SP).map(Number).filter(i=>big(i)&&(SP[i][2]===t||SP[i][8]===t)), all=leg.length?leg:Object.keys(SP).map(Number).filter(big); ids[2]=all[Math.floor(rnd()*all.length)]; }
-    const cls=twBoss(f)?(GNPC[t]||'路人训练家'):GNPC2[Math.floor(rnd()*GNPC2.length)], lv=twLv(f), hpm=twHpm(f);
-    const foes=ids.map(id=>({id,lv,hpm:hpm>1?hpm:undefined}));
-    if(twBoss(f)) foes[2].gm={k:'tera',t};
-    return {t,cls,name:twBoss(f)?`塔主 · ${cls}`:cls,foes,ids,lv,hpm,boss:twBoss(f)}; }
-  const twTeam=()=>(S.team||[]).map(mon).filter(Boolean);
-  let twSel=null;
-  function twStart(){ const T=TW(); if(T.run) return twStep(); if(T.n>=TW_DAY) return toast('今天的 3 次挑战都用完了，明天再来');
-    const ms=(twSel||[]).map(mon).filter(Boolean); if(ms.length!==TW_PICK) return toast(`先从队伍里选 ${TW_PICK} 只上塔`);
-    const bad=ms.find(m=>isBusy(m)||isFnt(m)); if(bad) return toast(`${SP[bad.id][0]} 现在不能出战（${isFnt(bad)?'倒下了，先到宝可梦中心治疗':'探索中'}）`);
-    T.n++; T.run={floor:1,uids:ms.map(m=>m.uid),carry:null,seed:Date.now()%1e9,got:{coins:0,stars:0}}; save(); twStep(); }
-  function twStep(){ const T=TW(), R=T.run; if(!R) return render(); const f=R.floor, F=twFoe(R,f);
-    if(!R.uids.some(u=>(S.team||[]).includes(u))) { toast('上塔的宝可梦已经不在队伍里了，先把它们放回队伍'); return render(); }
-    startBattle({kind:'npc',tag:'对战塔',title:`对战塔 第 ${f} 层 · ${F.name}`,foe:F.foes[0],foes:F.foes.map(x=>({...x})),reward:null,carry:R.carry,noPop:true,av:grNpc(F.cls,80),only:m=>R.uids.includes(m.uid),
-      onWin:()=>{ const b=B; R.carry=R.carry||{}; b.party.forEach(p=>{ R.carry[p.real.uid]=Math.max(0,p.mh); }); const msg=[]; const rw=twFloorRw(f); give(rw); R.got.coins+=rw.coins; R.got.stars+=rw.stars; msg.push(`第 ${f} 层通过！${rtext(rw)}`);
-        if(f>T.best){ T.best=f; } if(f>T.wk.best) T.wk.best=f;
-        if(f%10===0&&!T.mile[f]){ T.mile[f]=1; const m=twMileRw(f); give(m); msg.push(`第一次打到第 ${f} 层：${rtext(m)}`); }
-        R.floor++; dlog('battle',`对战塔第 ${f} 层通过`); save(); b.cfg.next=twInter; return msg.join('；')+'。HP 不会回复，倒下的不能再上场'; },
-      onLose:()=>{ const got=R.got; T.run=null; dlog('battle',`对战塔挑战结束，停在第 ${f} 层（最高第 ${T.best} 层）`); save(); return `在第 ${f} 层倒下了。这次一共拿到 ${rtext(got)||'—'}，最高纪录第 ${T.best} 层`; } }); }
-  function twInter(){ const T=TW(), R=T.run; if(!R){ $('#modal').hidden=true; return render(); } const f=R.floor, F=twFoe(R,f);
-    const party=R.uids.map(mon).filter(Boolean).map(m=>{ const mx=maxhp(m), h=R.carry&&R.carry[m.uid]!=null?R.carry[m.uid]:mx; return `<div class="grhp ${h?'':'ko'}"><img src="${spfM(m,m.shiny)}" alt=""><div><b>${SP[m.id][0]}</b><div class="bar"><i style="width:${Math.round(h/mx*100)}%;background:${h>mx*.5?'var(--leaf)':h>mx*.2?'var(--sun)':'var(--red)'}"></i></div><small class="muted">${h} / ${mx}</small></div></div>`; }).join('');
-    $('#battle').innerHTML=`<div class="grpv"><h2 style="margin:0 0 6px">对战塔 · 第 ${f} 层${F.boss?' <span class="tag r4">塔主</span>':''}</h2><div class="grst big">${grNpc(F.cls,72)}<div><b>${F.name}</b><div class="muted">3 只 · Lv${F.lv}${F.hpm>1?` · HP ×${F.hpm}`:''}${F.boss?' · 最后一只会太晶化':''}</div>${grMons(F.ids,F.lv,40)}</div></div>
-      <div class="muted" style="margin:10px 0 4px">你的宝可梦（HP 不会回复，倒下的不能再上场）· 这次已拿到 ${rtext(R.got)||'—'}</div><div class="grparty">${party}</div>
-      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-tw="go">挑战第 ${f} 层</button><button class="btn alt" data-tw="quit">结束挑战</button></div></div>`;
-    $('#modal').hidden=false; }
-  document.addEventListener('click',e=>{ const x=e.target.closest('[data-tw]'); if(!x) return; const a=x.dataset.tw, T=TW();
-    if(a==='go'){ twStep(); }
-    else if(a==='quit'){ const R=T.run; if(R){ dlog('battle',`对战塔挑战结束，打到第 ${R.floor-1} 层`); T.run=null; save(); } $('#modal').hidden=true; B=null; render(); } });
-  window.rTower=function(){ const T=TW(), tm=twTeam(), R=T.run; if(!twSel) twSel=tm.slice(0,TW_PICK).map(m=>m.uid); twSel=twSel.filter(u=>tm.some(m=>m.uid===u));
-    const left=TW_DAY-T.n, next=Math.ceil((T.best+1)/10)*10;
-    $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${BG_IMG.arena})"></div><h2 class="xt">对战塔</h2><div class="muted">从队伍里选 <b>${TW_PICK} 只</b>上塔，一层一个训练家，<b>层与层之间 HP 不回复</b>，倒下的不能再上场，3 只都倒下就结束。越往上对手越强：第 55 层到 Lv100，之后每层对手 HP 再加 4%。每 10 层是塔主（最后一只会太晶化，第 30 层起还会带神兽）。每天能挑战 ${TW_DAY} 次，最高层永久记录。</div>
-      <div class="row" style="margin-top:8px"><span class="chip">最高纪录 <b>第 ${T.best} 层</b></span><span class="chip">本周最高 <b>第 ${T.wk.best} 层</b></span><span class="chip">今天还能挑战 <b>${Math.max(0,left)}</b> / ${TW_DAY} 次</span></div></div>
-      ${R?`<div class="card"><h2>挑战进行中</h2><div class="muted">正打到第 ${R.floor} 层 · 这次已拿到 ${rtext(R.got)||'—'}</div><div class="row" style="margin-top:8px">${R.uids.map(mon).filter(Boolean).map(m=>{ const h=R.carry&&R.carry[m.uid]!=null?R.carry[m.uid]:maxhp(m); return `<span class="chip"><img src="${spfM(m,m.shiny)}" alt="" style="width:32px;height:32px;image-rendering:pixelated"> ${SP[m.id][0]} ${h}/${maxhp(m)}</span>`; }).join('')}</div><div class="row" style="margin-top:10px"><button class="btn red" id="twgo">继续挑战第 ${R.floor} 层</button><button class="btn alt" data-tw="quit">结束挑战</button></div></div>`
-      :`<div class="card"><h2>选 ${TW_PICK} 只上塔 <span class="muted" style="font-weight:400">（已选 ${twSel.length}/${TW_PICK}）</span></h2><div class="twpick">${tm.map(m=>{ const on=twSel.includes(m.uid), off=isBusy(m)||isFnt(m); return `<button class="twm ${on?'on':''}" data-twp="${m.uid}" ${off?`disabled title="${isFnt(m)?'倒下了，先到宝可梦中心治疗':'探索中'}"`:''}><img src="${spfM(m,m.shiny)}" alt=""><b>${esc(nameOf(m))}</b><small>Lv${m.lv}</small></button>`; }).join('')||'<div class="muted">队伍里没有宝可梦</div>'}</div><div class="row" style="margin-top:10px"><button class="btn red" id="twgo" ${twSel.length===TW_PICK&&left>0?'':'disabled'}>${left>0?'开始挑战（第 1 层）':'今天的次数用完了'}</button></div></div>`}
-      <div class="card"><h2>奖励</h2><div class="muted">每通过一层：金币 30 + 层数×8，星尘 = 层数。第一次打到每个第 10 层：额外金币、稀有道具 1 份、神奇糖果 2 个；第 50、100 层是大奖（稀有道具 3 份、神奇糖果 5 个）。打到 10 / 30 / 50 / 100 层还会得到称号。</div>
-        <div class="twmile">${[10,20,30,40,50,60,70,80,90,100].map(f=>`<span class="chip ${T.mile[f]?'on':''}">${T.mile[f]?'✓ ':''}第 ${f} 层</span>`).join('')}${next>100?`<span class="chip">第 ${next} 层</span>`:''}</div></div></section>`;
-    document.querySelectorAll('[data-twp]').forEach(b=>b.onclick=()=>{ const u=+b.dataset.twp; if(twSel.includes(u)) twSel=twSel.filter(x=>x!==u); else if(twSel.length<TW_PICK) twSel.push(u); else { twSel.shift(); twSel.push(u); } rTower(); });
-    const g=$('#twgo'); if(g) g.onclick=()=>twStart(); };
-
-  /* ---------- 排行榜：段位 / 图鉴 / 异色 / 对战塔 / 本周紧急任务 ---------- */
-  const RKT=[['rating','段位',d=>d.rating||0,d=>rankText(d.rating||0)],['dex','图鉴',d=>d.caught||0,d=>`${d.caught||0} 种`],['shiny','异色',d=>d.shiny||0,d=>`${d.shiny||0} 种`],['tower','对战塔',d=>d.tower||0,d=>d.tower==null?'—':`第 ${d.tower} 层`],['urg','本周紧急任务',d=>d.urgW||0,d=>d.urgW==null?'—':`${d.urgW} 个`]];
+  /* ---------- 排行榜：段位 / 图鉴 / 异色 / 本周紧急任务 ---------- */
+  const RKT=[['rating','段位',d=>d.rating||0,d=>rankText(d.rating||0)],['dex','图鉴',d=>d.caught||0,d=>`${d.caught||0} 种`],['shiny','异色',d=>d.shiny||0,d=>`${d.shiny||0} 种`],['urg','本周紧急任务',d=>d.urgW||0,d=>d.urgW==null?'—':`${d.urgW} 个`]];
   let rkTab=(()=>{ try{ return localStorage.getItem('ose.ranch.rk')||'rating'; }catch(e){ return 'rating'; } })();
-  window.rRank=function(){ plLoad(); const T=RKT.find(x=>x[0]===rkTab)||RKT[0], me={...myCard(),mine:1}, all=[...people().map(d=>({...d,mine:0})),me].sort((a,b)=>T[2](b)-T[2](a)), my=all.indexOf(me)+1, miss=all.some(d=>!d.mine&&(T[0]==='tower'||T[0]==='urg')&&T[2](d)===0&&(T[0]==='tower'?d.tower:d.urgW)==null);
+  window.rRank=function(){ plLoad(); const T=RKT.find(x=>x[0]===rkTab)||RKT[0], me={...myCard(),mine:1}, all=[...people().map(d=>({...d,mine:0})),me].sort((a,b)=>T[2](b)-T[2](a)), my=all.indexOf(me)+1, miss=all.some(d=>!d.mine&&T[0]==='urg'&&T[2](d)===0&&d.urgW==null);
     $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.rank})"></div><h2 class="xt">排行榜</h2><div class="muted">点一位训练家看他的卡片。${T[0]==='urg'?'本周紧急任务每周一重新算。':''}${SYNC()?(PL.rows===null&&!PL.err?'正在读取…':'只列 Console 里已经开始玩的账号。'+(PL.err?' '+PL.err:'')):''}</div>
       <div class="rktabs" role="tablist">${RKT.map(x=>`<button role="tab" aria-selected="${x[0]===T[0]}" data-rkt="${x[0]}">${x[1]}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><span class="chip">我的名次 <b>${my}</b> / ${all.length}</span><span class="chip">我的${T[1]} <b>${T[3](me)}</b></span></div></div>
@@ -18328,17 +18249,14 @@ nav#subnav [data-tab="map"]{display:none!important}
     document.querySelectorAll('[data-rkt]').forEach(b=>b.onclick=()=>{ rkTab=b.dataset.rkt; try{ localStorage.setItem('ose.ranch.rk',rkTab); }catch(e){} rRank(); }); };
 
   /* 页面路由：render 里那张表是写死的，这里补上新页面 */
-  { const _r=render; render=function(){ if(tab==='tower'){ try{ renderShell(); if((FEAT[tab]||0)>(S.tl||1)) return rLocked(); rTower(); capLists(); polish(); save(); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } try{ titleCheck(); }catch(e){} return; } const r=_r.apply(this,arguments); try{ titleCheck(); }catch(e){} return r; }; }
+  { const _r=render; render=function(){ if(tab==='tower'||tab==='wk') tab='arena';   /* 对战塔、周挑战已移除（Kris 2026-12-18） */ const r=_r.apply(this,arguments); try{ titleCheck(); }catch(e){} return r; }; }
 
   { const _g=GSEC.rank; GSEC.rank=()=>_g()+[
-    gBox(gH('对战塔','对战 → 对战塔，训练家 Lv'+FEAT.tower+' 开放'),`<ul class="gul"><li>从队伍里选 ${TW_PICK} 只上塔，一层一个训练家（3 只宝可梦），<b>层与层之间 HP 不回复</b>，倒下的不能再上场，3 只都倒下就结束。</li><li>对手第 1 层 Lv46，每层 +1 级，第 55 层到 Lv100；之后每层对手 HP 再加 4%，可以一直往上打。每 10 层是<b>塔主</b>：最后一只会太晶化，第 30 层起还会带神兽。</li><li>每天 ${TW_DAY} 次；中途可以「结束挑战」，已经拿到的奖励不会扣。最高层永久记录，排行榜和训练家卡片上都看得到。</li><li>奖励：每过一层有金币和星尘；第一次打到每个第 10 层有稀有道具和神奇糖果。</li></ul>`),
-    gBox(gH('称号'),`<p>达成条件就会得到称号（图鉴、异色、徽章、冠军、对战塔、段位、紧急任务……一共 ${TITLES.length} 个）。到<b>训练家卡片</b>里点一个佩戴，会显示在训练家卡片、主页，别人在排行榜里也看得到。</p>`),
-    gBox(gH('排行榜','排行榜'),`<p>可以按<b>段位、图鉴、异色、对战塔最高层、本周紧急任务</b>排名。本周紧急任务每周一重新算。</p>`)].join(''); }   /* 原本的章节是字串，接在后面（Kris 2026-11-18：之前用 ... 展开把字拆成一个一个，指南变乱码） */
+    gBox(gH('称号'),`<p>达成条件就会得到称号（图鉴、异色、徽章、冠军、段位、紧急任务……一共 ${TITLES.length} 个）。到<b>训练家卡片</b>里点一个佩戴，会显示在训练家卡片、主页，别人在排行榜里也看得到。</p>`),
+    gBox(gH('排行榜','排行榜'),`<p>可以按<b>段位、图鉴、异色、本周紧急任务</b>排名。本周紧急任务每周一重新算。</p>`)].join(''); }   /* 原本的章节是字串，接在后面（Kris 2026-11-18：之前用 ... 展开把字拆成一个一个，指南变乱码） */
   const st=document.createElement('style'); st.textContent=`
 .ttl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font:700 12.5px var(--sans);color:#fff;background:var(--tc);box-shadow:inset 0 -2px 0 #0002;white-space:nowrap;vertical-align:middle}.ttl::before{content:"★";font-size:11px;opacity:.85}.ttl.s{padding:1px 8px;font-size:11.5px}
 .hmttl{margin:2px 0 3px}
-.twpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.twm{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px;cursor:pointer;font:inherit;color:inherit}.twm img{width:64px;height:64px;image-rendering:pixelated}.twm small{color:var(--muted)}.twm.on{border-color:var(--leaf);background:#eef6e6}.twm:disabled{opacity:.45;cursor:default}
-.twmile{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.twmile .chip.on{background:#e6f3dd;border-color:var(--leaf);color:var(--leaf)}
 .rktabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rktabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:700 13px var(--sans);color:var(--ink);cursor:pointer}.rktabs button[aria-selected=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}`;
   document.head.appendChild(st);
   setTimeout(()=>{ try{ if(S&&S.chosen){ renderShell(); render(); } }catch(e){} },0);
@@ -18410,7 +18328,7 @@ nav#subnav [data-tab="map"]{display:none!important}
      s / e = 循环的开头、结尾（秒）。接缝处用 0.12 秒交叉淡化，听不出跳接。 */
   const MFILE={battle:{s:20,e:51.779,bgm:1},victory:{s:4,e:17.7718,bgm:1},tbattle:{s:30,e:112.668,bgm:1},tvictory:{s:5,e:33.348,bgm:1},gbattle:{s:30,e:84.421,bgm:1},gvictory:{s:5.05,e:46.952,bgm:1},lbattle:{s:16,e:47.778,bgm:1},cbattle:{s:40.147,e:94.485,bgm:1},cvictory:{s:22.848,e:50.278,bgm:1},evolved:{},caught:{},levelup:{},mega:{},item:{},medal:{},heal:{},pcenter:{s:3.2,e:40.125,bgm:1},mart:{s:6,e:45.071,bgm:1},home:{s:2,e:55.3333,bgm:1},fish:{s:8.2,e:78.4458,bgm:1},mine:{s:8.5,e:47.2708,bgm:1},berry:{}};
   /* fish：钓鱼池的背景音乐（GBA 冲浪，8.2～78.446 秒循环）；mine：矿洞的背景音乐（GBA 卡那兹森林 / 石之洞窟，8.5～47.271 秒循环）；berry：农场亲手收获时「得到树果」的小曲；
-     home：牧场「主页」的背景音乐（GBA 未白镇，前奏后 2～55.333 秒循环；没有自己曲子的页面都放这首（Kris 2026-11-19：原来合成的牧场曲拿掉了））；mart：商场的背景音乐（「商场」一组：商场、拍卖、交易；前奏 6 秒，之后 6～45.071 秒循环）；pcenter：宝可梦中心的背景音乐（前奏 3.2 秒，之后 3.2～40.125 秒循环）；heal：在宝可梦中心治疗的小曲；medal：拿到道馆徽章的小曲；item：领奖励时「得到了道具」的小曲（Kris 2026-11-19）；evolved：进化后的恭喜小曲；levelup：宝可梦升级的小曲（Kris 2026-11-19，播的时候背景音乐先压下去）；mega：Mega 进化 / 原始回归的音效（3DS 版，Kris 2026-11-19）；battle / victory：野生宝可梦；lbattle：世界 Boss（打赢用野生胜利曲）；gbattle / gvictory：道馆馆主、四天王；cbattle / cvictory：冠军、传奇训练家（Kris 2026-11-19）；tbattle / tvictory：其他训练家（NPC、双打、道馆馆员、对战塔…） */
+     home：牧场「主页」的背景音乐（GBA 未白镇，前奏后 2～55.333 秒循环；没有自己曲子的页面都放这首（Kris 2026-11-19：原来合成的牧场曲拿掉了））；mart：商场的背景音乐（「商场」一组：商场、拍卖、交易；前奏 6 秒，之后 6～45.071 秒循环）；pcenter：宝可梦中心的背景音乐（前奏 3.2 秒，之后 3.2～40.125 秒循环）；heal：在宝可梦中心治疗的小曲；medal：拿到道馆徽章的小曲；item：领奖励时「得到了道具」的小曲（Kris 2026-11-19）；evolved：进化后的恭喜小曲；levelup：宝可梦升级的小曲（Kris 2026-11-19，播的时候背景音乐先压下去）；mega：Mega 进化 / 原始回归的音效（3DS 版，Kris 2026-11-19）；battle / victory：野生宝可梦；lbattle：世界 Boss（打赢用野生胜利曲）；gbattle / gvictory：道馆馆主、四天王；cbattle / cvictory：冠军、传奇训练家（Kris 2026-11-19）；tbattle / tvictory：其他训练家（NPC、双打、道馆馆员…） */
   const BOSSTAG=new Set(['道馆挑战','道馆重赛','四天王','冠军战','四天王重赛','传奇训练家','传奇训练家重赛','传说宝可梦挑战']);
   const CHAMP=c=>c.tag==='冠军战'||c.tag==='传奇训练家'||c.tag==='传奇训练家重赛'||(c.tag==='四天王重赛'&&/· 冠军 /.test(c.title||''));   /* 冠军（含四天王重赛最后一场）、传奇训练家用冠军战的曲子 */
   const MBUF={}; let MUSG=null, FS=null, WANT=null;
@@ -18928,7 +18846,7 @@ function rCenter(){
 @keyframes pcblink{50%{opacity:.4}}
 @media(max-width:700px){.pcin{grid-template-columns:1fr}.pchint{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.pcchan.hop,.pcs.glow,.pcscr.on{animation:none}.pcs img{transition:none}}`; document.head.appendChild(st); }
-/* 不弹「出战队伍」确认窗的战斗（对战塔、特效测试）：能上场的都倒下了，就在开场动画之前挡下来（放在最外层，等全部脚本跑完再包） */
+/* 不弹「出战队伍」确认窗的战斗（特效测试）：能上场的都倒下了，就在开场动画之前挡下来（放在最外层，等全部脚本跑完再包） */
 setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&cfg.noPop&&!S.team.map(mon).some(m=>m&&!isBusy(m)&&!isFnt(m)&&(!cfg.only||cfg.only(m))&&!(cfg.carry&&cfg.carry[m.uid]===0))&&S.team.map(mon).some(m=>m&&isFnt(m))) return toast('队伍里能上场的宝可梦都倒下了，先到「牧场 → 宝可梦中心」治疗'); }catch(e){} return _sb.apply(this,arguments); }; },0);
 /* ===== 第十八阶段结束 ===== */
 /* ===== 第十九阶段（Kris 2026-11-19）：训练家卡片背面要的统计 —— 战斗次数、Boss 战、捕获、进化、孵化（扔球和交换在原来的代码里直接记） ===== */
@@ -20907,8 +20825,8 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
   const isMf=sel=>sel.matches('[data-pve="mf"]'), isTt=sel=>sel.matches('[data-tera],[data-pve="tt"]'), isMv=sel=>sel.matches('[data-pve^="mv"]');
   const kind=sel=>isMv(sel)?'mv':isGim(sel)?'gim':isTt(sel)?'tt':isMf(sel)?'mf':sel.matches('[data-gemsel],[data-pve="gem"]')?'gem':[...sel.options].some(o=>/^ms_/.test(o.value))?'ms':[...sel.options].some(o=>/^zc_/.test(o.value))?'zc':'item';
   const title=sel=>({mv:'选择招式',gim:'选择特殊形态',gem:'选择携带的宝石',item:'选择携带道具',ms:'选择超级石',zc:'选择 Z 纯晶',mf:'选择 Mega 进化的样子',tt:'选择太晶属性'})[kind(sel)];
-  const ic=(sel,v,sz)=>{ if(!v) return `<span class="opk-none" style="width:${sz}px;height:${sz}px">—</span>`; if(isMv(sel)) return MV[+v]&&typeof teraIc==='function'?teraIc(MV[+v][1],sz,'ii'):''; if(isTt(sel)) return typeof teraIc==='function'?teraIc(v,sz):''; if(isMf(sel)) return SP[+v]?`<img class="ii" src="${spf(+v,false)}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`:''; if(isGim(sel)){ const k=GKEY[v]; return k&&ITEMS[k]?iImg(k,sz):`<span class="opk-none" style="width:${sz}px;height:${sz}px">✦</span>`; } return ITEMS[v]?iImg(v,sz):''; };
-  const desc=(sel,v,o)=>isMv(sel)?(v&&MV[+v]?`<span class="opmv">${mvLine(+v)}</span>${MVDESC[+v]?'<br>'+MVDESC[+v]:''}`:'不选'):isTt(sel)?`太晶化后变成${v}属性，${v}属性招式威力提高`:isGim(sel)?(GDESC[v]!=null?GDESC[v]:''):isMf(sel)?(()=>{ const st=typeof FORM_STONE!=='undefined'&&FORM_STONE[+v]; return st&&ITEMS[st]?`要带${ITEMS[st][0]}`:''; })():(v&&ITEMS[v]?ITEMS[v][1]||'':'不携带');
+  const ic=(sel,v,sz)=>{ if(!v) return `<span class="opk-none" style="width:${sz}px;height:${sz}px">—</span>`; if(isMv(sel)) return MV[+v]?gcCirc(MV[+v][1],sz):'';   /* 招式用属性图（不是太晶图） */ if(isTt(sel)) return typeof teraIc==='function'?teraIc(v,sz):''; if(isMf(sel)) return SP[+v]?`<img class="ii" src="${spf(+v,false)}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`:''; if(isGim(sel)){ const k=GKEY[v]; return k&&ITEMS[k]?iImg(k,sz):`<span class="opk-none" style="width:${sz}px;height:${sz}px">✦</span>`; } return ITEMS[v]?iImg(v,sz):''; };
+  const desc=(sel,v,o)=>isMv(sel)?(v&&MV[+v]?`<span class="opmv">${MV2[+v]?mvLine(+v):mvLine(+v).replace(/^[^·]+·\s*/,'')}</span>${MVDESC[+v]?'<br>'+MVDESC[+v]:''}`:'不选'):isTt(sel)?`太晶化后变成${v}属性，${v}属性招式威力提高`:isGim(sel)?(GDESC[v]!=null?GDESC[v]:''):isMf(sel)?(()=>{ const st=typeof FORM_STONE!=='undefined'&&FORM_STONE[+v]; return st&&ITEMS[st]?`要带${ITEMS[st][0]}`:''; })():(v&&ITEMS[v]?ITEMS[v][1]||'':'不携带');
   const label=sel=>{ const o=sel.options[sel.selectedIndex]; const v=sel.value; return `${ic(sel,v,24)}<b>${o?o.textContent.replace(/\s+/g,' ').trim():'（没有）'}</b>`; };
   const pop=document.createElement('div'); pop.id='opick'; pop.hidden=true; pop.setAttribute('role','dialog'); pop.setAttribute('aria-modal','true'); document.body.appendChild(pop);
   let cur=null, q='', fc='', ft='';
@@ -20923,7 +20841,7 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
     const chip=(k,v,n,on)=>`<button class="btn fchip ${on?'on':'alt'}" data-opf="${k}" data-opfv="${v}">${n}</button>`;
     const tys=mvk?[...new Set([...sel.options].map(o=>o.value&&MV[+o.value]&&MV[+o.value][1]).filter(Boolean))]:[];
     const cats=hk?[...HCAT.filter(c=>[...sel.options].some(o=>o.value&&c[2].test(o.value))).map(c=>[c[0],c[1]]),...([...sel.options].some(o=>o.value&&hcat(o.value)==='etc')?[['etc','其他']]:[])]:[];
-    const fhtml=mvk?`<div class="opfr">${chip('c','','全部',!fc)}${['物理','特殊','变化'].map(c=>chip('c',c,c,fc===c)).join('')}</div><div class="opfr">${chip('t','','全部属性',!ft)}${tys.map(t=>chip('t',t,(typeof teraIc==='function'?teraIc(t,16):'')+t,ft===t)).join('')}</div>`
+    const fhtml=mvk?`<div class="opfr">${chip('c','','全部',!fc)}${['物理','特殊','变化'].map(c=>chip('c',c,c,fc===c)).join('')}</div><div class="opfr">${chip('t','','全部属性',!ft)}${tys.map(t=>chip('t',t,gcCirc(t,18)+t,ft===t)).join('')}</div>`
       :hk?`<div class="opfr">${chip('c','','全部',!fc)}${cats.map(([k,n])=>chip('c',k,n,fc===k)).join('')}</div>`:'';
     pop.classList.toggle('opmvp',isMv(sel)); pop.innerHTML=`<div class="mpc"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title(sel)}</b><button class="btn alt" data-opx="1">关闭</button></div>
       ${fhtml}${sel.options.length>12?`<div class="row" style="margin:8px 0"><input id="opq" placeholder="搜索名字或效果" value="${q.replace(/"/g,'&quot;')}" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;width:200px"><span class="muted">${ops.length} 个</span></div>`:'<div style="height:8px"></div>'}
@@ -21162,15 +21080,12 @@ function unformFx(sp,o,done){ const img=sp&&sp.querySelector('img'), host=docume
    p_xxx：每日 / 每周任务的进度事件（收成、抽卡、签到……）累计；eggS 孵出异色；sq 特别任务；gm 用过的变身；wkAll 三档全通的周；
    rich / lv100 / team100 / ev510 / tmall 达成过一次就一直算（之后花掉金币、放生宝可梦也不会掉称号） */
 const ttlL=k=>((S.life||{})[k])||0, ttlF=k=>!!(S.life&&S.life[k]);
-function wkStreak(){ const A=Object.keys((S.life&&S.life.wkAll)||{}).sort(); let best=0, run=0, prev=null;
-  A.forEach(k=>{ const t=Date.parse(k+'T00:00:00Z'); run=prev!=null&&t-prev===7*86400000?run+1:1; prev=t; best=Math.max(best,run); }); return best; }
 function ttlPoll(){ if(!S||!S.chosen||S.mons.some(m=>m.test)) return; const L=S.life=S.life||{};
   if((S.coins||0)>=1000000) L.rich=1;
   if(S.mons.some(m=>m.lv>=100)) L.lv100=1;
   { const T=(S.team||[]).map(mon).filter(Boolean); if(T.length>=6&&T.slice(0,6).every(m=>m.lv>=100)) L.team100=1; }
   if(S.mons.some(m=>evTotal(m)>=510)) L.ev510=1;
   if(Object.keys(TMS).every(k=>(S.tm||{})[k])) L.tmall=1;
-  try{ const W=S.wk; if(W&&W.key&&new Set(W.clear||[]).size>=WK_TIERS.length) (L.wkAll=L.wkAll||{})[W.key]=1; }catch(e){}
   for(const x of [typeof B!=='undefined'?B:null,typeof D!=='undefined'?D:null]) if(x&&x.gu) Object.values(x.gu).forEach(k=>{ if(['mega','z','dyn','tera'].includes(k)) (L.gm=L.gm||{})[k]=1; }); }
 setInterval(()=>{ try{ ttlPoll(); }catch(e){} },1500);
 { const _pp=progP; progP=function(k,n){ try{ if(['harvest','pull','checkin'].includes(k)&&!S.mons.some(m=>m.test)) lifeAdd('p_'+k,n||1); }catch(e){} return _pp.apply(this,arguments); }; }
@@ -21738,7 +21653,9 @@ function pvlRandSpec(id){ const s=SP[id], L=pvlLearn(id), ty=[s[2],s[8]].filter(
   const t={id,g:gRoll(id),shiny:Math.random()<.05,ab:abHid(id)&&ab===abList(id).length?2:ab,mv:mv.length?mv:initMoves(id,PVL_LV).slice(0,4),hd:H[Math.floor(Math.random()*H.length)]||'',gm:'',gim:gs[Math.floor(Math.random()*gs.length)]};
   if(t.gim==='mega') t.mf=pvlMegaF(id)[Math.floor(Math.random()*pvlMegaF(id).length)]; if(t.gim==='z'){ const z=pvlZcs(id).filter(c=>ZC[c].sp||t.mv.some(m=>MV[m][1]===ZC[c].t&&MV[m][2]>0)); t.zc=z.length?z[Math.floor(Math.random()*z.length)]:pvlZcs(id)[0]; } if(t.gim==='tera') t.tt=Math.random()<.6?ty[0]:Object.keys(CHART)[Math.floor(Math.random()*Object.keys(CHART).length)];
   return pvlFix(t); }
-function pvlRandom(){ const P=pvlSpList().filter(id=>id<=1025), ids=new Set(); while(ids.size<6) ids.add(P[Math.floor(Math.random()*P.length)]); pvlSetTeam([...ids].map(pvlRandSpec),'已换成随机队伍'); }
+function pvlRandom(){ const P=pvlSpList().filter(id=>id<=1025), ok=new Set(P), ids=new Set(), rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const fin=id=>{ let c=id; for(let g=0;g<5;g++){ const nx=(EVO[c]||[]).map(e=>+e.to).filter(t=>ok.has(t)&&t!==c); if(!nx.length) break; c=rnd(nx); } return c; };   /* 会进化的一律换成最终形态（分支进化随机挑一条） */
+  const F=[...new Set(P.map(fin))]; while(ids.size<Math.min(6,F.length)) ids.add(rnd(F)); pvlSetTeam([...ids].map(pvlRandSpec),'已换成随机队伍'); }
 const pvlMini=T=>`<span class="pvlmini">${pvlClean(T).map(t=>`<img src="${spf(t.id,t.shiny)}" alt="" title="${SP[t.id][0]}">`).join('')}</span>`;
 function pvlToolHtml(){ const k=PVL.tool, lk=pvlLocked();
   const undo=PVL.undo?`<div class="pvlundo">${pvlEscH(PVL.undo.msg)}<button class="btn alt" data-pvundo="1" ${lk?'disabled':''}>撤销</button><button class="btn alt" data-pvundox="1" title="收起">✕</button></div>`:'';
@@ -21766,7 +21683,7 @@ function pvlStats(t,k){ const m=pvlBuild(t,k); return PVL_STN.map(([n,i])=>[n,i=
 function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.spec) return; PVL.pk=PVL.pk||{q:'',g:'0',t:'0',n:60,sh:false,open:0}; const lk=pvlLocked(); if(lk){ PVL.pk.open=0; PVL.tool=null; }
   if(PVL.pk.open){ el.classList.remove('lock'); el.innerHTML=`<div class="pvledh"><b>我的队伍</b><span class="muted">Lv50 · 对手看不到</span></div>`+pvlPickHtml(); return pvlPickBind(el); }
   const T=PVL.spec, k=Math.max(0,Math.min(5,PVL.sel||0)), t=T[k], s=SP[t.id], L=pvlLearn(t.id), abs=abList(t.id), hid=abHid(t.id), n=pvlDone();
-  const abOpt=[...abs.map((a,i)=>[i,a]),...(hid?[[2,hid]]:[])], mvOpt=sel=>`<option value="">—</option>`+L.map(m=>`<option value="${m}" ${+sel===m?'selected':''}>${MV[m][0]}（${MV[m][1]} · ${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''}）</option>`).join('');
+  const abOpt=[...abs.map((a,i)=>[i,a]),...(hid?[[2,hid]]:[])], mvOpt=sel=>`<option value="">—</option>`+L.map(m=>`<option value="${m}" ${+sel===m?'selected':''}>${MV[m][0]}（${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''}）</option>`).join('');
   const GK={mega:'megaring',z:'zring',dyn:'dynaband',tera:'teraorb'}, gims=[['','不使用'],...(pvlMegaF(t.id).length?[['mega','Mega 进化']]:[]),['z','Z 招式'],...(NODYN.has(t.id)?[]:[['dyn','极巨化']]),['tera','太晶化']];
   const gem=`<select data-pve="gem"><option value="">不携带</option>${Object.keys(GEMS).filter(k=>ITEMS[k]).map(k=>`<option value="${k}" ${t.gm===k?'selected':''}>${ITEMS[k][0]}</option>`).join('')}</select>`;
   /* 形态那一格只在要选的时候出现：Mega 选样子（自动带对应的超级石）、Z 招式选 Z 纯晶、太晶化选太晶属性 */
@@ -21775,7 +21692,7 @@ function pvlEdRender(){ const el=document.getElementById('pvled'); if(!el||!PVL.
     :t.gim==='tera'?['太晶属性',`<select data-pve="tt">${Object.keys(CHART).map(x=>`<option ${t.tt===x?'selected':''}>${x}</option>`).join('')}</select>`,'']:null;
   const tys=id=>[SP[id][2],SP[id][8]].filter(Boolean), chip=x=>`<i class="pvlty" style="background:${TYC[x]||'#aaa'}">${x}</i>`;
   const mvCard=j=>{ const m=t.mv[j]; if(!m||!MV[m]) return `<div class="pvlmc empty" data-pvmc="${j}"><select data-pve="mv${j}">${mvOpt(0)}</select><div class="pvlmcb"><b>＋ 选择招式</b><small>招式 ${j+1}</small></div></div>`;
-    const ty=MV[m][1]; return `<div class="pvlmc" data-pvmc="${j}" style="--tc:${TYC[ty]||'#999'}" title="${pvlEscH(MVDESC[m]||'')}"><select data-pve="mv${j}">${mvOpt(m)}</select><div class="pvlmcb"><span class="pvlmcn">${typeof teraIc==='function'?teraIc(ty,22,'ii'):''}<b>${MV[m][0]}</b></span>${chip(ty)}<small>${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''} · 命中 ${MV[m][3]||'—'} · PP ${MV[m][4]||'—'}</small></div></div>`; };
+    const ty=MV[m][1]; return `<div class="pvlmc" data-pvmc="${j}" style="--tc:${TYC[ty]||'#999'}" title="${pvlEscH(MVDESC[m]||'')}"><select data-pve="mv${j}">${mvOpt(m)}</select><div class="pvlmcb"><span class="pvlmcn">${gcCirc(ty,24)}<b>${MV[m][0]}</b></span><small>${catName(m)}${MV[m][2]>0?' · 威力 '+MV[m][2]:''} · 命中 ${MV[m][3]||'—'} · PP ${MV[m][4]||'—'}</small></div></div>`; };
   const st=pvlStats(t,k), tip=(x,i)=>{ const m=pvlBuild(x,i); return `Lv.50 · ${tys(x.id).join(' / ')} · HP ${maxhp(m)}`; };
   el.innerHTML=`<div class="pvlsec"><div class="pvledh"><b class="pvlh">我的队伍</b><span class="pvlcount ${n===6?'ok':''}">${n} / 6 已选择</span><span class="muted">第 1 只先上场 · 拖动卡片调顺序 · 对手看不到</span></div>
     <div class="pvltools"><button class="btn alt" data-pvimp="1" ${lk?'disabled':''}>从「队伍」导入</button>${[['sets','队伍方案'],['recent','最近用过'],['rand','随机队伍']].map(([x,nm])=>`<button class="btn ${PVL.tool===x?'':'alt'}" data-pvtool="${x}" ${lk?'disabled':''}>${nm}</button>`).join('')}</div>
