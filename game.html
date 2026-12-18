@@ -506,6 +506,15 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .chwarn{margin-top:6px;font-size:12.5px;color:#b23a30;font-weight:700}.chmyn{margin-top:6px;font-size:12px}
 .chgo{display:flex;justify-content:center;margin-top:12px}.chgo .btn{min-width:220px;font-size:16px;padding:11px 26px}
 @media(max-width:700px){.chpvg{grid-template-columns:minmax(0,1fr)}.chmyg{grid-template-columns:repeat(3,minmax(0,1fr))}.chstep{min-width:132px}}
+.chmyh{flex-wrap:wrap}.chtsel{display:inline-flex;align-items:center;gap:6px;margin-right:auto;margin-left:10px}.chtsel select{padding:3px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;font-size:12.5px;background:#fff;color:var(--ink);max-width:180px}
+.chmyc{cursor:grab;border:2px solid transparent}.chmyc.busy{opacity:.55}.chmyc.sel{border-color:var(--sun);background:#fbf3d6}.chmyc.dragging{opacity:.4}.chmyc.dragover{border:2px dashed var(--sun);background:#fbf3d6}
+.chte-b{display:flex;gap:4px;margin-top:4px}.chte-b button{font:700 11px var(--sans);width:26px;height:22px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;padding:0}.chte-b button:hover:not(:disabled){background:#eef5e6}.chte-b button[data-term]:hover:not(:disabled){background:#fdecea;color:#b23a30}.chte-b button:disabled{opacity:.35;cursor:default}
+.chmyc.add{cursor:pointer;justify-content:center;gap:2px;border:2px dashed var(--line);background:transparent;font:inherit;color:var(--ink2);min-height:120px}.chmyc.add>span{font-size:26px;line-height:1;color:var(--leaf)}.chmyc.add:hover:not(:disabled){border-color:var(--leaf);background:#f1f7e4}.chmyc.add:disabled{opacity:.5;cursor:default}
+.chwarn .btn{padding:2px 10px;font-size:12px;margin-left:6px}
+.chpvh .btn{white-space:nowrap;flex:none}
+.chpv-tp{--ac:#c0392b}.chfoe{display:flex;align-items:center;gap:14px;border-radius:12px;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 6%,#fff);padding:8px 14px;margin-bottom:10px}.chfoe .chsk{background:var(--ac);align-self:flex-start}.chfoem{display:flex;flex-direction:column;gap:2px;min-width:0}.chfoem>b{font-size:14px}.chfoem>small{color:var(--muted);font-size:12px}.chfoe .chsm{justify-content:flex-start}
+.chpv-tp .chgo{gap:10px}.chpv-tp .chgo .btn.alt{min-width:0;font-size:14px}
+@media(max-width:520px){.chtsel{margin-left:0;order:3;width:100%}.chfoe{flex-wrap:wrap}}
 /* 四天王：进度 + 路线 */
 .e4top{display:flex;flex-direction:column;gap:10px}.e4pg{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.e4pgl{display:flex;flex-direction:column}.e4pgl small{font-weight:700;color:#5b5fc7}.e4pgl b{font:400 30px var(--pix);color:var(--ink)}.e4pgl span{font-size:12.5px;color:var(--ink2)}.e4pg .chcond{flex:1 1 260px}
 .e4rt{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:4px}.e4arr{align-self:center;font-style:normal;font-size:20px;color:var(--muted);flex:none}
@@ -877,7 +886,6 @@ button.item.rk:hover{border-color:var(--leaf);background:#f1f7e4}button.item.rk.
 .gchart .g2{background:#7ac74c;color:#fff;font-weight:700}.gchart .gh5{background:#e2a03a;color:#fff;font-weight:700}.gchart .g0{background:#555;color:#fff;font-weight:700}.gchart .gc0{text-align:right;white-space:nowrap;padding-right:6px;font-size:11px;color:var(--ink2)}
 
 /* 队伍按钮排成一行，左右拖动（Kris 2026-11-20） */.tpick{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;scrollbar-width:thin;cursor:grab}.tpick.drag{cursor:grabbing;user-select:none}.tpick .tpb{flex:0 0 100px}.tpb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:var(--ink)}.tpb small{color:var(--ink2);font-size:11px}.tpb:hover{border-color:var(--leaf)}.tpb.on{border-color:var(--leaf);background:#e6f2d8}
-.tpr.sel{outline:3px solid var(--sun)}.tpr.dragging{opacity:.45}.tpr.dragover{outline:3px dashed var(--sun);background:#fbf3d6}.tpr[draggable=true]{cursor:grab}
 .chipbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;cursor:pointer}.chipbtn img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated}.chipbtn:hover,.chipbtn.on{border-color:var(--leaf);background:#e6f2d8}
 .dyday{font:600 13px var(--sans);color:var(--ink2);margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}.dyday:first-child{margin-top:0}.dyrow{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:13.5px}.dytm{width:42px;flex:none;color:var(--ink2);font-variant-numeric:tabular-nums}.dytag{flex:none;color:#fff;border-radius:5px;padding:0 7px;font-size:11.5px;font-weight:600}.dytx{min-width:0;word-break:break-word}.dylist{max-height:min(70vh,760px);overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 .tslot.sel{outline:3px solid var(--sun)}.tslot.dragging{opacity:.45}.tslot.dragover,.tpb.dragover{outline:3px dashed var(--sun);background:#fbf3d6}.tslot[draggable=true]{cursor:grab}
@@ -987,11 +995,6 @@ button.tv-mv{font:inherit;color:inherit;cursor:pointer;text-align:left;transitio
 #gpop{position:fixed;inset:0;background:rgba(20,30,15,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}#gpop[hidden]{display:none!important}
 
 #tpop{position:fixed;inset:0;background:rgba(20,30,15,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:35}#tpop[hidden]{display:none!important}
-.tpl{display:flex;flex-direction:column;gap:6px}
-.tpr{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
-.tpr.lead{border-color:var(--leaf);background:#f1f7e4}.tpr.busy{opacity:.55}.tpr.empty{border-style:dashed;justify-content:space-between;background:transparent}
-.tpr img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;flex:none}.tpr>div{flex:1}
-.tpn{width:40px;text-align:center;font:600 13px var(--sans);color:var(--ink2);flex:none}.tpr.lead .tpn{color:var(--leaf)}
 
 .rw{display:inline-flex;align-items:center;gap:3px;margin-right:6px;white-space:nowrap}.rw .ii{vertical-align:middle}
 .chip .ii{margin-right:2px}
@@ -1464,7 +1467,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v741';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v742';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -5969,11 +5972,6 @@ function chCard(o){ const st=CH_ST[o.st]||CH_ST.open;
     <div class="chr">${o.side||''}<div class="chbtn">${o.btn||''}</div></div></div>`; }
 /* 解锁条件逐条：[[文字, 完成?, 进度]] */
 const chCond=L=>`<ul class="chcond">${L.map(([t,ok,pg])=>`<li class="${ok?'ok':'no'}"><i aria-hidden="true">${ok?'✓':'✗'}</i>${t}${pg?`<small>${pg}</small>`:''}</li>`).join('')}</ul>`;
-/* 挑战弹窗里「你的挑战队伍」：图、等级、HP 条；倒下的变灰 */
-function chMyTeam(){ const ms=S.team.map(mon).filter(Boolean), avg=ms.length?Math.round(ms.reduce((a,m)=>a+m.lv,0)/ms.length):0, fn=ms.filter(isFnt).length;
-  return `<div class="chmy"><div class="chmyh"><b>你的挑战队伍</b><span>${ms.length} / 6 只 · 平均 Lv ${avg}</span></div>
-    <div class="chmyg">${ms.map((m,i)=>{ const mx=maxhp(m), h=curHp(m), r=h/mx; return `<div class="chmyc${isFnt(m)?' ko':''}"><img src="${spfM(m,m.shiny)}" alt="">${i===0?'<i class="chld">首发</i>':''}<b>${SP[m.id][0]}</b><small>Lv ${m.lv}</small><span class="chhp"><i style="width:${Math.round(r*100)}%;background:${r>.5?'var(--leaf)':r>.2?'var(--sun)':'var(--red)'}"></i></span></div>`; }).join('')||'<span class="muted">还没有队伍</span>'}</div>
-    ${fn?`<div class="chwarn">有 ${fn} 只已经倒下了，不能上场——先到宝可梦中心治疗。</div>`:'<div class="muted chmyn">战斗开始前确认阵容；连续挑战过程中注意 HP 和状态。</div>'}</div>`; }
 /* 连战路线：[{k:'第一战', av, name, sub, mons:[[id,lv]], boss}] */
 const chRoute=L=>`<div class="chroute">${L.map((s,i)=>`${i?'<span class="charr" aria-hidden="true">›</span>':''}<div class="chstep${s.boss?' boss':''}"><span class="chsk">${s.k}</span><div class="chsav">${s.av}</div><b>${s.name}</b><small>${s.sub||''}</small><div class="chsm">${s.mons.map(([id,lv])=>`<span title="${SP[id][0]} Lv${lv}"><img src="${SPR[id]}" alt=""><small>Lv${lv}</small></span>`).join('')}</div></div>`).join('')}</div>`;
 const chRules=L=>`<div class="chrules"><b>挑战规则</b><ul>${L.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
@@ -6022,11 +6020,11 @@ function gymPreview(ri,gi,rw,first){ const R=TR.regions[ri], g=R.gyms[gi], st=gy
     ${chRoute(steps)}
     <div class="chpvg">${chRules([`依次击败 ${st.length} 位馆员，最后挑战馆主`,'连续战斗期间 HP 不会自动恢复','倒下的宝可梦不能再上场；中间可以调整出场顺序',gk?`馆主的王牌会${GKN(gk,g.type_zh)}`:'',first?'胜利后获得徽章和首次奖励':'已经通关过：胜利后只给少量金币'].filter(Boolean))}
       <div class="chrwbox"><b>奖励</b>${first?`<div class="chrwl">${bImg(ri,gi,26)}<span>${g.badge_zh||'徽章'}</span></div><div class="chrwl">${iImg('tm_'+MV[TMS[n]][1],22)}<span>TM${String(n).padStart(2,'0')}「${MV[TMS[n]][0]}」</span></div>`:'<div class="muted">首次奖励已领取</div>'}<div class="chrwl">${coinIcon(18)}<span>${rtext(rw)}</span></div><div class="muted">打赢馆员：训练家经验</div></div></div>
-    ${chMyTeam()}
-    <div class="chgo"><button class="btn big" id="gpvgo">开始挑战</button></div></div>`;
+    ${chTeamEd(false)}
+    <div class="chgo"><button class="btn big" id="gpvgo" data-chgo="开始挑战" ${chTeOK(false).usable?'':'disabled'}>开始挑战</button></div></div>`;
   $('#modal').hidden=false;
   $('#gpvx').onclick=()=>{ $('#modal').hidden=true; render(); };
-  $('#gpvgo').onclick=()=>{ $('#modal').hidden=true; fightGym(ri,gi,true); }; }
+  $('#gpvgo').onclick=()=>{ $('#modal').hidden=true; chTeSel=null; window.__tpOnce=1; fightGym(ri,gi,true); window.__tpOnce=0; }; }
 /* 道馆馆员：每个道馆固定 2 位（同一个道馆每次阵容一样），用道馆属性、当地（这个地区）的宝可梦、这个等级野外会出现的形态；等级是馆主队伍平均等级的 85%，前面的道馆 2 只，后面的 3 只 */
 const GS_NO=new Set([793,794,795,796,797,798,799,803,804,805,806,984,985,986,987,988,989,990,991,992,993,994,995,1005,1006,1009,1010,1020,1021,1022,1023]);   /* 究极异兽、悖谬宝可梦不当馆员的宝可梦 */
 const REGNAT=[[1,151],[152,251],[252,386],[387,493],[494,649],[650,721],[722,809],[810,898],[906,1025]];   /* 各地区的宝可梦（全国图鉴编号）：关都、城都、丰缘、神奥、合众、卡洛斯、阿罗拉、伽勒尔、帕底亚 */
@@ -6564,10 +6562,10 @@ function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const df=evDf
     ${chRoute(steps)}
     <div class="chpvg">${chRules([o.dbl?'双打：场上两边各 2 只，队伍至少要 2 只':`依次击败 ${steps.length-1} 位成员，最后挑战首领`,'战斗之间 HP 不恢复，倒下的宝可梦不能再上场',G?`干部和首领会${GMN[G]}；手下不变身`:'这个地区的组织不变身',df?`${EV_DF[df].n}难度：等级 +${EV_DF[df].lv}（最高 Lv100），奖励 ×${EV_DF[df].m}`:'困难、地狱难度要先打赢前一个难度'])}
       <div class="chrwbox"><b>奖励</b><div class="chrwl">${coinIcon(18)}<span>${first?`第一次讨伐成功：${rtext(RW.first)}`:`每天第一次讨伐成功：${rtext(RW.daily)}${dd?'（今天已领）':''}`}</span></div>${first?'':'<div class="muted">首次奖励已领取</div>'}</div></div>
-    ${chMyTeam()}
-    <div class="chgo"><button class="btn big red" data-evgo="${o.k}">开始${o.dbl?'':'连续'}讨伐</button></div></div>`;
+    ${chTeamEd(!!o.dbl)}
+    <div class="chgo"><button class="btn big red" data-evgo="${o.k}" data-chgo="开始${o.dbl?'':'连续'}讨伐" ${chTeOK(!!o.dbl).usable?'':'disabled'}>开始${o.dbl?'':'连续'}讨伐</button></div></div>`;
   $('#modal').hidden=false; }
-document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; if(x.dataset.evgo) evFight(x.dataset.evgo,evDf); else render(); });
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; chTeSel=null; if(x.dataset.evgo){ window.__tpOnce=1; evFight(x.dataset.evgo,evDf); window.__tpOnce=0; } else render(); });
 function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>evReg<0||o.ri===evReg):T, R=TR.regions[(L[0]||T[0]).ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length, log=(S.evLog||[]).slice(0,10);
   $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh evhall"><div class="xart" style="background-image:url(${XART['rg'+(R?TR.regions.indexOf(R)+1:0)]||XART.wild})"></div><h2 class="xt">组织讨伐</h2><div class="muted">挑战各地区的邪恶组织：手下 → 干部 → 首领连战，击败首领领取奖励。每天随机刷新两组组织，拿到组织所在地区 ${EV_NEED} 个徽章才能讨伐。</div>
     <div class="lgov"><div><b>${done}<small> / ${EVORG.length}</small></b><span>已讨伐组织</span></div><div><b>${T.length}</b><span>今日组织</span></div><div><b>${EV_DF.length}</b><span>挑战难度</span></div></div>
@@ -8884,32 +8882,46 @@ function devPoolCard(){ const d=S.devPool||{}, on=!!d.on, sel='padding:6px;borde
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-dvp]'); if(!b) return; if(b.dataset.dvp==='go') return go('gacha'); S.devPool=S.devPool||{}; S.devPool.on=!S.devPool.on; save(); toast(S.devPool.on?'已开启模拟全部卡池':'已关闭，回到真实轮换'); render(); });
 document.addEventListener('change',e=>{ const x=e.target.closest('[data-dvs]'); if(!x) return; S.devPool=S.devPool||{}; S.devPool[x.dataset.dvs]=x.dataset.dvs==='gem'?x.value:(+x.value||0); save(); toast('已更新模拟卡池'); render(); });
 
-/* ---------- 每次挑战前先看出战队伍（Kris 2026-10-25）：点挑战 → 队伍弹窗，可以调整顺序、移出、加入，再点“开始战斗” ---------- */
-function teamPop(title,go,dbl){ let el=$('#tpop');
-  if(!el){ el=document.createElement('div'); el.id='tpop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el);
-    el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-tpx]')){ el.hidden=true; el._go=null; return; }
-      const rw=e.target.closest('[data-tslot]'); if(el._sel!=null&&rw&&!e.target.closest('button')){ const s=el._sel; el._sel=null; swapMove(s,rw.dataset.tslot==='end'?99:+rw.dataset.tslot); el._draw(); return; }
-      const b=e.target.closest('button'); if(!b||b.disabled) return; if(b.dataset.tpsel!==undefined){ const k=+b.dataset.tpsel; el._sel=el._sel===k?null:k; el._draw(); return; } const u=+b.dataset.tpr, i=S.team.indexOf(u);
-      if(b.dataset.tpgo!==undefined){ const go=el._go; el.hidden=true; el._go=null; if(go) go(); return; }
-      if(b.dataset.tpr){ if(S.team.length<=teamMin()) return toast('队伍里至少要留一只'); S.team.splice(i,1); }
-      else if(b.dataset.tpadd!==undefined){ if(S.team.length>=6) return toast('队伍已满 6 只'); monPop(S.mons.filter(m=>!S.team.includes(m.uid)).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||b.lv-a.lv),`选择要加入队伍的宝可梦（还能加 ${6-S.team.length} 只，可以一次选多只）`,us=>{ [].concat(us).forEach(x=>{ if(S.team.length<6&&!S.team.includes(x)) S.team.push(x); }); fixTeam(); save(); el._draw(); },null,{multi:6-S.team.length}); return; }
-      fixTeam(); save(); el._draw(); });
-    el.addEventListener('dragstart',e=>{ const r=e.target.closest&&e.target.closest('[data-tslot]'); if(!r||r.dataset.tslot==='end') return; e.dataTransfer.setData('text/plain',r.dataset.tslot); e.dataTransfer.effectAllowed='move'; r.classList.add('dragging'); });
-    el.addEventListener('dragend',()=>el.querySelectorAll('.dragging,.dragover').forEach(x=>x.classList.remove('dragging','dragover')));
-    el.addEventListener('dragover',e=>{ const r=e.target.closest('[data-tslot]'); if(!r) return; e.preventDefault(); el.querySelectorAll('.dragover').forEach(x=>{ if(x!==r) x.classList.remove('dragover'); }); r.classList.add('dragover'); });
-    el.addEventListener('drop',e=>{ const r=e.target.closest('[data-tslot]'); if(!r) return; e.preventDefault(); const a=+e.dataTransfer.getData('text/plain'); if(isNaN(a)) return; el._sel=null; swapMove(a,r.dataset.tslot==='end'?99:+r.dataset.tslot); el._draw(); });
-    el.addEventListener('change',e=>{ const s=e.target.closest('[data-tpt]'); if(!s) return; fixTeam(); S.ti=+s.value; S.team=S.teams[S.ti].u; el._sel=null; fixTeam(); save(); el._draw(); });
-    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden&&$('#mpick').hidden){ el.hidden=true; el._go=null; } }); }
-  el._go=go; el.hidden=false; el._sel=null;
-  el._draw=()=>{ fixTeam(); const ms=S.team.map(mon).filter(Boolean), okN=ms.filter(m=>!isBusy(m)&&!isFnt(m)).length, usable=dbl?okN>=2:okN>0, fnN=ms.filter(isFnt).length;   /* 倒下的不能出战（宝可梦的状态带到下一场，Kris 2026-11-19） */
-    el.innerHTML=`<div class="mpc" style="width:min(760px,100%)"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">出战队伍</b><button class="btn alt" data-tpx="1">取消</button></div><div class="muted" style="margin:4px 0 8px">${title}。${dbl?'2v2 双打：队伍全部可以上场（前 2 只先出场）。':'第一只首发，倒下后换下一只。'}可以切换队伍、拖动卡片换位（手机上点「⇄ 换位」再点目标位置）、移出或加入。</div>
-    <div class="row" style="margin-bottom:8px"><label class="muted" for="tpt">使用队伍</label><select id="tpt" data-tpt="1" style="padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;max-width:100%">${S.teams.map((t,k)=>`<option value="${k}" ${k===S.ti?'selected':''}>${t.n}（${k===S.ti?S.team.length:t.u.length}/6）</option>`).join('')}</select></div>
-    <div class="tpl">${ms.map((m,i)=>`<div class="tpr ${i===0?'lead':''} ${isBusy(m)||isFnt(m)?'busy':''} ${el._sel===i?'sel':''}" data-tslot="${i}" draggable="true"><span class="tpn">${i===0?'首发':i+1}</span><img src="${spfM(m,m.shiny)}" alt=""><div style="min-width:0"><b>${SP[m.id][0]}</b>${gTag(m)} <span class="muted">Lv${m.lv}</span> ${m.shiny?'<span class="tag r4">异色</span>':''}${isBusy(m)?' <span class="tag r3">派遣中，不能出战</span>':''} ${hpTag(m)}<div class="muted">${typeStr(m.id)}系 · HP ${curHp(m)}/${maxhp(m)} · ${getMoves(m).map(x=>MV[x][0]).slice(0,4).join(' / ')}</div></div><span class="row" style="flex:none"><button class="btn alt" data-tpsel="${i}" ${ms.length>1?'':'disabled'}>${el._sel===i?'取消换位':'⇄ 换位'}</button><button class="btn alt" data-tpr="${m.uid}" ${ms.length>teamMin()?'':'disabled'}>移出</button></span></div>`).join('')}
-    ${ms.length<6?`<div class="tpr empty" data-tslot="end"><span class="muted">还有 ${6-ms.length} 个空位</span><button class="btn" data-tpadd="1" ${S.mons.length>ms.length?'':'disabled'}>加入队伍</button></div>`:''}</div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end">${!usable&&fnN?'<span class="muted" style="margin-right:auto">倒下的宝可梦要先到宝可梦中心治疗</span><button class="btn alt" data-tpx="1" data-go="pcenter">去宝可梦中心</button>':''}<button class="btn alt" data-tpx="1">取消</button><button class="btn red" data-tpgo="1" ${usable?'':'disabled'}>${usable?'开始战斗':dbl&&okN===1?'能出战的不到 2 只':'没有能出战的宝可梦'}</button></div></div>`; };
-  el._draw(); }
-{ const _sb=startBattle; startBattle=function(cfg){ if(window.__noTeamPop||(cfg&&cfg.noPop)) return _sb(cfg); teamPop(cfg&&cfg.title||'战斗',()=>_sb(cfg),false); };
-  const _sd=startDouble; startDouble=function(...a){ if(window.__noTeamPop||(a[7]&&a[7].noPop)) return _sd(...a);   /* noPop：真人对战，队伍在准备阶段已经定好 */ teamPop(a[0]||'2v2 双打',()=>_sd(...a),true); }; }
+/* 挑战弹窗里「你的挑战队伍」（Kris 2026-12-18：所有战斗前的出战队伍都用这个）：可以切换队伍、拖动换位（手机点 ⇄ 再点目标）、移出、加入；倒下的、派遣中的变灰 */
+let chTeSel=null;
+const chTeOK=dbl=>{ const ms=S.team.map(mon).filter(Boolean), ok=ms.filter(m=>!isBusy(m)&&!isFnt(m)).length; return {ok,usable:dbl?ok>=2:ok>0,fn:ms.filter(isFnt).length}; };
+function chTeamEd(dbl){ fixTeam(); const ms=S.team.map(mon).filter(Boolean), avg=ms.length?Math.round(ms.reduce((a,m)=>a+m.lv,0)/ms.length):0, Q=chTeOK(dbl), lead=ms.findIndex(m=>!isBusy(m)&&!isFnt(m));
+  return `<div class="chmy" data-chte="${dbl?1:0}"><div class="chmyh"><b>你的挑战队伍</b><label class="chtsel"><span class="muted">使用队伍</span><select data-chtt aria-label="切换队伍">${S.teams.map((t,k)=>`<option value="${k}" ${k===S.ti?'selected':''}>${t.n}（${k===S.ti?S.team.length:t.u.length}/6）</option>`).join('')}</select></label><span>${ms.length} / 6 只 · 平均 Lv ${avg}</span></div>
+    <div class="chmyg">${ms.map((m,i)=>{ const mx=maxhp(m), h=curHp(m), r=h/mx, bad=isFnt(m)||isBusy(m); return `<div class="chmyc${isFnt(m)?' ko':''}${isBusy(m)?' busy':''}${chTeSel===i?' sel':''}" data-tslot="${i}" draggable="true" title="${SP[m.id][0]} Lv${m.lv} · HP ${h}/${mx}${isBusy(m)?' · 派遣中，不能出战':isFnt(m)?' · 倒下了':''}">
+        ${i===lead?`<i class="chld">${dbl&&i<2?'先出场':'首发'}</i>`:dbl&&i===1&&lead===0?'<i class="chld">先出场</i>':''}<img src="${spfM(m,m.shiny)}" alt="" draggable="false"><b>${m.shiny?'✦':''}${SP[m.id][0]}</b><small>Lv ${m.lv}${isBusy(m)?' · 派遣中':''}</small><span class="chhp"><i style="width:${Math.round(r*100)}%;background:${r>.5?'var(--leaf)':r>.2?'var(--sun)':'var(--red)'}"></i></span>
+        <span class="chte-b"><button type="button" data-tesel="${i}" title="换位置" aria-label="换位置" ${ms.length>1?'':'disabled'}>⇄</button><button type="button" data-term="${m.uid}" title="移出队伍" aria-label="移出队伍" ${ms.length>teamMin()?'':'disabled'}>✕</button></span></div>`; }).join('')}
+      ${ms.length<6?`<button type="button" class="chmyc add" data-tslot="end" data-teadd ${S.mons.length>ms.length?'':'disabled'}><span>＋</span><small>加入队伍</small><small class="muted">还有 ${6-ms.length} 个空位</small></button>`:''}</div>
+    ${Q.fn&&!Q.usable?`<div class="chwarn">能出战的不够——倒下的要先到宝可梦中心治疗。 <button type="button" class="btn alt" data-go="pcenter" data-tpx>去宝可梦中心</button></div>`:Q.fn?`<div class="chwarn">有 ${Q.fn} 只已经倒下了，不能上场。</div>`:''}
+    <div class="muted chmyn">${chTeSel!=null?'现在点要换过去的位置。':'拖动卡片换位置（手机上点 ⇄ 再点目标位置）；'+(dbl?'2v2 双打：前 2 只先出场，队伍全部可以上场。':'第一只首发，倒下后换下一只。')}</div></div>`; }
+function chTeRedraw(box){ const dbl=box.dataset.chte==='1', host=box.closest('.chpv')||document; box.outerHTML=chTeamEd(dbl);
+  const Q=chTeOK(dbl); host.querySelectorAll('[data-chgo]').forEach(b=>{ b.disabled=!Q.usable; b.textContent=Q.usable?b.dataset.chgo:dbl&&Q.ok===1?'能出战的不到 2 只':'没有能出战的宝可梦'; }); }
+document.addEventListener('click',e=>{ const box=e.target.closest&&e.target.closest('[data-chte]'); if(!box) return; const b=e.target.closest('button,[data-tslot]'); if(!b||b.disabled) return;
+  if(b.dataset.tesel!=null){ const k=+b.dataset.tesel; chTeSel=chTeSel===k?null:k; return chTeRedraw(box); }
+  if(b.dataset.term){ if(S.team.length<=teamMin()) return toast('队伍里至少要留一只'); S.team.splice(S.team.indexOf(+b.dataset.term),1); chTeSel=null; fixTeam(); save(); return chTeRedraw(box); }
+  if(chTeSel!=null&&b.dataset.tslot!=null){ const s=chTeSel; chTeSel=null; swapMove(s,b.dataset.tslot==='end'?99:+b.dataset.tslot); return chTeRedraw(box); }
+  if(b.dataset.teadd!=null){ if(S.team.length>=6) return toast('队伍已满 6 只'); monPop(S.mons.filter(m=>!S.team.includes(m.uid)).sort((a,c)=>(c.fav?1:0)-(a.fav?1:0)||c.lv-a.lv),`选择要加入队伍的宝可梦（还能加 ${6-S.team.length} 只，可以一次选多只）`,us=>{ [].concat(us).forEach(x=>{ if(S.team.length<6&&!S.team.includes(x)) S.team.push(x); }); fixTeam(); save(); const bx=document.querySelector('[data-chte]'); if(bx) chTeRedraw(bx); },null,{multi:6-S.team.length}); } });
+document.addEventListener('change',e=>{ const s=e.target.closest&&e.target.closest('[data-chtt]'); if(!s) return; fixTeam(); S.ti=+s.value; S.team=S.teams[S.ti].u; chTeSel=null; fixTeam(); save(); chTeRedraw(s.closest('[data-chte]')); });
+document.addEventListener('dragstart',e=>{ const r=e.target.closest&&e.target.closest('[data-chte] [data-tslot]'); if(!r||r.dataset.tslot==='end') return; e.dataTransfer.setData('text/plain',r.dataset.tslot); e.dataTransfer.effectAllowed='move'; r.classList.add('dragging'); });
+document.addEventListener('dragend',()=>document.querySelectorAll('[data-chte] .dragging,[data-chte] .dragover').forEach(x=>x.classList.remove('dragging','dragover')));
+document.addEventListener('dragover',e=>{ const r=e.target.closest&&e.target.closest('[data-chte] [data-tslot]'); if(!r) return; e.preventDefault(); document.querySelectorAll('[data-chte] .dragover').forEach(x=>{ if(x!==r) x.classList.remove('dragover'); }); r.classList.add('dragover'); });
+document.addEventListener('drop',e=>{ const r=e.target.closest&&e.target.closest('[data-chte] [data-tslot]'); if(!r) return; e.preventDefault(); const a=+e.dataTransfer.getData('text/plain'); if(isNaN(a)) return; chTeSel=null; swapMove(a,r.dataset.tslot==='end'?99:+r.dataset.tslot); chTeRedraw(r.closest('[data-chte]')); });
+
+/* ---------- 每次战斗前的出战队伍（Kris 2026-12-18 改成挑战画面的样子）：上面是这一场的对手，下面「你的挑战队伍」直接调整，再点「开始战斗」
+   道馆、讨伐战已经在自己的挑战弹窗里调好了队伍，点开始时设 __tpOnce，这里就直接开打，不再弹一次 ---------- */
+function teamPop(title,go,dbl,info){ if(window.__tpOnce){ window.__tpOnce=0; return go(); }
+  let el=$('#tpop');
+  if(!el){ el=document.createElement('div'); el.id='tpop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','出战队伍'); document.body.appendChild(el);
+    el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-tpx]')){ el.hidden=true; el._go=null; chTeSel=null; return; }
+      const g=e.target.closest('[data-tpgo]'); if(g&&!g.disabled){ const go=el._go; el.hidden=true; el._go=null; chTeSel=null; if(go) go(); } });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden&&$('#mpick').hidden){ el.hidden=true; el._go=null; chTeSel=null; } }); }
+  el._go=go; el.hidden=false; chTeSel=null; const I=info||{}, F=(I.foes||[]).filter(f=>f&&SP[f.id]), wild=I.kind==='wild', Q=chTeOK(dbl);
+  const fav=I.av||(F.length?`<img src="${SPR[F[F.length-1].id]}" alt="" style="width:76px;height:76px;image-rendering:pixelated">`:'');
+  el.innerHTML=`<div class="mpc chpv chpv-tp" style="width:min(860px,100%)"><div class="chpvh"><div><small class="chk">${I.tag||(wild?'野外':dbl?'2v2 双打':'对战')} · 出战队伍</small><h2>${title}</h2><div class="muted">${dbl?'2v2 双打：场上两边各 2 只。':'一对一：第一只首发，倒下后换下一只。'}开战前确认阵容。</div></div><button class="btn alt" data-tpx>取消</button></div>
+    ${F.length?`<div class="chfoe"><span class="chsk">对手</span><div class="chsav">${fav}</div><div class="chfoem"><b>${wild&&F.length===1?`野生的${SP[F[0].id][0]}`:I.name||title.replace(/（\d+\/\d+）$/,'')}</b><small>${F.length} 只 · ${F.length>1?'平均 ':''}Lv${Math.round(F.reduce((a,f)=>a+(f.lv||1),0)/F.length)}</small>${F.length>1||I.av?`<div class="chsm">${F.map(f=>`<span title="${SP[f.id][0]} Lv${f.lv}"><img src="${SPR[f.id]}" alt=""><small>Lv${f.lv}</small></span>`).join('')}</div>`:''}</div></div>`:''}
+    ${chTeamEd(dbl)}
+    <div class="chgo"><button class="btn alt" data-tpx>取消</button><button class="btn big red" data-tpgo data-chgo="开始战斗" ${Q.usable?'':'disabled'}>${Q.usable?'开始战斗':dbl&&Q.ok===1?'能出战的不到 2 只':'没有能出战的宝可梦'}</button></div></div>`; }
+{ const _sb=startBattle; startBattle=function(cfg){ if(window.__noTeamPop||(cfg&&cfg.noPop)) return _sb(cfg); teamPop(cfg&&cfg.title||'战斗',()=>_sb(cfg),false,{kind:cfg&&cfg.kind,tag:cfg&&cfg.tag,av:cfg&&cfg.av,foes:cfg&&(cfg.foes||[cfg.foe])}); };
+  const _sd=startDouble; startDouble=function(...a){ if(window.__noTeamPop||(a[7]&&a[7].noPop)) return _sd(...a);   /* noPop：真人对战，队伍在准备阶段已经定好 */ teamPop(a[0]||'2v2 双打',()=>_sd(...a),true,{tag:'2v2 双打',av:a[7]&&a[7].av,foes:a[1]}); }; }
 
 /* ---------- 每日次数（Kris 2026-10-25）：地图探索、矿洞每天有次数，隔天（SGT 0 点）刷新 ---------- */
 S.cnt=S.cnt||{day:null,ex:0,dig:0,mg:0,npc:0,duo:0,rn:0,rd:0};
@@ -18473,7 +18485,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
       btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); };
     document.addEventListener('visibilitychange',go); }
   window.__introRun=introRun;
-  { const _tp=teamPop; teamPop=function(title,go,dbl){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ introRun(k); }catch(e){} return go.apply(this,arguments); },dbl); }; }
+  { const _tp=teamPop; teamPop=function(title,go,dbl,info){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ introRun(k); }catch(e){} return go.apply(this,arguments); },dbl,info); }; }
   const popWill=cfg=>!window.__noTeamPop&&!(cfg&&cfg.noPop);
   { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av,nob:!!(cfg&&cfg.unit==='数码宝贝')}; if(popWill(cfg)) pend=k; else try{ introRun(k); }catch(e){} return _sb.apply(this,arguments); }; }
   { const _sd=startDouble; startDouble=function(){ const o=arguments[7]||{}, k={k:o.vs&&o.av?'vs':o.wild?'boss':'trainer',av:o.av};   /* 双打道馆也用 VS 转场（Kris 2026-11-20） */ if(popWill(o.noPop?o:null)) pend=k; else try{ introRun(k); }catch(e){} return _sd.apply(this,arguments); }; }
