@@ -1629,7 +1629,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v758';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v759';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -12052,6 +12052,8 @@ function fcPost(C,att,def,sh,dd){
 { const _u=useStatus; useStatus=function(C,A,T,sh,mine){ if(sh&&sh.id===588&&A.id===10026&&abOf(A)===176) fcTo(A,681,`${fcNm(A)} 的特性：战斗切换！变成了盾牌形态！`); const r=_u.apply(this,arguments); try{ fcWxAll(); }catch(e){} return r; }; }
 /* 面影辉映：厄诡椪太晶化（属性跟着面具）→ 太晶形态，能力提升 */
 const OGT={1017:[10404,'草','spe'],10273:[10405,'水','spd'],10274:[10406,'火','atk'],10275:[10407,'岩石','def']};
+/* 厄诡椪太晶形态没有背面图（smogon 的「背面」其实也是正面）：背面借用同一个面具的普通形态背面，不再用左右翻转的正面（Kris 2026-12-19） */
+Object.keys(OGT).forEach(b=>{ const f=OGT[b][0]; if(SPB[b]) SPB[f]=SPB[b]; if(SPBS[b]) SPBS[f]=SPBS[b]; });
 function ogTera(o,C){ const g=o&&OGT[o.id]; if(!g||!o.tera) return; o.tera=g[1]; const nm=fcNm(o); fcTo(o,g[0],`${nm} 的特性：面影辉映！`); try{ C.log(stgText(C,o,{[g[2]]:1})); }catch(e){} }
 const ogPre=o=>{ const g=o&&OGT[o.id]; return g?g[1]:null; };
 { const _bg=bGimmick; bGimmick=function(m){ const b=B; if(m==='tera'&&b&&b.mon&&OGT[b.me.id]) b.mon.__ogT=b.mon.tera, b.mon.tera=ogPre(b.me); const r=_bg.apply(this,arguments); try{ if(m==='tera'&&B&&B.mon&&'__ogT' in B.mon){ B.mon.tera=B.mon.__ogT; delete B.mon.__ogT; ogTera(B.me,SC1); saveActive(); bRender(); } }catch(e){ console.warn(e); } return r; }; }
