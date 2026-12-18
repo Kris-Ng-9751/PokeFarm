@@ -1574,9 +1574,9 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v754';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v755';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
-delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
+delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
 /* 多队伍：S.teams 是存档里的真数据；S.team 始终指向当前队伍那个数组，其余代码照旧读写 S.team。初始 3 个队伍，用金币扩充，上限 30。 */
@@ -3092,7 +3092,6 @@ const WILD_AREAS=[
 .wbri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-top:4px}.wbri span{display:grid;grid-template-columns:22px auto;column-gap:4px;align-items:center;font-size:12px}.wbri span>:first-child{grid-row:span 2}.wbri b{font-size:13.5px;line-height:1.1}.wbri small{color:var(--ink2);font-size:11px;line-height:1.1}.wbtx{font-style:normal;font:800 9px var(--sans);background:#3f9a4a;color:#fff;border-radius:4px;padding:2px 3px;text-align:center}
 .wbcap{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:3px}.wbcap b{color:var(--ink)}
 .wbempty{display:flex;align-items:center;gap:16px;min-height:130px;justify-content:center;text-align:left;grid-column:1/-1}.wbempty img{width:96px;height:96px;image-rendering:pixelated;object-fit:contain}.wbempty b{font-size:16px}
-.wbll{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:330px;overflow:auto}.wblr{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px}.wblr img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}.wblr>div{flex:1;min-width:0}.wblr b{display:block;font-size:13.5px}.wblr small{font-size:11.5px;color:var(--ink2)}.wblr .sh{color:#e0a020;font-style:normal}.wbr{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}.wbr.ok{background:#e3f1dc;color:#2d6a33}.wbr.no{background:#f6e0dc;color:#a8321f}
 @media(max-width:1180px){.bosshero.wbk{grid-template-columns:220px minmax(0,1fr)}.wb-side{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start}.wb-side>.wbrw{grid-row:span 4;grid-column:2}}
 @media(max-width:760px){.bosshero.wbk{grid-template-columns:1fr;text-align:left}.wb-side{display:flex;flex-direction:column;align-items:stretch}.wbts{grid-template-columns:repeat(2,minmax(0,1fr))}.wb-art .bh-ring{width:180px;height:180px}.wb-art .bh-ring img{width:150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.wbk .wb-art::after{animation:none}}
@@ -8391,7 +8390,7 @@ function wbCatchPop(b,m,o){ const id=b.id, lg=SP[id][10]>=2, rar=lg?(SP[id][10]=
   /* 经验数字跳上去 */
   const el=document.querySelector('#gpop [data-wbexp]'); if(el){ const n=+el.dataset.wbexp, t0=performance.now()+1500, f=()=>{ if(!el.isConnected) return; const r=Math.max(0,Math.min(1,(performance.now()-t0)/700)); el.textContent='+'+Math.round(n*r); if(r<1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
 /* ===== 世界 Boss 改版（Kris 2026-12-18）：Boss 卡片三栏（立绘 / 战斗资料 / 状态、奖励和按钮），背景按 Boss 属性换，神兽金色、幻兽紫色；
-   上面状态栏（当前 Boss、下次刷新、挑战资格、捕捉机会），长段规则收进「刷新规则」弹窗；打败奖励和捕捉分开写；挑战记录（最近 30 条） ===== */
+   上面状态栏（当前 Boss、下次刷新、挑战资格、捕捉机会），长段规则收进「刷新规则」弹窗；打败奖励和捕捉分开写 ===== */
 const WB_BG={火:['#ffcf9e','#e8552d','#7a1f0e'],水:['#bfe6ff','#3f8fd8','#14466e'],草:['#d4f0b0','#5aa64a','#1f5a2a'],电:['#fff3a6','#f2c230','#7a5a0a'],冰:['#eafaff','#8fd3ee','#3d7c9c'],龙:['#d8ccff','#6a4fd8','#251a5a'],
   超能力:['#ffd6ec','#e0559a','#6a1f48'],幽灵:['#e0d4f4','#7a5aa8','#2a1a48'],恶:['#d8cfc8','#5a4a40','#1f1814'],妖精:['#ffe0f0','#ea8ac0','#8a3a6a'],格斗:['#ffd8c8','#c0472f','#5a1a10'],毒:['#ecd4f4','#a24ac0','#4a1a5a'],
   地面:['#f4e4bc','#c9a050','#6a4a1a'],岩石:['#ece0c4','#b0a070','#5a4a2a'],钢:['#e8ecf2','#9aa6b8','#3a4454'],虫:['#e8f4b8','#98b830','#3a4a10'],飞行:['#e4ecff','#8aa8ee','#34488a'],一般:['#f4f0e4','#b8ae94','#5a5444']};
@@ -8417,20 +8416,14 @@ function bossCard(b,i,st,now){ const leg=b.kind==='p0', lock=leg&&st<1, sid=boss
       <div class="wbts">${tile('属性',D.map(wbPill).join(''))}${tile('稀有度',rar)}${tile('HP 强化','×'+(leg?P0_HP:BOSS_HP)*TI.hp)}${tile('其他能力值','×'+((leg?P0_STAT:BOSS_STAT)*TI.st).toFixed(2).replace(/\.?0+$/,''))}</div>
       <div class="wbtip"><b>战斗提示</b>${b.form&&b.form.k==='tera'?`<small>（太晶化后只剩 ${b.form.t} 属性）</small>`:''}<div><span class="wbk2">效果绝佳</span>${wk.map(([t,x])=>`<span class="wbw ${x>=4?'x4':''}">${wbPill(t)}${x>=4?'<em>×4</em>':''}</span>`).join('')||'<span class="muted">没有</span>'}</div>${im.length?`<div><span class="wbk2">没有效果</span>${im.map(wbPill).join('')}</div>`:''}<div><span class="wbk2">效果不好</span>${rs.map(x=>wbPill(x[0])).join('')||'<span class="muted">没有</span>'}</div>${b.form&&b.form.k!=='tera'?`<small class="muted">开场后会${b.form.k==='mega'?'Mega 进化':b.form.k==='etm'?'无极巨化':'极巨化'}，整场维持。</small>`:''}</div></div>
     <div class="wb-side">${state}${rw}</div></div>`; }
-/* 挑战记录：打赢 / 输了 / 捕捉成功 / 机会用完逃走 */
-const WBLOG_MAX=30;
-function wbLog(o){ S.bossLog=S.bossLog||[]; S.bossLog.unshift({t:Date.now(),...o}); if(S.bossLog.length>WBLOG_MAX) S.bossLog.length=WBLOG_MAX; }
-{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&/^世界 Boss/.test(cfg.tag||'')&&cfg.foes&&cfg.foes[0]){ const f=cfg.foes[0], o={id:f.id,lv:f.lv,sh:f.shiny?1:0}, w=cfg.onWin, l=cfg.onLose;
-      cfg.onWin=function(){ wbLog({...o,r:'win'}); return w?w.apply(this,arguments):undefined; }; cfg.onLose=function(){ wbLog({...o,r:'lose'}); return l?l.apply(this,arguments):undefined; }; } }catch(e){ console.warn(e); } return _sb.apply(this,arguments); }; }
-const WBR={win:['胜利','ok'],lose:['失败','no'],catch:['捕捉成功','ok'],flee:['机会用完 · 逃走了','no']};
-function wbLogCard(){ const L=S.bossLog||[]; const td=t=>{ const d=new Date(t), z=x=>String(x).padStart(2,'0'); return `${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
-  return `<div class="card wblog"><div class="gsh2"><h2>挑战记录</h2><small class="muted">最近 ${WBLOG_MAX} 条</small></div>${L.length?`<div class="wbll">${L.map(x=>`<div class="wblr"><img src="${spf(x.id,!!x.sh)}" alt=""><div><b>${SP[x.id]?SP[x.id][0]:'?'}${x.sh?' <i class="sh">✦</i>':''}</b><small>${td(x.t)} · Lv${x.lv}${x.n!=null?` · 用了 ${x.n} 球`:''}${x.team?` · 组队 ${x.team} 人`:''}</small></div><span class="wbr ${WBR[x.r][1]}">${WBR[x.r][0]}</span></div>`).join('')}</div>`:'<div class="muted" style="padding:14px 0;text-align:center">还没有挑战记录。挑战一次就会出现在这里</div>'}</div>`; }
+/* 这一小时的 Boss 捉到了 / 逃走了：只记最后一次，世界 Boss 页的状态栏用（挑战记录 Kris 2026-12-19 移除） */
+function wbGone(o){ S.bossLast={t:Date.now(),...o}; }
 function wbRules(){ showRes({title:'世界 Boss · 刷新规则',body:`<ul class="gpul">${LIVE()?`<li>监控有<b>严重告警</b>时出现一只<b>超稀有</b>的世界 Boss；没恢复的 <b>P0 工单</b>会出现<b>神兽</b> Boss（训练家卡片要 1 星）。</li><li>每只停留 1 小时（告警恢复了也不会走），同一个告警只出一只。</li>`:`<li><b>每小时整点</b>刷新一只世界 Boss：<b>超稀有 90%</b>、<b>神兽 5%</b>、<b>幻兽 5%</b>（同一类里每只机会一样）。</li><li>传说和幻兽的 Boss 要<b>训练家卡片至少 1 星</b>才能挑战。</li><li>Boss 停留到<b>下一个整点</b>，没打败就换新的。</li>`}<li>Boss 的 HP 是普通宝可梦的 ${BOSS_HP} 倍（神兽 ${P0_HP} 倍），其他能力值 ×${BOSS_STAT}（神兽 ×${P0_STAT}）。有的 Boss 开场会 Mega 进化、极巨化或太晶化。</li><li><b>打败奖励</b>：每次打赢都给金币、星尘、经验糖果 M 和训练家经验${zcOn()?'，还有基格尔德细胞':''}。输了可以再挑战，Boss 还在就行。</li><li><b>捕捉</b>：打败后有 <b>${BOSS_TRIES} 次</b>投球机会，<b>会一直留着</b>（就算过了整点），直到你捉到它或机会用完；捉到或用完，这只 Boss 就离开，等下一只。</li></ul>`,actions:[]}); }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-wbrule]')) wbRules(); });
 function rBoss(){
   plLoad(); if(LIVE()){ bevLoad(); partyLoad(); bossSync(); }
   const st=tcStars().n, now=Date.now(), cur=S.bosses.filter(b=>!b.def), dfd=S.bosses.filter(b=>b.def), nxt=(Math.floor(now/HOUR)+1)*HOUR, slot=Math.floor(now/HOUR);
-  const last=(S.bossLog||[]).find(x=>x.r==='catch'||x.r==='flee'), gone=!LIVE()&&!cur.length&&last&&Math.floor(last.t/HOUR)===slot?last:null;   /* 这一小时的 Boss 已经捉到 / 逃走了 */
+  const last=S.bossLast, gone=!LIVE()&&!cur.length&&last&&Math.floor(last.t/HOUR)===slot?last:null;   /* 这一小时的 Boss 已经捉到 / 逃走了 */
   const cell=(k,v,sm,c)=>`<div class="wbc ${c||''}"><small>${k}</small><b>${v}</b>${sm?`<span>${sm}</span>`:''}</div>`;
   const bar=`<div class="card wbbar">${cell('当前 Boss',cur.length?cur.map(b=>`${SP[bossSp(b)][0]} <i>Lv${b.lv}</i>`).join('、'):gone?(gone.r==='catch'?'已捕捉':'已逃走'):'没有',cur.length?(cur.every(b=>b.kind==='p0'&&st<1)?'未击败 · 要卡片 ★1':'未击败 · 可以挑战'):'等下次刷新',cur.length?(cur.every(b=>b.kind==='p0'&&st<1)?'warn':'ok'):'')}
     ${LIVE()?cell('出现方式','监控告警','严重告警 / P0 工单'):cell('下次刷新',`<span data-bl2="${nxt}">${fmtT(nxt-now)}</span>`,'每小时整点')}
@@ -8440,15 +8433,15 @@ function rBoss(){
   const empty=`<div class="card wbempty">${gone?`<img src="${spf(gone.id,!!gone.sh)}" alt=""><div><b>${gone.r==='catch'?`这一小时的 ${SP[gone.id][0]} 已经被你捉到了！`:`${SP[gone.id][0]} 的捕捉机会用完，逃走了`}</b><div class="muted">下一只 Boss 会在 <span data-bl2="${nxt}">${fmtT(nxt-now)}</span> 后（下个整点）刷新。</div></div>`:`<div><b>现在没有正在刷新的世界 Boss</b><div class="muted">${LIVE()?'监控有告警的时候会出现。':`下个整点会刷新新的（还剩 <span data-bl2="${nxt}">${fmtT(nxt-now)}</span>）。`}</div></div>`}</div>`;
   $('#main').innerHTML=`<section class="panel"><div class="card xhero ckh"><div class="xart bsart"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',30)}</span>世界 Boss</h2><div class="muted">${LIVE()?'监控出现告警时来袭':'每小时整点刷新'}的限时 Boss：打败拿奖励，再用 ${BOSS_TRIES} 次机会把它捉回牧场！</div></div></div>${bar}${partyCard()}${bossShareCard()}
   <div class="list">${cur.length?S.bosses.map((b,i)=>b.def?'':bossCard(b,i,st,now)).join(''):empty}</div>
-  ${dfd.length?`<div class="card"><h2>已击败 · 等你捕捉</h2><div class="muted" style="margin-bottom:8px">打败后的 Boss 会一直留着，直到你捉到它，或者捕捉机会用完。</div><div class="list">${S.bosses.map((b,i)=>b.def?bossCard(b,i,st,now):'').join('')}</div></div>`:''}${wbLogCard()}</section>`;
+  ${dfd.length?`<div class="card"><h2>已击败 · 等你捕捉</h2><div class="muted" style="margin-bottom:8px">打败后的 Boss 会一直留着，直到你捉到它，或者捕捉机会用完。</div><div class="list">${S.bosses.map((b,i)=>b.def?bossCard(b,i,st,now):'').join('')}</div></div>`:''}</section>`;
   bindParty();
   document.querySelectorAll('[data-bsh]').forEach(x=>x.onclick=()=>bossShareClaim(+x.dataset.bsh));
   document.querySelectorAll('[data-bfight]').forEach(x=>x.onclick=()=>{ const b=S.bosses[+x.dataset.bfight]; if(b) fightChoose(bossT(b)); });
   document.querySelectorAll('[data-bcatch]').forEach(x=>x.onclick=()=>{ const b=S.bosses[+x.dataset.bcatch]; if(!b||!b.def||b.tries<=0) return; if(monCnt()>=MON_CAP) return toast(capMsg()); b.tries--; b.thr=(b.thr||0)+1; lifeAdd('ball'); const p=bossBase(b)*(S.cb?1.5:1); S.cb=0;
     if(Math.random()<p){ const nw=!(S.dex&&S.dex[b.id]), snw=b.shiny&&!(S.dexS&&S.dexS[b.id]), owned=S.mons.some(x=>x.id===b.id);   /* 抓之前看：图鉴有没有、盒子里有没有 */
-      const m={uid:S.nuid++,id:b.id,lv:b.lv,exp:0,shiny:b.shiny,g:b.g,ball:'b_premier'}; S.mons.push(m); S.stats.caught++; prog('caught'); wbLog({id:b.id,lv:b.lv,sh:b.shiny?1:0,r:'catch',n:b.thr}); (S.bossGone=S.bossGone||{})[b.key]=1; S.bosses=S.bosses.filter(y=>y!==b); const tl0=S.tl||1, tg=tgain(b.lv), up=(S.tl||1)-tl0;
+      const m={uid:S.nuid++,id:b.id,lv:b.lv,exp:0,shiny:b.shiny,g:b.g,ball:'b_premier'}; S.mons.push(m); S.stats.caught++; prog('caught'); wbGone({id:b.id,sh:b.shiny?1:0,r:'catch'}); (S.bossGone=S.bossGone||{})[b.key]=1; S.bosses=S.bosses.filter(y=>y!==b); const tl0=S.tl||1, tg=tgain(b.lv), up=(S.tl||1)-tl0;
       wbCatchPop(b,m,{nw,snw,owned,tg,up}); }
-    else if(b.tries<=0){ wbLog({id:b.id,lv:b.lv,sh:b.shiny?1:0,r:'flee',n:b.thr}); (S.bossGone=S.bossGone||{})[b.key]=1; S.bosses=S.bosses.filter(y=>y!==b); toast(`机会用完了，${SP[b.id][0]} 逃走了……`); } else toast(`它挣脱了！还剩 ${b.tries} 次机会`);
+    else if(b.tries<=0){ wbGone({id:b.id,sh:b.shiny?1:0,r:'flee'}); (S.bossGone=S.bossGone||{})[b.key]=1; S.bosses=S.bosses.filter(y=>y!==b); toast(`机会用完了，${SP[b.id][0]} 逃走了……`); } else toast(`它挣脱了！还剩 ${b.tries} 次机会`);
     save(); rBoss(); renderShell(); });
 }
 /* ---------- 训练家卡片（可以看别人的） ---------- */
@@ -21561,9 +21554,8 @@ function rdEnd(d){ if(d.__rdDone) return; d.__rdDone=1; const b0=RD.boss, n=d.ra
   if(d.over==='win'){ const rw=wbRw(b0), mul=1+.2*k, R={coins:Math.round(rw.coins*mul),stars:Math.round(rw.stars*mul),items:{m_xp2:1+k}}; give(R); prog('boss'); try{ zcDrop('boss'); }catch(e){}
     let b=S.bosses.find(x=>x.key===b0.key); if(!b){ b={...JSON.parse(JSON.stringify(b0)),expire:Math.max(b0.expire||0,Date.now()+HOUR)}; S.bosses.push(b); }
     if(!b.def){ b.def=true; b.tries=BOSS_TRIES+2*k; b.tb=k; } S.bossGone=S.bossGone||{};
-    wbLog({id:b0.id,lv:b0.lv,sh:b0.shiny?1:0,r:'win',team:n});
     d.log.push(`组队打赢了！奖励：${rtext(R)}`); d.log.push(tgain(Math.round((b0.lv+20)*(1+.35*k)))); d.log.push(`回到「世界 Boss」页，你有 ${b.tries} 次捕捉机会（捕捉率 +${k*10}%）。`); save(); }
-  else { wbLog({id:b0.id,lv:b0.lv,sh:b0.shiny?1:0,r:'lose',team:n}); save(); } }
+  else { save(); } }
 /* ---------- 组队世界 Boss 画面（Kris 2026-12-18）：上面 Boss 大血条 + 进度栏、2×2 站位、自己脚下金色光圈、Boss 打谁头上出红色标记、右边四人团队面板（行动状态、HP、剩几只、累计伤害）、
    战斗记录前面标上是谁（Boss / 你 / 队友），可以只看伤害 / 只看队友；打完有战绩统计和 MVP；掉线保护：队友 60 秒没选，房主代他自动出招（暂离 · 自动） ---------- */
 function rdAcct(d){ if(!d.beats||!d.beats.length||d.__acctB===d.beats) return; d.__acctB=d.beats; const n=d.raid.n, st=d.__st||(d.__st={dmg:Array(n).fill(0),tak:Array(n).fill(0),ko:Array(n).fill(0)}), who=d.__who||(d.__who=[]);
