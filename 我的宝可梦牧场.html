@@ -1313,7 +1313,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v735';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v736';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -2773,8 +2773,7 @@ const WILD_AREAS=[
 .wbcn{font:400 22px var(--pix);display:flex;align-items:center;gap:4px;animation:gcUp .4s 1.1s both}.wbcm{font-size:13px;color:var(--ink2);animation:gcUp .4s 1.15s both}.wbct{display:flex;gap:4px;justify-content:center;animation:gcUp .4s 1.2s both}.wbct .gty{font-size:12px}
 .wbcr.gcq{position:absolute;left:10px;bottom:10px;top:auto;animation:gcUp .4s 1.3s both}.wbcp.q2 .wbcr{background:#4a8fd0}.wbcp.q3 .wbcr{background:#a45fd8}.wbcp.qL .wbcr{background:linear-gradient(90deg,#d8473a,#e0a020)}
 .wbcball{position:absolute;right:8px;bottom:6px;z-index:3;animation:gcUp .4s 1.3s both}
-.wbcb{position:absolute;left:50%;top:92px;width:58px;height:58px;margin-left:-29px;border-radius:50%;border:3px solid #222;background:linear-gradient(#e8eef7 0 46%,#222 46% 54%,#fff 54%);z-index:4;animation:wbcBall .85s both;pointer-events:none}.wbcb i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;border:3px solid #222}
-.wbcb::before{content:"";position:absolute;left:14%;right:14%;top:14%;height:22%;background:#d8473a;border-radius:50% 50% 0 0;opacity:.9}
+.wbcb{position:absolute;left:50%;top:89px;width:64px;height:64px;margin-left:-32px;z-index:4;animation:wbcBall .85s both;pointer-events:none}.wbcb img{display:block;width:64px;height:64px;image-rendering:pixelated}
 @keyframes wbcBall{0%{transform:scale(.4);opacity:0}20%{transform:scale(1);opacity:1}35%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}65%{transform:rotate(0)}85%{transform:scale(1.15);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .wbcf{position:absolute;left:50%;top:121px;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;opacity:0;z-index:3;animation:gcFl .6s .72s both;pointer-events:none}.wbcp.qL .wbcf{background:#ffe08a}
 .wbsp{position:absolute;z-index:4;color:#e0a020;font-size:22px;text-shadow:0 0 8px #ffd76a;animation:gTw 1.3s ease-in-out infinite;animation-delay:1.1s;opacity:0;animation-fill-mode:both}.wbsp.s1{top:20px;left:22px}.wbsp.s2{top:46px;right:18px;font-size:17px;animation-delay:1.4s}.wbsp.s3{top:150px;left:26px;font-size:15px;animation-delay:1.7s}
@@ -7892,7 +7891,7 @@ function wbCatchPop(b,m,o){ const id=b.id, lg=SP[id][10]>=2, rar=lg?(SP[id][10]=
   const pill=t=>`<span class="gty" style="background:${TYC[t]||'#888'}"><span style="display:inline-flex">${tyIcon(t,14)}</span>${t}</span>`, gN={M:'♂ 雄性',F:'♀ 雌性',N:'无性别'}[b.g]||'';
   const st=o.snw?['异色 · 图鉴 NEW','nw sh']:o.nw?['图鉴 NEW · 首次捕获','nw']:!o.owned?['首次捕获','nw']:['重复获得','dup'];
   showRes({title:'世界 Boss · 捕捉成功',body:`<div class="wbcp ${b.shiny?'sh':''} q${rq}">
-    <div class="pulls fixed wbcl"><div class="pull dc rv tf wbcc q${rq}" style="--i:0;${tyFrame(id)}"><span class="wbcb"><i></i></span><span class="wbcf"></span>${b.shiny?'<span class="wbsp s1">✦</span><span class="wbsp s2">✦</span><span class="wbsp s3">✦</span>':''}
+    <div class="pulls fixed wbcl"><div class="pull dc rv tf wbcc q${rq}" style="--i:0;${tyFrame(id)}"><span class="wbcb">${iImg('b_premier',64)}</span><span class="wbcf"></span>${b.shiny?'<span class="wbsp s1">✦</span><span class="wbsp s2">✦</span><span class="wbsp s3">✦</span>':''}
       <img class="wbci" src="${spf(id,b.shiny)}" alt="${SP[id][0]}"><div class="wbcn"><b>${SP[id][0]}</b>${gSym(b.g)}</div><div class="wbcm">Lv${b.lv}</div><div class="wbct">${T.map(pill).join('')}</div>
       <span class="wbcr gcq">${rar}</span><span class="wbcball" title="纪念球">${iImg('b_premier',22)}</span></div></div>
     <div class="wbcx"><div class="wbch">捕捉成功！</div><div class="wbcs">${SP[id][0]} 加入了你的牧场${b.shiny?'，而且是<b>异色</b>的！':'！'}</div>
