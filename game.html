@@ -1701,7 +1701,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v769';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v770';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10960,7 +10960,7 @@ function abfxStat(img,up,n){ const r=img.getBoundingClientRect(); if(!r.width) r
   try{ img.animate([{filter:'none'},{filter:`drop-shadow(0 0 7px ${up?'#5ab0ff':'#ff4a4a'}) brightness(${up?1.25:.85})`,offset:.3},{filter:`drop-shadow(0 0 7px ${up?'#5ab0ff':'#ff4a4a'}) brightness(${up?1.25:.85})`,offset:.7},{filter:'none'}],{duration:1100}); }catch(e){}
   setTimeout(()=>box.remove(),1300); }
 /* 名字里可以有全角括号，像「帝牙卢卡（起源形态）」（Kris 2026-11-20：以前这类名字对不上，威吓没有箭头和下降音效） */
-const ABST=/(对方的 )?([^\s，。！：、]+(?: [XY](?= ))?) 的(攻击|防御|特攻|特防|速度|命中率|闪避率)(极大幅|大幅)?(提升|下降|降低)(?:到了最大)?了/g;
+const ABST=/(对方的 )?([^\s，。！：、]+(?: [XY](?= ))?) 的(攻击|防御|特攻|特防|速度|命中率?|闪避率?)(极大幅|大幅)?(提升|下降|降低)(?:到了最大)?了/g;   /* 「闪避下降了」「命中下降了」也算（Kris 2026-12-19：甘露之蜜的箭头没等宝可梦出场就跑出来） */
 function abfxLine(t){ const acts=[]; let m=t.match(/(对方的 )?([^\s，。！：、]+(?: [XY](?= ))?) 的特性：([^！!，。]+)[！!]/), owner=null;
   if(m) owner={foe:!!m[1],name:m[2],ab:m[3]};
   else { const m2=t.match(/^([^：\s]+)：/); if(m2&&ABNSET.has(m2[1])){ const s0=[...t.matchAll(ABST)][0]; if(s0) owner={foe:!!s0[1],name:s0[2],ab:m2[1]}; }
@@ -18597,7 +18597,7 @@ nav#subnav [data-tab="map"]{display:none!important}
     let o=STSEEN.get(st); if(!o){ o={k:st.turns?rows.length:0}; STSEEN.set(st,o); }   /* 打到一半重新打开的对战：之前的不再放 */
     /* 按战斗记录第几句来记（Kris 2026-11-19：以前按「有几句」来数，选招式时记录不显示、数目变 0，回来又把旧的那句再放一次） */
     let k=o.k; for(;k<rows.length;k++){ const d=rows[k], t=d.textContent; if(d.classList.contains('gfxwait')||d.classList.contains('wxpend')) break;
-      if(STRE.test(t)&&!abLine(t)&&!/霸主气场/.test(t)){   /* 霸主开场的气场不放能力提升音效（Kris 2026-11-29） */ const mt=t.match(STRE), up=/提升|提高/.test(mt[2]), n=/极大幅/.test(t)?3:/大幅/.test(t)?2:1; setTimeout(()=>{ if(!inBattle()) return; const img=stgSprite(t); if(img&&typeof abfxStat==='function'&&fxOn()) abfxStat(img,up,n); else sfx(up?'statUp':'statDown',null,250); },mvDur(t)); }   /* 能力升降：宝可梦身上跑蓝色上升 / 红色下降的箭头（Kris 2026-12-19），音效由 abfxStat 带 */
+      if(STRE.test(t)&&!abLine(t)&&!/霸主气场/.test(t)){   /* 霸主开场的气场不放能力提升音效（Kris 2026-11-29） */ const mt=t.match(STRE), up=/提升|提高/.test(mt[2]), n=/极大幅/.test(t)?3:/大幅/.test(t)?2:1; const go=()=>{ if(!inBattle()) return; if(typeof abfxReady==='function'&&(!abfxReady(true)||!abfxReady(false))) return setTimeout(go,150);   /* 双方都完全出场了才放（开场时的能力变化） */ const img=stgSprite(t); if(img&&typeof abfxStat==='function'&&fxOn()) abfxStat(img,up,n); else sfx(up?'statUp':'statDown',null,250); }; setTimeout(go,mvDur(t)); }   /* 能力升降：宝可梦身上跑蓝色上升 / 红色下降的箭头（Kris 2026-12-19），音效由 abfxStat 带 */
       if(FLRE.test(t)) sfx('flee',null,600); }
     o.k=Math.max(o.k,k); }catch(e){} },100);
   if(typeof abfxStat==='function'){ const _as=abfxStat; abfxStat=function(img,up){ try{ sfx(up?'statUp':'statDown',null,250); }catch(e){} return _as.apply(this,arguments); }; }
