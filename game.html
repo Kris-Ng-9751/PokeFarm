@@ -622,6 +622,28 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .evlogl{display:flex;flex-direction:column}.evlr{display:grid;grid-template-columns:96px minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:13px}.evlr:last-child{border-bottom:0}.evlt{font:400 12px var(--pix);color:var(--muted)}
 .evlres{font:700 11.5px var(--sans);border-radius:999px;padding:1px 9px}.evlres.ok{background:#e3f2df;color:#2f7a3a}.evlres.no{background:#f1efe6;color:#7a776c}.evlres.run{background:#fff3c4;color:#8a5a00}
 @media(max-width:520px){.evlr{grid-template-columns:auto 1fr auto}.evlr .muted{display:none}}
+/* 超级进化挑战（Kris 2026-12-19） */
+.mgtop{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,#fff8e6,#f3ecff 60%,#eaf4ff);border:1px solid #e3d6f5}
+.mgtt small{font:400 12px var(--pix);letter-spacing:.12em;color:#8a6fc4}.mgtt h2{margin:2px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mgall{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;border-radius:12px;background:#fffaea;border:1px solid #ecd9a0;padding:8px 12px;font-size:13px}.mgall>b{color:#8a6408}.mgall span{display:inline-flex;align-items:center;gap:4px}.mgall small{flex-basis:100%;color:var(--muted)}.mgall.got{background:#e9f5e3;border-color:#b9dca9}.mgall.got>b{color:#2f7a3a}
+.mgsec{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px}.mgsec b{font-size:15px}
+.mgregs .lgreg:hover{border-color:#2f7a3a88}.mgregs .lgreg.on{border:2px solid #2f7a3a;background:#eef6e6}.mgregs .lgreg.on b{color:#2f7a3a}.mgregs .lgreg.full{background:#e3f2df;border-color:#9fcf92}.mgregs .lgreg.lock{filter:saturate(.2);opacity:.7}
+.mgrh{display:flex;align-items:center;gap:10px;margin:12px 0 6px}.mgnew{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.mglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.mgcc{position:relative;border-radius:14px;border:2px solid color-mix(in srgb,var(--c1) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 10%,var(--card,#fff)),var(--card,#fff) 55%,color-mix(in srgb,var(--c2) 10%,var(--card,#fff)));padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.mgcc{--ac:#2f7a3a}.mgcc.ok{border-color:#8cc47e}.mgcc.lk{filter:saturate(.35);opacity:.75}
+.mgch{font-size:15px;padding-right:70px}.mgch b:last-child{color:color-mix(in srgb,var(--c1) 70%,#222)}
+.mgcb{display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:8px;align-items:center}
+.mgtr{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;min-width:0}.mgtri{height:72px;display:flex;align-items:flex-end;justify-content:center}.mgtri img{max-height:72px}.mgtr small{font-size:10.5px;color:var(--muted)}.mgtr b{font-size:12.5px;line-height:1.2;word-break:break-all}
+.mgmon{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;padding:8px 4px 6px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c1) 28%,transparent),transparent 68%)}
+.mgmon img{width:104px;height:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgba(0,0,0,.22))}.mgmon small{font-size:11.5px;color:var(--muted)}.mgty{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.mgmk{position:absolute;left:4px;top:2px;font:700 10px var(--sans);color:#fff;background:linear-gradient(90deg,#7a4fd6,#d0459a);border-radius:999px;padding:1px 7px}
+.mgrw{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border-radius:12px;background:#fffaea;border:1px solid #ecd9a0;padding:8px 4px}.mgrw small{font-size:10.5px;color:#8a6408}.mgrw b{font-size:12px;line-height:1.25}.mgrws{font:700 11px var(--sans);border-radius:999px;padding:1px 8px;background:#f1efe6;color:#7a776c}.mgrw.got{background:#fff1bf;border-color:#e2bf4f}.mgrw.got .mgrws{background:#e0a020;color:#fff}
+.mgcf{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}.mgcf .btn{min-width:96px}
+.mglr{display:grid;grid-template-columns:92px 36px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px dashed var(--line);font-size:13px}.mglr:last-child{border-bottom:0}.mglr img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+.mgpvb{display:flex;align-items:center;justify-content:center;gap:16px;border-radius:14px;padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 14%,var(--card,#fff)),color-mix(in srgb,var(--c2) 14%,var(--card,#fff)))}
+.mgpvb .mgtri{height:96px}.mgpvb .mgtri img{max-height:96px}.mgmon.big img{width:150px;height:150px}.mgmon.big>b{font-size:17px}
+@media(max-width:520px){.mglist{grid-template-columns:minmax(0,1fr)}.mgcb{grid-template-columns:58px minmax(0,1fr) 80px}.mgmon img{width:84px;height:84px}.mglr{grid-template-columns:auto 32px 1fr}.mglr>span:last-child{grid-column:1/-1}}
 /* 称号收藏 */
 .ttgot{font-size:13px;color:var(--muted)}.ttgot b{font:400 20px var(--pix);color:var(--ink)}
 .ttcur{display:flex;align-items:center;gap:12px;border:2px solid var(--tc);border-radius:14px;padding:10px 14px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 14%,#fff),#fff 70%);margin-bottom:10px}
@@ -1556,7 +1578,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v751';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v752';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -20897,19 +20919,58 @@ const mgcRec=f=>((S.mgc||{})[f])||{};
 const mgcAllDone=()=>mgcList().every(x=>mgcRec(x.f).c);
 const mgcRw=f=>{ const st=FORM_STONE[f]; return st&&ITEMS[st]?{items:{[st]:1}}:{coins:5000}; };
 const mgcTr=f=>{ const en=MGC_TR[f]||''; return {en,zh:MGC_TRZH[en]||'神秘训练家'}; };
-function mgcFight(f){ const x=mgcList().find(o=>o.f===f); if(!x) return; const ri=mgcRegion(x.b,x.f); if(!lgcOpen(ri)) return toast(`先成为${TR.regions[ri].region_zh}冠军`);
+function mgcFight(f,go){ const x=mgcList().find(o=>o.f===f); if(!x) return; const ri=mgcRegion(x.b,x.f); if(!lgcOpen(ri)) return toast(`先成为${TR.regions[ri].region_zh}冠军`);
+  if(!go) return mgcPreview(x);   /* 先看对手资料、奖励、规则、调整出战队伍，再开始（Kris 2026-12-19） */
   const lv=mgcLv(x.b), t=mgcTr(f), fo={id:x.b,lv,mv:initMoves(x.b,lv).slice(-4),...(abHid(x.b)?{ab:2}:{})};
   startBattle({kind:'npc',tag:'超级进化挑战',title:`超级进化挑战 · ${t.zh} 的 ${SP[x.b][0]}`,foe:{...fo},foes:[fo],reward:null,bossFm:{k:'mega',f},av:trAv(t,f),
-    onWin:()=>{ S.mgc=S.mgc||{}; const r=S.mgc[f]=S.mgc[f]||{}; let msg; if(!r.c){ r.c=1; r.d=today(); const R=mgcRw(f); give(R); msg=`第一次打赢 ${t.zh} 的 ${SP[f][0]}！奖励：${rtext(R)}`; } else msg=`打赢了 ${t.zh} 的 ${SP[f][0]}（奖励已经领过了）`;
+    onWin:()=>{ S.mgc=S.mgc||{}; const r=S.mgc[f]=S.mgc[f]||{}; r.n=(r.n||0)+1; r.last=today(); let msg; if(!r.c){ r.c=1; r.d=today(); const R=mgcRw(f); give(R); msg=`第一次打赢 ${t.zh} 的 ${SP[f][0]}！奖励：${rtext(R)}`; } else msg=`打赢了 ${t.zh} 的 ${SP[f][0]}（奖励已经领过了）`;
       if(!S.mgcAll&&mgcAllDone()){ S.mgcAll=1; give(MGC_RW_ALL); msg+=`。超级进化挑战全部打赢！大奖励：${rtext(MGC_RW_ALL)}，还拿到称号「超级进化大师」`; }
       save(); return msg; } }); }
-function mgcCard(){ const L=mgcList(), RR=TR.regions, ri=mgcTab, sub=L.filter(x=>mgcRegion(x.b,x.f)===ri), done=L.filter(x=>mgcRec(x.f).c).length, open=lgcOpen(ri);
-  const row=x=>{ const r=mgcRec(x.f), t=mgcTr(x.f), R=mgcRw(x.f), st=FORM_STONE[x.f];
-    return `<div class="item trc" style="${open?'':'opacity:.6'}"><div class="l"><span class="row" style="gap:4px;flex:none">${trAv(t,x.f)}<img class="sptrim" src="${spf(x.f,false)}" alt="" style="width:72px;height:72px;object-fit:contain;image-rendering:pixelated"></span><div style="min-width:0"><b>${t.zh}</b> 的 <b>${SP[x.f][0]}</b>${r.c?' <span class="tag r4">已击败</span>':''}<div class="muted">${typeStr(x.f)} · Lv${mgcLv(x.b)} · 开场就${x.f===10077||x.f===10078?'原始回归':'超级进化'}</div><div class="muted">${r.c?'奖励已领取（只能领一次）':`第一次打赢：${st&&ITEMS[st]?`${iImg(st,18)} `:''}${rtext(R)}`}</div></div></div><button class="btn" data-mgc="${x.f}" ${open?'':'disabled'}>挑战</button></div>`; };
-  return `<div class="card" id="mgccard"><h2>超级进化挑战</h2><div class="muted">每一种超级进化一关：对手是用那只 Mega 的训练家，开场就超级进化。成为那个地区的冠军后开放。第一次打赢送那只宝可梦的超级石；全部 ${L.length} 关打赢再送大奖励（${rtext(MGC_RW_ALL)}）和称号「超级进化大师」。已击败 <b>${done}/${L.length}</b>${S.mgcAll?' <span class="tag r4">全部通关</span>':''}</div>
-    <div class="row" style="margin:10px 0;flex-wrap:wrap">${RR.map((r,i)=>{ const n=L.filter(x=>mgcRegion(x.b,x.f)===i), d=n.filter(x=>mgcRec(x.f).c).length; return n.length?`<button class="btn fchip ${mgcTab===i?'on':'alt'}" data-mgct="${i}">${r.region_zh} ${d}/${n.length}</button>`:''; }).join('')}</div>
-    ${open?'':`<div class="muted" style="margin-bottom:6px"><b style="color:var(--red)">未开放：要先成为${RR[ri].region_zh}冠军</b></div>`}<div class="list">${sub.map(row).join('')}</div></div>`; }
-function mgcBind(){ document.querySelectorAll('[data-mgct]').forEach(b=>b.onclick=()=>{ mgcTab=+b.dataset.mgct; const c=document.getElementById('mgccard'); if(c){ c.outerHTML=mgcCard(); const n=document.getElementById('mgccard'); const l=n&&n.querySelector('.list'); if(l) l.classList.add('pz-cap'); mgcBind(); } }); document.querySelectorAll('[data-mgc]').forEach(b=>b.onclick=()=>mgcFight(+b.dataset.mgc)); try{ trimImgs('#mgccard .sptrim'); }catch(e){} }
+const mgcPrimal=f=>f===10077||f===10078;
+const mgcGm=f=>mgcPrimal(f)?'原始回归':'超级进化';
+const mgcStone=f=>{ const st=FORM_STONE[f]; return st&&ITEMS[st]?st:null; };
+let mgcOnlyNew=(()=>{ try{ return localStorage.getItem('ose.ranch.mgcNew')==='1'; }catch(e){ return false; } })();
+/* 一关的卡片：左训练家、中间 Mega 宝可梦（主角）、右首通奖励；右上角状态，底下地区 · 关卡 + 按钮 */
+function mgcItem(x,no,open){ const r=mgcRec(x.f), t=mgcTr(x.f), R=mgcRw(x.f), st=mgcStone(x.f), ty=[SP[x.f][2],SP[x.f][8]].filter(Boolean), c1=TYC[ty[0]]||'#7ac74c', c2=TYC[ty[1]||ty[0]]||c1;
+  const stt=!open?['未解锁','lk']:r.c?['已通关','ok']:['未挑战','go'];
+  return `<div class="mgcc ${stt[1]}" style="--c1:${c1};--c2:${c2}"><span class="chst ${stt[1]}">${stt[0]}</span>
+    <div class="mgch"><b>${t.zh}</b> 的 <b>${SP[x.f][0]}</b></div>
+    <div class="mgcb">
+      <div class="mgtr"><div class="mgtri">${trAv(t,x.f)}</div><small>训练家</small><b>${t.zh}</b></div>
+      <div class="mgmon"><span class="mgmk">${mgcGm(x.f)}</span><img class="sptrim" src="${spf(x.f,false)}" alt="${SP[x.f][0]}"><div class="mgty">${ty.map(y=>`<span class="gty" style="background:${TYC[y]||'#888'}"><span style="display:inline-flex">${tyIcon(y,13)}</span>${y}</span>`).join('')}</div><small>Lv${mgcLv(x.b)} · 开场${mgcGm(x.f)}</small></div>
+      <div class="mgrw ${r.c?'got':''}"><div class="mgrwi">${st?iImg(st,40):coinIcon(34)}</div><small>首次通关</small><b>${st?ITEMS[st][0]:rtext(R)}</b><span class="mgrws">${r.c?'已领取':'未领取'}</span></div>
+    </div>
+    <div class="mgcf"><span class="muted">地区：${TR.regions[mgcRegion(x.b,x.f)].region_zh} · 关卡 ${no}${r.n?` · 打赢 ${r.n} 次`:''}</span><button class="btn ${r.c?'alt':''}" data-mgc="${x.f}" ${open?'':'disabled'}>${!open?'🔒 未解锁':r.c?'再次挑战':'挑战'}</button></div></div>`; }
+function mgcCard(){ const L=mgcList(), RR=TR.regions, ri=mgcTab, sub=L.filter(x=>mgcRegion(x.b,x.f)===ri), done=L.filter(x=>mgcRec(x.f).c).length, open=lgcOpen(ri), pct=Math.round(100*done/L.length);
+  const stones=L.filter(x=>mgcRec(x.f).c&&mgcStone(x.f)).length, shown=mgcOnlyNew?sub.filter(x=>!mgcRec(x.f).c):sub, sd=sub.filter(x=>mgcRec(x.f).c).length;
+  const log=L.filter(x=>mgcRec(x.f).c).sort((a,b)=>String(mgcRec(b.f).last||mgcRec(b.f).d||'').localeCompare(String(mgcRec(a.f).last||mgcRec(a.f).d||'')));
+  return `<div class="card mgcwrap" id="mgccard">
+    <div class="mgtop"><div class="mgtt"><small>MEGA EVOLUTION CHALLENGE</small><h2>⚔ 超级进化挑战 <span class="chtag">终极挑战</span>${S.mgcAll?' <span class="tag r4">全部通关</span>':''}</h2><div class="muted">每一种超级进化（含原始回归）一关：对手是用那只 Mega 的训练家，只带那一只，开场就${'超级进化'}。关卡按训练家所在的地区分，成为那个地区的冠军后开放；一般 Lv75，神兽 / 幻兽 Lv80。</div></div>
+      <div class="lgov"><div><b>${done}<small> / ${L.length}</small></b><span>挑战进度</span></div><div><b>${L.length}</b><span>超级进化关卡</span></div><div><b>${stones}</b><span>已获得超级石</span></div>
+        <div class="lgovb"><span>总挑战进度</span><span class="chbar"><i style="width:${pct}%"></i></span><b>${pct}%</b></div></div>
+      <div class="mgall ${S.mgcAll?'got':''}"><b>${S.mgcAll?'✓ 通关奖励已领取':'全部通关奖励'}</b><span>${coinIcon(18)} 金币 +${(MGC_RW_ALL.coins||0).toLocaleString()}</span><span>${starIcon(18)} 星尘 +${MGC_RW_ALL.stars||0}</span><span>${iImg('candy',20)} 神奇糖果 ×${(MGC_RW_ALL.items||{}).candy||0}</span><small>全部 ${L.length} 关通关后还能拿到称号「超级进化大师」</small></div></div>
+    <div class="mgsec"><b>选择挑战地区</b></div>
+    <div class="lgregs mgregs" role="tablist" aria-label="选择挑战地区">${RR.map((r,i)=>{ const n=L.filter(x=>mgcRegion(x.b,x.f)===i), d=n.filter(x=>mgcRec(x.f).c).length, op=lgcOpen(i); return n.length?`<button type="button" role="tab" class="lgreg${mgcTab===i?' on':''}${d===n.length?' full':''}${op?'':' lock'}" data-mgct="${i}" aria-selected="${mgcTab===i}"><b>${op?'':'🔒 '}${r.region_zh}</b><small>${d}/${n.length} 已通关</small></button>`:''; }).join('')}</div>
+    <div class="reghead mgrh"><b>${RR[ri].region_zh}</b><span class="muted">已通关 ${sd}/${sub.length}</span><label class="mgnew"><input type="checkbox" id="mgcnew" ${mgcOnlyNew?'checked':''}> 仅显示未通关</label></div>
+    ${open?'':`<div class="chwarn">未开放：要先成为${RR[ri].region_zh}冠军</div>`}
+    <div class="mglist">${shown.map(x=>mgcItem(x,sub.indexOf(x)+1,open)).join('')||'<div class="muted" style="padding:14px;text-align:center">这个地区的关卡全部通关了 🎉</div>'}</div>
+    <div class="mgsec" style="margin-top:14px"><b>已通关记录</b><span class="muted">${log.length} 关</span></div>
+    ${log.length?`<div class="evlogl mglog">${log.map(x=>{ const r=mgcRec(x.f), t=mgcTr(x.f), st=mgcStone(x.f); return `<div class="mglr"><span class="evlt">${r.last||r.d||'—'}</span><img src="${spf(x.f,false)}" alt=""><span><b>${SP[x.f][0]}</b> <span class="muted">· ${t.zh} · ${TR.regions[mgcRegion(x.b,x.f)].region_zh}</span></span><span class="muted">${st?iImg(st,18)+' '+ITEMS[st][0]:rtext(mgcRw(x.f))}${r.n>1?` · 打赢 ${r.n} 次`:''}</span></div>`; }).join('')}</div>`:'<div class="muted" style="padding:6px 2px">还没有通关的关卡。</div>'}
+  </div>`; }
+/* 挑战前的资料弹窗：对手、首通奖励、规则、出战队伍 */
+function mgcPreview(x){ const t=mgcTr(x.f), r=mgcRec(x.f), st=mgcStone(x.f), ri=mgcRegion(x.b,x.f), ty=[SP[x.f][2],SP[x.f][8]].filter(Boolean), lv=mgcLv(x.b), sub=mgcList().filter(o=>mgcRegion(o.b,o.f)===ri); B=null; D=null;
+  $('#battle').innerHTML=`<div class="grpv chpv mgpv" style="--c1:${TYC[ty[0]]||'#7ac74c'};--c2:${TYC[ty[1]||ty[0]]||'#7ac74c'}"><div class="chpvh"><div><small class="chk">MEGA · ${TR.regions[ri].region_zh} · 关卡 ${sub.findIndex(o=>o.f===x.f)+1}</small><h2>超级进化挑战 <span class="chtag">BOSS 战</span></h2><div class="muted">${t.zh} 的 ${SP[x.f][0]}${r.c?' · 已通关':''}</div></div><button class="btn alt" id="mgpx">关闭</button></div>
+    <div class="mgpvb"><div class="mgtr"><div class="mgtri">${trAv(t,x.f)}</div><small>训练家</small><b>${t.zh}</b></div><span class="charr" aria-hidden="true">›</span>
+      <div class="mgmon big"><span class="mgmk">${mgcGm(x.f)}</span><img class="sptrim" src="${spf(x.f,false)}" alt="${SP[x.f][0]}"><b>${SP[x.f][0]}</b><div class="mgty">${ty.map(y=>`<span class="gty" style="background:${TYC[y]||'#888'}"><span style="display:inline-flex">${tyIcon(y,13)}</span>${y}</span>`).join('')}</div><small>Lv${lv} · 开场${mgcGm(x.f)}</small></div></div>
+    <div class="chpvg">${chRules([`对手只带 ${SP[x.b][0]} 一只，开场自动${mgcGm(x.f)}`,'获胜后记录通关进度',st?'第一次打赢获得专属的超级石':'第一次打赢获得金币奖励','首次奖励只能领一次，之后可以随时再挑战','全部关卡通关再送大奖励和称号「超级进化大师」'])}
+      <div class="chrwbox"><b>首次通关奖励</b>${r.c?'<div class="muted">首次奖励已领取</div>':`<div class="chrwl">${st?iImg(st,30):coinIcon(22)}<span><b>${st?ITEMS[st][0]:rtext(mgcRw(x.f))}</b>${st?' ×1':''}</span></div>`}<div class="muted">再次挑战没有奖励</div></div></div>
+    ${chTeamEd(false)}
+    <div class="chgo"><button class="btn big" id="mgpgo" data-chgo="开始挑战" ${chTeOK(false).usable?'':'disabled'}>开始挑战</button></div></div>`;
+  $('#modal').hidden=false; try{ trimImgs('.mgpv .sptrim'); }catch(e){}
+  $('#mgpx').onclick=()=>{ $('#modal').hidden=true; render(); };
+  $('#mgpgo').onclick=()=>{ $('#modal').hidden=true; chTeSel=null; window.__tpOnce=1; mgcFight(x.f,true); window.__tpOnce=0; }; }
+function mgcRe(){ const c=document.getElementById('mgccard'); if(c){ c.outerHTML=mgcCard(); mgcBind(); } }
+function mgcBind(){ document.querySelectorAll('[data-mgct]').forEach(b=>b.onclick=()=>{ mgcTab=+b.dataset.mgct; mgcRe(); }); { const c=$('#mgcnew'); if(c) c.onchange=()=>{ mgcOnlyNew=c.checked; try{ localStorage.setItem('ose.ranch.mgcNew',mgcOnlyNew?'1':'0'); }catch(e){} mgcRe(); }; } document.querySelectorAll('[data-mgc]').forEach(b=>b.onclick=()=>mgcFight(+b.dataset.mgc)); try{ trimImgs('#mgccard .sptrim'); }catch(e){} }
 { const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('mgccard')){ sec.insertAdjacentHTML('beforeend',mgcCard()); mgcBind(); } }catch(e){ console.warn(e); } return r; }; }
 /* ===== Z 变化招式（Kris 2026-12-09）：带着跟变化招式同属性的 Z 纯晶（通用的那 18 种），开启 Z 力量后用变化招式，会先得到 Z 力量的追加效果，再照常使用那个招式（照原作第七世代的表）。
    提高能力（攻击 / 防御 / 特攻 / 特防 / 速度 / 命中 / 闪避 / 全部 +1～+3）、复原被降低的能力、HP 完全回复、下一只上场的宝可梦 HP 完全回复（临别礼物、抛下狠话）、
