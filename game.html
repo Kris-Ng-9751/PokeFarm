@@ -349,8 +349,6 @@ nav#subnav button[aria-selected=true]{color:var(--leaf);border-bottom-color:var(
 .tc-stage[data-front=hero] .tc-pt{left:44%;bottom:30%;height:52%}
 .tc-stage[data-front=mon] .tc-pt{left:2%;bottom:4px;height:84%}
 .tc-stage[data-front=mon] .tc-hero{left:62%;bottom:32%;height:46%}
-.tc-swap{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid #fff;background:var(--tc2);color:#fff;box-shadow:0 2px 0 #0003;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.tc-swap:hover{background:var(--tc)}.tc-swap:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .tc-ptn{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--mu);text-align:center;flex-wrap:wrap}.tc-ptn b{color:var(--tx)}
 .tc-info{display:flex;flex-direction:column;gap:10px;min-width:0}
 .tc-nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tc-nm>b{font:400 26px/1.15 var(--pix);color:var(--tx);overflow-wrap:anywhere}
@@ -361,7 +359,6 @@ nav#subnav button[aria-selected=true]{color:var(--leaf);border-bottom-color:var(
 .tc-ring{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#e2484c calc(var(--p)*1%),var(--trk) 0)}
 .tc-ring b{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font:400 14px var(--pix);color:var(--tx)}
 .tc-dn{display:block;font-size:15px}.tc-dn em{font:400 20px var(--pix);font-style:normal;color:var(--tx)}
-.tc-dsub{display:block;font-size:12.5px;color:#a8740a;margin-top:2px}.tc-dsub i{font-style:normal}
 .tc-tls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .tc-tl{background:var(--tile);border:1px solid var(--ln);border-radius:10px;padding:7px 10px;min-width:0}
 .tc-tl small{display:block;font-size:11.5px;color:var(--mu)}.tc-tl b{display:block;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -383,19 +380,90 @@ nav#subnav button[aria-selected=true]{color:var(--leaf);border-bottom-color:var(
 .tc-bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.tc-bd>*{width:100%;max-width:32px;height:auto;aspect-ratio:1;justify-self:center}.tc-bd .bdg img{width:100%;height:100%;object-fit:contain}.tc-bd .badge{font-size:9px}
 .tc-rds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tc-rb{display:block;height:9px;border-radius:5px;background:var(--trk);overflow:hidden}.tc-rb i{display:block;height:100%;border-radius:5px}
-.tc-ss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tc-s{display:flex;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--ln);border-radius:12px;padding:9px 10px;min-width:0}
-.tc-si{flex:none;width:36px;height:36px;display:grid;place-items:center}.tc-si .ii{image-rendering:pixelated}
-.tc-sv{min-width:0}.tc-sv small{display:block;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tc-sv b{display:block;font:400 17px/1.25 var(--pix);color:var(--tx);overflow-wrap:anywhere}.tc-sv em{font-style:normal;font-size:12px;color:var(--mu);margin-left:5px}
 .tc-sn{display:block;font-size:11.5px;color:var(--mu);margin-top:1px}
 .tc-vs{font:italic 400 17px var(--pix);color:#f8c030;-webkit-text-stroke:1px #b03030;text-shadow:2px 2px 0 #b03030;letter-spacing:-.04em}
-.tc-shi{font-style:normal;font-size:26px;color:#e8a810;text-shadow:0 1px 0 #fff,0 0 6px #f8c03088}
 .tc-pi{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
 .tc-note{margin:12px 0 0;font-size:12px;color:var(--mu)}
-@container (max-width:560px){.tc-top{grid-template-columns:132px minmax(0,1fr);gap:10px}.tc-stage{height:150px}.tc-tls,.tc-ss{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-bw{grid-template-columns:minmax(0,1fr)}.tc-nm>b{font-size:21px}}
-@container (max-width:420px){.tc-pgs{padding:10px}.tc-top{grid-template-columns:minmax(0,1fr)}.tc-por{display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center}.tc-stage{height:136px}.tc-stage[data-front=mon] .tc-pt{height:80%}.tc-ptn{justify-content:flex-start;text-align:left}.tc-team{gap:5px}.tc-s{padding:8px}.tc-si{width:30px}.tc-hd{padding:8px 10px}.tc-t{font-size:16px}.tcstars{font-size:16px}}
+@container (max-width:560px){.tc-top{grid-template-columns:132px minmax(0,1fr);gap:10px}.tc-stage{height:150px}.tc-tls{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-bw{grid-template-columns:minmax(0,1fr)}.tc-nm>b{font-size:21px}}
+@container (max-width:420px){.tc-pgs{padding:10px}.tc-top{grid-template-columns:minmax(0,1fr)}.tc-por{display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center}.tc-stage{height:136px}.tc-stage[data-front=mon] .tc-pt{height:80%}.tc-ptn{justify-content:flex-start;text-align:left}.tc-team{gap:5px}.tc-hd{padding:8px 10px}.tc-t{font-size:16px}.tcstars{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.tc-pgs.flip{animation:none}.tc-pt,.tc-hero{transition:none}}
+/* 训练家卡片改版（Kris 2026-12-18） */
+.tc-pgs{display:grid;perspective:1400px}.tc-pg{grid-area:1/1;min-width:0}.tc-pg.off{visibility:hidden;pointer-events:none}
+.tc-ptn small{color:var(--mu);font-size:11.5px;margin-left:2px}
+.tc-pbtn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.tc-pbtn button{font:600 12px var(--sans);color:var(--tc2);background:#fff;border:1px solid var(--ln);border-radius:999px;padding:3px 10px;cursor:pointer;box-shadow:0 1px 0 #0001}.tc-pbtn button:hover{background:var(--tcl)}.tc-pbtn button:focus-visible{outline:2px solid var(--tc2);outline-offset:1px}
+.tc-idr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-4px}
+.tc-hr{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mu);background:#fff;border:1px solid var(--ln);border-radius:999px;padding:1px 9px}.tc-hr i{font-style:normal;font-weight:800}.tc-hr i.m{color:#2f73c9}.tc-hr i.f{color:#d0457a}
+.tc-dex{flex-wrap:wrap}.tc-dxm{min-width:0;flex:1}.tc-dxm>small{display:block;font-size:11.5px;color:var(--mu)}
+.tc-dsub{display:block;font-size:12px;color:var(--mu);margin-top:1px}
+.tc-dx2{display:flex;gap:8px;flex:1 1 100%}.tc-dx2>div{flex:1}.tc-dx2>div{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:4px 10px;min-width:78px}.tc-dx2 small{display:block;font-size:11px;color:var(--mu);white-space:nowrap}.tc-dx2 b{font:400 17px var(--pix);color:var(--tx)}.tc-dx2 em{font:500 11px var(--sans);font-style:normal;color:var(--mu);margin-left:2px}
+.tc-sx{font-style:normal;color:#e0a010;margin-right:2px}
+.tc-tl{display:flex;align-items:center;gap:8px}.tc-tl>div{min-width:0}.tc-tli{flex:none;width:28px;height:28px;display:grid;place-items:center}.tc-tli .ii{image-rendering:pixelated}
+.tc-tl b{font:400 15px var(--pix);text-align:left}
+.tc-m{justify-content:flex-start;padding:6px 2px 5px;aspect-ratio:auto}.tc-m img{width:70%;margin-top:4px}
+.tc-m .tc-mn{font:600 11.5px var(--sans);color:var(--tx);margin-top:-2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}.tc-m small{font:400 11px var(--pix);color:var(--mu)}
+.tc-m.lead{border:2px solid #e0a020;box-shadow:0 0 0 2px #ffd54a55;background:radial-gradient(circle at 50% 45%,#fff,#fff3c8 85%)}
+.tc-ld{position:absolute;top:-1px;left:-1px;font:800 10px var(--sans);font-style:normal;color:#fff;background:#e0a020;border-radius:10px 0 8px 0;padding:1px 6px}
+.tc-mk{position:absolute;top:3px;right:5px;display:flex;gap:2px}.tc-mk i{font-style:normal;font-size:13px;line-height:1}.tc-fv{color:#e2456f;text-shadow:0 1px 0 #fff}
+.tc-m .tc-sh{position:static;font-size:13px}
+.tc-m.e{aspect-ratio:1/1.25;justify-content:center}
+.tc-bwrap .tc-bw{display:none}.tc-bwrap.open .tc-bw{display:grid}.tc-bwrap.open .tc-bsum{display:none}
+.tc-bsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tc-bs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;background:var(--tile);border:1px solid var(--ln);border-radius:10px;padding:6px 9px;font-size:12.5px}.tc-bs b{font-weight:600}.tc-bs small{font:400 11.5px var(--pix);color:var(--mu)}.tc-bs .tc-rb{height:7px}.tc-bs .tc-rb i{background:linear-gradient(90deg,#c9a020,#f2d060)}
+.tc-bs.full{background:linear-gradient(135deg,#fff8dc,#fff);border-color:#e0b84a}.tc-bs.full small{color:#a8740a}.tc-bs.none{opacity:.6}
+.tc-more{display:block;margin:8px auto 0;font:600 12.5px var(--sans);color:var(--tc2);background:#fff;border:1px solid var(--ln);border-radius:999px;padding:4px 14px;cursor:pointer}.tc-more:hover{background:var(--tcl)}
+.tc-bd .bdg:not(.on) img{filter:brightness(0) opacity(.16)}
+.tc-bd .bdg.on{position:relative;overflow:hidden;border-radius:50%}.tc-bd .bdg.on::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#ffffffb0 45%,transparent 60%);transform:translateX(-120%);animation:tcShine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes tcShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.tc-rd{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:inherit}.tc-rd .tc-rgh{margin:0}.tc-rd em{font:700 11.5px var(--sans);font-style:normal;color:var(--mu)}.tc-rd em.ok{color:#2f8a3e}
+.tc-rn{font-size:12px;color:var(--mu)}.tc-rn b{font:400 18px var(--pix);color:var(--tx)}.tc-rd .tc-rb i{background:var(--rc)}
+.tc-rd.done{border-color:color-mix(in srgb,var(--rc) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 10%,#fff),#fff)}
+button.tc-rd{cursor:pointer}button.tc-rd:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--rc) 45%,transparent)}button.tc-rd:focus-visible{outline:2px solid var(--tc2);outline-offset:1px}
+.tc-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tc-c{background:var(--tile);border:1px solid var(--ln);border-radius:12px;padding:8px 11px;min-width:0}
+.tc-c>b{display:block;font:400 21px/1.2 var(--pix);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc-c>b em{font:500 12px var(--sans);font-style:normal;color:var(--mu);margin-left:4px}
+.tc-c>small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc-c .tc-sn{display:block;margin-top:0}
+.tc-ci{flex:none;width:18px;height:18px;display:grid;place-items:center;overflow:hidden}.tc-ci .ii,.tc-ci img{width:18px!important;height:18px!important;image-rendering:pixelated}.tc-ci .tc-vs{font-size:10px;-webkit-text-stroke:0;text-shadow:1px 1px 0 #b03030}.tc-ci .tc-sx{margin:0}.tc-ci .tc-pi{width:18px;height:18px}
+.tc-mo{margin-top:8px}.tc-mo summary{cursor:pointer;font:600 12.5px var(--sans);color:var(--tc2);list-style:none;text-align:center;padding:4px;border:1px dashed var(--ln);border-radius:999px;margin-bottom:8px}.tc-mo summary::-webkit-details-marker{display:none}.tc-mo summary::after{content:" ▾"}.tc-mo[open] summary::after{content:" ▴"}
+.tc-rch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tc-rch>div{background:var(--tile);border:1px solid var(--ln);border-radius:12px;padding:8px 11px;min-width:0}
+.tc-rchh{display:flex;align-items:center;gap:6px;margin-bottom:4px}.tc-rchh b{font:400 15px var(--pix);color:var(--tc2)}.tc-rchh .ii{image-rendering:pixelated}
+.tc-rch dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0;font-size:12px}.tc-rch dt{color:var(--mu)}.tc-rch dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tcflash{animation:tcFlash 1.2s ease-out}@keyframes tcFlash{0%,40%{box-shadow:0 0 0 3px #e0a020}100%{box-shadow:0 0 0 0 transparent}}
+.tcrg-h{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-size:13px;margin-bottom:8px}.tcrg-h b{font:400 17px var(--pix)}
+.tcrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;max-height:58vh;overflow:auto;padding:2px}
+.tcrg-c{display:flex;flex-direction:column;align-items:center;border-radius:8px;background:#f3f1ea;padding:2px 1px}.tcrg-c img{width:48px;height:48px;image-rendering:pixelated;filter:brightness(0) opacity(.18)}.tcrg-c small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tcrg-c.on{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.tcrg-c.on img{filter:none}.tcrg-c.on small{color:var(--ink)}.tcrg-c.sh{box-shadow:inset 0 0 0 2px #e0a020}
+/* 缩略卡片（排行榜） */
+.tcmini .tcm-b{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:12px}.tcm-l{display:flex;flex-direction:column;gap:5px}.tcmini .tc-stage{height:160px}
+.tcm-i{display:flex;flex-direction:column;gap:8px;min-width:0}.tcmini .tc-nm>b{font-size:22px}
+.tcm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tcm-g span{background:var(--tile);border:1px solid var(--ln);border-radius:9px;padding:4px 9px}.tcm-g small{display:block;font-size:11px;color:var(--mu)}.tcm-g b{font:400 15px var(--pix);color:var(--tx);white-space:nowrap}
+.tcm-t{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.tcm-t span{position:relative;aspect-ratio:1;border-radius:9px;background:radial-gradient(circle,#fff,var(--tcl) 85%);border:1px solid var(--ln);display:grid;place-items:center}.tcm-t span.lead{border:2px solid #e0a020}.tcm-t img{width:88%;image-rendering:pixelated}.tcm-t i{position:absolute;top:0;right:3px;font-style:normal;font-size:11px;color:#e0a010}
+@container (max-width:560px){.tc-cs,.tc-rch{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-bsum{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-dx2{width:100%}.tc-dx2>div{flex:1}}
+@container (max-width:420px){.tc-team{grid-template-columns:repeat(3,minmax(0,1fr))}.tc-c>b{font-size:18px}.tc-rch{grid-template-columns:minmax(0,1fr)}.tcmini .tcm-b{grid-template-columns:minmax(0,1fr)}.tcmini .tc-stage{height:130px}}
+@media(prefers-reduced-motion:reduce){.tc-bd .bdg.on::after,.tcflash{animation:none}}
+/* 称号收藏 */
+.ttgot{font-size:13px;color:var(--muted)}.ttgot b{font:400 20px var(--pix);color:var(--ink)}
+.ttcur{display:flex;align-items:center;gap:12px;border:2px solid var(--tc);border-radius:14px;padding:10px 14px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 14%,#fff),#fff 70%);margin-bottom:10px}
+.ttcl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ttcl>small:first-child{font-size:11.5px;font-weight:700;color:var(--tc)}.ttcn .ttl{font-size:16px;padding:4px 14px}
+.ttrr{flex:none;font:800 10.5px var(--sans);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px}
+.ttbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ttseg{display:inline-flex;padding:3px;border-radius:10px;background:var(--bg2,#f1efe6);border:1px solid var(--line)}.ttseg button{font:600 12.5px var(--sans);background:none;border:0;border-radius:7px;padding:4px 10px;cursor:pointer;color:var(--ink2)}.ttseg button small{font-weight:500;opacity:.7}.ttseg button[aria-pressed=true]{background:#2d6a33;color:#fff}
+.ttq{flex:1;min-width:130px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;color:var(--ink)}.ttr{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff;color:var(--ink)}
+.ttcats{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}.ttcats button{font:600 12px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--ink2)}.ttcats button small{font-weight:500;opacity:.65}.ttcats button[aria-pressed=true]{background:#e9f3e1;border-color:#2d6a33;color:#2d6a33}
+.ttleg{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:8px}.ttlegs{display:flex;gap:4px}.ttlegs i{font-style:normal;font:700 10.5px var(--sans);color:#fff;background:var(--tc);border-radius:999px;padding:1px 7px}
+.ttlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ttlc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--tc);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 9%,#fff),#fff);padding:8px 10px 7px;cursor:pointer;font:inherit;color:inherit;min-height:92px}
+.ttlc:hover{box-shadow:0 2px 0 color-mix(in srgb,var(--tc) 40%,transparent)}.ttlc:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.ttlc b{color:var(--tc);font-size:14px;padding-right:44px}.ttlc small{color:var(--ink2);font-size:12.5px;line-height:1.35}
+.ttlc .ttrr{position:absolute;top:7px;right:7px}
+.ttlc em{margin-top:auto;font-style:normal;font-size:11px;font-weight:800}.ttlc em.got{color:var(--tc)}.ttlc em.on{color:#fff;background:var(--tc);border-radius:999px;padding:0 7px}.ttlc em.no{color:var(--muted)}
+.ttlc.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 30%,transparent)}
+.ttlc.lock{border:2px dashed var(--line);background:repeating-linear-gradient(135deg,#f7f6f1 0 8px,#f2f0e8 8px 16px)}.ttlc.lock b{color:var(--ink2)}.ttlc.lock small{color:var(--muted)}.ttlc.lock .ttrr{background:#b8b5aa}
+.ttlk{font-style:normal;font-size:11px;margin-right:3px;filter:grayscale(1);opacity:.7}
+.pz-two.tc .ttlg{max-height:640px;overflow:auto;padding:3px;margin:-3px;scrollbar-gutter:stable}
+@media(max-width:600px){.ttlg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ttlc{min-height:96px;padding:6px 8px}.ttlc b{font-size:13px;padding-right:0;margin-top:16px}.ttlc small{font-size:11.5px}.ttlc .ttrr{top:5px;right:5px;left:auto}}
+.ttno{grid-column:1/-1;text-align:center;padding:16px}
+.ttpop .ttph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ttpop .ttph .ttl{font-size:17px;padding:5px 16px}
+.ttpd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13.5px}.ttpd dt{color:var(--muted)}.ttpd dd{margin:0}.ttok{color:#2f8a3e}
 .heroes{display:flex;flex-wrap:wrap;gap:8px}.heroes button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--ink2);font-family:var(--sans)}.heroes button img{width:54px;height:54px;object-fit:contain;image-rendering:pixelated}.heroes button[aria-pressed=true]{border-color:var(--leaf);background:#e6f2d8;color:var(--leaf);font-weight:700}
 .stars-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px}.stars-list li{display:flex;gap:8px;align-items:baseline}.stars-list .k{width:22px;flex:none;text-align:center}.stars-list .done{color:var(--leaf);font-weight:700}.stars-list .pg{color:var(--ink2);font-size:12.5px;margin-left:auto;font-variant-numeric:tabular-nums}
 
@@ -1313,7 +1381,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v737';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v738';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
 S.team=S.team||(S.mons.length?[S.lead||S.mons[0].uid]:[]);
@@ -7968,52 +8036,87 @@ if(!S.life) S.life=S.chosen?{bt:S.wins||0,since:today()}:{};   /* 旧存档：�
 /* 卡片要的统计：自己的现算；存档时也放进公开资料（S.pub.card），别人看你的卡片时读这份 */
 function cardX(){ const dex=Object.keys(S.dex||{}).map(Number).filter(i=>i<=1025), top=(()=>{ const tot=m=>{ try{ return maxhp(m)+[5,6,8,9,7].reduce((t,i)=>t+stat(m,i),0); }catch(e){ return 0; } }, ok=S.mons.filter(m=>m&&SP[m.id]), mx=Math.max(0,...ok.map(m=>m.lv)); let best=null, bt=-1; ok.filter(m=>m.lv===mx).forEach(m=>{ const t=tot(m); if(t>bt){ bt=t; best=m; } }); return best; })();   /* 最高等级：从箱子里所有宝可梦挑等级最高的（一般就是 Lv100），同等级里挑实际能力值总和最高的（Kris 2026-11-29） */
   return {life:{...S.life,win:S.wins||0},team:(S.team||[]).map(mon).filter(Boolean).slice(0,6).map(m=>({id:m.id,lv:m.lv,shiny:!!m.shiny})),rdex:REGDEX.map(([a,b])=>dex.filter(i=>i>=a&&i<=b).length),
-    front:S.cardFront==='mon'?'mon':'hero',mons:S.mons.length,shOwn:S.mons.filter(m=>m.shiny).length,leg:new Set(dex.filter(i=>SP[i]&&SP[i][10]>=2).map(i=>{ const b=Object.keys(LG_MERGE).find(k=>LG_MERGE[k]===+i); return b?+b:+i; })).size,top:top?{id:top.id,lv:top.lv,shiny:!!top.shiny}:null}; }
+    front:S.cardFront==='mon'?'mon':'hero',mons:S.mons.length,shOwn:S.mons.filter(m=>m.shiny).length,leg:new Set(dex.filter(i=>SP[i]&&SP[i][10]>=2).map(i=>{ const b=Object.keys(LG_MERGE).find(k=>LG_MERGE[k]===+i); return b?+b:+i; })).size,top:top?{id:top.id,lv:top.lv,shiny:!!top.shiny}:null,...(window.__cardXX?__cardXX():{})}; }
 let tcSide='f';   /* 自己的卡片记住看到哪一面；别人的卡片每次从正面开始 */
+/* 训练家卡片改版（Kris 2026-12-18）：正面＝身份（形象、称号、等级、图鉴、队伍、徽章），背面＝成就（地区图鉴、战斗、收藏、牧场）；两面叠在一起，高度取较高的一面，翻面不跳 */
+let tcBdOpen=true;   /* 正面的徽章：默认全部展开（正反面一样高，展开不会更占位置）；可以收起成只看各地区进度 */
+const tcNB=v=>{ if(v==null) return '—'; v=Number(v)||0; const a=Math.abs(v), f=(x,u)=>(x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2))+u; return a>=1e9?f(v/1e9,'B'):a>=1e6?f(v/1e6,'M'):a>=1e5?f(v/1e3,'K'):v.toLocaleString(); };   /* 大数字缩写：1,023,881,072 → 1.02B */
+function tcBase(d){ const h=HEROES.find(x=>x[0]===d.hero)||HEROES[0], c=d.card||{}, a=[d.ace,c.team&&c.team[0]].find(x=>x&&SP[x.id])||null;
+  const E=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+  return {h,c,a,E,st:starsOf(d),pct:Math.floor(100*Math.min(1025,d.caught||0)/1025),ttl:d.ttl&&typeof titleTag==='function'?titleTag(d.ttl,d.ttlN,1):'',gyms:TR.regions.reduce((s,r)=>s+r.gyms.length,0),
+    hr:`<span class="tc-hr" title="${h[2]}${h[1]}主角"><i class="${h[1]==='男'?'m':'f'}">${h[1]==='男'?'♂':'♀'}</i>${h[2]}${h[1]}主角</span>`,
+    stage:(btn)=>`<div class="tc-stage" data-front="${a&&c.front==='mon'?'mon':'hero'}">${a?`<img class="tc-pt" src="${spf(a.id,a.shiny)}" alt="">`:''}<img class="tc-hero" src="data:image/png;base64,${TCIMG[h[0]]}" alt="${h[2]}${h[1]}主角"></div>`,
+    hd:(st,extra)=>`<div class="tc-hd"><b class="tc-t">TRAINER CARD</b><span class="tcstars" aria-label="${st} 颗星">${[0,1,2,3,4].map(i=>`<span class="${i<st?'on':''}">★</span>`).join('')}</span>${extra||''}</div>`}; }
 function cardHtml(d){
-  const h=HEROES.find(x=>x[0]===d.hero)||HEROES[0], st=starsOf(d), ci=d.ci, c=d.card||{}, L=new Proxy(c.life||{},{get:(o,k)=>o[k]!=null?o[k]:d.card?0:null}),   /* 有卡片资料时没记到的算 0；旧版本的别人显示「—」 */ side=d.me?tcSide:'f', a=[d.ace,c.team&&c.team[0]].find(x=>x&&SP[x.id])||null;   /* 伙伴：王牌宝可梦，没设就用队伍第一只 */
-  const E=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])), N=v=>v==null?'—':Number(v).toLocaleString();
-  const tile=(k,v,id)=>`<div class="tc-tl"><small>${k}</small><b${id?` id="${id}"`:''}>${v}</b></div>`;
-  const stat=(ic,k,v,sub,note)=>`<div class="tc-s"><span class="tc-si">${ic}</span><div class="tc-sv"><small>${k}</small><b>${v}${sub?`<em>${sub}</em>`:''}</b>${note?`<small class="tc-sn">${note}</small>`:''}</div></div>`;
-  const pct=Math.floor(100*Math.min(1025,d.caught||0)/1025), ttl=d.ttl&&typeof titleTag==='function'?titleTag(d.ttl,d.ttlN,1):'';
+  const B=tcBase(d), {h,c,a,E,st,pct,ttl,gyms}=B, ci=d.ci, L=new Proxy(c.life||{},{get:(o,k)=>o[k]!=null?o[k]:d.card?0:null}),   /* 有卡片资料时没记到的算 0；旧版本的别人显示「—」 */ side=d.me?tcSide:'f';
+  const N=v=>v==null?'—':Number(v).toLocaleString();
+  const tile=(ic,k,v,id,full)=>`<div class="tc-tl"><span class="tc-tli">${ic}</span><div><small>${k}</small><b${id?` id="${id}"`:''}${full?` title="${full}"`:''}>${v}</b></div></div>`;
+  const num=(ic,k,v,sub,note)=>`<div class="tc-c"><b>${v}${sub?`<em>${sub}</em>`:''}</b><small><span class="tc-ci">${ic}</span>${k}</small>${note?`<small class="tc-sn">${note}</small>`:''}</div>`;
   const tw=d.tower==null?'—':d.tower?`第 ${d.tower} 层`:'还没挑战', xp=d.tl>=100?100:Math.round(100*(d.tx||0)/tneed(d.tl));
-  const tm=c.team||[], gyms=TR.regions.reduce((s,r)=>s+r.gyms.length,0);
-  const team=Array.from({length:6},(_,i)=>{ const m=tm[i]; return m&&SP[m.id]?`<div class="tc-m" title="${E(SP[m.id][0])} Lv${m.lv}">${m.shiny?'<i class="tc-sh" aria-label="异色">✦</i>':''}<img src="${spf(m.id,m.shiny)}" alt="${E(SP[m.id][0])}"><b>${m.lv}</b></div>`:'<div class="tc-m e" aria-hidden="true"></div>'; }).join('');
-  const badges=TR.regions.map((r,ri)=>{ const got=r.gyms.filter((g,i)=>d.has(ri+'-'+i)).length; return `<div class="tc-rg${got>=r.gyms.length?' full':''}"><div class="tc-rgh"><b>${r.region_zh}</b><span>${got} / ${r.gyms.length}</span></div><div class="tc-bd">${r.gyms.map((g,i)=>badgeIcon(g,d.has(ri+'-'+i),ri,i)).join('')}</div></div>`; }).join('');
-  const regs=REGDEX.map((g,i)=>{ const tot=g[1]-g[0]+1, n=c.rdex?c.rdex[i]:null; return `<div class="tc-rd"><div class="tc-rgh"><b>${TR.regions[i]?TR.regions[i].region_zh:''}</b><span>${n==null?'—':n} / ${tot}</span></div><span class="tc-rb"><i style="width:${n?Math.round(100*n/tot):0}%;background:${REGC[i]}"></i></span></div>`; }).join('');
+  const tm=c.team||[], fav=a?tm.map((m,i)=>m&&m.id===a.id&&m.lv===a.lv?i:-1).filter(i=>i>=0).pop():-1;
+  const team=Array.from({length:6},(_,i)=>{ const m=tm[i]; if(!(m&&SP[m.id])) return '<div class="tc-m e" aria-hidden="true"></div>';
+    return `<div class="tc-m${i===0?' lead':''}" title="${E(SP[m.id][0])} Lv${m.lv}${i===0?'（首发）':''}${i===fav?'（伙伴）':''}${m.shiny?'（异色）':''}">${i===0?'<i class="tc-ld">首发</i>':''}<span class="tc-mk">${i===fav?'<i class="tc-fv" aria-label="伙伴">♥</i>':''}${m.shiny?'<i class="tc-sh" aria-label="异色">✦</i>':''}</span><img src="${spf(m.id,m.shiny)}" alt=""><b class="tc-mn">${E(SP[m.id][0])}</b><small>Lv ${m.lv}</small></div>`; }).join('');
+  const regB=TR.regions.map((r,ri)=>({r,ri,got:r.gyms.filter((g,i)=>d.has(ri+'-'+i)).length}));
+  const bsum=regB.map(x=>{ const n=x.r.gyms.length; return `<div class="tc-bs${x.got>=n?' full':x.got?'':' none'}"><b>${x.r.region_zh}</b><span class="tc-rb"><i style="width:${Math.round(100*x.got/n)}%"></i></span><small>${x.got}/${n}</small></div>`; }).join('');
+  const badges=regB.map(({r,ri,got})=>`<div class="tc-rg${got>=r.gyms.length?' full':''}"><div class="tc-rgh"><b>${r.region_zh}</b><span>${got} / ${r.gyms.length}</span></div><div class="tc-bd">${r.gyms.map((g,i)=>badgeIcon(g,d.has(ri+'-'+i),ri,i)).join('')}</div></div>`).join('');
+  const regs=REGDEX.map((g,i)=>{ const tot=g[1]-g[0]+1, n=c.rdex?c.rdex[i]:null, done=n!=null&&n>=tot, p=n?Math.floor(100*n/tot):0;
+    return `<${d.me?'button type="button"':'div'} class="tc-rd${done?' done':''}"${d.me?` data-tcreg="${i}" title="看${TR.regions[i]?TR.regions[i].region_zh:''}的收集情况"`:''} style="--rc:${REGC[i]}"><div class="tc-rgh"><b>${TR.regions[i]?TR.regions[i].region_zh:''}</b>${n==null?'':done?'<em class="ok">✓ 完成</em>':`<em>${p}%</em>`}</div><div class="tc-rn"><b>${n==null?'—':n}</b> / ${tot}</div><span class="tc-rb"><i style="width:${p}%"></i></span></${d.me?'button':'div'}>`; }).join('');
   const win=L.win!=null?L.win:null, bt=L.bt!=null?Math.max(L.bt,win||0):null, top=c.top&&SP[c.top.id]?c.top:null;
-  const pin=s=>`<img class="tc-pi" src="${spf(s.id,s.shiny)}" alt="">`, trophy='<svg viewBox="0 0 16 16" width="30" height="30" aria-hidden="true" shape-rendering="crispEdges"><path fill="#f6c84a" d="M4 2h8v1h2v3h-1v1h-1v1h-1v1H9v2h2v1h1v2H4v-2h1v-1h2V9H5V8H4V7H3V6H2V3h2z"/><path fill="#fff2b0" d="M5 3h1v4H5z"/><path fill="#b8862a" d="M3 4h1v1H3zM12 4h1v1h-1zM5 12h6v1H5z"/></svg>';
-  const old=!d.me&&!d.card;
+  const pin=s=>`<img class="tc-pi" src="${spf(s.id,s.shiny)}" alt="">`, trophy=(z=30)=>`<svg viewBox="0 0 16 16" width="${z}" height="${z}" aria-hidden="true" shape-rendering="crispEdges"><path fill="#f6c84a" d="M4 2h8v1h2v3h-1v1h-1v1h-1v1H9v2h2v1h1v2H4v-2h1v-1h2V9H5V8H4V7H3V6H2V3h2z"/><path fill="#fff2b0" d="M5 3h1v4H5z"/><path fill="#b8862a" d="M3 4h1v1H3zM12 4h1v1h-1zM5 12h6v1H5z"/></svg>`;
+  const old=!d.me&&!d.card, rem=1025-Math.min(1025,d.caught||0);
   const front=`<div class="tc-top">
-      <div class="tc-por"><div class="tc-stage" data-front="${a&&c.front==='mon'?'mon':'hero'}">${a?`<img class="tc-pt" src="${spf(a.id,a.shiny)}" alt="">`:''}<img class="tc-hero" src="data:image/png;base64,${TCIMG[h[0]]}" alt="${h[2]}${h[1]}主角">${a&&d.me?'<button type="button" class="tc-swap" data-tcfront title="换谁站前面" aria-label="换主角或伙伴站前面">⇄</button>':''}</div>
-        <div class="tc-ptn">${a?`${iImg('ball',16)}伙伴：<b>${a.shiny?'✦':''}${E(SP[a.id][0])}</b>`:'<span>还没有王牌宝可梦</span>'}</div></div>
-      <div class="tc-info"><div class="tc-nm"><b>${E(d.n)}</b>${ttl}</div>
+      <div class="tc-por">${B.stage()}
+        <div class="tc-ptn">${a?`${iImg('ball',16)}伙伴：<b>${a.shiny?'✦':''}${E(SP[a.id][0])}</b><small>Lv ${a.lv}</small>`:'<span>还没有伙伴宝可梦</span>'}</div>
+        ${d.me?`<div class="tc-pbtn">${a?'<button type="button" data-tcfront title="主角和伙伴谁站前面">⇄ 换站位</button>':''}<button type="button" data-tchero>更换形象</button></div>`:''}</div>
+      <div class="tc-info"><div class="tc-nm"><b>${E(d.n)}</b></div>
+        <div class="tc-idr">${ttl||''}${B.hr}</div>
         <div class="tc-lv"><span class="tc-lvb">训练家 Lv ${d.tl}</span><span class="tc-xp"><i style="width:${xp}%"></i></span><small>${d.tl>=100?'已满级':`${N(d.tx||0)} / ${N(tneed(d.tl))}`}</small></div>
-        <div class="tc-dex"><span class="tc-ring" style="--p:${pct}"><b>${pct}%</b></span><div><b class="tc-dn">已捕获 <em>${N(d.caught)}</em> / 1025</b><span class="tc-dsub"><i>✦</i> 异色 ${N(d.shiny)} 种 · 见过 ${N(d.seen)} 种</span></div></div></div></div>
-    <div class="tc-tls">${tile('冒险开始',E(d.start))}${tile('游戏时间',d.me?playStr():pStr(d.play),d.me?'tcplay':'')}${tile('对战段位',rankText(d.rating||0))}${tile('对战塔',tw)}${tile('金钱',`₱ ${N(d.coins)}`)}${tile('星尘',N(d.stars))}</div>
+        <div class="tc-dex"><span class="tc-ring" style="--p:${pct}"><b>${pct}%</b></span><div class="tc-dxm"><small>全国图鉴（已捕获）</small><b class="tc-dn"><em>${N(d.caught)}</em> / 1,025</b><span class="tc-dsub">${d.caught==null?'':rem?`还差 ${rem.toLocaleString()} 种`:'已完成全部图鉴收集！'}</span></div>
+          <div class="tc-dx2"><div><small><i class="tc-sx">✦</i>异色收集</small><b>${N(d.shiny)}<em>种</em></b></div><div><small>已见过</small><b>${N(d.seen)}<em>种</em></b></div></div></div></div></div>
+    <div class="tc-tls">${tile(iImg('b_premier',26),'冒险开始',E(d.start))}${tile(iImg('b_timer',26),'游戏时间',d.me?playStr():pStr(d.play),d.me?'tcplay':'')}${tile(trophy(24),'对战段位',(r=>r.n+(r.d?' '+r.d:''))(rankInfo(d.rating||0)),'',rankText(d.rating||0))}${tile(iImg('b_luxury',26),'对战塔',tw)}${tile(coinIcon(22),'金钱',`₱ ${tcNB(d.coins)}`,'',`₱ ${N(d.coins)}`)}${tile(starIcon(22),'星尘',tcNB(d.stars),'',N(d.stars))}</div>
     <div class="tc-h"><b>队伍</b><span>${tm.length} / 6</span></div><div class="tc-team">${team}</div>
-    <div class="tc-h"><b>徽章</b><span>${d.badgeN} / ${gyms}</span></div><div class="tc-bw">${badges}</div>`;
-  const back=`<div class="tc-h"><b>各地区图鉴</b><span>${N(d.caught)} / 1025</span></div><div class="tc-rds">${regs}</div>
-    <div class="tc-h"><b>战斗</b></div><div class="tc-ss">
-      ${stat('<i class="tc-vs">VS</i>','战斗',N(bt))}${stat(trophy,'胜利',N(win),bt?`${Math.round(100*win/bt)}%`:'')}${stat(iImg('ball',30),'扔出的球',N(L.ball))}
-      ${stat(iImg('b_ultra',30),'捕获',N(L.cat))}${stat(iImg('b_beast',30),'Boss 战胜利',N(L.bossW),L.boss!=null?`/ ${N(L.boss)}`:'')}${stat(top?pin(top):iImg('candy',30),'最高等级',top?E(SP[top.id][0]):'—',top?`Lv${top.lv}`:'')}</div>
-    <div class="tc-h"><b>收藏</b></div><div class="tc-ss">
-      ${stat(iImg('b_premier',30),'宝可梦',N(c.mons),'只')}${stat('<i class="tc-shi">✦</i>','异色宝可梦',N(c.shOwn),'只')}${stat(iImg('b_master',30),'传说 / 幻之',N(c.leg),`/ ${LEGN}`)}
-      ${stat(iImg('i83',30),'进化',N(L.evo))}${stat(`<img src="${EGGIMG}" alt="" width="28" height="28" style="image-rendering:pixelated">`,'孵化的蛋',N(L.egg))}${stat(iImg('link',30),'交换',N(L.trade))}</div>
-    ${ci?`<div class="tc-h"><b>牧场</b></div><div class="tc-ss">${stat(iImg('br_oran',30),'农场',`${ci.farm.n} / ${ci.farm.max}`,'块地',`地力合计 ${ci.farm.soil}`)}${stat(iImg('i81',30),'矿洞',`第 ${ci.mine.depth} 层`,'',`矿工队 ${ci.mine.crews} 支`)}${stat(iImg('b_dive',30),'探索',`${ci.ex.maps} / ${ci.ex.total}`,'张地图',`探索队 ${ci.ex.teams} 支`)}</div>`:''}
-    ${d.me&&L.since?`<p class="tc-note">战斗、扔出的球、捕获、Boss 战、进化、孵化、交换从 ${E(L.since)} 开始记录（以前的游戏没有记这些）；胜利是全部的。</p>`:old?'<p class="tc-note">这位训练家还没更新到新版本，显示「—」的资料要等他再玩一次才有。</p>':''}`;
-  return `<div class="tcard s${st}" data-side="${side}"${d.me?' data-me="1"':''}><div class="tc-hd"><b class="tc-t">TRAINER CARD</b><span class="tcstars" aria-label="${st} 颗星">${[0,1,2,3,4].map(i=>`<span class="${i<st?'on':''}">★</span>`).join('')}</span>
-    <span class="tc-seg" role="group" aria-label="切换卡片的面"><button type="button" data-tcs="f" aria-pressed="${side==='f'}">正面</button><button type="button" data-tcs="b" aria-pressed="${side==='b'}">背面</button></span></div>
-    <div class="tc-pgs"><div class="tc-pg tc-f"${side==='f'?'':' hidden'}>${front}</div><div class="tc-pg tc-b"${side==='b'?'':' hidden'}>${back}</div></div></div>`; }
+    <div class="tc-h"><b>徽章</b><span>${d.badgeN} / ${gyms}</span></div>
+    <div class="tc-bwrap${tcBdOpen?' open':''}"><div class="tc-bsum">${bsum}</div><div class="tc-bw">${badges}</div></div>
+    <button type="button" class="tc-more" data-tcbd aria-expanded="${tcBdOpen}">${tcBdOpen?'收起徽章 ▴':'查看全部徽章 ▾'}</button>`;
+  const back=`<div class="tc-h"><b>各地区图鉴</b><span>${d.me?'点地区看收集情况 · ':''}${N(d.caught)} / 1,025</span></div><div class="tc-rds">${regs}</div>
+    <div class="tc-h"><b>战斗记录</b></div><div class="tc-cs">
+      ${num('<i class="tc-vs">VS</i>','总战斗',N(bt))}${num(trophy(18),'胜利',N(win))}${num(iImg('b_quick',18),'胜率',bt&&win!=null?Math.round(100*win/bt):'—',bt&&win!=null?'%':'')}
+      ${num(iImg('b_ultra',18),'捕获',N(L.cat))}${num(iImg('b_beast',18),'Boss 胜利',N(L.bossW),L.boss!=null?`/ ${N(L.boss)}`:'')}${num(top?pin(top):iImg('candy',18),'最高等级',top?`Lv ${top.lv}`:'—','',top?E(SP[top.id][0]):'')}</div>
+    <details class="tc-mo"><summary>更多战斗记录</summary><div class="tc-cs">
+      ${num(iImg('ball',18),'扔出的球',N(L.ball))}${num(iImg('b_master',18),'传说宝可梦挑战',c.lgcT?N(c.lgc):'—',c.lgcT?`/ ${c.lgcT}`:'')}${num(iImg('b_dusk',18),'霸主宝可梦挑战',c.ttmT?N(c.ttm):'—',c.ttmT?`/ ${c.ttmT}`:'')}
+      ${num(iImg('b_luxury',18),'对战塔最高',d.tower==null?'—':d.tower,d.tower?'层':'')}${num(trophy(18),'地区冠军',N(d.champ),`/ ${TR.regions.length}`)}${num(iImg('b_great',18),'传奇训练家',N(d.legend),`/ ${TR.legend.length}`)}</div></details>
+    <div class="tc-h"><b>收藏记录</b></div><div class="tc-cs">
+      ${num(iImg('b_premier',18),'宝可梦',N(c.mons),'只')}${num('<i class="tc-sx">✦</i>','异色宝可梦',N(c.shOwn),'只')}${num(iImg('b_master',18),'传说 / 幻之',N(c.leg),`/ ${LEGN}`)}
+      ${num(iImg('i83',18),'进化',N(L.evo),'次')}${num(`<img src="${EGGIMG}" alt="" width="18" height="18" style="image-rendering:pixelated">`,'孵化的蛋',N(L.egg),'个')}${num(iImg('link',18),'交换',N(L.trade),'次')}</div>
+    ${ci?`<div class="tc-h"><b>牧场经营</b></div><div class="tc-rch">
+      <div><div class="tc-rchh">${iImg('br_oran',26)}<b>农场</b></div><dl><dt>土地</dt><dd>${ci.farm.n} / ${ci.farm.max} 块</dd><dt>累计收获</dt><dd>${N(L.p_harvest)} 次</dd><dt>地力合计</dt><dd>${ci.farm.soil}</dd></dl></div>
+      <div><div class="tc-rchh">${iImg('i81',26)}<b>矿洞</b></div><dl><dt>当前层数</dt><dd>第 ${ci.mine.depth} 层</dd><dt>累计挖矿</dt><dd>${N(ci.mine.dug)} 次</dd><dt>矿工队</dt><dd>${ci.mine.crews} 支</dd></dl></div>
+      <div><div class="tc-rchh">${iImg('b_dive',26)}<b>探索</b></div><dl><dt>地图</dt><dd>${ci.ex.maps} / ${ci.ex.total} 张</dd><dt>探索队</dt><dd>${ci.ex.teams} 支</dd><dt>宝可梦</dt><dd>${N(ci.owned)} 只</dd></dl></div></div>`:''}
+    ${d.me&&L.since?`<p class="tc-note">战斗、扔出的球、捕获、Boss 战、进化、孵化、交换、收获从 ${E(L.since)} 开始记录（以前的游戏没有记这些）；胜利是全部的。</p>`:old?'<p class="tc-note">这位训练家还没更新到新版本，显示「—」的资料要等他再玩一次才有。</p>':''}`;
+  return `<div class="tcard s${st}" data-side="${side}"${d.me?' data-me="1"':''}>${B.hd(st,`<span class="tc-seg" role="group" aria-label="切换卡片的面"><button type="button" data-tcs="f" aria-pressed="${side==='f'}">正面</button><button type="button" data-tcs="b" aria-pressed="${side==='b'}">背面</button></span>`)}
+    <div class="tc-pgs"><div class="tc-pg tc-f${side==='f'?'':' off'}"${side==='f'?'':' aria-hidden="true"'}>${front}</div><div class="tc-pg tc-b${side==='b'?'':' off'}"${side==='b'?'':' aria-hidden="true"'}>${back}</div></div></div>`; }
+/* 排行榜点开的缩略卡片：形象、称号、等级、图鉴、段位、徽章、队伍；可以再点开完整卡片 */
+function cardMini(d){ const B=tcBase(d), {c,a,E,st,pct,ttl,gyms}=B, tm=(c.team||[]).filter(m=>m&&SP[m.id]), r=rankInfo(d.rating||0);
+  return `<div class="tcard tcmini s${st}">${B.hd(st)}<div class="tcm-b"><div class="tcm-l">${B.stage()}<div class="tc-ptn">${a?`伙伴：<b>${a.shiny?'✦':''}${E(SP[a.id][0])}</b>`:'<span>还没有伙伴</span>'}</div></div>
+    <div class="tcm-i"><div class="tc-nm"><b>${E(d.n)}</b></div><div class="tc-idr">${ttl||''}${B.hr}</div>
+      <div class="tcm-g"><span><small>训练家</small><b>Lv ${d.tl}</b></span><span><small>全国图鉴</small><b>${pct}%</b></span><span><small>对战段位</small><b>${r.n}${r.d?' '+r.d:''}</b></span><span><small>徽章</small><b>${d.badgeN} / ${gyms}</b></span></div>
+      <div class="tcm-t">${tm.length?tm.slice(0,6).map((m,i)=>`<span class="${i===0?'lead':''}" title="${E(SP[m.id][0])} Lv${m.lv}">${m.shiny?'<i>✦</i>':''}<img src="${spf(m.id,m.shiny)}" alt="${E(SP[m.id][0])}"></span>`).join(''):'<small class="muted">还没有队伍资料</small>'}</div></div></div></div>`; }
 /* 主角 / 伙伴谁站前面（只有自己的卡片能换；存进存档，别人看你的卡片也是这样） */
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tcfront]'); if(!b) return; const st=b.closest('.tc-stage'); if(!st) return;
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tcfront]'); if(!b) return; const cd=b.closest('.tcard'), st=cd&&cd.querySelector('.tc-stage'); if(!st) return;
   S.cardFront=st.dataset.front==='mon'?'hero':'mon'; st.dataset.front=S.cardFront; save(); });
 /* 切换正面 / 背面：卡片翻一下（减少动态效果时直接换） */
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tcs]'); if(!b) return; const cd=b.closest('.tcard'), s=b.dataset.tcs; if(!cd||cd.dataset.side===s) return;
   cd.dataset.side=s; if(cd.dataset.me) tcSide=s; cd.querySelectorAll('[data-tcs]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tcs===s)));
-  const pg=cd.querySelector('.tc-pgs'), swap=()=>{ cd.querySelector('.tc-f').hidden=s!=='f'; cd.querySelector('.tc-b').hidden=s!=='b'; };
+  const pg=cd.querySelector('.tc-pgs'), swap=()=>{ [['.tc-f','f'],['.tc-b','b']].forEach(([q,k])=>{ const p=cd.querySelector(q); p.classList.toggle('off',s!==k); if(s===k) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden','true'); }); };
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
   pg.classList.remove('flip'); void pg.offsetWidth; pg.classList.add('flip'); clearTimeout(cd.__ft); cd.__ft=setTimeout(swap,170); setTimeout(()=>pg.classList.remove('flip'),380); });
+/* 徽章展开 / 收起；更换形象（跳到「选择主角」）；点地区图鉴看那个地区的收集情况 */
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tcbd],[data-tchero],[data-tcreg]'); if(!t) return;
+  if(t.dataset.tcbd!=null){ tcBdOpen=!tcBdOpen; const w=t.closest('.tcard').querySelector('.tc-bwrap'); w.classList.toggle('open',tcBdOpen); t.setAttribute('aria-expanded',String(tcBdOpen)); t.textContent=tcBdOpen?'收起徽章 ▴':'查看全部徽章 ▾'; return; }
+  if(t.dataset.tchero!=null){ const cp=$('#cardpop'); if(cp) cp.hidden=true; if(tab!=='card') go('card'); setTimeout(()=>{ const hb=document.querySelector('#main .heroes'), cd=hb&&hb.closest('.card'); if(!cd) return; cd.scrollIntoView({behavior:'smooth',block:'center'}); cd.classList.remove('tcflash'); void cd.offsetWidth; cd.classList.add('tcflash'); },60); return; }
+  const i=+t.dataset.tcreg, g=REGDEX[i]; if(!g) return; const ids=[]; for(let k=g[0];k<=g[1];k++) ids.push(k); const dx=S.dex||{}, dS=S.dexS||{}, sn=S.seen||{}, n=ids.filter(k=>dx[k]).length, ns=ids.filter(k=>dS[k]).length;
+  showRes({title:`${TR.regions[i].region_zh} 图鉴`,body:`<div class="tcrg-h"><span>已捕获 <b>${n}</b> / ${ids.length}</span><span><i class="tc-sx">✦</i> 异色 <b>${ns}</b> 种</span><span class="muted">灰色剪影是还没捉到的</span></div>
+    <div class="tcrg">${ids.map(k=>{ const on=!!dx[k], kn=on||sn[k]; return `<span class="tcrg-c${on?' on':''}${dS[k]?' sh':''}" title="#${k} ${kn?SP[k][0]:'？？？'}${on?'':kn?'（见过，还没捉到）':'（还没见过）'}"><img loading="lazy" src="${spf(k,!!dS[k])}" alt=""><small>${kn?SP[k][0]:'#'+k}</small></span>`; }).join('')}</div>`,actions:[['关闭',()=>{ $('#gpop').hidden=true; },'alt']]}); });
 const myCard=()=>({me:1,n:CONSOLE_USER.name,hero:S.hero,tl:S.tl||1,tx:S.tx||0,coins:S.coins,stars:S.stars,seen:new Set([...Object.keys(S.seen||{}),...Object.keys(S.dex||{})].filter(i=>+i<=1025)).size,caught:Object.keys(S.dex||{}).filter(i=>+i<=1025).length,play:S.play,start:S.start,rating:(S.pvp&&S.pvp.rating)||0,has:k=>!!S.badges[k],badgeN:Object.keys(S.badges||{}).length,champ:champCount(),legend:Object.keys(S.legendBeat||{}).length,shiny:Object.keys(S.dexS||{}).filter(i=>+i<=1025).length,dbg:S.dbgStar||0,ci:cardInfo(),ace:myAce(),card:cardX(),...(window.__cardX?__cardX():{})});
 const myAce=()=>{ const ms=(S.team||[]).map(mon).filter(Boolean), m=ms[ms.length-1]; return m?{id:m.id,lv:m.lv,shiny:m.shiny}:null; };   /* 卡片上的王牌：队伍最后一只（以前用对战阵容的王牌） */
 const otherCard=o=>({...o,ace:o.ace||(o.team&&o.team.length?o.team[o.team.length-1]:null),has:k=>{ const [ri,gi]=k.split('-').map(Number); return gi<o.reg[ri]; },badgeN:o.reg.reduce((a,b)=>a+b,0),...(window.__ocX?__ocX(o):{})});
@@ -8320,7 +8423,9 @@ const RANKERS=[...OTHERS,...Array.from({length:16},(_,i)=>rkGen(i))];
 if(!window.__POKEFARM_SYNC) OTHERS.push(...RANKERS.slice(OTHERS.length,OTHERS.length+9).map(o=>({...o,u:'x:'+o.n})));   /* 原型里组队大厅要凑满 10 个位置：多放 9 位示例训练家（不进排行） */
 let rkPop=null;
 function showCardPop(d){ let el=$('#cardpop'); if(!el){ el=document.createElement('div'); el.id='cardpop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-cpx]')) el.hidden=true; }); document.addEventListener('keydown',e=>{ if(e.key==='Escape') el.hidden=true; }); }
-  el.hidden=false; el.innerHTML=`<div class="mpc" style="width:min(820px,100%)"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font:16px var(--pix)">${d.mine?'我的训练家卡片':d.n+' 的训练家卡片'}</b><button class="btn alt" data-cpx="1">关闭</button></div>${cardHtml(d)}</div>`; }
+  const draw=full=>{ el.innerHTML=`<div class="mpc" style="width:min(${full?820:560}px,100%)"><div class="row" style="justify-content:space-between;margin-bottom:8px;gap:8px"><b style="font:16px var(--pix)">${d.mine?'我的训练家卡片':tcBase(d).E(d.n)+' 的训练家卡片'}</b><span class="row" style="gap:6px">${full?'<button class="btn alt" data-cpm>← 缩略卡片</button>':''}<button class="btn alt" data-cpx="1">关闭</button></span></div>${full?cardHtml(d):cardMini(d)+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-cpf>查看完整卡片</button></div>'}</div>`;
+    const f=el.querySelector('[data-cpf]'), m=el.querySelector('[data-cpm]'); if(f) f.onclick=()=>draw(1); if(m) m.onclick=()=>draw(0); };
+  el.hidden=false; draw(0); }
 
 /* ---------- 游玩指南（Kris 2026-10-25）：培育、等级开放、道具、属性克制……全部带图，数字直接读游戏里的数据 ---------- */
 const GTABS=[['start','新手入门'],['raise','培育'],['unlock','等级开放'],['type','战斗与属性克制'],['item','道具'],['adv','探索与采集'],['quest','任务与奖励'],['rank','段位与 Boss']];
@@ -17634,12 +17739,14 @@ nav#subnav [data-tab="map"]{display:none!important}
     ['cm50','委托达人','委托任务和特别任务累计完成 50 个',()=>ttlL('cm')+ttlL('sq')>=50,2]];
   const ttlLg=()=>[...new Set(TR.regions.flatMap((r,ri)=>[LGC_BOSS[ri],...lgcList(ri)]).filter(Boolean))], ttlGrp=()=>LGC_GRP.flatMap((G,ri)=>(G||[]).map((g,gi)=>lgcGrpKey(ri,gi)));
   const TT={}; TITLES.forEach(t=>TT[t[0]]=t);
+  /* 卡片背面「更多战斗记录」：传说宝可梦挑战、霸主宝可梦挑战打赢几只（也放进公开资料） */
+  window.__cardXX=()=>{ try{ const lg=ttlLg(); return {lgc:lg.filter(id=>((S.lgc||{})[id]||{}).c).length,lgcT:lg.length,ttm:TTM.filter(t=>((S.ttm||{})[t[0]]||{}).c).length,ttmT:TTM.length}; }catch(e){ return {}; } };
   const TCOL=['','#6b8f5e','#3b82c4','#8a5ac0','#c9900f'];
   const titleOK=id=>{ const t=TT[id]; try{ return !!(t&&t[3]()); }catch(e){ return false; } };
   const myTitle=()=>S.title&&titleOK(S.title)?S.title:'rookie';
   window.titleTag=(id,name,small)=>{ const t=TT[id], n=t?t[1]:name; if(!n) return ''; const c=TCOL[t?t[4]:2]; return `<span class="ttl${small?' s':''}" style="--tc:${c}">${esc(n)}</span>`; };
   let ttlSeen=null;
-  function titleCheck(){ const got=TITLES.filter(t=>titleOK(t[0])).map(t=>t[0]); S.titleGot=S.titleGot||null; if(!S.titleGot){ S.titleGot=got; return; } const nw=got.filter(k=>!S.titleGot.includes(k)); if(nw.length){ S.titleGot=got; toast('获得新称号：'+nw.map(k=>'「'+TT[k][1]+'」').join('、')+'，到训练家卡片里佩戴'); dlog('reward','获得称号 '+nw.map(k=>TT[k][1]).join('、')); } }
+  function titleCheck(){ const got=TITLES.filter(t=>titleOK(t[0])).map(t=>t[0]); S.titleGot=S.titleGot||null; if(!S.titleGot){ S.titleGot=got; return; } const nw=got.filter(k=>!S.titleGot.includes(k)); if(nw.length){ S.titleGot=got; const ta=S.titleAt=S.titleAt||{}; nw.forEach(k=>{ if(!ta[k]) ta[k]=Date.now(); }); toast('获得新称号：'+nw.map(k=>'「'+TT[k][1]+'」').join('、')+'，到训练家卡片里佩戴'); dlog('reward','获得称号 '+nw.map(k=>TT[k][1]).join('、')); } }
 
   /* ---------- 公开资料：别人在排行榜、训练家卡片里看到的（存档时一起更新） ---------- */
   function pubSnap(){ const t=TW(), uw=urgWeek();
@@ -17660,7 +17767,7 @@ nav#subnav [data-tab="map"]{display:none!important}
     const pool=[6,9,3,25,59,130,149,248,373,376,445,448,462,609,635,94,143,131,212,282,330,350,571,612,658,700,887,998], team=[]; if(o.ace) team.push({id:o.ace.id,lv:o.ace.lv,shiny:!!o.ace.shiny});
     while(team.length<Math.min(6,1+Math.floor(tl/8))) team.push({id:pool[Math.floor(r()*pool.length)],lv:Math.max(5,tl-Math.floor(r()*12)),shiny:r()<.04});
     const top=team.reduce((a,m)=>!a||m.lv>a.lv?m:a,null);
-    return {life:{bt,win:w,ball:Math.round(cat*(1.5+r())),cat,boss,bossW:Math.round(boss*(.6+r()*.3)),evo:Math.round(cg*.35),egg:Math.round(tl*(1+r()*3)),trade:Math.round(r()*tl)},team,rdex,mons:Math.round(cg*1.3),shOwn:o.shiny||0,leg:Math.min(LEGN,(o.legend||0)*3+Math.floor(r()*4)),top}; }
+    const X=__cardXX(); return {life:{bt,win:w,ball:Math.round(cat*(1.5+r())),cat,boss,bossW:Math.round(boss*(.6+r()*.3)),evo:Math.round(cg*.35),egg:Math.round(tl*(1+r()*3)),trade:Math.round(r()*tl),p_harvest:Math.round(tl*(2+r()*4))},team,rdex,mons:Math.round(cg*1.3),shOwn:o.shiny||0,leg:Math.min(LEGN,(o.legend||0)*3+Math.floor(r()*4)),top,lgc:Math.min(X.lgcT||0,Math.floor(tl/6*r()*2)),lgcT:X.lgcT,ttm:Math.min(X.ttmT||12,Math.floor(tl/8)),ttmT:X.ttmT}; }
   if(typeof RANKERS!=='undefined') RANKERS.forEach((o,i)=>{ if(!o.pub) o.pub=fakePub(o,i); });
   OTHERS.forEach((o,i)=>{ if(!SYNC()&&!o.pub) o.pub=fakePub(o,i); });
   const people=()=>{ const L=SYNC()?OTHERS:RANKERS; return L.map(o=>({...otherCard(o),uid:o.u||o.n})); };
@@ -17669,12 +17776,42 @@ nav#subnav [data-tab="map"]{display:none!important}
   window.__cardX=()=>({ttl:myTitle(),tower:TW().best||0,urgW:urgWeek().n});   /* myCard() / otherCard() 会把这些并进去 */
   window.__ocX=o=>{ const p=pubOf(o); return {ttl:p?p.title:null,ttlN:p?p.titleN:null,tower:towerOf(o),urgW:urgOf(o),card:p&&p.card?p.card:null}; };
   window.myTitleTag=()=>titleTag(myTitle());
-  /* 训练家卡片页：称号墙，点一下佩戴 */
-  { const _rc=rCard; rCard=function(){ _rc(); const host=document.querySelector('#main .panel'); if(!host) return; const cur=myTitle();
-      const el=document.createElement('div'); el.className='card'; el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">称号</h2><span class="muted">已获得 ${TITLES.filter(t=>titleOK(t[0])).length} / ${TITLES.length}</span></div><div class="muted" style="margin-bottom:8px">达成条件就会得到称号。点一个佩戴，戴上的称号会显示在训练家卡片、主页，别人在排行榜里也看得到。</div>
-        <div class="ttlg">${TITLES.map(t=>{ const ok=titleOK(t[0]); return `<button class="ttlc ${ok?'':'lock'} ${t[0]===cur?'on':''}" data-ttl="${t[0]}" ${ok?'':'disabled'} style="--tc:${TCOL[t[4]]}"><b>${t[1]}</b><small>${t[2]}</small>${t[0]===cur?'<em>佩戴中</em>':''}</button>`; }).join('')}</div>`;
-      const first=host.children[1]; host.insertBefore(el,first||null);
-      el.querySelectorAll('[data-ttl]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ttl; if(!titleOK(k)) return; S.title=k; save(); toast('已佩戴称号「'+TT[k][1]+'」'); render(); }); }; }
+  /* 训练家卡片页：称号收藏（Kris 2026-12-18 改版）：上面是正在佩戴的称号；下面可以按状态 / 分类 / 稀有度筛选、搜索；点一个称号弹出详情再佩戴 */
+  const TCAT=[['collect','收集',['dex200','dex500','dex1025','sh10','sh50','sh100','fos','tmall']],['battle','战斗',['rk','tw10','tw30','tw50','tw100','mlv100','team100','ev510','gim4','boss10','boss50']],
+    ['region','地区',['bd16','bdall','ch1','chall','lg5','e4all']],['chal','挑战',['mega','lgc10','lgcb','lgcall','lgcx','lgcm','ttm6','ttmall','ev1','evall','evx','wk4','ug50']],
+    ['ranch','牧场',['fish100','mine100','harv100','egg100','eggS','cm50']],['special','特殊',['rookie','lv50','lv100','ck100','rich','pull100']]];
+  const TCATOF={}; TCAT.forEach(([k,n,l])=>l.forEach(id=>TCATOF[id]=k)); TITLES.forEach(t=>{ if(!TCATOF[t[0]]) TCATOF[t[0]]='special'; });
+  const TRN=['','普通','稀有','超稀有','传说'];
+  const ttF={st:'all',cat:'all',r:0,q:''};
+  const ttList=()=>{ const q=ttF.q.trim().toLowerCase(); return [...TITLES].sort((a,b)=>titleOK(b[0])-titleOK(a[0])).filter(t=>{ const ok=titleOK(t[0]); return (ttF.st==='all'||(ttF.st==='got')===ok)&&(ttF.cat==='all'||TCATOF[t[0]]===ttF.cat)&&(!ttF.r||t[4]===ttF.r)&&(!q||(t[1]+t[2]).toLowerCase().includes(q)); }); };
+  const ttCardH=(t,cur)=>{ const ok=titleOK(t[0]), on=t[0]===cur; return `<button type="button" class="ttlc r${t[4]} ${ok?'':'lock'} ${on?'on':''}" data-ttl="${t[0]}" style="--tc:${TCOL[t[4]]}" aria-label="${t[1]}，${TRN[t[4]]}，${on?'佩戴中':ok?'已获得':'未解锁'}"><span class="ttrr">${TRN[t[4]]}</span><b>${ok?'':'<i class="ttlk" aria-hidden="true">🔒</i>'}${t[1]}</b><small>${t[2]}</small><em class="${on?'on':ok?'got':'no'}">${on?'✓ 佩戴中':ok?'已获得':'未解锁'}</em></button>`; };
+  function ttDraw(el){ const cur=myTitle(), L=ttList(), g=el.querySelector('.ttlg');
+    g.innerHTML=L.length?L.map(t=>ttCardH(t,cur)).join(''):'<div class="ttno muted">没有符合条件的称号。</div>';
+    el.querySelectorAll('[data-ttst]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ttst===ttF.st)));
+    el.querySelectorAll('[data-ttcat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ttcat===ttF.cat)));
+    el.querySelector('.ttcnt').textContent=`显示 ${L.length} 个`; }
+  function ttPop(k){ const t=TT[k]; if(!t) return; const ok=titleOK(k), on=myTitle()===k, at=(S.titleAt||{})[k], cat=(TCAT.find(c=>c[0]===TCATOF[k])||['','特殊'])[1];
+    showRes({title:'称号详情',body:`<div class="ttpop" style="--tc:${TCOL[t[4]]}"><div class="ttph">${titleTag(k)}<span class="ttrr">${TRN[t[4]]}</span></div>
+      <dl class="ttpd"><dt>获得条件</dt><dd>${t[2]}</dd><dt>分类</dt><dd>${cat}</dd><dt>稀有度</dt><dd>${TRN[t[4]]}</dd>
+      <dt>状态</dt><dd>${on?'<b class="ttok">✓ 已获得 · 佩戴中</b>':ok?'<b class="ttok">✓ 已获得</b>':'<span class="muted">🔒 还没解锁</span>'}</dd>
+      ${ok?`<dt>获得时间</dt><dd>${at?new Date(at).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'<span class="muted">以前就拿到了（那时还没记录时间）</span>'}</dd>`:''}
+      <dt>佩戴效果</dt><dd>显示在训练家卡片、主页和排行榜，别人也看得到</dd></dl></div>`,
+      actions:[[on?'已佩戴':ok?'佩戴这个称号':'还没解锁',()=>{ if(!titleOK(k)) return; S.title=k; save(); $('#gpop').hidden=true; toast('已佩戴称号「'+t[1]+'」'); render(); },'',!ok||on],['关闭',()=>{ $('#gpop').hidden=true; },'alt']]}); }
+  { const _rc=rCard; rCard=function(){ _rc(); const host=document.querySelector('#main .panel'); if(!host) return; const cur=myTitle(), ct=TT[cur], got=TITLES.filter(t=>titleOK(t[0])).length;
+      const el=document.createElement('div'); el.className='card ttbox';
+      el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">称号收藏</h2><span class="ttgot"><b>${got}</b> / ${TITLES.length}</span></div>
+        <div class="ttcur" style="--tc:${TCOL[ct[4]]}"><div class="ttcl"><small>当前佩戴称号</small><div class="ttcn">${titleTag(cur)}</div><small class="muted">${ct[2]} · 佩戴后显示在训练家卡片、主页和排行榜</small></div><span class="ttrr">${TRN[ct[4]]}</span></div>
+        <div class="ttbar"><span class="ttseg" role="group" aria-label="按状态筛选">${[['all','全部',TITLES.length],['got','已获得',got],['no','未获得',TITLES.length-got]].map(([k,n,c])=>`<button type="button" data-ttst="${k}" aria-pressed="${ttF.st===k}">${n} <small>${c}</small></button>`).join('')}</span>
+          <input type="search" class="ttq" placeholder="搜索称号或条件" aria-label="搜索称号" value="${ttF.q.replace(/"/g,'&quot;')}">
+          <select class="ttr" aria-label="按稀有度筛选"><option value="0">全部稀有度</option>${[1,2,3,4].map(r=>`<option value="${r}"${ttF.r===r?' selected':''}>${TRN[r]}</option>`).join('')}</select></div>
+        <div class="ttcats" role="group" aria-label="按分类筛选"><button type="button" data-ttcat="all" aria-pressed="${ttF.cat==='all'}">全部</button>${TCAT.map(([k,n])=>{ const l=TITLES.filter(t=>TCATOF[t[0]]===k); return `<button type="button" data-ttcat="${k}" aria-pressed="${ttF.cat===k}">${n} <small>${l.filter(t=>titleOK(t[0])).length}/${l.length}</small></button>`; }).join('')}</div>
+        <div class="ttleg"><span class="ttcnt"></span><span class="ttlegs">${[1,2,3,4].map(r=>`<i style="--tc:${TCOL[r]}">${TRN[r]}</i>`).join('')}</span></div>
+        <div class="ttlg"></div>`;
+      const first=host.children[1]; host.insertBefore(el,first||null); ttDraw(el);
+      el.addEventListener('click',e=>{ const b=e.target.closest('[data-ttst],[data-ttcat],[data-ttl]'); if(!b) return;
+        if(b.dataset.ttst){ ttF.st=b.dataset.ttst; return ttDraw(el); } if(b.dataset.ttcat){ ttF.cat=b.dataset.ttcat; return ttDraw(el); } ttPop(b.dataset.ttl); });
+      el.querySelector('.ttq').addEventListener('input',e=>{ ttF.q=e.target.value; ttDraw(el); });
+      el.querySelector('.ttr').addEventListener('change',e=>{ ttF.r=+e.target.value; ttDraw(el); }); }; }
 
   /* ---------- 对战塔 ---------- */
   const TW_DAY=3, TW_PICK=3;
@@ -17745,7 +17882,6 @@ nav#subnav [data-tab="map"]{display:none!important}
     gBox(gH('排行榜','排行榜'),`<p>可以按<b>段位、图鉴、异色、对战塔最高层、本周紧急任务</b>排名。本周紧急任务每周一重新算。</p>`)].join(''); }   /* 原本的章节是字串，接在后面（Kris 2026-11-18：之前用 ... 展开把字拆成一个一个，指南变乱码） */
   const st=document.createElement('style'); st.textContent=`
 .ttl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font:700 12.5px var(--sans);color:#fff;background:var(--tc);box-shadow:inset 0 -2px 0 #0002;white-space:nowrap;vertical-align:middle}.ttl::before{content:"★";font-size:11px;opacity:.85}.ttl.s{padding:1px 8px;font-size:11.5px}
-.ttlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));grid-auto-rows:1fr;gap:8px}.ttlc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;height:100%;box-sizing:border-box;gap:2px;text-align:left;border:2px solid var(--tc);border-radius:12px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}.ttlc b{color:var(--tc);font-size:14px}.ttlc small{color:var(--muted);font-size:12px}.ttlc.on{background:color-mix(in srgb,var(--tc) 14%,#fff)}.ttlc em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;font-weight:800;color:var(--tc)}.ttlc.lock{border-color:var(--line);opacity:.55;cursor:default}.ttlc.lock b{color:var(--ink2)}
 .hmttl{margin:2px 0 3px}
 .twpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.twm{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px;cursor:pointer;font:inherit;color:inherit}.twm img{width:64px;height:64px;image-rendering:pixelated}.twm small{color:var(--muted)}.twm.on{border-color:var(--leaf);background:#eef6e6}.twm:disabled{opacity:.45;cursor:default}
 .twmile{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.twmile .chip.on{background:#e6f3dd;border-color:var(--leaf);color:var(--leaf)}
