@@ -1629,7 +1629,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v760';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v761';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -18708,6 +18708,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
       const wild=dbl?!!st.wildEnt:(!st.cfg||st.cfg.kind==='wild'||st.cfg.wildEnt||/^(世界 Boss|传说宝可梦挑战)/.test(st.cfg.tag||''));   /* wildEnt：数码宝贝测试对战，对手也直接出现 */   /* 世界 Boss 出场跟野外一样：从左边滑进来、叫一声（Kris 2026-11-20） */
       /* ① 双方进场 */
       const mtw=trEnter(host,SLIDE); let ftw=null;
+      const wbOpen=dbl?!!st.raid:/^世界 Boss/.test((st.cfg&&st.cfg.tag)||'');   /* 世界 Boss：Boss 的血量栏等我方宝可梦都出场了才出现（Kris 2026-12-19） */
       if(wild){ document.body.classList.remove('opn-hf'); host.querySelectorAll(dbl?'.gsp.df0,.gsp.df1':'.gsp.foe').forEach(sp=>sp.animate([{transform:`translateX(${-(sp.offsetLeft+sp.offsetWidth)}px)`},{transform:'none'}],{duration:SLIDE,easing:'linear'})); }
       else if(dbl?st.av:st.cfg.av) ftw=dbl?foeEnterD(host,st.av,SLIDE):foeEnter(host,st.cfg.av,SLIDE);   /* 双打的对方训练家也先进场（Kris 2026-11-20） */
       await sleep(SLIDE+350); if(!alive()) return;
@@ -18717,14 +18718,14 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
         keys.forEach(([k,v],i)=>{ ENT.act[k]={t0:t+i*350,v}; }); document.body.classList.remove('opn-hf'); entCheck();
         await sleep(950+(keys.length-1)*350); if(!alive()) return; document.body.classList.remove('opn-if');
         for(const [k,v] of keys){ const f=dbl?D.foes[v]:st.foe; if(f) await cryP(f.id); if(!alive()) return; } }
-      else { document.body.classList.remove('opn-if'); for(const f of (dbl?st.fo.filter(i=>i>=0).map(i=>D.foes[i]):[st.foe])){ if(f) await cryP(f.id); if(!alive()) return; } }
+      else { if(!wbOpen) document.body.classList.remove('opn-if'); for(const f of (dbl?st.fo.filter(i=>i>=0).map(i=>D.foes[i]):[st.foe])){ if(f) await cryP(f.id); if(!alive()) return; } }
       /* ②½ 开场的场地 / 天气（传说宝可梦挑战）：对方出场叫完之后放特效（Kris 2026-11-30） */
       { const sw=st.log.findIndex(t=>/^就决定是你了|^去吧/.test(t)); for(const t of st.log.slice(0,sw<0?st.log.length:sw)){ const wxc=isWxCall(t); const d=fldFxLine(t,host,dbl); if(d){ await sleep(wxc?Math.round(d*.75):d); window.__wxOpenHold=false; try{ wxHoldSync(st); }catch(e){} if(wxc) await sleep(Math.round(d*.25)); if(!alive()) return; } } window.__wxOpenHold=false; }
       /* ③ 我方丢球，宝可梦出场，叫完 */
       const myDg=dbl?st.my.some(i=>i>=0&&D.party[i]&&isDgId(D.party[i].me.id)):!!(st.me&&isDgId(st.me.id));   /* 我方是数码宝贝：训练家不丢球，直接退场（Kris 2026-11-30） */
       const rel=myDg?(mtw?(mtw.animate([{transform:'none',opacity:1},{transform:'translateX(-120%)',opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'}),setTimeout(()=>mtw.remove(),540),200):0):trThrowNow(mtw), t=performance.now()+rel, mk=dbl?st.my.map((v,i)=>['dm'+i,v]).filter(x=>x[1]>=0):[['sm',st.mon&&st.mon.uid]];
       mk.forEach(([k,v],i)=>{ ENT.act[k]={t0:t+i*350,v}; }); document.body.classList.remove('opn-hm'); entCheck();
-      await sleep(rel+950+(mk.length-1)*350); if(!alive()) return; document.body.classList.remove('opn-im');
+      await sleep(rel+950+(mk.length-1)*350); if(!alive()) return; document.body.classList.remove('opn-im','opn-if');
       for(const [k,v] of mk){ const m=dbl?(D.party[v]&&D.party[v].me):st.me; if(m) await cryP(m.id); if(!alive()) return; }
     }catch(e){ console.warn(e); } finally{ openEnd(); } }
   /* 开战时（有特效才做）：先把流程挂上，第一次画面先不放出场动画（entCheck 看 __openHold），等转场播完再一步一步来 */
@@ -18775,7 +18776,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
 #battle .gsp.trgone,.trgone *,#battle .ginfo.trgone{visibility:hidden!important}#battle .ginfo.trhide{animation:trhide .3s .3s forwards}@keyframes trhide{to{opacity:0;visibility:hidden}}
 #battle .trwin{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}#battle .trwin img{width:auto!important;height:100%!important;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}#battle .trwin>span{height:100%;display:flex;align-items:flex-end;justify-content:center}#battle .trwin>span img{height:100%!important}
 #battle .trwin.in{animation:trin .55s .45s cubic-bezier(.2,.8,.3,1) both}@keyframes trin{from{transform:translateX(70%);opacity:0}to{transform:none;opacity:1}}#battle .trwin.me img:not(.bk){transform:scaleX(-1)}   /* 没有背面图的我方训练家左右翻转，面朝对方 */#battle .trwin.me img.bk{max-width:none}#battle .trwin.me.in{animation-name:trinm}@keyframes trinm{from{transform:translateX(-70%);opacity:0}to{transform:none;opacity:1}}
-body.btwait #modal,body.btwait #modal *{visibility:hidden!important}body.wxhold #battle .wxtag,body.wxhold #battle .wxcv{visibility:hidden}body.wxhold #battle .garena[class*="wx-"]::before,body.wxhold #battle .garena[class*="wx-"]::after{opacity:0!important}body.opn-hm #battle .gsp.me,body.opn-hm #battle .gsp.dm0,body.opn-hm #battle .gsp.dm1,body.opn-hf #battle .gsp.foe,body.opn-hf #battle .gsp.df0,body.opn-hf #battle .gsp.df1{visibility:hidden}body.opn-lock #battle button,body.gimlock #battle button{pointer-events:none;filter:grayscale(.6);opacity:.55}#battle .garena .ginfo{transition:opacity .3s ease,transform .3s ease}body.opn-if #battle .ginfo.f,body.opn-if #battle .ginfo[class*=" df"]{opacity:0;transform:translateX(-40px)}body.opn-im #battle .ginfo.m,body.opn-im #battle .ginfo[class*=" dm"]{opacity:0;transform:translateX(40px)}.btin{position:fixed;inset:0;z-index:400;overflow:hidden;pointer-events:all}.btin::before{content:"";position:absolute;inset:0;z-index:2;background:#fff;opacity:0;animation:btfl .34s linear 2}@keyframes btfl{0%,100%{opacity:0}45%,55%{opacity:1}}
+body.btwait #modal,body.btwait #modal *{visibility:hidden!important}body.wxhold #battle .wxtag,body.wxhold #battle .wxcv{visibility:hidden}body.wxhold #battle .garena[class*="wx-"]::before,body.wxhold #battle .garena[class*="wx-"]::after{opacity:0!important}body.opn-hm #battle .gsp.me,body.opn-hm #battle .gsp.dm0,body.opn-hm #battle .gsp.dm1,body.opn-hm #battle .gsp.dm2,body.opn-hm #battle .gsp.dm3,body.opn-hf #battle .gsp.foe,body.opn-hf #battle .gsp.df0,body.opn-hf #battle .gsp.df1{visibility:hidden}body.opn-lock #battle button,body.gimlock #battle button{pointer-events:none;filter:grayscale(.6);opacity:.55}#battle .garena .ginfo{transition:opacity .3s ease,transform .3s ease}body.opn-if #battle .ginfo.f,body.opn-if #battle .ginfo[class*=" df"]{opacity:0;transform:translateX(-40px)}body.opn-im #battle .ginfo.m,body.opn-im #battle .ginfo[class*=" dm"]{opacity:0;transform:translateX(40px)}.btin{position:fixed;inset:0;z-index:400;overflow:hidden;pointer-events:all}.btin::before{content:"";position:absolute;inset:0;z-index:2;background:#fff;opacity:0;animation:btfl .34s linear 2}@keyframes btfl{0%,100%{opacity:0}45%,55%{opacity:1}}
 .btin i{position:absolute;z-index:1;background:#0b0d10;animation:btin .42s cubic-bezier(.4,0,.2,1) both}.btin.wild i{left:0;width:100%;height:12.6%}.btin.wild i:nth-child(odd){--f:-101%}.btin.wild i:nth-child(even){--f:101%}
 @keyframes btin{from{transform:translateX(var(--f))}to{transform:none}}
 ${[0,1,2,3,4,5,6,7].map(k=>`.btin i:nth-child(${k+1}){animation-delay:${(.68+k*.035).toFixed(3)}s}.btin.wild i:nth-child(${k+1}){top:${k*12.5}%}.btin.trainer i:nth-child(${k+1}){left:${k*12.5}%}.btin.boss i:nth-child(${k+1}){left:${k*19-26}%}`).join('')}
@@ -21611,7 +21612,8 @@ function rdBegin(pk){ RD.started=1; rdPopClose(); const M=pk.members, n=M.length
     party:party.map(({real,own})=>{ gOf(real); const mvs=getMoves(real).slice(); const me={...real}; delete me.tera; return {real,me,own,mh:maxhp(real),mx:maxhp(real),mvs,pp:mvs.map(i=>ppMax(real,i))}; }),
     foes:[{...f,g:f.g||gRoll(f.id),fx,fh:fx,fmv:f.mv.filter(x=>MV[x]).slice(0,4)}],my,fo:[0],nm:n,nf:1,log:[`世界 Boss ${SP[f.id][0]} 出现了！`],over:null,sel:[],pm:null,part:new Set(my),xp:0,turns:0,av:null};
   D.used={}; D.gu={}; D.foeItems=null; const d=D; RD.d=d; S.seen=S.seen||{}; S.seen[f.id]=1; B=null;
-  d.__wxStart=1; wxEnter(f.id,false,d.foes[0]); d.log.push(`就决定是你了！${my.map(i=>SP[d.party[i].me.id][0]).join('、')}！`); my.forEach(i=>wxEnter(d.party[i].me.id,true,d.party[i].me)); d.__wxStart=0;
+  d.__wxStart=1; wxEnter(f.id,false,d.foes[0]); d.log.push(`就决定是你了！${my.map((i,s)=>`${rdName(s)} 的 ${SP[d.party[i].me.id][0]}`).join('、')}！`);   /* 组队：写出是谁的宝可梦（Kris 2026-12-19） */ my.forEach(i=>wxEnter(d.party[i].me.id,true,d.party[i].me)); d.__wxStart=0;
+  RD.sentN=d.log.length; RD.lastKey='';   /* 开场那几行每个人自己写（「你」是自己），房主只同步之后的 */
   d.onLose=()=>{}; d.__pFh=d.foes[0].fx; d.__pPm=d.party.map(p=>p.mh); RD.afk={}; if(RD.role==='host'){ clearInterval(RD.ti); RD.ti=setInterval(()=>{ if(!RD.on) return; try{ rdAuto(); }catch(e){} },2000); } $('#modal').hidden=false; dRender(); }
 /* 有人中途离开：他的位置空出来，这只不再出招 */
 function rdGone(k){ const d=RD.d; if(!rdOn(d)||d.over) return; const m=RD.members[k]; if(!m||m.gone) return; m.gone=1; d.party.forEach(p=>{ if(p.own===k){ p.mh=0; } }); d.my[k]=-1; d.log.push(`${m.name} 离开了组队。`); delete RD.acts[k];
