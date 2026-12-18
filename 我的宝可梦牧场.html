@@ -1556,7 +1556,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v749';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v750';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -18895,7 +18895,8 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
   const rgb=(h,s,l)=>{ if(!s){ const v=Math.round(l*255); return [v,v,v]; } const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q, f=t=>{ t<0&&(t+=1); t>1&&(t-=1); return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3),f(h),f(h-1/3)].map(x=>Math.round(x*255)); };
   /* kind：bg 背景 / fg 文字 / bd 边框 */
   const MAP={
-    bg:(h,s,l)=>l<.45?[h,s,l]:[h,s*(l>.9?.2:l>.8?.4:.8),.09+(1-l)*.62],   /* 很浅的底色（米色纸、奶油色卡片）几乎去掉颜色，不然换深以后整片变成橄榄绿 / 土黄 */
+    bg:(h,s,l)=>l<.45?[h,s,l]:s>=.45&&l<=.82?[h,s*.85,.32+(l-.45)*.55]:[h,s*(l>.9?.2:l>.8?.4:.8),.09+(1-l)*.62],   /* 鲜艳的中间色（属性色、徽章色）只压暗一点、保留原本的颜色和深浅顺序，不然浅的属性色（飞行、地面）会变得比深的还黑 */
+   /* 很浅的底色（米色纸、奶油色卡片）几乎去掉颜色，不然换深以后整片变成橄榄绿 / 土黄 */
     fg:(h,s,l)=>[h,s*.85,l>.62?l:.62+(.62-l)*.5],
     bd:(h,s,l)=>[h,s*.6,l>.5?.2+(1-l)*.55:l]
   };
@@ -18925,7 +18926,8 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
     if(/^body\b/.test(sel)) return 'html.dark '+sel;
     const pe=sel.search(/::|:(?:before|after|placeholder|selection|-webkit-scrollbar)\b/), base=pe>=0?sel.slice(0,pe):sel, tail=pe>=0?sel.slice(pe):'';
     if(!base.trim()) return null;
-    return `html.dark ${base}:not(${SKIP} *)${tail}`; }
+    return `html.dark ${base}:where(:not(${SKIP} *))${tail}`; }   /* :where 不加权重：深色规则之间的先后关系跟原本一样（以前 :not 里的 #battle 把每条都抬到 id 等级，原本用来盖掉的规则反而盖不掉） */
+  const CPY=/^(color|background|background-color|background-image|border|border-(top|bottom|left|right)|border(-(top|bottom|left|right))?-color|outline|outline-color)$/;
   const SH=['background','border','border-top','border-bottom','border-left','border-right','border-color','outline'];
   const ROOTV={};   /* 根上的变量原本的值：对战画面里还原 */
   function ruleCss(r){ const st=r.style; let decl='';
@@ -18933,8 +18935,8 @@ setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&
     const LIST=[...Array.from({length:st.length},(_,i)=>st[i]),...SH.filter(x=>{ const v=st.getPropertyValue(x); return v&&v.includes('var(--'); })];
     for(const p of LIST){ const v=st.getPropertyValue(p); if(!v) continue; const hasC=CRE.test(v); CRE.lastIndex=0; const hasV=!p.startsWith('--')&&v.includes('var(--');
       if((p==='animation'||p==='animation-name')&&Object.keys(KF).length){ const nv=v.replace(/[\w-]+/g,w=>KF[w]?w+'__dk':w); if(nv!==v) decl+=`${p}:${nv}${st.getPropertyPriority(p)?' !important':''};`; continue; }
-      if(!hasC&&!hasV) continue;
-      const k=p.startsWith('--')?varKind(p,v):KIND(p); if(!k) continue; const nv=convVal(hasV?subVars(v,k):v,k); if(nv===v) continue;
+      if(!hasC&&!hasV&&!CPY.test(p)) continue;   /* 没有颜色的写法（background:none 之类）也照抄一份，原本用它盖掉别的规则，深色时也要盖得掉 */
+      const k=p.startsWith('--')?varKind(p,v):KIND(p); if(!k) continue; const nv=convVal(hasV?subVars(v,k):v,k); if(nv===v&&p.startsWith('--')) continue;
       if(p.startsWith('--')&&/^(:root|html|body)\b/.test(r.selectorText)) ROOTV[p]=v;
       decl+=`${p}:${nv}${st.getPropertyPriority(p)?' !important':''};`; }
     if(!decl) return '';
