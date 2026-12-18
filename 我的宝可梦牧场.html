@@ -1629,7 +1629,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v759';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v760';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3488,14 +3488,14 @@ function bRender(){
   const fp=pct(FH,fxV(b)), mp=pct(MH,mxV(b)), real=b.mon, xp=real.lv>=100?100:Math.round(100*real.exp/need(real.lv));
   const foeDots=b.foes.length>1?b.foes.map((f,i)=>`<i class="dot ${i<b.fcur?'d':i===b.fcur?'c':''}"></i>`).join(''):'';   /* 红点是对方队伍的进度，单只对手（野外）不显示 */
   const myBack=spbM(b.me,b.me.shiny);
-  const tags=`${b.me.tera?`<span class="tag r3">${teraIc(b.me.tera,14)}太晶 ${b.me.tera}</span>`:''}${dynV(b)?`<span class="tag r4">${GMX[b.me.id]?'超极巨化':'极巨化'} ${b.dyn}</span>`:''}${b.me.id!==b.mon.id&&!(typeof ogSame==='function'&&ogSame(b.me.id,b.mon.id))?`<span class="tag r4">${fcTag(b.me.id)||(b.me.id===10117?'羁绊变身':b.me.id===10182?'群聚变形':(b.me.id===10022||b.me.id===10023||b.me.id===10155||b.me.id===10156)?'合体':b.me.id===10157?'究极爆发':b.me.id===10190?'无极巨化':b.me.id===10276?'太晶形态':b.me.id===10277?teraIc('星晶',14)+'星晶形态':b.me.id===10077||b.me.id===10078?'原始回归':'Mega')}</span>`:''}`;
+  const tags=`${b.me.tera&&!ogIsT(b.me)?`<span class="tag r3">${teraIc(b.me.tera,14)}太晶 ${b.me.tera}</span>`:''}${dynV(b)?`<span class="tag r4">${GMX[b.me.id]?'超极巨化':'极巨化'} ${b.dyn}</span>`:''}${b.me.id!==b.mon.id?`<span class="tag r4">${fcTag(b.me.id)||(b.me.id===10117?'羁绊变身':b.me.id===10182?'群聚变形':(b.me.id===10022||b.me.id===10023||b.me.id===10155||b.me.id===10156)?'合体':b.me.id===10157?'究极爆发':b.me.id===10190?'无极巨化':b.me.id===10276?'太晶形态':b.me.id===10277?teraIc('星晶',14)+'星晶形态':b.me.id===10077||b.me.id===10078?'原始回归':'Mega')}</span>`:''}`;
   const out=b.pp.every(p=>p<=0);
   const bw=/世界 Boss/.test(b.cfg.title||'');   /* 世界 Boss 换成夜空 + 紫红光环的场地 */
   const bt=!!(b.cfg.team&&b.cfg.team.length&&b.cfg.kind==='npc'&&/世界 Boss/.test(b.cfg.title||''));   /* 世界 Boss 组队：Boss 在中间，各位训练家的宝可梦围一圈 */
   const gim=act?[
     ...(MEGA[b.mon.id]||[]).map(f=>{ const st=FORM_STONE[f], ok=(!st||(b.mon.held===st||b.mon.ms===st||b.mon.sig===st))&&!megaNeedMv(b.mon,f); return `<button class="btn g" data-m="mega:${f}" ${!b.gu[b.mon.uid]&&b.me.id===(f===10301?10182:b.mon.id)&&has('megaring')&&ok&&gimSel(b.mon)==='mega'?'':'disabled'}>${gimMegaLbl(b.mon.id,f)}</button>`.replace('<button ',`<button${gimTt(ok?`${f===10077||f===10078?'原始回归':'Mega 进化'} → ${SP[f][0]}`:(st?`要携带${ITEMS[st][0]}`:((b.mon.ms&&STONES[b.mon.ms]||b.mon.held&&STONES[b.mon.held])&&(getMoves(b.mon)||[]).includes(620)?'携带超级石时不能 Mega 进化，先拿下超级石':'要学会画龙点睛，而且不能携带超级石')))} `); }),
     `<button class="btn g" data-m="dyn" ${!b.gu[b.mon.uid]&&!b.zOn&&has('dynaband')&&gimOK('dyn')&&gimSel(b.mon)==='dyn'?'':'disabled'} ${gimTt(gimOK('dyn')?'极巨化：HP ×1.5，技能变成极巨招式（3 回合）':gimNeed('dyn'))}>极巨</button>`,
-    `<button class="btn g" data-m="tera" ${!b.gu[b.mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(b.mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`太晶化：变成 ${teraOf(b.mon)} 属性，该属性技能 ×2`:gimNeed('tera'))}>太晶：${teraOf(b.mon)}</button>`,
+    `<button class="btn g" data-m="tera" ${!b.gu[b.mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(b.mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`${OGT[b.mon.id]?`变成「${ogFormNm(b.mon.id)}」：`:'太晶化：'}变成 ${teraOf(b.mon)} 属性，该属性技能 ×2`:gimNeed('tera'))}>${OGT[b.mon.id]?ogFormNm(b.mon.id):`太晶：${teraOf(b.mon)}`}</button>`,
     `<button class="btn g ${b.zOn?'':'alt'}" data-m="z" ${!b.gu[b.mon.uid]&&!(b.dyn>0)&&has('zring')&&zUsable(b)&&!bbIs(b.mon)?'':'disabled'}${gimTt(b.gu[b.mon.uid]==='z'?'这场已经用过了':b.gu[b.mon.uid]?'这只已经变身了':!zUsable(b)?'要携带对应 Z 纯晶':'开启后，下一个对应属性的招式变成 Z 招式')}>${b.gu[b.mon.uid]==='z'?'Z 已用':b.zOn?'Z 已开启':'Z 招式'}</button>`].join(''):'';
   const bgk=bt?'':bw?'boss':battleBg(b), arena=`<div class="garena ${b.wx?'wx-'+b.wx:''} ${bw?'bw':''} ${bt?'bt':''} ${bgk?'bg-'+bgk:''}"><div class="gplat f"></div><div class="gplat m"></div>${bt?'<div class="gplat c"></div>':''}
    <div class="gsp foe ${b.__fntShow===b.fcur+':'+b.foe.id?'fntd':''} ${fdynV(b)?'dyn':''} ${b.foe.tera?'tera':''}"><img class="gs" data-k="${bt?1.9:1.62}" ${bt?'data-th=".36"':''} id="bfoe" src="${spfM(b.foe,b.foe.shiny)}" alt=""></div>
@@ -7243,7 +7243,7 @@ function dRender(){
   const d=D, cur=!d.over&&!d.shift&&dCur(), pickT=cur&&d.pm!==null, actSlot=cur?cur[1]:-1, actPi=cur?cur[0]:-1;
   const mon_=(side,slot)=>{ const i=(side==='m'?d.my:d.fo)[slot]; if(i<0) return null; const o=side==='m'?d.party[i]:d.foes[i], hp=side==='m'?o.mh:o.fh, mx=side==='m'?o.mx:o.fx, id=side==='m'?o.me.id:o.id, lv=side==='m'?o.me.lv:o.lv, sh=side==='m'?o.real.shiny:o.shiny, g=side==='m'?o.real.g:o.g; return {o,i,hp,mx,id,lv,sh,g,dy:o.dyn||0,te:side==='m'?o.me.tera:o.tera,q:Math.max(0,Math.round(100*hp/mx))}; };
   const sprite=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const back=side==='m'?spb(m.id,m.sh):null; return `<div class="gsp d${side}${slot} ${side==='m'&&d.raid&&typeof RD!=='undefined'&&RD.slot===slot?'rdme':''} ${m.hp<=0?'dn':''} ${m.dy>0?'dyn':''} ${m.te?'tera':''}"><img class="gs ${side==='m'&&!back?'flip':''}" data-k="${side==='m'?2.0:1.4}" src="${back||spf(m.id,m.sh)}" alt=""></div>`; };
-  const info=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const canPick=side==='f'&&pickT&&m.hp>0; const tagH=`${stTags(side==='m'?m.o.me:m.o)}${m.dy>0?`<span class="tag r4">${GMX[m.id]?'超极巨':'极巨'}</span>`:''}${m.te?'<span class="tag r3">太晶</span>':''}${(side==='m'&&m.o.me.id!==m.o.real.id&&!(typeof ogSame==='function'&&ogSame(m.o.me.id,m.o.real.id)))||(side==='f'&&m.o.gm&&m.o.gm.used&&m.o.gm.k==='mega')?`<span class="tag r3">${(side==='m'&&fcTag(m.o.me.id))||(side==='m'&&m.o.me.id===10117?'羁绊变身':side==='m'&&m.o.me.id===10182?'群聚变形':side==='m'&&(m.o.me.id===10022||m.o.me.id===10023||m.o.me.id===10155||m.o.me.id===10156)?'合体':side==='m'&&m.o.me.id===10157?'究极爆发':side==='m'&&m.o.me.id===10190?'无极巨化':side==='m'&&m.o.me.id===10276?'太晶形态':side==='m'&&m.o.me.id===10277?teraIc('星晶',14)+'星晶形态':'Mega')}</span>`:''}`;
+  const info=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const canPick=side==='f'&&pickT&&m.hp>0; const tagH=`${stTags(side==='m'?m.o.me:m.o)}${m.dy>0?`<span class="tag r4">${GMX[m.id]?'超极巨':'极巨'}</span>`:''}${m.te&&!OGTF.has(m.id)?'<span class="tag r3">太晶</span>':''}${(side==='m'&&m.o.me.id!==m.o.real.id)||(side==='f'&&m.o.gm&&m.o.gm.used&&m.o.gm.k==='mega')?`<span class="tag r3">${(side==='m'&&fcTag(m.o.me.id))||(side==='m'&&m.o.me.id===10117?'羁绊变身':side==='m'&&m.o.me.id===10182?'群聚变形':side==='m'&&(m.o.me.id===10022||m.o.me.id===10023||m.o.me.id===10155||m.o.me.id===10156)?'合体':side==='m'&&m.o.me.id===10157?'究极爆发':side==='m'&&m.o.me.id===10190?'无极巨化':side==='m'&&m.o.me.id===10276?'太晶形态':side==='m'&&m.o.me.id===10277?teraIc('星晶',14)+'星晶形态':'Mega')}</span>`:''}`;
     return `<div class="ginfo d${side}${slot} ${m.hp<=0?'dn':''} ${side==='m'&&slot===actSlot&&!pickT?'act':''} ${side==='m'&&slot===actSlot&&pickT?'act':''} ${canPick?'pickable':''}" ${canPick?`data-d="tg:${slot}" role="button" tabindex="0" aria-label="攻击 ${SP[m.id][0]}"`:''}>${side==='m'&&d.raid&&d.raid.names?`<span class="rdwho ${typeof RD!=='undefined'&&RD.slot===slot?'me':''}">${typeof RD!=='undefined'&&RD.slot===slot?'你':pvlEscH(d.raid.names[slot]||'')}</span>`:''}<div class="gn"><b>${SP[m.id][0]}${gSym(m.g)}</b>${tagH}<span>Lv${m.lv}</span></div>${side==='m'?`<div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div></div><div class="gn small"><span></span><span>${Math.max(0,m.hp)} / ${m.mx}</span></div>`:`<div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div>${d.raid?`<div class="rdbhp"><b>${m.q}%</b><span>${gFmt(Math.max(0,m.hp))} / ${gFmt(m.mx)}</span><small>全队共享 HP</small></div>`:''}`}</div>`; };
   let right='', dAsk='', dLeft='', dPop=''; topUp();
   const dPopBox=(title,body)=>`<div class="plpop bpop" data-dpx="1"><div class="plbox"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title}</b><button class="btn alt" data-d="menu:main">关闭</button></div>${body}</div></div>`;   /* 双打的背包、宝可梦也改成弹窗（和单打一样，Kris 2026-10-31） */
@@ -7348,7 +7348,7 @@ const gimTt=t=>t?` title="${t}"`:'';
 function dGimHtml(p){ const d=D, has=k=>(S.items[k]||0)>0, mon=p.real, zu=zUsable({mon,mvs:p.mvs});
   return [...(MEGA[mon.id]||[]).map(f=>{ const st=FORM_STONE[f], ok=(!st||(mon.held===st||mon.ms===st||mon.sig===st))&&!megaNeedMv(mon,f); return `<button class="btn g" data-d="mega:${f}" ${!d.gu[mon.uid]&&p.me.id===(f===10301?10182:mon.id)&&has('megaring')&&ok&&gimSel(mon)==='mega'?'':'disabled'}>${gimMegaLbl(mon.id,f)}</button>`.replace('<button ',`<button${gimTt(ok?`${f===10077||f===10078?'原始回归':'Mega 进化'} → ${SP[f][0]}`:(st?`要携带${ITEMS[st][0]}`:((mon.ms&&STONES[mon.ms]||mon.held&&STONES[mon.held])&&(getMoves(mon)||[]).includes(620)?'携带超级石时不能 Mega 进化，先拿下超级石':'要学会画龙点睛，而且不能携带超级石')))} `); }),
    `<button class="btn g" data-d="dyn" ${!d.gu[mon.uid]&&!p.zOn&&has('dynaband')&&gimOK('dyn')&&gimSel(mon)==='dyn'?'':'disabled'} ${gimTt(gimOK('dyn')?'极巨化：HP ×1.5，技能变成极巨招式（3 回合）':gimNeed('dyn'))}>极巨</button>`,
-   `<button class="btn g" data-d="tera" ${!d.gu[mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`太晶化：变成 ${teraOf(mon)} 属性，该属性技能 ×2`:gimNeed('tera'))}>太晶：${teraOf(mon)}</button>`,
+   `<button class="btn g" data-d="tera" ${!d.gu[mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`${OGT[mon.id]?`变成「${ogFormNm(mon.id)}」：`:'太晶化：'}变成 ${teraOf(mon)} 属性，该属性技能 ×2`:gimNeed('tera'))}>${OGT[mon.id]?ogFormNm(mon.id):`太晶：${teraOf(mon)}`}</button>`,
    `<button class="btn g ${p.zOn?'':'alt'}" data-d="z" ${!d.gu[mon.uid]&&!(p.dyn>0)&&has('zring')&&zu&&!bbIs(mon)?'':'disabled'}${gimTt(d.gu[mon.uid]==='z'?'这场已经用过了':d.gu[mon.uid]?'这只已经变身了':!zu?'要携带对应 Z 纯晶':'开启后，下一个对应属性的招式变成 Z 招式')}>${d.gu[mon.uid]==='z'?'Z 已用':p.zOn?'Z 已开启':'Z 招式'}</button>`].join(''); }
 function dGimmick(m){ const d=D, c=dCur(); if(!c||d.over||d.shift) return; const p=d.party[c[0]], nm=SP[p.me.id][0]; d.menu='fight';
   if(m.startsWith('mega:')){ const f=+m.slice(5), st=FORM_STONE[f]; if(d.gu[p.real.uid]||p.me.id!==(f===10301?10182:p.real.id)||(st&&(p.real.held!==st&&p.real.ms!==st&&p.real.sig!==st))||megaNeedMv(p.real,f)) return; d.gu[p.real.uid]='mega'; (S.megaSeen=S.megaSeen||{})[f]=1; p.zOn=false; p.me={...p.me,id:f}; wxEnter(f,true); p.mx=maxhp(p.me); p.mh=Math.min(p.mx,p.mh); d.log.push(f===10077||f===10078?`${nm} 的宝珠在发光……原始回归成了 ${SP[f][0]}！`:`${nm} 的超级石在发光……Mega 进化成了 ${SP[f][0]}！`); }
@@ -12067,9 +12067,13 @@ function fcPost(C,att,def,sh,dd){
 { const _u=useStatus; useStatus=function(C,A,T,sh,mine){ if(sh&&sh.id===588&&A.id===10026&&abOf(A)===176) fcTo(A,681,`${fcNm(A)} 的特性：战斗切换！变成了盾牌形态！`); const r=_u.apply(this,arguments); try{ fcWxAll(); }catch(e){} return r; }; }
 /* 面影辉映：厄诡椪太晶化（属性跟着面具）→ 太晶形态，能力提升 */
 const OGT={1017:[10404,'草','spe'],10273:[10405,'水','spd'],10274:[10406,'火','atk'],10275:[10407,'岩石','def']};
+/* 厄诡椪的太晶不当成一般的太晶化（Kris 2026-12-19）：不显示「太晶 火」标签、不弹太晶化特效 / 头上的太晶图标，只用专属形态「火灶面具 · 太晶」；变身特效只放一次（面影辉映） */
+const OGTF=new Set(Object.values(OGT).map(g=>g[0]));
+const ogFormNm=id=>{ const b=+(Object.keys(OGT).find(k=>OGT[k][0]===id||+k===id)||0); return b?(b===1017?'碧草面具':ITEMS[Object.keys(MASKS).find(k=>MASKS[k]===b)][0])+' · 太晶':''; };
+const ogIsT=o=>!!(o&&OGTF.has(o.id));
 /* 厄诡椪太晶形态没有背面图（smogon 的「背面」其实也是正面）：背面借用同一个面具的普通形态背面，不再用左右翻转的正面（Kris 2026-12-19） */
 Object.keys(OGT).forEach(b=>{ const f=OGT[b][0]; if(SPB[b]) SPB[f]=SPB[b]; if(SPBS[b]) SPBS[f]=SPBS[b]; });
-function ogTera(o,C){ const g=o&&OGT[o.id]; if(!g||!o.tera) return; o.tera=g[1]; const nm=fcNm(o); fcTo(o,g[0],`${nm} 的特性：面影辉映！`); try{ C.log(stgText(C,o,{[g[2]]:1})); }catch(e){} }
+function ogTera(o,C){ const g=o&&OGT[o.id]; if(!g||!o.tera) return; o.tera=g[1]; const nm=fcNm(o), L=(C===SC1?B:D).log; for(let i=L.length-1;i>=0;i--) if(/太晶化了！变成 .* 属性/.test(L[i])){ L.splice(i,1); break; } fcTo(o,g[0],`${nm} 的特性：面影辉映！变成了「${ogFormNm(o.id)}」，${g[1]} 系技能威力 ×2`); try{ C.log(stgText(C,o,{[g[2]]:1})); }catch(e){} }
 const ogPre=o=>{ const g=o&&OGT[o.id]; return g?g[1]:null; };
 { const _bg=bGimmick; bGimmick=function(m){ const b=B; if(m==='tera'&&b&&b.mon&&OGT[b.me.id]) b.mon.__ogT=b.mon.tera, b.mon.tera=ogPre(b.me); const r=_bg.apply(this,arguments); try{ if(m==='tera'&&B&&B.mon&&'__ogT' in B.mon){ B.mon.tera=B.mon.__ogT; delete B.mon.__ogT; ogTera(B.me,SC1); saveActive(); bRender(); } }catch(e){ console.warn(e); } return r; }; }
 { const _dg=dGimmick; dGimmick=function(m){ const pre=m==='tera'&&D?D.party.filter(p=>OGT[p.me.id]&&!p.me.tera):[]; pre.forEach(p=>{ p.real.__ogT=p.real.tera; p.real.tera=ogPre(p.me); }); const r=_dg.apply(this,arguments);
@@ -12443,16 +12447,16 @@ document.addEventListener('change',e=>{ const s=e.target.closest('[data-tera]');
 { const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); try{ const host=document.querySelector('#battle .garena'); if(!host) return r;
     const put=(sel,t)=>{ const g=host.querySelector(sel); if(!g) return; let ic=g.querySelector('.teraic'); if(!t||!TERAIC[t]){ if(ic) ic.remove(); return; }
       if(!ic){ ic=document.createElement('img'); ic.className='teraic'; ic.alt=''; g.appendChild(ic); } const src='data:image/png;base64,'+TERAIC[t]; if(ic.getAttribute('src')!==src) ic.src=src; };
-    if(host.classList.contains('dbl')){ if(D){ D.my.forEach((pi,sl)=>{ const p=D.party[pi]; put(`.gsp.dm${sl}`,p&&p.mh>0&&(p.me.tera||(p.me.stellar&&'星晶'))); }); D.fo.forEach((fi,sl)=>{ const f=D.foes[fi]; put(`.gsp.df${sl}`,f&&f.fh>0&&(f.tera||(f.stellar&&'星晶'))); }); } }
-    else if(B){ put('.gsp.me',B.me&&B.mh>0&&(B.me.tera||(B.me.stellar&&'星晶'))); put('.gsp.foe',B.foe&&B.fh>0&&(B.foe.tera||(B.foe.stellar&&'星晶'))); } }catch(e){} return r; }; }
+    if(host.classList.contains('dbl')){ if(D){ D.my.forEach((pi,sl)=>{ const p=D.party[pi]; put(`.gsp.dm${sl}`,p&&p.mh>0&&!ogIsT(p.me)&&(p.me.tera||(p.me.stellar&&'星晶'))); }); D.fo.forEach((fi,sl)=>{ const f=D.foes[fi]; put(`.gsp.df${sl}`,f&&f.fh>0&&!ogIsT(f)&&(f.tera||(f.stellar&&'星晶'))); }); } }
+    else if(B){ put('.gsp.me',B.me&&B.mh>0&&!ogIsT(B.me)&&(B.me.tera||(B.me.stellar&&'星晶'))); put('.gsp.foe',B.foe&&B.fh>0&&!ogIsT(B.foe)&&(B.foe.tera||(B.foe.stellar&&'星晶'))); } }catch(e){} return r; }; }
 
 
 /* ---------- 太乐巴戈斯：默认太晶化（星晶），战斗中可以自由切换成任何太晶属性（18 种 + 星晶），一回合只能切换一次，不花回合（Kris 2026-11-05） ---------- */
 const TPG_T=[...TYPES,'星晶'];
 function tpgSet(o,t,L,nm){ if(t==='星晶'){ delete o.tera; o.stellar=1; L.push(`${nm} 的太晶属性变成了 星晶！全部攻击招式威力 ×1.2`); } else { o.tera=t; o.stellar=0; L.push(`${nm} 的太晶属性变成了 ${t}！${t} 系技能威力 ×2`); } }
 { const _sl=sigLock; sigLock=function(m){ if(m&&m.id===1024) return {k:'tera',t:'太晶化'}; return _sl.apply(this,arguments); }; }
-/* 厄诡椪戴面具：可以太晶化，太晶属性跟着面具（水井→水、火灶→火、础石→岩石），不能 Mega / 极巨化（Kris 2026-12-19；跟原作一样） */
-{ const _sl=sigLock; sigLock=function(m){ if(m&&m.sig&&typeof MASKS!=='undefined'&&MASKS[m.sig]&&typeof OGT!=='undefined'){ const g=OGT[MASKS[m.sig]]; if(g) return gimOK('tera')?{k:'tera',t:`太晶化（${g[1]}）`}:{k:'',t:`太晶化（${g[1]}）· 还没开放`}; } return _sl.apply(this,arguments); }; }
+/* 厄诡椪戴面具：战斗特殊形态固定是「x 面具 · 太晶」（属性跟着面具：水井→水、火灶→火、础石→岩石），不能 Mega / 极巨化（Kris 2026-12-19） */
+{ const _sl=sigLock; sigLock=function(m){ if(m&&m.sig&&typeof MASKS!=='undefined'&&MASKS[m.sig]&&typeof OGT!=='undefined'){ const g=OGT[MASKS[m.sig]]; if(g) return gimOK('tera')?{k:'tera',t:ogFormNm(g[0])}:{k:'',t:`${ogFormNm(g[0])} · 还没开放`}; } return _sl.apply(this,arguments); }; }
 { const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); try{ const host=document.querySelector('#battle .garena'); if(!host||host.querySelector('.tpgfl')) return r;
     const dbl=host.classList.contains('dbl'); let o, done, slot=0;
     if(dbl){ if(!D||D.over||D.shift) return r; const c=dCur(); if(!c) return r; const p=D.party[c[0]]; o=p.me; done=p.tpgT===D.turns; slot=c[1]; }
@@ -20655,9 +20659,9 @@ function tfpCheck(){ try{ const [b,L]=tfpSlots(); if(!b||b.over){ if(!b) TFP.see
     if(!TFP.seen||TFP.seen.b!==b) TFP.seen={b,m:{}};
     const M=TFP.seen.m; L.forEach(([k,o,mine,dyn,mx])=>{ const tera=o.tera||'', cur={id:o.id,dyn,tera,mx}, old=M[k]; M[k]=cur; if(!old||!SP[o.id]) return;
       const who=(mine?'':'对方的 ');
-      const n0=GFXN-GFXQ.length-(performance.now()<GFXEND?1:0); if(old.id!==o.id&&SP[old.id]&&BASE6[old.id]&&BASE6[o.id]&&!(typeof ogSame==='function'&&ogSame(old.id,o.id))) TFP.q.push({who,from:old.id,to:o.id,n0});
+      const n0=GFXN-GFXQ.length-(performance.now()<GFXEND?1:0); if(old.id!==o.id&&SP[old.id]&&BASE6[old.id]&&BASE6[o.id]) TFP.q.push({who,from:old.id,to:o.id,n0});
       if(!old.dyn&&dyn) TFP.q.push({who,dyn:1,id:o.id,a:old.mx,b:mx,n0});
-      if(!old.tera&&tera) TFP.q.push({who,tera,id:o.id,n0}); });
+      if(!old.tera&&tera&&!(typeof ogIsT==='function'&&ogIsT(o))) TFP.q.push({who,tera,id:o.id,n0}); });
     if(TFP.q.length&&!TFP.busy&&!TFP.wait){ TFP.wait=1; setTimeout(()=>{ TFP.wait=0; tfpNext(); },1000); } }catch(e){ console.warn(e); } }   /* 等变身动画放完再弹 */
 /* 等回放播到变身那一步、变身动画（形态变化 / Mega / 太晶 / 极巨）都放完才弹（Kris 2026-12-10：传说宝可梦挑战换阶段时，回放还没播到就先弹了） */
 /* 2026-12-16：选了 Mega 等按钮时数据就先变了（还没出招），以前一看到「没在回放」就弹，所以点「战斗」/ 按钮时就跳出来；
@@ -22077,44 +22081,6 @@ function pvlBind(){ const g=id=>document.getElementById(id); if(!g('pvlcard')) r
 { const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ if(DEVALL()){ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('pvlcard')){ sec.insertAdjacentHTML('afterbegin',pvlCard()); pvlBind(); } } }catch(e){ console.warn(e); } return r; }; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-m="done"],[data-d="close"]'); if(x&&PVL.on&&PVL.b&&(PVL.b===B||PVL.b===D)) setTimeout(()=>{ pvlClose(); },0); },true);
 /* ===== 真人对战 结束 ===== */
-/* ---------- 厄诡椪战斗中换面具（Kris 2026-12-18）：名字旁边的面具按钮 → 选碧草 / 水井 / 火灶 / 础石面具，马上变成那个形态（属性、特性跟着换），不用掉回合，次数不限。
-   四个面具在战斗里都能换（不用拥有）；太晶化（太晶形态）以后就不能再换。战斗结束后变回身上带的面具。（厄诡椪是传说宝可梦，真人对战不能带，所以不用管真人对战） ---------- */
-const OGM=[1017,10273,10274,10275];
-function ogSame(a,b){ return OGM.includes(a)&&OGM.includes(b); }
-const ogKey=id=>Object.keys(MASKS).find(k=>MASKS[k]===id)||'';
-const ogMkNm=id=>id===1017?'碧草面具':(ITEMS[ogKey(id)]||[''])[0];
-const ogCan=o=>!!o&&OGM.includes(o.id)&&!o.tera;
-function ogSwitch(o,to){ if(!ogCan(o)||!OGM.includes(to)||o.id===to) return false; const from=o.id;
-  const ok=fcTo(o,to,`${SP[from][0]} 换上了${ogMkNm(to)}！变成了${SP[to][2]}＋${SP[to][8]||''}属性`.replace(/＋属性$/,'属性'));
-  if(ok){ const k=ogKey(to); if(k) o.sig=k; else delete o.sig; }   /* 面具带在身上的那 1.2 倍跟着换 */
-  return ok; }
-/* 按钮：单打在我方名字旁边，双打在每只我方的名字旁边 */
-function ogBtn(o,p,busy,attr){ if(!o||!OGM.includes(o.id)&&!Object.values(OGT).some(g=>g[0]===o.id)||!p||!OGM.includes(p.real?p.real.id:-1)) return '';
-  const tb=+(Object.keys(OGT).find(k=>OGT[k][0]===o.id)||0), cur=tb||o.id, ic=cur===1017?`<img class="ii" src="${SPR[1017]}" alt="">`:iImg(ogKey(cur),16);
-  const dis=busy||!ogCan(o), tt=o.tera?'太晶化以后不能再换面具':'点一下换面具（不用掉回合）';
-  return `<button class="pltag ogmk" ${attr} ${dis?'disabled':''} title="${tt}">${ic}${ogMkNm(cur)}</button>`; }
-function ogPop(o,p,go){ const old=document.getElementById('ogpop'); if(old) old.remove(); if(!ogCan(o)) return;
-  const cur=o.id, e=document.createElement('div'); e.id='ogpop'; e.className='plpop';
-  const row=id=>{ const k=ogKey(id), on=id===cur, ab=abOf({...o,id}), ic=id===1017?`<img src="${SPR[1017]}" style="width:28px;height:28px;image-rendering:pixelated" alt="">`:iImg(k,28);
-    return `<button class="gb mv ${on?'on':''}" data-ogto="${id}" ${on?'disabled':''}><b>${ic} ${ogMkNm(id)}</b><small>${[SP[id][2],SP[id][8]].filter(Boolean).map(t=>`<span class="ty" style="background:${TYC[t]||'#aaa'}">${t}</span>`).join(' ')} 特性：${abName(ab)}${on?' · 使用中':''}</small></button>`; };
-  e.innerHTML=`<div class="plbox"><div class="row" style="justify-content:space-between"><b>面具 · ${SP[1017][0]}</b><button class="btn alt" data-ogx="1">关闭</button></div><div class="gmoves bag">${OGM.map(row).join('')}</div><div class="muted" style="margin:4px 0">换面具不用掉回合，想换几次都可以；太晶化以后就不能再换</div></div>`;
-  e.onclick=ev=>{ const t=ev.target.closest('[data-ogto]'); if(t){ e.remove(); return go(+t.dataset.ogto); } if(ev.target===e||ev.target.closest('[data-ogx]')) e.remove(); };
-  document.body.appendChild(e); }
-/* 单打 */
-{ const _br=bRender; bRender=function(){ const r=_br.apply(this,arguments); try{ const b=B; if(!b||!b.me) return r; const nm=document.querySelector('#battle .ginfo.m .gnm'); if(!nm||nm.querySelector('.ogmk')) return r;
-    const p=b.party[b.cur], h=ogBtn(b.me,p,!!(b.over||b.pick||b.shift||b.busy||b.mh<=0||(b.beats&&b.beats.length)),'data-ogs="1"'); if(h) nm.insertAdjacentHTML('beforeend',h); }catch(e){ console.warn(e); } return r; }; }
-function ogDoS(to){ const b=B; if(!b||b.over||b.pick||b.shift||b.busy||b.mh<=0) return; const p=b.party[b.cur];
-  if(ogSwitch(b.me,to)){ saveActive(); bRender(); } }
-/* 双打 */
-{ const _dr=dRender; dRender=function(){ const r=_dr.apply(this,arguments); try{ const d=D; if(!d||!d.party) return r; d.my.forEach((pi,sl)=>{ const p=d.party[pi]; if(!p) return; const nm=document.querySelector(`#battle .ginfo.dm${sl} .gn b`); if(!nm||nm.querySelector('.ogmk')) return;
-      const h=ogBtn(p.me,p,!!(d.over||d.shift||d.busy||p.mh<=0||(d.beats&&d.beats.length)||(d.mneed&&d.mneed.length)),`data-ogd="${sl}"`); if(h) nm.insertAdjacentHTML('beforeend',h); }); }catch(e){ console.warn(e); } return r; }; }
-function ogDoD(sl,to){ const d=D; if(!d||d.over||d.shift||d.busy) return; const p=d.party[d.my[sl]]; if(!p||p.mh<=0) return;
-  if(ogSwitch(p.me,to)) dRender(); }
-document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.ogmk'); if(!x||x.disabled) return; e.stopPropagation();
-  if(x.dataset.ogs){ const b=B; if(b) ogPop(b.me,b.party[b.cur],ogDoS); }
-  else if(x.dataset.ogd!=null){ const d=D, sl=+x.dataset.ogd, p=d&&d.party[d.my[sl]]; if(p) ogPop(p.me,p,to=>ogDoD(sl,to)); } },true);
-{ const st=document.createElement('style'); st.textContent='.pltag.ogmk{border-color:#3a9a50;background:#eaffe8;color:#1d5a2a}.pltag.ogmk img.ii{width:16px;height:16px;image-rendering:pixelated}#ogpop .gb small{display:flex;flex-wrap:wrap;gap:4px;align-items:center}'; document.head.appendChild(st); }
-
 </script>
 
 </body>
