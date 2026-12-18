@@ -1629,7 +1629,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v757';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v758';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2185,7 +2185,7 @@ function mmRows(m){ const T=mmLists(m), cur=T.find(x=>x[0]===MM.tab)||T[0], q=MM
 function mvMgr(m){ if(MM.uid!==m.uid) MM={uid:m.uid,tab:'',q:'',c:'',pick:0}; const mv=getMoves(m), T=mmLists(m); if(!T.some(x=>x[0]===MM.tab)) MM.tab=(T.find(x=>x[0]==='pend')||T[0])[0];
   const pk=MM.pick&&MV[MM.pick]&&!mv.includes(MM.pick)?MM.pick:0; if(!pk) MM.pick=0; const isPend=(m.pend||[]).includes(pk);
   const slot=i=>{ const id=mv[i]; if(!id) return `<${pk?'button':'div'} class="md-mv empty ${pk?'tgt':''}" ${pk?`data-mmslot="${i}"`:''}>${pk?`＋ 学到这一格`:'（空）'}</${pk?'button':'div'}>`;
-    const t=MV[id][1]; return `<div class="md-mv ${pk?'tgt':''}" ${pk?`data-mmslot="${i}" role="button" tabindex="0"`:''}><div class="t"><b>${MV[id][0]}</b><span class="ty" style="background:${TYC[t]||'#aaa'}">${t}</span>${SIG[id]?'<span class="tag r4">专属</span>':''}</div><span class="muted">${mvLine(id).replace(/^[^·]+·\s*/,'').replace(' · 专属','')}${pk?'':mvDescTg(id)}</span>${pk?`<span class="mm-sw">换成 ${MV[pk][0]}</span>`:mvDescBox(id)}</div>`; };
+    const t=id===904&&typeof IVY_T!=='undefined'&&IVY_T[m.id]?IVY_T[m.id]:MV[id][1]; return `<div class="md-mv ${pk?'tgt':''}" ${pk?`data-mmslot="${i}" role="button" tabindex="0"`:''}><div class="t"><b>${MV[id][0]}</b><span class="ty" style="background:${TYC[t]||'#aaa'}">${t}</span>${SIG[id]?'<span class="tag r4">专属</span>':''}</div><span class="muted">${mvLine(id).replace(/^[^·]+·\s*/,'').replace(' · 专属','')}${pk?'':mvDescTg(id)}</span>${pk?`<span class="mm-sw">换成 ${MV[pk][0]}</span>`:mvDescBox(id)}</div>`; };
   return `<div class="mm"><div class="md-h">当前招式 <span class="mm-n">${mv.length} / 4</span>${pk?`<span class="mm-hint">点要换掉的那一格</span>`:''}</div><div class="md-moves">${[0,1,2,3].map(slot).join('')}</div>
     ${pk?`<div class="mm-sel" style="--tc:${TYC[MV[pk][1]]||'#aaa'}"><div><b>${isPend?'想学会':'要学'} ${MV[pk][0]}</b> <span class="muted">${mvLine(pk)}</span></div>${MVDESC[pk]?`<div class="mm-desc">${MVDESC[pk]}</div>`:''}<div class="row" style="gap:6px;margin-top:6px">${mv.length<4?`<button class="btn" data-mmlearn="1">学会</button>`:'<span class="muted">↑ 点上面要换掉的招式</span>'}${isPend?`<button class="btn alt" data-mmskip="${pk}">放弃学这个</button>`:''}<button class="btn alt" data-mmx="1">取消</button></div></div>`:''}
     <div class="mm-tabs" role="tablist">${T.map(([k,n,L])=>`<button role="tab" class="${MM.tab===k?'on':''} ${k==='pend'?'hot':''}" data-mmtab="${k}" aria-selected="${MM.tab===k}">${n} <small>${L.length}</small></button>`).join('')}</div>
@@ -3284,7 +3284,7 @@ const typeMultM=(atk,d)=>{ if(d&&isDgId(d.id)) return 1; if(d.tera){ const f=(CH
 const maxPow=(type,p)=>{ const f=type==='格斗'||type==='毒'; return p<=40?(f?70:90):p<=50?(f?75:100):p<=60?(f?80:110):p<=70?(f?85:120):p<=100?(f?90:130):p<=140?(f?95:140):(f?100:150); };
 const zPow=p=>p<=55?100:p<=65?120:p<=75?140:p<=85?160:p<=95?175:p<=100?180:p<=110?185:p<=125?190:195;
 const plain=id=>({id,name:MV[id][0],type:MV[id][1],pow:MV[id][2],acc:MV[id][3]});
-function shown(b,i){ const base=plain(b.mvs[i]); if(b.dyn>0&&base.pow>0) return {...base,name:gmxName(b.me.id,base.type),pow:gmxPow(b.me.id,base.type,base.pow),acc:101,tag:gmxOn(b.me.id,base.type)?'超极巨招式':'极巨招式'}; if(b.zOn&&base.pow>0){ const z=ZC[zcOf(b.mon)]; if(z&&z.t===base.type&&(!z.sp||z.sp.includes(b.mon.id))) return z.sp?{...base,name:z.mv,pow:z.pw,acc:101,tag:'Z招式'}:{...base,name:ZN[base.type],pow:zPow(base.pow),acc:101,tag:'Z招式'}; } return base; }
+function shown(b,i){ const base=ivyTy(plain(b.mvs[i]),b.me); if(b.dyn>0&&base.pow>0) return {...base,name:gmxName(b.me.id,base.type),pow:gmxPow(b.me.id,base.type,base.pow),acc:101,tag:gmxOn(b.me.id,base.type)?'超极巨招式':'极巨招式'}; if(b.zOn&&base.pow>0){ const z=ZC[zcOf(b.mon)]; if(z&&z.t===base.type&&(!z.sp||z.sp.includes(b.mon.id))) return z.sp?{...base,name:z.mv,pow:z.pw,acc:101,tag:'Z招式'}:{...base,name:ZN[base.type],pow:zPow(base.pow),acc:101,tag:'Z招式'}; } return base; }
 /* 多段攻击（Kris 2026-10-28）：这些招式打 2 次，每次各自算伤害（各自随机），加起来一次结算 */
 const MULTIHIT={530:2};
 /* 连续攻击（Kris 2026-10-29，资料来自 PokeAPI）：[最少, 最多] 次；2～5 次的按原作概率 35% / 35% / 15% / 15% */
@@ -3292,6 +3292,8 @@ const MHIT={"3": [2, 5], "4": [2, 5], "24": [2, 2], "31": [2, 5], "41": [2, 2], 
 const hitsOf=id=>{ if(id===594&&window.__bbAsh) return 3; const h=MHIT[id]; if(!h) return MULTIHIT[id]||0; if(h[0]===h[1]) return h[0]; if(h[0]===2&&h[1]===5){ const r=Math.random(); return r<.35?2:r<.7?3:r<.85?4:5; } return h[0]+Math.floor(Math.random()*(h[1]-h[0]+1)); };
 const ALWAYSCRIT=new Set([818,817,870,524,480]);
 const HICRIT=new Set([895]);   /* 水波刀：容易击中要害（1/8 的机会 ×1.5） */   /* 水流连打、暗冥强击、千变万花、冰息、山岚摔：一定击中要害（×1.5） */
+const teraOf=m=>(typeof OGT!=='undefined'&&OGT[m.id]?OGT[m.id][1]:null)||m.tera||SP[m.id][2];   /* 厄诡椪：太晶属性固定跟着面具 */
+const ivyTy=(sh,o)=>sh&&+sh.id===904&&o&&typeof IVY_T!=='undefined'&&IVY_T[o.id]?{...sh,type:IVY_T[o.id]}:sh;   /* 招式按钮上的属性也跟着面具 */
 function dmg(a,d,sh){ if(sh.id===323&&!sh._w) sh={...sh,pow:Math.max(1,Math.floor(150*hpR(a))),_w:1};   /* 喷水：HP 越多威力越大 */
   if(sh.id===362&&!sh._w&&hpR(d)<=.5) sh={...sh,pow:sh.pow*2,_w:1};   /* 盐水：对手 HP 一半以下威力加倍 */
   if(sh.id===419&&!sh._w&&a._hitT!=null&&a._hitT===((B||D||{}).turns||0)) sh={...sh,pow:sh.pow*2,_w:1};   /* 雪崩：这回合被对手打过，威力加倍 */
@@ -3487,7 +3489,7 @@ function bRender(){
   const gim=act?[
     ...(MEGA[b.mon.id]||[]).map(f=>{ const st=FORM_STONE[f], ok=(!st||(b.mon.held===st||b.mon.ms===st||b.mon.sig===st))&&!megaNeedMv(b.mon,f); return `<button class="btn g" data-m="mega:${f}" ${!b.gu[b.mon.uid]&&b.me.id===(f===10301?10182:b.mon.id)&&has('megaring')&&ok&&gimSel(b.mon)==='mega'?'':'disabled'}>${gimMegaLbl(b.mon.id,f)}</button>`.replace('<button ',`<button${gimTt(ok?`${f===10077||f===10078?'原始回归':'Mega 进化'} → ${SP[f][0]}`:(st?`要携带${ITEMS[st][0]}`:((b.mon.ms&&STONES[b.mon.ms]||b.mon.held&&STONES[b.mon.held])&&(getMoves(b.mon)||[]).includes(620)?'携带超级石时不能 Mega 进化，先拿下超级石':'要学会画龙点睛，而且不能携带超级石')))} `); }),
     `<button class="btn g" data-m="dyn" ${!b.gu[b.mon.uid]&&!b.zOn&&has('dynaband')&&gimOK('dyn')&&gimSel(b.mon)==='dyn'?'':'disabled'} ${gimTt(gimOK('dyn')?'极巨化：HP ×1.5，技能变成极巨招式（3 回合）':gimNeed('dyn'))}>极巨</button>`,
-    `<button class="btn g" data-m="tera" ${!b.gu[b.mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(b.mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`太晶化：变成 ${b.mon.tera||SP[b.mon.id][2]} 属性，该属性技能 ×2`:gimNeed('tera'))}>太晶：${b.mon.tera||SP[b.mon.id][2]}</button>`,
+    `<button class="btn g" data-m="tera" ${!b.gu[b.mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(b.mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`太晶化：变成 ${teraOf(b.mon)} 属性，该属性技能 ×2`:gimNeed('tera'))}>太晶：${teraOf(b.mon)}</button>`,
     `<button class="btn g ${b.zOn?'':'alt'}" data-m="z" ${!b.gu[b.mon.uid]&&!(b.dyn>0)&&has('zring')&&zUsable(b)&&!bbIs(b.mon)?'':'disabled'}${gimTt(b.gu[b.mon.uid]==='z'?'这场已经用过了':b.gu[b.mon.uid]?'这只已经变身了':!zUsable(b)?'要携带对应 Z 纯晶':'开启后，下一个对应属性的招式变成 Z 招式')}>${b.gu[b.mon.uid]==='z'?'Z 已用':b.zOn?'Z 已开启':'Z 招式'}</button>`].join(''):'';
   const bgk=bt?'':bw?'boss':battleBg(b), arena=`<div class="garena ${b.wx?'wx-'+b.wx:''} ${bw?'bw':''} ${bt?'bt':''} ${bgk?'bg-'+bgk:''}"><div class="gplat f"></div><div class="gplat m"></div>${bt?'<div class="gplat c"></div>':''}
    <div class="gsp foe ${b.__fntShow===b.fcur+':'+b.foe.id?'fntd':''} ${fdynV(b)?'dyn':''} ${b.foe.tera?'tera':''}"><img class="gs" data-k="${bt?1.9:1.62}" ${bt?'data-th=".36"':''} id="bfoe" src="${spfM(b.foe,b.foe.shiny)}" alt=""></div>
@@ -7327,7 +7329,7 @@ function dWxEnd(){ const d=D, w=d.wx; if(w!=='sand'&&w!=='hail') return; const i
   if(!dAnyM()){ d.log.push('队伍全部倒下了……眼前一片漆黑！'); d.over='lose'; d.whiteout=1; if(d.onLose) d.onLose(); } }
 /* 双打的变身 / Z 招式 / 道具 / 对方王牌特殊能力：和单打同一套规则（每只宝可梦各自可以变身一次、一只只能选一种：Mega、极巨化、太晶化、Z 招式；变身在选招前生效） */
 function dRevertDyn(p){ if(p&&p.me){ p.me._chg=0; p.me._semi=0; } if(p.dyn>0){ p.dyn=0; p.mx=maxhp(p.me); p.mh=Math.min(p.mx,Math.ceil(p.mh/1.5)); } p.zOn=false; }
-function dShown(p,i,z){ const base=plain(p.mvs[i]); if(p.dyn>0&&base.pow>0) return {...base,name:gmxName(p.me.id,base.type),pow:gmxPow(p.me.id,base.type,base.pow),acc:101,tag:gmxOn(p.me.id,base.type)?'超极巨招式':'极巨招式'};
+function dShown(p,i,z){ const base=ivyTy(plain(p.mvs[i]),p.me); if(p.dyn>0&&base.pow>0) return {...base,name:gmxName(p.me.id,base.type),pow:gmxPow(p.me.id,base.type,base.pow),acc:101,tag:gmxOn(p.me.id,base.type)?'超极巨招式':'极巨招式'};
   if(z&&base.pow>0){ const zc=ZC[zcOf(p.real)]; if(zc&&zc.t===base.type&&(!zc.sp||zc.sp.includes(p.real.id))) return zc.sp?{...base,name:zc.mv,pow:zc.pw,acc:101,tag:'Z招式'}:{...base,name:ZN[base.type],pow:zPow(base.pow),acc:101,tag:'Z招式'}; } return base; }
 /* 变身按钮的字要短，详细说明放在鼠标悬停提示里（Kris 2026-10-27）：Mega、极巨、太晶：属性、Z 招式 */
 const gimMegaLbl=(id,f)=>f===10077||f===10078?'原始':((MEGA[id]||[]).length>1?'Mega '+SP[f][0].slice(-1):'Mega');
@@ -7335,7 +7337,7 @@ const gimTt=t=>t?` title="${t}"`:'';
 function dGimHtml(p){ const d=D, has=k=>(S.items[k]||0)>0, mon=p.real, zu=zUsable({mon,mvs:p.mvs});
   return [...(MEGA[mon.id]||[]).map(f=>{ const st=FORM_STONE[f], ok=(!st||(mon.held===st||mon.ms===st||mon.sig===st))&&!megaNeedMv(mon,f); return `<button class="btn g" data-d="mega:${f}" ${!d.gu[mon.uid]&&p.me.id===(f===10301?10182:mon.id)&&has('megaring')&&ok&&gimSel(mon)==='mega'?'':'disabled'}>${gimMegaLbl(mon.id,f)}</button>`.replace('<button ',`<button${gimTt(ok?`${f===10077||f===10078?'原始回归':'Mega 进化'} → ${SP[f][0]}`:(st?`要携带${ITEMS[st][0]}`:((mon.ms&&STONES[mon.ms]||mon.held&&STONES[mon.held])&&(getMoves(mon)||[]).includes(620)?'携带超级石时不能 Mega 进化，先拿下超级石':'要学会画龙点睛，而且不能携带超级石')))} `); }),
    `<button class="btn g" data-d="dyn" ${!d.gu[mon.uid]&&!p.zOn&&has('dynaband')&&gimOK('dyn')&&gimSel(mon)==='dyn'?'':'disabled'} ${gimTt(gimOK('dyn')?'极巨化：HP ×1.5，技能变成极巨招式（3 回合）':gimNeed('dyn'))}>极巨</button>`,
-   `<button class="btn g" data-d="tera" ${!d.gu[mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`太晶化：变成 ${mon.tera||SP[mon.id][2]} 属性，该属性技能 ×2`:gimNeed('tera'))}>太晶：${mon.tera||SP[mon.id][2]}</button>`,
+   `<button class="btn g" data-d="tera" ${!d.gu[mon.uid]&&has('teraorb')&&gimOK('tera')&&gimSel(mon)==='tera'?'':'disabled'} ${gimTt(gimOK('tera')?`太晶化：变成 ${teraOf(mon)} 属性，该属性技能 ×2`:gimNeed('tera'))}>太晶：${teraOf(mon)}</button>`,
    `<button class="btn g ${p.zOn?'':'alt'}" data-d="z" ${!d.gu[mon.uid]&&!(p.dyn>0)&&has('zring')&&zu&&!bbIs(mon)?'':'disabled'}${gimTt(d.gu[mon.uid]==='z'?'这场已经用过了':d.gu[mon.uid]?'这只已经变身了':!zu?'要携带对应 Z 纯晶':'开启后，下一个对应属性的招式变成 Z 招式')}>${d.gu[mon.uid]==='z'?'Z 已用':p.zOn?'Z 已开启':'Z 招式'}</button>`].join(''); }
 function dGimmick(m){ const d=D, c=dCur(); if(!c||d.over||d.shift) return; const p=d.party[c[0]], nm=SP[p.me.id][0]; d.menu='fight';
   if(m.startsWith('mega:')){ const f=+m.slice(5), st=FORM_STONE[f]; if(d.gu[p.real.uid]||p.me.id!==(f===10301?10182:p.real.id)||(st&&(p.real.held!==st&&p.real.ms!==st&&p.real.sig!==st))||megaNeedMv(p.real,f)) return; d.gu[p.real.uid]='mega'; (S.megaSeen=S.megaSeen||{})[f]=1; p.zOn=false; p.me={...p.me,id:f}; wxEnter(f,true); p.mx=maxhp(p.me); p.mh=Math.min(p.mx,p.mh); d.log.push(f===10077||f===10078?`${nm} 的宝珠在发光……原始回归成了 ${SP[f][0]}！`:`${nm} 的超级石在发光……Mega 进化成了 ${SP[f][0]}！`); }
@@ -12413,7 +12415,7 @@ function sigLock(m){ if(!m||!m.sig) return null; const k=m.sig, base=(typeof SGB
   if(m.id===646&&(k==='sg_dstone'||k==='sg_lstone'||k==='sg_dna')) return {k:'',t:k==='sg_dna'?'闇黑酋雷姆 / 焰白酋雷姆':`${k==='sg_dstone'?'闇黑':'焰白'}酋雷姆`};
   if((k==='ms_blue-orb'&&m.id===382)||(k==='ms_red-orb'&&m.id===383)) return {k:'mega',t:'原始回归'};
   return null; }
-{ const _ms=mdBattleSet; mdBattleSet=function(m){ let h=_ms.apply(this,arguments); const L=sigLock(m); if(!L) return h; if(m.id===1024) h=h.replace(/<label class="k" for="tt\d+">(?:太晶属性|太晶|特殊道具)<\/label><div class="v">[\s\S]*?<\/select>[\s\S]*?<\/div>/,'');
+{ const _ms=mdBattleSet; mdBattleSet=function(m){ let h=_ms.apply(this,arguments); const L=sigLock(m); if(!L) return h; if(m.id===1024||(typeof OGT!=='undefined'&&OGT[m.id])) h=h.replace(/<label class="k" for="tt\d+">(?:太晶属性|太晶|特殊道具)<\/label><div class="v">[\s\S]*?<\/select>[\s\S]*?<\/div>/,'');
   return h.replace(/<select id="gm\d+" data-gm="\d+">[\s\S]*?<\/select><span class="gmk">[\s\S]*?<\/span>/,`<b>${L.t}</b>`); }; }
 
 
@@ -12431,6 +12433,8 @@ document.addEventListener('change',e=>{ const s=e.target.closest('[data-tera]');
 const TPG_T=[...TYPES,'星晶'];
 function tpgSet(o,t,L,nm){ if(t==='星晶'){ delete o.tera; o.stellar=1; L.push(`${nm} 的太晶属性变成了 星晶！全部攻击招式威力 ×1.2`); } else { o.tera=t; o.stellar=0; L.push(`${nm} 的太晶属性变成了 ${t}！${t} 系技能威力 ×2`); } }
 { const _sl=sigLock; sigLock=function(m){ if(m&&m.id===1024) return {k:'tera',t:'太晶化'}; return _sl.apply(this,arguments); }; }
+/* 厄诡椪戴面具：可以太晶化，太晶属性跟着面具（水井→水、火灶→火、础石→岩石），不能 Mega / 极巨化（Kris 2026-12-19；跟原作一样） */
+{ const _sl=sigLock; sigLock=function(m){ if(m&&m.sig&&typeof MASKS!=='undefined'&&MASKS[m.sig]&&typeof OGT!=='undefined'){ const g=OGT[MASKS[m.sig]]; if(g) return gimOK('tera')?{k:'tera',t:`太晶化（${g[1]}）`}:{k:'',t:`太晶化（${g[1]}）· 还没开放`}; } return _sl.apply(this,arguments); }; }
 { const _ss=sizeSprites; sizeSprites=function(){ const r=_ss.apply(this,arguments); try{ const host=document.querySelector('#battle .garena'); if(!host||host.querySelector('.tpgfl')) return r;
     const dbl=host.classList.contains('dbl'); let o, done, slot=0;
     if(dbl){ if(!D||D.over||D.shift) return r; const c=dCur(); if(!c) return r; const p=D.party[c[0]]; o=p.me; done=p.tpgT===D.turns; slot=c[1]; }
@@ -20759,6 +20763,8 @@ const mv7Fnt=o=>{ if(B){ return isMineMon(o)?B.party.filter(p=>p.mh<=0).length:B
       case 496: return MV7.last&&MV7.last.id===496&&MV7.last.t===XT&&MV7.last.side===mv7Side(a)?120:60;   /* 轮唱：同伴这回合先唱过 */
     } return _xp.apply(this,arguments); }; }
 /* 算伤害：换属性、换能力、留 1 HP …… */
+/* 棘藤棒（厄诡椪）：水井面具→水、火灶面具→火、础石面具→岩石（太晶形态也一样），碧草面具保持草（Kris 2026-12-19，照原作） */
+const IVY_T={10273:'水',10405:'水',10274:'火',10406:'火',10275:'岩石',10407:'岩石'};
 const MV7_WXTY={sun:'火',hsun:'火',rain:'水',hrain:'水',sand:'岩石',hail:'冰'}, MV7_TERTY={ele:'电',grass:'草',psy:'超能力',mist:'妖精'};
 { const _dm=dmg; dmg=function(a,d,sh){ if(!a||!d||!sh||sh._m7||!(sh.pow>0)) return _dm.apply(this,arguments); const id=+sh.id; let s={...sh,_m7:1}, k=1, undo=[];
     try{
@@ -20766,6 +20772,7 @@ const MV7_WXTY={sun:'火',hsun:'火',rain:'水',hrain:'水',sand:'岩石',hail:'
       if(id===805&&ab4Ter()&&xGround(a)) s.type=MV7_TERTY[ab4Ter()];
       if(id===686) s.type=monTypes(a)[0];
       if(id===851&&a.tera&&a.tera!=='星晶') s.type=a.tera;
+      if(id===904&&IVY_T[a.id]) s.type=IVY_T[a.id];   /* 棘藤棒：属性跟着厄诡椪的面具 */
       if(id===485&&!monTypes(a).some(t=>hasTy(d,t))) return {d:0,m:0};
       if([498,533,663].includes(id)&&d.stg){ const sv={...d.stg}; ['def','spd','eva'].forEach(x=>{ delete d.stg[x]; }); undo.push(()=>{ d.stg=sv; }); }
       if([473,540,548].includes(id)) k*=(stat(d,9)*stgMul(d,'spd'))/Math.max(1,stat(d,6)*stgMul(d,'def'));
