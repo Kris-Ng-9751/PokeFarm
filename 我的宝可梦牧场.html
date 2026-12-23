@@ -1719,7 +1719,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v791';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v792';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3243,16 +3243,16 @@ const WILD_AREAS=[
 #battle .garena.dbl.raid.rn2 .ginfo.dm0{top:56%}#battle .garena.dbl.raid.rn2 .ginfo.dm1{top:76%}#battle .garena.dbl.raid.rn3 .ginfo.dm0{top:44%}#battle .garena.dbl.raid.rn3 .ginfo.dm1{top:62%}#battle .garena.dbl.raid.rn3 .ginfo.dm2{top:80%}
 #battle .garena.dbl.raid .ginfo .gn.small{display:none}#battle .garena.dbl.raid .ginfo .gn b{font-size:13px}#battle .garena.dbl.raid .ginfo .gn{flex-wrap:nowrap}#battle .garena.dbl.raid .ginfo .gn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:600px){#battle .garena.dbl.raid .ginfo.dm0,#battle .garena.dbl.raid .ginfo.dm1,#battle .garena.dbl.raid .ginfo.dm2,#battle .garena.dbl.raid .ginfo.dm3{width:34%;padding:2px 5px}#battle .garena.dbl.raid .ginfo .gn b,#battle .garena.dbl.raid .ginfo .gn span{font-size:10.5px}#battle .garena.dbl.raid .ginfo:not(.df0) .tag,#battle .garena.dbl.raid .ginfo .hpl,#battle .garena.dbl.raid .ginfo .gsy{display:none}#battle .garena.dbl.raid .rdwho{font-size:9.5px;padding:0 5px}#battle .garena.dbl.raid .ginfo.df0{width:58%}}
-/* ---------- 世界 Boss 画面排版改版（Kris 2026-12-23）：上面一条 Boss 资讯（名字、等级、属性、HP%、全队共享 HP、在线 / 剩几只 / 回合）在战场正中；
+/* ---------- 世界 Boss 画面排版改版（Kris 2026-12-23）：左上角一张 Boss 资讯（名字、等级、属性、HP%、全队共享 HP、在线 / 剩几只 / 回合），Boss 在场地正中；
    战斗设定移到右上角；右边团队成员改成紧凑清单（可收起）；下面招式在左、操作在右；认输放右上，右下角留给浮动小图示也不会挡到能按的按钮 ---------- */
 #battle>.row.rdtopr{display:none}
-#battle .garena.dbl.raid .ginfo.df0{left:41%!important;top:1.6%!important;transform:translateX(-50%);width:min(540px,48%)!important;padding:6px 14px 6px!important;z-index:5}
+#battle .garena.dbl.raid .ginfo.df0{left:1%!important;top:1.6%!important;transform:none;width:min(520px,40%)!important;padding:6px 14px 6px!important;z-index:5}
 #battle .garena.dbl.raid .ginfo.df0 .gn{align-items:center;gap:6px}#battle .garena.dbl.raid .ginfo.df0 .gn>b{flex:none}#battle .garena.dbl.raid .ginfo.df0 .gn>span:last-child{margin-left:auto}
 .rdty{display:inline-flex;gap:3px;flex:none}.rdty .gty{font-style:normal;font-size:11px;line-height:1.5;padding:0 7px;border-radius:999px;color:#fff;font-weight:700}
 #battle .garena.dbl.raid .ginfo.df0 .gmi:empty{display:none}
 #battle .garena.dbl.raid .rdbhp{margin-top:2px}.rdbhp b{font-size:18px}
 .rdbst{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:11.5px;color:var(--ink2);border-top:1px dashed #d9d3bf;margin-top:3px;padding-top:3px}.rdbst b{color:var(--ink)}.rdbst .rddots{gap:12px;font-size:11.5px}.rdbst .wxtag{font-weight:700;color:#1f5e9e}
-#battle .garena.dbl.raid .gsp.df0{left:41%;bottom:47%}#battle .garena.dbl.raid .gplat.df0{left:41%;bottom:43.5%}
+#battle .garena.dbl.raid .gsp.df0{left:50%;bottom:47%}#battle .garena.dbl.raid .gplat.df0{left:50%;bottom:43.5%}   /* Boss 放在场地正中（Kris 2026-12-23：资讯栏移到左上） */
 #battle .garena.raid .gimfl{left:auto!important;right:1%!important;top:1.6%!important;bottom:auto!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:5px 6px 5px 10px!important;z-index:7}
 #battle .garena.raid .gimfl small{white-space:nowrap}#battle .garena.raid .gimfl .btn{min-width:0!important;padding:5px 12px!important;font-size:13px!important}
 .rdteam{top:calc(1.6% + 52px)!important;bottom:auto!important;right:1%!important;width:clamp(190px,18%,260px)!important;max-height:calc(97% - 52px);gap:4px!important}
@@ -3268,7 +3268,7 @@ const WILD_AREAS=[
 @media(max-width:700px){#battle .garena.dbl.raid .ginfo.df0{left:1.5%!important;transform:none;width:calc(98.5% - 120px)!important;padding:4px 8px!important}.rdty .gty{font-size:9.5px;padding:0 5px}.rdbst{font-size:10px;gap:2px 8px}.rdbst .rddots{display:inline-flex!important;gap:8px;font-size:10px}.rdbhp b{font-size:15px}
   #battle .garena.raid .gimfl{padding:3px 4px 3px 6px!important;gap:4px!important;max-width:114px}#battle .garena.raid .gimfl small{font-size:9.5px}#battle .garena.raid .gimfl .btn{padding:4px 7px!important;font-size:11px!important}
   .rdteam{top:calc(1.6% + 44px)!important;width:clamp(140px,40%,200px)!important}.rdteam .rdth{padding:4px 8px;font-size:11px}.rdteam .rdth b{font-size:11px}.rdteam .rdcav{display:none}
-  #battle .garena.dbl.raid .gsp.df0,#battle .garena.dbl.raid .gplat.df0{left:42%}}
+  #battle .garena.dbl.raid .gsp.df0,#battle .garena.dbl.raid .gplat.df0{left:50%}}
 
 .wbbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:stretch}.wbc{background:#fff;border:1px solid var(--line);border-left:4px solid #c9c2a8;border-radius:12px;padding:8px 12px;min-width:0}.wbc small{display:block;font-size:12px;color:var(--ink2)}.wbc b{display:block;font-size:15.5px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wbc b i{font-style:normal;font-size:12px;color:var(--ink2)}.wbc span{font-size:12px;color:var(--ink2)}.wbc.ok{border-left-color:#3f9a4a}.wbc.warn{border-left-color:#e0a020}.wbrule{align-self:center;white-space:nowrap}
 @media(max-width:900px){.wbbar{grid-template-columns:repeat(2,minmax(0,1fr))}.wbrule{grid-column:1/-1}}
