@@ -679,19 +679,19 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 @media(max-width:560px){#battle .garena:not(.dbl) .ginfo.f,#battle .garena:not(.dbl) .ginfo.m{width:56%!important;padding:4px 8px!important}#battle .gpanel.sg{grid-template-columns:minmax(0,1fr)!important}#battle .gb.mvb .mvpp{position:static}}
 /* ===== 双打改版（Kris 2026-12-19）：站位、阵营、目标光圈、行动顺序、集中攻击、守住 ===== */
 @media(min-width:561px){
-/* 2026-12-23：我方两只拉开，对方两只一样高、左右对称 */
-#battle .garena.dbl:not(.raid) .gsp.dm0{left:2%!important;bottom:3%!important;width:25%!important}
-#battle .garena.dbl:not(.raid) .gsp.dm1{left:35%!important;bottom:12%!important;width:22%!important}
-#battle .garena.dbl:not(.raid) .gsp.df0{right:35%!important;bottom:50%!important;width:18%!important}
-#battle .garena.dbl:not(.raid) .gsp.df1{right:9%!important;bottom:50%!important;width:18%!important}
-#battle .garena.dbl:not(.raid) .gplat.dm0{left:1%!important;bottom:1%!important;width:27%!important}
-#battle .garena.dbl:not(.raid) .gplat.dm1{left:33%!important;bottom:10%!important;width:25%!important}
-#battle .garena.dbl:not(.raid) .gplat.df0{right:33%!important;bottom:47%!important;width:22%!important}
-#battle .garena.dbl:not(.raid) .gplat.df1{right:7%!important;bottom:47%!important;width:22%!important}
+/* 2026-12-23 第二次：前后排拉开 —— 我方压低、对方往后，两边横向间隔加大，中间留空；宝可梦大小不变 */
+#battle .garena.dbl:not(.raid) .gsp.dm0{left:0%!important;bottom:2%!important;width:24%!important}
+#battle .garena.dbl:not(.raid) .gsp.dm1{left:43%!important;bottom:8%!important;width:22%!important}
+#battle .garena.dbl:not(.raid) .gsp.df0{right:47%!important;bottom:56%!important;width:18%!important}
+#battle .garena.dbl:not(.raid) .gsp.df1{right:5%!important;bottom:56%!important;width:18%!important}
+#battle .garena.dbl:not(.raid) .gplat.dm0{left:-1%!important;bottom:0%!important;width:26%!important}
+#battle .garena.dbl:not(.raid) .gplat.dm1{left:41%!important;bottom:6%!important;width:26%!important}
+#battle .garena.dbl:not(.raid) .gplat.df0{right:45%!important;bottom:53%!important;width:22%!important}
+#battle .garena.dbl:not(.raid) .gplat.df1{right:3%!important;bottom:53%!important;width:22%!important}
 #battle .garena.dbl:not(.raid) .ginfo.df0{left:2%!important;top:5%!important;width:34%!important}
 #battle .garena.dbl:not(.raid) .ginfo.df1{left:2%!important;top:var(--df1t,calc(5% + 92px + 6px))!important;width:34%!important}
-#battle .garena.dbl:not(.raid) .ginfo.dm0{right:2%!important;bottom:var(--dm0b,calc(3% + 92px + 6px))!important;width:36%!important}
-#battle .garena.dbl:not(.raid) .ginfo.dm1{right:2%!important;bottom:3%!important;width:36%!important}
+#battle .garena.dbl:not(.raid) .ginfo.dm0{right:2%!important;bottom:var(--dm0b,calc(3% + 92px + 6px))!important;width:32%!important}
+#battle .garena.dbl:not(.raid) .ginfo.dm1{right:2%!important;bottom:3%!important;width:32%!important}
 }
 /* 阵营：两张卡片上面挂「对方队伍」「我方队伍」小标签，颜色区分 */
 #battle .garena.dbl:not(.raid) .ginfo{border:3px solid #23232b!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #9aa6bd!important;background:#fbfbf6!important;overflow:visible}
@@ -723,6 +723,7 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 /* 当前行动：状态栏金光呼吸，场上脚下金圈 + 「行动中」 */
 #battle .garena.dbl:not(.raid) .ginfo.act{animation:dactg 1.6s ease-in-out infinite}
 @keyframes dactg{0%,100%{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #f2c230,0 0 0 3px #e0a020,0 0 6px 1px #ffd23a66}50%{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #f2c230,0 0 0 3px #e0a020,0 0 18px 6px #ffd23acc}}
+#battle .garena.dbl:not(.raid) .gsp>.gshd{box-shadow:0 0 0 2px color-mix(in srgb,var(--sc,#888) 55%,transparent)}#battle .garena.dbl:not(.raid) .gsp.df0{--sc:var(--sf0)}#battle .garena.dbl:not(.raid) .gsp.df1{--sc:var(--sf1)}#battle .garena.dbl:not(.raid) .gsp.dm0{--sc:var(--sm0)}#battle .garena.dbl:not(.raid) .gsp.dm1{--sc:var(--sm1)}   /* 每只脚下的站位圈用自己位置的颜色 */
 #battle .gsp.act>.gshd{box-shadow:0 0 0 3px #f2c230,0 0 14px 3px #ffd23a!important;background:radial-gradient(ellipse at center,#ffe48a88,#ffd23a33 60%,transparent 72%)!important}
 #battle .gtgl{position:absolute;left:50%;top:-2%;transform:translate(-50%,-100%);z-index:4;font:800 13px var(--sans);color:#fff;border-radius:999px;padding:1px 10px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0005;line-height:1.6}
 #battle .gtgl.act{background:#c99512;font-size:12px;padding:0 9px}#battle .gtgl.ally{background:#2f9a5a}
@@ -1724,7 +1725,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v776';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v777';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7639,6 +7640,10 @@ function dFit(){ const h=document.querySelector('#battle .garena.dbl:not(.raid)'
   const ob=h.querySelector('.dordbar'), top=ob&&ob.offsetWidth?ob.offsetTop+ob.offsetHeight+4:4;
   const cap=(el,maxH,topMin)=>{ if(!ok(el)) return; const r=box(el); let f=1; if(r.height>maxH) f=Math.min(f,maxH/r.height); if(topMin!=null&&r.top<topMin) f=Math.min(f,(r.bottom-topMin)/r.height); shrink(el,f); };
   cap(im('df0'),H*.42,top); cap(im('df1'),H*.42,top); cap(im('dm0'),H*.62); cap(im('dm1'),H*.58);
+  /* 不要碰到状态栏：对方的头顶到左上的卡片、我方的身体伸进右下的卡片，就缩小一点 */
+  const card=k=>h.querySelector('.ginfo.'+k), hit=(r,c)=>c&&Math.min(r.right,c.right)-Math.max(r.left,c.left)>4&&Math.min(r.bottom,c.bottom)-Math.max(r.top,c.top)>4;
+  ['df0','df1'].forEach(k=>{ const el=im(k); if(!ok(el)) return; const r=box(el), c=card('df1')||card('df0'); if(c&&hit(r,box(c))) shrink(el,(r.bottom-(box(c).bottom+6))/r.height); });
+  ['dm0','dm1'].forEach(k=>{ const el=im(k); if(!ok(el)) return; const r=box(el), c=card('dm0'); if(c&&hit(r,box(c))) shrink(el,(box(c).left-6-r.left)/r.width); });
   [['dm0','dm1'],['df0','df1']].forEach(([a,b])=>{ const A=im(a), B=im(b); if(!ok(A)||!ok(B)) return; const ra=box(A), rb=box(B); const [L,Rr]=ra.left<=rb.left?[ra,rb]:[rb,ra]; const ov=L.right-Rr.left, allow=Math.min(ra.width,rb.width)*.12; if(ov<=allow) return;
     const big=ra.width*ra.height>=rb.width*rb.height?A:B, rbg=big===A?ra:rb; shrink(big,(rbg.width-(ov-allow))/rbg.width); });
   ['dm0','dm1'].forEach(mk=>{ const M=im(mk); if(!ok(M)) return; ['df0','df1'].forEach(fk=>{ const F=im(fk); if(!ok(F)) return; const rm=box(M), rf=box(F), hov=Math.min(rm.right,rf.right)-Math.max(rm.left,rf.left), lim=rf.bottom+8; if(hov<20||rm.top>=lim||rm.bottom<=lim) return; shrink(M,(rm.bottom-lim)/rm.height); }); });   /* 我方的头 / 翅膀伸进对方身上：我方那只缩小一点 */ }
