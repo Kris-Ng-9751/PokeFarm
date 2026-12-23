@@ -1719,7 +1719,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v790';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v791';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -18895,6 +18895,86 @@ nav#subnav [data-tab="map"]{display:none!important}
     try{ const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null; if(dl){ await dl.save({filename:name,data}); toast('存档已导出：'+name); return; } }catch(e){ if(e&&/declin|cancel|denied|not_granted/i.test(String(e.code||e.message||e))) return toast('没有导出'); }
     try{ const u=URL.createObjectURL(new Blob([data],{type:'application/json'})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('存档已导出：'+name); }
     catch(e){ toast('这个浏览器不能下载文件，没有导出'); } };
+
+  /* ---------- 备份到 GitHub（Kris 2026-12-23）：存档放进自己的私人仓库 saves/ 资料夹，每次一个新文件（按日期时间命名）；
+     菜单里可以手动「备份到 GitHub」「从 GitHub 还原」，另外打开「自动备份」时，每 30 分钟有变动就自动备份一次。
+     通行证（fine-grained token，只给这个仓库的 Contents 读写）存在这个浏览器里，不会放进存档、也不会导出 ---------- */
+  const GHK='ose-pokemon-proto-v2-ghbak', GH_AUTO_MS=30*60e3, GH_API='https://api.github.com';   /* 不能用 KEY+'-gh'：那是以前 PR 奖励页的资料，载入时会被清掉 */
+  const ghGet=()=>{ try{ return JSON.parse(localStorage.getItem(GHK)||'null'); }catch(e){ return null; } };
+  const ghSet=o=>{ try{ if(o) localStorage.setItem(GHK,JSON.stringify(o)); else localStorage.removeItem(GHK); }catch(e){} };
+  const ghEsc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ghKey=()=>{ const t=JSON.stringify(S,(k,v)=>(k==='wild'||k==='nextSpawn'||k==='play'||k==='ci')?undefined:v); let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return t.length+':'+h; };
+  const ghWhen=t=>t?new Date(t).toLocaleString('zh-CN',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  async function ghReq(g,path,opt={}){ let r; try{ r=await fetch(GH_API+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+g.token,'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}}); }
+    catch(e){ throw new Error('连不上 GitHub（没有网络，或这个网页不能连外部网站）'); }
+    if(r.status===401) throw new Error('通行证不对或已经过期，请到「设定」重新填');
+    if(r.status===403) throw new Error('通行证没有这个仓库的写入权限（Contents：Read and write）');
+    if(r.status===404) throw new Error('找不到这个仓库，或通行证没有开这个仓库的权限');
+    if(!r.ok) throw new Error('GitHub 回应错误 '+r.status);
+    return r; }
+  const b64u=t=>{ const u=new TextEncoder().encode(t); let b=''; for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(b); };
+  async function ghBackup(auto){ const g=ghGet(); if(!g) throw new Error('还没设定 GitHub 备份'); save();
+    const d=new Date(), z=n=>String(n).padStart(2,'0'), name=`pokefarm-save-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.json`;
+    const data=JSON.stringify({game:'pokefarm',ver:APP_VER,t:Date.now(),save:S});
+    await ghReq(g,`/repos/${g.repo}/contents/saves/${name}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`${auto?'自动备份':'备份'}存档 ${APP_VER}`,content:b64u(data)})});
+    const n=ghGet()||g; n.last=Date.now(); n.lastKey=ghKey(); n.err=''; ghSet(n); return name; }
+  async function ghList(){ const g=ghGet(); const r=await ghReq(g,`/repos/${g.repo}/contents/saves`).catch(e=>{ if(/找不到/.test(e.message)) return null; throw e; });
+    if(!r) return []; const a=await r.json(); return (Array.isArray(a)?a:[]).filter(f=>/^pokefarm-save-.*\.json$/.test(f.name)).sort((x,y)=>y.name.localeCompare(x.name)); }
+  async function ghFetch(path){ const g=ghGet(); const r=await ghReq(g,`/repos/${g.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{headers:{'Accept':'application/vnd.github.raw+json'}}); return r.text(); }
+  /* 自动备份：每分钟看一次；打开了、离上次 30 分钟以上、存档有变动才备份；失败不打扰，菜单里会写原因 */
+  setInterval(async()=>{ const g=ghGet(); if(!g||!g.auto||ghBackup.busy||document.hidden) return; if(Date.now()-(g.last||0)<GH_AUTO_MS) return; if(g.lastKey&&g.lastKey===ghKey()) return;
+    ghBackup.busy=1; try{ await ghBackup(true); toast('已自动备份到 GitHub'); }catch(e){ const n=ghGet(); if(n){ n.err=e.message; n.last=Date.now(); ghSet(n); } } finally{ ghBackup.busy=0; } },60e3);
+  window.ghMenuHtml=()=>{ const g=ghGet();
+    if(!g) return `<b class="sndh" style="margin-top:4px">GitHub 备份</b><button type="button" class="mnghset" data-ghsetup>设定 GitHub 备份</button>`;
+    return `<b class="sndh" style="margin-top:4px">GitHub 备份</b><div class="mnghrepo" title="存在这个仓库的 saves 资料夹">${ghEsc(g.repo)}</div>
+      <div class="mnsv"><button type="button" data-ghup>备份到 GitHub</button><button type="button" data-ghdown>从 GitHub 还原</button></div>
+      <label class="sndr"><span><b>自动备份</b><small>每 30 分钟有变动就备份</small></span><input type="checkbox" data-ghauto ${g.auto?'checked':''}><i></i></label>
+      <div class="mnghst" aria-live="polite">${g.err?`<span class="bad">上次自动备份失败：${ghEsc(g.err)}</span>`:g.last?`上次备份：${ghWhen(g.last)}`:'还没备份过'}</div>
+      <button type="button" class="mnghlink" data-ghsetup>更改设定 / 取消 GitHub 备份</button>`; };
+  window.ghMenuWire=p=>{ const q=p.querySelector('.mnsvq'), st=p.querySelector('.mnghst');
+    p.querySelectorAll('[data-ghsetup]').forEach(b=>b.onclick=()=>{ p.hidden=true; btnSync(); ghSetup(); });
+    const up=p.querySelector('[data-ghup]'); if(up) up.onclick=async()=>{ if(ghBackup.busy) return; ghBackup.busy=1; up.disabled=true; st.textContent='正在备份…';
+      try{ const n=await ghBackup(false); st.textContent='备份好了：'+n; toast('已备份到 GitHub'); }catch(e){ st.innerHTML=`<span class="bad">${ghEsc(e.message)}</span>`; } finally{ ghBackup.busy=0; up.disabled=false; } };
+    const dn=p.querySelector('[data-ghdown]'); if(dn) dn.onclick=()=>{ p.hidden=true; btnSync(); ghRestore(); };
+    const au=p.querySelector('[data-ghauto]'); if(au) au.onchange=()=>{ const g=ghGet(); if(g){ g.auto=au.checked?1:0; g.err=''; ghSet(g); } st.textContent=au.checked?'自动备份打开了（每 30 分钟有变动就备份）':'自动备份关掉了'; }; };
+  function ghPop(html){ let w=document.querySelector('.ghpop'); if(!w){ w=document.createElement('div'); w.className='ghpop'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); document.body.appendChild(w);
+      w.addEventListener('click',e=>{ if(e.target===w||e.target.closest('[data-ghclose]')) w.hidden=true; }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!w.hidden) w.hidden=true; }); }
+    w.innerHTML=`<div class="ghbox">${html}</div>`; w.hidden=false; return w; }
+  function ghSetup(){ const g=ghGet()||{};
+    const w=ghPop(`<div class="ghhd"><b>设定 GitHub 备份</b><button type="button" class="btn alt" data-ghclose>关闭</button></div>
+      <ol class="ghsteps"><li>在 GitHub 建一个<b>私人（Private）</b>仓库，例如 <code>pokefarm-saves</code>。<a href="https://github.com/new" target="_blank" rel="noopener">建仓库 ↗</a></li>
+        <li>申请一个通行证（Fine-grained token）：<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">申请通行证 ↗</a><br><small>Repository access 选「Only select repositories」，只选刚刚那个仓库；Permissions 的 <b>Contents</b> 选「Read and write」；其他都不用开。</small></li>
+        <li>把仓库名和通行证填在下面。</li></ol>
+      <label class="ghf"><span>仓库</span><input data-ghrepo placeholder="你的帐号/pokefarm-saves" value="${ghEsc(g.repo||'')}" autocomplete="off" spellcheck="false"></label>
+      <label class="ghf"><span>通行证</span><input data-ghtok type="password" placeholder="${g.token?'已经填过（不改就留空）':'github_pat_…'}" autocomplete="off" spellcheck="false"></label>
+      <div class="ghnote">通行证只存在这个浏览器里，不会放进存档、也不会被导出。别把它告诉别人；在共用的电脑上用完记得按「取消 GitHub 备份」。</div>
+      <div class="ghmsg" aria-live="polite"></div>
+      <div class="ghbtns"><button type="button" class="btn" data-ghsave>测试并保存</button>${g.repo?'<button type="button" class="btn alt" data-ghdel>取消 GitHub 备份</button>':''}</div>`);
+    const m=w.querySelector('.ghmsg');
+    w.querySelector('[data-ghsave]').onclick=async()=>{ let repo=w.querySelector('[data-ghrepo]').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''); const tok=w.querySelector('[data-ghtok]').value.trim()||g.token;
+      if(!/^[\w.-]+\/[\w.-]+$/.test(repo)) return m.innerHTML='<span class="bad">仓库请填「帐号/仓库名」，例如 kris/pokefarm-saves</span>';
+      if(!tok) return m.innerHTML='<span class="bad">请填通行证</span>';
+      m.textContent='正在测试…'; const t={repo,token:tok};
+      try{ const r=await ghReq(t,`/repos/${repo}`); const j=await r.json();
+        if(!j.private) return m.innerHTML='<span class="bad">这个仓库是公开的，别人看得到你的存档。请到仓库的 Settings 改成 Private，或另外建一个私人仓库。</span>';
+        if(j.permissions&&j.permissions.push===false) return m.innerHTML='<span class="bad">通行证没有这个仓库的写入权限：Contents 要选「Read and write」。</span>';
+        ghSet({repo:j.full_name||repo,token:tok,auto:g.repo?g.auto:1,last:g.repo===repo?g.last:0,lastKey:''}); m.textContent='好了！先备份一次…';
+        try{ await ghBackup(false); m.textContent='设定好了，已经备份一次。'; toast('GitHub 备份设定好了'); setTimeout(()=>{ w.hidden=true; },900); }catch(e){ m.innerHTML=`<span class="bad">设定存好了，但第一次备份失败：${ghEsc(e.message)}</span>`; }
+      }catch(e){ m.innerHTML=`<span class="bad">${ghEsc(e.message)}</span>`; } };
+    const del=w.querySelector('[data-ghdel]'); if(del) del.onclick=()=>{ ghSet(null); w.hidden=true; toast('已取消 GitHub 备份（这个浏览器里的通行证已删除；GitHub 上的备份还在）'); };
+    setTimeout(()=>{ const i=w.querySelector(g.repo?'[data-ghtok]':'[data-ghrepo]'); if(i) i.focus(); },30); }
+  async function ghRestore(){ const w=ghPop(`<div class="ghhd"><b>从 GitHub 还原</b><button type="button" class="btn alt" data-ghclose>关闭</button></div><div class="ghmsg">正在读取备份列表…</div>`), m=w.querySelector('.ghmsg');
+    let L; try{ L=await ghList(); }catch(e){ m.innerHTML=`<span class="bad">${ghEsc(e.message)}</span>`; return; }
+    if(!L.length){ m.textContent='GitHub 上还没有备份。'; return; }
+    const nm=f=>{ const x=/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)?/.exec(f.name); return x?`${x[1]}/${+x[2]}/${+x[3]} ${x[4]}:${x[5]}${x[6]?':'+x[6]:''}`:f.name; };
+    m.outerHTML=`<div class="ghmsg">一共 ${L.length} 份，最新的在上面。点一份看内容再决定要不要还原。</div><div class="ghlist">${L.slice(0,60).map((f,i)=>`<button type="button" data-ghf="${ghEsc(f.path)}"><b>${nm(f)}</b>${i===0?'<em>最新</em>':''}<small>${Math.max(1,Math.round(f.size/1024))} KB</small></button>`).join('')}</div><div class="ghsel mnsvq" aria-live="polite"></div>`;
+    const q=w.querySelector('.ghsel');
+    w.querySelectorAll('[data-ghf]').forEach(b=>b.onclick=async()=>{ w.querySelectorAll('[data-ghf]').forEach(x=>x.classList.toggle('on',x===b)); q.textContent='正在下载…'; let o=null;
+      try{ o=saveParse(await ghFetch(b.dataset.ghf)); }catch(e){ q.innerHTML=`<span class="bad">${ghEsc(e.message||'读不出这份备份')}</span>`; return; }
+      if(!o){ q.innerHTML='<span class="bad">这份文件不是牧场的存档。</span>'; return; }
+      q.innerHTML=`<div class="mnsvc">还原 ${ghEsc(b.querySelector('b').textContent)} 的备份？<br><small>宝可梦 ${(o.mons||[]).length} 只 · 金币 ${gFmt(o.gold||0)}</small><br><b>现在这个浏览器里的进度会被换掉</b>，建议先按「备份到 GitHub」留一份。<div class="mnsvb"><button type="button" class="btn red" data-svgo>还原</button><button type="button" class="btn alt" data-svno>取消</button></div></div>`;
+      q.querySelector('[data-svno]').onclick=()=>{ q.innerHTML=''; w.querySelectorAll('[data-ghf]').forEach(x=>x.classList.remove('on')); };
+      q.querySelector('[data-svgo]').onclick=()=>saveImport(o,q); }); }
   window.saveImport=async(o,q)=>{ try{ S=o; save(); if(window.__POKEFARM_SYNC){ q.innerHTML='正在同步到服务器…'; try{ syncDirty=true; await syncPush(); }catch(e){} } q.innerHTML='导入好了，重新载入…'; setTimeout(()=>location.reload(),300); }
     catch(e){ q.innerHTML='<span class="bad">导入失败：这个浏览器不能存档（可能空间不够）。</span>'; } };
   function btnSync(){ const tb=document.getElementById('hmtop'); if(!tb) return; let b=tb.querySelector('.mnbtn'); if(!b){ b=document.createElement('button'); b.type='button'; b.className='mnbtn'; b.innerHTML=ICON+'<span>菜单</span>'; b.onclick=e=>{ e.stopPropagation(); popToggle(); }; tb.appendChild(b); }
@@ -18917,11 +18997,12 @@ nav#subnav [data-tab="map"]{display:none!important}
       p.appendChild(w); }
     /* 导出 / 导入存档（Kris 2026-12-23）：存档平常放在这个浏览器里；导出成一个文件，可以备份，也可以拿到别的设备、别的浏览器导入接着玩 */
     { const w=document.createElement('div'); w.className='mnsave';
-      w.innerHTML=`<b class="sndh">存档</b><div class="mnsv"><button type="button" data-svexp>导出存档</button><button type="button" data-svimp>导入存档</button></div><input type="file" accept=".json,application/json" data-svfile hidden><div class="mnsvq" aria-live="polite"></div>`;
+      w.innerHTML=`<b class="sndh">存档</b><div class="mnsv"><button type="button" data-svexp>导出存档</button><button type="button" data-svimp>导入存档</button></div><input type="file" accept=".json,application/json" data-svfile hidden><div class="mnsvq" aria-live="polite"></div>${ghMenuHtml()}`;
       p.appendChild(w); }
     { const v=document.createElement('div'); v.className='mnver'; v.textContent='版本 '+APP_VER; p.appendChild(v); }   /* 版本号（Kris 2026-12-09）：看得出开的是不是最新版 */
     p.hidden=false;
     p.querySelector('[data-svexp]').onclick=()=>saveExport();
+    ghMenuWire(p);
     { const f=p.querySelector('[data-svfile]'), q=p.querySelector('.mnsvq'); p.querySelector('[data-svimp]').onclick=()=>{ f.value=''; f.click(); };
       f.onchange=async()=>{ const file=f.files&&f.files[0]; if(!file) return; let o=null; try{ o=saveParse(await file.text()); }catch(err){}
         if(!o){ q.innerHTML='<span class="bad">这个文件不是牧场的存档，没有导入。</span>'; return; }
@@ -18956,6 +19037,16 @@ nav#subnav [data-tab="map"]{display:none!important}
 .mnver{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
 .mnsv{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mnsv button{padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:700 13px var(--sans);cursor:pointer}.mnsv button:hover{background:#f4f1e6}
 .mnsvq:empty{display:none}.mnsvq{margin-top:6px;font-size:12.5px;line-height:1.5}.mnsvq .bad{color:#c0392b}.mnsvc{padding:8px 10px;border:1px solid #e0b25a;border-radius:10px;background:#fff8e6}.mnsvc small{color:var(--muted)}.mnsvb{display:flex;gap:6px;margin-top:6px}.mnsvb .btn{flex:1;padding:6px 8px}
+.mnghset,.mnghlink{padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--ink);font:700 13px var(--sans);cursor:pointer}.mnghlink{border:0;padding:2px;font-weight:500;font-size:12px;color:var(--ink2);text-decoration:underline;align-self:flex-start}
+.mnghrepo{font-size:12px;color:var(--ink2);margin:-4px 0 0;word-break:break-all}.mnghst{font-size:12px;color:var(--ink2)}.mnghst .bad,.ghpop .bad{color:#c0392b}.sndr small{display:block;font-size:11px;color:var(--ink2);font-weight:400}
+.ghpop{position:fixed;inset:0;z-index:80;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px}.ghpop[hidden]{display:none}
+.ghbox{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--card,#fffdf6);color:var(--ink);border-radius:14px;box-shadow:0 12px 40px #0005;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.ghhd{display:flex;align-items:center;justify-content:space-between;gap:8px}.ghhd b{font:400 18px var(--pix)}
+.ghsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.55}.ghsteps small{color:var(--ink2)}.ghsteps code{background:#0000000d;padding:0 4px;border-radius:4px}.ghsteps a{color:#1f6fb2;font-weight:700;white-space:nowrap}
+.ghf{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:8px}.ghf span{font-weight:700}.ghf input{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:14px var(--sans);background:#fff;color:var(--ink)}
+.ghnote{font-size:12px;color:var(--ink2);line-height:1.5}.ghmsg{font-size:13px}.ghbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ghlist{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow:auto}.ghlist button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:14px var(--sans);cursor:pointer;text-align:left}.ghlist button.on{border-color:#2e7d32;box-shadow:0 0 0 2px #2e7d3233}
+.ghlist em{font-style:normal;font-size:11px;background:#2e7d32;color:#fff;border-radius:999px;padding:0 7px}.ghlist small{margin-left:auto;color:var(--ink2)}
 .mnpop{position:fixed;z-index:60;width:270px;background:var(--card,#fffdf6);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnpop[hidden]{display:none}.sndh{font:400 17px var(--pix)}
 .sndr{display:flex;align-items:center;gap:10px;cursor:pointer}.sndr span{flex:1;display:flex;flex-direction:column}.sndr input{position:absolute;opacity:0;pointer-events:none}.sndr i{flex:0 0 auto;width:40px;height:22px;border-radius:999px;background:#cfd5c6;position:relative;transition:background .15s}.sndr i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}.sndr input:checked+i{background:var(--leaf)}.sndr input:checked+i::after{left:21px}.sndr input:focus-visible+i{outline:2px solid var(--leaf);outline-offset:2px}
 .sndv{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px}.sndv input{flex:1;accent-color:var(--leaf)}
