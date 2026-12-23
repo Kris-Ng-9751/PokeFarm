@@ -174,7 +174,7 @@ canvas{width:100%;height:auto;display:block;border-radius:8px;border:2px solid v
 .mon img{width:64px;height:64px;image-rendering:pixelated;background:#eef3da;border-radius:8px;border:1px solid var(--line)}
 .tag{font-size:11px;padding:1px 7px;border-radius:5px;background:#e8efd6;color:var(--leaf);border:1px solid #cddcae}
 .tag.r3{background:#e8e0f7;border-color:#cfc0ee;color:#5b3fa0}.tag.r4{background:#fbe9c0;border-color:#efcf80;color:#8a5a00}
-.warea{margin-top:12px;border-left:4px solid var(--ac);padding-left:10px}.whd{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.whd b{font-size:16px;color:var(--ac)}.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wcard{border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}.wcard img{width:72px;height:72px;image-rendering:pixelated}@media(max-width:560px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.warea{margin-top:12px;border-left:4px solid var(--ac);padding-left:10px}.whd{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.whd b{font-size:16px;color:var(--ac)}.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wcard{border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}.wcard img{width:72px;height:72px;image-rendering:pixelated;object-fit:contain}@media(max-width:560px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
 .item .l{display:flex;gap:10px;align-items:center;min-width:0}
@@ -1502,6 +1502,7 @@ table{border-collapse:separate;border-spacing:0}th{text-align:left;font-weight:5
   <div class="ts-logo"><div class="ts-lg">我的宝可梦牧场</div><div class="ts-sub">养宝可梦 · 打道馆 · 探索 · 种树果</div></div>
   <div class="ts-box"><div class="ts-msg" id="bmsg">正在打开牧场大门…</div><div class="ts-bar" aria-hidden="true"><b>进度</b><span><i id="bfill"></i></span></div><div class="ts-tips" aria-hidden="true"><span>连续签到 7 天送稀有宝箱，14 天超稀有，30 天传说宝箱</span><span>珍宝阁里第 300 抽必出神兽，抽到后重新累计</span><span>探索队和矿工队出门后，回来记得领奖励</span><span>世界 Boss 每小时整点刷新，别错过</span><span>Mega 进化、极巨化、太晶化，每只宝可梦三选一</span></div><button class="bretry" type="button" onclick="location.reload()">点这里重新加载</button><i class="ts-arr" aria-hidden="true"></i></div>
 </div>
+<script>window.__POKEFARM_NODIGI=1;</script>
 <script>
 /*SCENE-JS*/
 /* 标题 / 加载画面的像素场景（Kris 2026-11-19）：用 GBA 的感觉画 —— 画布是很小的像素（大约 260 格高）再放大；
@@ -1643,7 +1644,6 @@ table{border-collapse:separate;border-spacing:0}th{text-align:left;font-weight:5
 <div class="toast" id="toast" hidden></div>
 
 <script src="assets.js"></script>
-<script src="digi.js"></script>
 <script src="cries.js"></script>
 <script src="music.js"></script>
 <script src="music2.js"></script>
@@ -1736,7 +1736,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v806';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v807';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2019,10 +2019,15 @@ const biNeed=k=>{ const c=BICOND[k]; return c[0]==='g'?`赢下同一地区 ${c[1
 const unlockText=k=>{ const b=BI.find(x=>x[0]===k); return b&&!biOK(k)?biNeed(k):''; };
 
 /* ---------- shell ---------- */
+const DIGI=[];
+const DIGI_IMG={};
 const TABS=[['diary','日记'],['ranch','主页'],['team','队伍'],['box','我的宝可梦'],['daily','签到 / 任务'],['cm','委托任务'],['urg','紧急任务'],['nursery','培育中心'],['pcenter','宝可梦中心'],['gacha','珍宝阁'],['wild','野外'],['arena','对战'],['gym','道馆'],['e4','四天王'],['legend','传奇训练家'],['bag','背包'],['craft','制作'],['shop','商场'],['dex','图鉴'],['lab','图鉴研究所'],['card','训练家卡片'],['farm','农场'],['explore','地图探索'],['sq','特别任务'],['ms','里程碑'],['mine','矿洞'],['fish','钓鱼池'],['fossil','化石复原'],['boss','世界 Boss'],['auction','拍卖'],['trade','交换'],['map','全地图'],['rank','排行榜'],['guide','游玩指南'],['devtools','开发者工具'],['devfx','技能特效'],['digi','数码宝贝'],['lgc','传说宝可梦挑战'],['ttm','霸主宝可梦挑战'],['evil','讨伐战']];
 let tab='ranch';
 /* 14 个分页分成 5 组：上面一排是大类，有子页的再显示第二排（Kris 2026-10-24） */
 const GROUPS=[['home','牧场',['ranch','map','explore','farm','mine','fish','fossil','nursery','pcenter']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['gacha','珍宝阁',['gacha']],['adv','冒险',['wild','boss','lgc','ttm']],['battle','对战',['arena','gym','evil','e4','legend']],['rank','排行榜',['rank']],['items','背包',['bag','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
+/* GitHub 版没有数码宝贝（Kris 2026-12-24）：gh_build.py 会在网页最前面放 window.__POKEFARM_NODIGI=1，并把数码宝贝的资料清空；Artifacts / 下载版照旧 */
+const NODIGI=!!window.__POKEFARM_NODIGI;
+if(NODIGI){ const g=GROUPS.find(x=>x[0]==='dev'); if(g) g[2]=g[2].filter(t=>t!=='digi'); }
 const TABNAME=Object.fromEntries(TABS);
 let cardFrom='ranch';
 const groupOf=t=>GROUPS.find(g=>g[2].includes(t))||GROUPS[0];
@@ -2113,7 +2118,7 @@ function polish(){
   if(tab==='map'&&cards[0]){ const t=cards[0].querySelector(':scope>.muted'); if(t&&/紫色是各个地区/.test(t.textContent)){ const lv=(t.textContent.match(/你是训练家 Lv\d+/)||[''])[0];
       t.innerHTML=`点一个地点会弹出介绍窗口，再点「前往」。${lv?lv+'。':''}<span class="pz-legend"><span><i style="background:#8a63d2"></i>地区（道馆、四天王）</span><span><i style="background:#3f8a6b"></i>地图探索</span><span><i style="background:#7fb857"></i>牧场、农场、矿洞等</span><span><i style="background:#5ba0d8"></i>对战场</span><span><i style="background:#7a6a55"></i>野外区域（写着这一批有几只）</span><span><i style="background:#e0a84a"></i>城镇（商场等）</span><span><i style="background:#d8473a"></i>世界 Boss</span><span><i style="background:#9aa4ae"></i>等级还不够</span></span>`; } }
 }
-function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
+function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(NODIGI&&tab==='digi') tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
 /* 某一页出错时不要卡在上一页的内容上：显示提示，其他页面还能照常点（Kris 2026-10-27） */
 { const _render=render; render=function(){ try{ return _render.apply(this,arguments); }catch(e){ console.error(e); try{ $('#main').innerHTML=`<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">${String(e&&e.message||e)}。换一页再回来试试；如果一直这样，把这行字告诉我。</div></div></section>`; }catch(x){} } }; }
 /* 上面的大分类按钮每次都回到固定的第一页（Kris 2026-12-23）：主页→主页、宝可梦→队伍、每日→签到 / 任务、珍宝阁→活动·神兽、冒险→野外、对战→对战、排行榜→段位、背包→背包、商场→商场、指南→新手入门 */
@@ -3472,7 +3477,7 @@ function wlRender(){
     if(b.dataset.wl==='back'){ const T0=WL.T; WL.t.forEach(clearTimeout); WL=null; return fightChoose(T0); }
     if(b.dataset.wl==='inv'){ const us=keys.map(i=>OTHERS[+i]&&OTHERS[+i].u).filter(Boolean); if(!us.length) return; return T.invite(us); }
     const tm=keys.filter(i=>WL.inv[i]==='join').map(i=>OTHERS[+i]).filter(Boolean); if(!tm.length) return; if(!allRdy) return toast('要等所有人都准备好'); wlClose(); T.team(tm); }); }
-function wildCard(w){ return `<div class="wcard" data-wid="${w.wid}"><img src="${spf(w.id,w.shiny)}" alt=""><b>${SP[w.id][0]}${S.dex&&S.dex[w.id]?`<span class="cmark" title="已经捕获过">${iImg('ball',14)}</span>`:''}</b><div class="muted">${gSym(w.g)} Lv${w.lv} <span class="tag r${SP[w.id][3]}">${RARN[SP[w.id][3]]}</span> ${shTag(w.shiny)}</div><div><span class="tag evw" title="打倒它：出过场的宝可梦得到这些努力值">努力值 ${evHint(w.id,w.lv)}</span></div><div class="muted" data-left="${w.exp}">还剩 ${fmtT(Math.max(0,w.exp-Date.now()))}</div><div class="row" style="justify-content:center"><button class="btn red" data-fight="${w.wid}">战斗</button><button class="btn alt" data-skip="${w.wid}">无视</button></div></div>`; }
+function wildCard(w){ return `<div class="wcard" data-wid="${w.wid}"><img src="${spf(w.id,w.shiny)}" alt="" onload="wcTrim(this)"><b>${SP[w.id][0]}${S.dex&&S.dex[w.id]?`<span class="cmark" title="已经捕获过">${iImg('ball',14)}</span>`:''}</b><div class="muted">${gSym(w.g)} Lv${w.lv} <span class="tag r${SP[w.id][3]}">${RARN[SP[w.id][3]]}</span> ${shTag(w.shiny)}</div><div><span class="tag evw" title="打倒它：出过场的宝可梦得到这些努力值">努力值 ${evHint(w.id,w.lv)}</span></div><div class="muted" data-left="${w.exp}">还剩 ${fmtT(Math.max(0,w.exp-Date.now()))}</div><div class="row" style="justify-content:center"><button class="btn red" data-fight="${w.wid}">战斗</button><button class="btn alt" data-skip="${w.wid}">无视</button></div></div>`; }
 function rWild(){
   const by={}; wildField().forEach(w=>{ const k=w.ar||areaOf(w.id); (by[k]=by[k]||[]).push(w); });
   const empty=WILD_AREAS.filter(a=>!by[a.k]).map(a=>a.n).join('、');
@@ -20592,7 +20597,7 @@ function dgFxCard(){ const L=DIGI.filter(e=>e.g===DGFXT.g&&dgHas(e)&&(e.mv||[]).
 async function dgFxTest(id,k){ const e=DIGI.find(x=>x.id===id); if(!e) return; if(!S.chosen) return toast('先选好起始宝可梦'); const foe=DIGI.find(x=>x.id==='whamon'&&dgHas(x))||DIGI.find(x=>x.st==='完全体'&&dgHas(x));
   const sd=DGB.side; DGB.side='d'; try{ await dgStart({title:`必杀技特效测试 · ${e.zh} · ${e.mv[k][0]}`,tag:'数码宝贝对战'},[e],[{e:foe,lv:100,hpm:4}],80); } finally{ DGB.side=sd; }
   if(B&&B.cfg&&B.cfg.test){ const mid=dgMvIds(e)[k]; B.mvs=[mid,...(B.mvs||[]).filter(x=>x!==mid)].slice(0,4); B.pp=B.mvs.map(()=>99); bRender(); } }
-{ const _r=rDevFx; rDevFx=function(){ const r=_r.apply(this,arguments); try{ const sec=$('#main .panel'); if(sec){ sec.insertAdjacentHTML('afterbegin',dgFxCard());
+{ const _r=rDevFx; rDevFx=function(){ const r=_r.apply(this,arguments); if(NODIGI) return r; try{ const sec=$('#main .panel'); if(sec){ sec.insertAdjacentHTML('afterbegin',dgFxCard());
   sec.querySelectorAll('[data-dgfxg]').forEach(b=>b.onclick=()=>{ DGFXT.g=+b.dataset.dgfxg; rDevFx(); });
   sec.querySelectorAll('[data-dgfx]').forEach(b=>b.onclick=()=>{ const [id,k]=b.dataset.dgfx.split(':'); dgFxTest(id,+k); }); } }catch(e){} return r; }; }
 
@@ -20733,6 +20738,7 @@ const DG_TM=[
  [4,'冰见友树','冰之斗士','#62c2e2','继承冰之斗士之魂，队里年纪最小的成员。',['chackmon','blizzarmon','daipenmon']],
  [4,'木村辉一','暗之斗士','#5a3a72','辉二的哥哥，曾被操纵成为幽暗兽，后来继承暗之斗士之魂。',['louwemon','kaiserleomon','raihimon']]];
 /* 人物图（Kris 2026-11-29 给的立绘，去背景、裁边，高 300 以内）；高石武、八神光用《02》的样子；《驯兽师》8 位、《无限地带》6 位同日补上 */
+const DG_TM_IMG={};
 const DG_TM_POS={'太刀川美美':'50% 19%;background-size:auto 440%','冰见友树':'50% 13%'};   /* 头像圈对准脸：美美的帽子很大，往下一点 */
 const dgTmSrc=n=>DG_TM_IMG[n]?'data:image/webp;base64,'+DG_TM_IMG[n]:'';
 const DG_TMS={0:'全部',1:'第一部《大冒险》',2:'第二部《02》',3:'第三部《驯兽师》',4:'第四部《无限地带》'};
@@ -21725,8 +21731,8 @@ Object.keys(SP).forEach(k=>{ const m=/^(.+)（(阿罗拉|伽勒尔|洗翠|帕底
 const rgLabel=x=>REGFORM[x]+'的样子'+(REGSUB[x]?'·'+REGSUB[x]:''), rgShort=x=>REGSUB[x]?REGFORM[x]+'·'+REGSUB[x]:REGFORM[x]+'的样子';
 /* ---------- 野外卡片的宝可梦图大小一致（Kris 2026-12-05）：样子这些图是 96×96 四周留很多空白，普通的图刚好裁到边，放在一起看起来特别小。
    用对战画面原本的 spTrim（裁透明边）把卡片上的图也裁一下 ---------- */
-function sprTrimIn(root,sel){ (root||document).querySelectorAll(sel).forEach(img=>{ const go=()=>{ if(img.dataset.trim) return; img.dataset.trim=1; const t=spTrim(img); if(t) img.src=t; }; if(img.complete&&img.naturalWidth) go(); else img.addEventListener('load',go,{once:true}); }); }
-{ const _rw=rWild; rWild=function(){ const r=_rw.apply(this,arguments); try{ sprTrimIn(document.getElementById('main'),'.wcard img'); }catch(e){} return r; }; }
+/* 2026-12-24：原本只在野外页裁，矿洞 / 钓鱼池「遇到的宝可梦」没裁，第一世代那种四周留白的图就特别小；改成卡片的图一载入就裁，每个用 wildCard 的地方都一样大 */
+function wcTrim(img){ try{ if(img.dataset.trim) return; img.dataset.trim=1; const t=spTrim(img); if(t) img.src=t; }catch(e){} }
 /* 种族值里会加努力值的那项：不用星星，字换颜色（Kris 2026-12-05） */
 { const st=document.createElement('style'); st.textContent='.md-evst{color:#e0752d!important;font-weight:700}html.dark .md-evst{color:#ffb070!important}'; document.head.appendChild(st); }
 /* ---------- 超级进化挑战（Kris 2026-12-05，对战）：每一种超级进化（含原始回归）一关，对手是游戏 / 动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。
@@ -22540,7 +22546,7 @@ function pvlPickHtml(){ const P=PVL.pk, q=P.q.trim().toLowerCase(), L=pvlSpList(
       <select id="pvlpg"><option value="0">全部世代</option>${[1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}" ${P.g===String(g)?'selected':''}>第 ${g} 世代</option>`).join('')}</select>
       <select id="pvlpt"><option value="0">全部属性</option>${Object.keys(CHART).map(t=>`<option ${P.t===t?'selected':''}>${t}</option>`).join('')}</select>
       <label class="pvlck"><input type="checkbox" id="pvlps" ${P.sh?'checked':''}>异色</label><button class="btn alt" id="pvlpx">取消</button></div>
-    <div class="muted" style="margin:6px 0">共 ${L.length} 只可以选（传说、幻之宝可梦和数码宝贝不能上场）</div>
+    <div class="muted" style="margin:6px 0">共 ${L.length} 只可以选（传说、幻之宝可梦${NODIGI?'':'和数码宝贝'}不能上场）</div>
     <div class="pvlgrid">${sh.map(id=>`<button class="pvlpm ${id===cur?'on':''}" data-pvpk="${id}" title="#${id} ${SP[id][0]}"><img loading="lazy" src="${spf(id,P.sh)}" alt=""><small>${SP[id][0].replace(/（(.+)的样子）/,'·$1')}</small></button>`).join('')}</div>
     ${L.length>P.n?`<div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" id="pvlpm">显示更多（还有 ${L.length-P.n} 只）</button></div>`:''}</div>`; }
 function pvlPickBind(el){ const P=PVL.pk, re=()=>{ const g=el.querySelector('.pvlgrid'), y=g?g.scrollTop:0; pvlEdRender(); const g2=document.querySelector('#pvled .pvlgrid'); if(g2) g2.scrollTop=y; };

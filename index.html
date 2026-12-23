@@ -146,7 +146,7 @@ html,body{height:100%;margin:0;background:#141a3c}
 
   /* 游戏拆成 game.html + 5 个 js（Kris 2026-12-05：Cloudflare Pages 每个文件最多 25 MB，单文件版 46 MB 放不上去）；
      进度条算这 6 个文件一起下载的进度。我的宝可梦牧场.html（单文件版）还留着，可以下载下来离线玩 */
-  var GAME='game.html', PART=['game.html','assets.js','cries.js','digi.js','music.js','music2.js'], fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
+  var GAME='game.html', PART=['game.html','assets.js','cries.js','music.js','music2.js'], fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
   var set=function(p,m){ fill.style.width=Math.max(4,Math.min(100,p))+'%'; if(m) msg.textContent=m; };
   var ready=function(){ if(done) return; done=true; set(100,'准备好了！点「开始游戏」进入牧场'); btn.setAttribute('aria-disabled','false'); bw.classList.add('ready'); try{ btn.focus({preventScroll:true}); }catch(e){} };
 
