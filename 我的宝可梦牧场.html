@@ -1719,7 +1719,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v794';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v795';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -18946,7 +18946,7 @@ const BGMA={"fish":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
     if(!r) return []; const a=await r.json(); return (Array.isArray(a)?a:[]).filter(f=>/^pokefarm-save-.*\.json$/.test(f.name)).sort((x,y)=>y.name.localeCompare(x.name)); }
   async function ghFetch(path){ const g=ghGet(); const r=await ghReq(g,`/repos/${g.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,{headers:{'Accept':'application/vnd.github.raw+json'}}); return r.text(); }
   /* 自动备份：每分钟看一次；打开了、离上次 30 分钟以上、存档有变动才备份；失败不打扰，菜单里会写原因 */
-  setInterval(async()=>{ const g=ghGet(); if(!g||!g.auto||ghBackup.busy||document.hidden) return; if(Date.now()-(g.last||0)<GH_AUTO_MS) return; if(g.lastKey&&g.lastKey===ghKey()) return;
+  setInterval(async()=>{ const g=ghGet(); if(!g||!g.auto||ghBackup.busy||document.hidden||!S.chosen) return;   /* 还没选起始宝可梦（新的进度）不自动备份 */ if(Date.now()-(g.last||0)<GH_AUTO_MS) return; if(g.lastKey&&g.lastKey===ghKey()) return;
     ghBackup.busy=1; try{ await ghBackup(true); toast('已自动备份到 GitHub'); }catch(e){ const n=ghGet(); if(n){ n.err=e.message; n.last=Date.now(); ghSet(n); } } finally{ ghBackup.busy=0; } },60e3);
   window.ghMenuHtml=()=>{ const g=ghGet();
     if(!g) return `<b class="sndh" style="margin-top:4px">GitHub 备份</b><button type="button" class="mnghset" data-ghsetup>设定 GitHub 备份</button>`;
@@ -18982,7 +18982,16 @@ const BGMA={"fish":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
       try{ const r=await ghReq(t,`/repos/${repo}`); const j=await r.json();
         if(!j.private) return m.innerHTML='<span class="bad">这个仓库是公开的，别人看得到你的存档。请到仓库的 Settings 改成 Private，或另外建一个私人仓库。</span>';
         if(j.permissions&&j.permissions.push===false) return m.innerHTML='<span class="bad">通行证没有这个仓库的写入权限：Contents 要选「Read and write」。</span>';
-        ghSet({repo:j.full_name||repo,token:tok,auto:g.repo?g.auto:1,last:g.repo===repo?g.last:0,lastKey:''}); m.textContent='好了！先备份一次…';
+        ghSet({repo:j.full_name||repo,token:tok,auto:g.repo?g.auto:1,last:Date.now(),lastKey:ghKey()});   /* 先不自动备份：新浏览器的空进度不能盖过 GitHub 上的最新备份 */
+        /* 换了浏览器 / 设备（Kris 2026-12-23）：GitHub 上已经有备份，就先问要不要还原最新那份，不先备份 */
+        let L=[]; try{ L=await ghList(); }catch(e){}
+        if(L.length&&g.repo!==repo){ const f=L[0], x=/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(f.name), when=x?`${x[1]}/${+x[2]}/${+x[3]} ${x[4]}:${x[5]}`:f.name;
+          m.innerHTML=`<div class="mnsvc">设定好了！GitHub 上已经有 <b>${L.length}</b> 份备份，最新的是 <b>${when}</b>。<br>在这个浏览器接着玩，就还原最新的备份；要用这个浏览器现在的进度，就按「先不要」，之后再按「备份到 GitHub」。<div class="ghsel"></div><div class="mnsvb"><button type="button" class="btn red" data-ghlatest>还原最新备份</button><button type="button" class="btn alt" data-ghlater>先不要</button></div></div>`;
+          m.querySelector('[data-ghlater]').onclick=()=>{ w.hidden=true; toast('GitHub 备份设定好了'); };
+          m.querySelector('[data-ghlatest]').onclick=async()=>{ const q=m.querySelector('.ghsel'); q.textContent='正在下载…'; let o=null; try{ o=saveParse(await ghFetch(f.path)); }catch(e){ q.innerHTML=`<span class="bad">${ghEsc(e.message||'读不出这份备份')}</span>`; return; }
+            if(!o) return q.innerHTML='<span class="bad">这份文件不是牧场的存档。</span>'; q.innerHTML=`<small>宝可梦 ${(o.mons||[]).length} 只 · 金币 ${gFmt(o.coins||0)}</small>`; saveImport(o,q); };
+          return; }
+        m.textContent='好了！先备份一次…';
         try{ await ghBackup(false); m.textContent='设定好了，已经备份一次。'; toast('GitHub 备份设定好了'); setTimeout(()=>{ w.hidden=true; },900); }catch(e){ m.innerHTML=`<span class="bad">设定存好了，但第一次备份失败：${ghEsc(e.message)}</span>`; }
       }catch(e){ m.innerHTML=`<span class="bad">${ghEsc(e.message)}</span>`; } };
     const del=w.querySelector('[data-ghdel]'); if(del) del.onclick=()=>{ ghSet(null); w.hidden=true; toast('已取消 GitHub 备份（这个浏览器里的通行证已删除；GitHub 上的备份还在）'); };
@@ -18996,7 +19005,7 @@ const BGMA={"fish":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
     w.querySelectorAll('[data-ghf]').forEach(b=>b.onclick=async()=>{ w.querySelectorAll('[data-ghf]').forEach(x=>x.classList.toggle('on',x===b)); q.textContent='正在下载…'; let o=null;
       try{ o=saveParse(await ghFetch(b.dataset.ghf)); }catch(e){ q.innerHTML=`<span class="bad">${ghEsc(e.message||'读不出这份备份')}</span>`; return; }
       if(!o){ q.innerHTML='<span class="bad">这份文件不是牧场的存档。</span>'; return; }
-      q.innerHTML=`<div class="mnsvc">还原 ${ghEsc(b.querySelector('b').textContent)} 的备份？<br><small>宝可梦 ${(o.mons||[]).length} 只 · 金币 ${gFmt(o.gold||0)}</small><br><b>现在这个浏览器里的进度会被换掉</b>，建议先按「备份到 GitHub」留一份。<div class="mnsvb"><button type="button" class="btn red" data-svgo>还原</button><button type="button" class="btn alt" data-svno>取消</button></div></div>`;
+      q.innerHTML=`<div class="mnsvc">还原 ${ghEsc(b.querySelector('b').textContent)} 的备份？<br><small>宝可梦 ${(o.mons||[]).length} 只 · 金币 ${gFmt(o.coins||0)}</small><br><b>现在这个浏览器里的进度会被换掉</b>，建议先按「备份到 GitHub」留一份。<div class="mnsvb"><button type="button" class="btn red" data-svgo>还原</button><button type="button" class="btn alt" data-svno>取消</button></div></div>`;
       q.querySelector('[data-svno]').onclick=()=>{ q.innerHTML=''; w.querySelectorAll('[data-ghf]').forEach(x=>x.classList.remove('on')); };
       q.querySelector('[data-svgo]').onclick=()=>saveImport(o,q); }); }
   window.saveImport=async(o,q)=>{ try{ S=o; save(); if(window.__POKEFARM_SYNC){ q.innerHTML='正在同步到服务器…'; try{ syncDirty=true; await syncPush(); }catch(e){} } q.innerHTML='导入好了，重新载入…'; setTimeout(()=>location.reload(),300); }
@@ -19031,7 +19040,7 @@ const BGMA={"fish":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
       f.onchange=async()=>{ const file=f.files&&f.files[0]; if(!file) return; let o=null; try{ o=saveParse(await file.text()); }catch(err){}
         if(!o){ q.innerHTML='<span class="bad">这个文件不是牧场的存档，没有导入。</span>'; return; }
         const n=(o.mons||[]).length, when=o.__t?new Date(o.__t).toLocaleString('zh-CN',{hour12:false}):'';
-        q.innerHTML=`<div class="mnsvc">导入「${pvlEscH(file.name)}」？<br><small>${when?`导出时间 ${when} · `:''}宝可梦 ${n} 只 · 金币 ${gFmt(o.gold||0)}</small><br><b>现在这个浏览器里的进度会被换掉</b>，建议先导出一份备份。<div class="mnsvb"><button type="button" class="btn red" data-svgo>导入</button><button type="button" class="btn alt" data-svno>取消</button></div></div>`;
+        q.innerHTML=`<div class="mnsvc">导入「${pvlEscH(file.name)}」？<br><small>${when?`导出时间 ${when} · `:''}宝可梦 ${n} 只 · 金币 ${gFmt(o.coins||0)}</small><br><b>现在这个浏览器里的进度会被换掉</b>，建议先导出一份备份。<div class="mnsvb"><button type="button" class="btn red" data-svgo>导入</button><button type="button" class="btn alt" data-svno>取消</button></div></div>`;
         q.querySelector('[data-svno]').onclick=()=>{ q.innerHTML=''; };
         q.querySelector('[data-svgo]').onclick=()=>saveImport(o,q); };
     }
