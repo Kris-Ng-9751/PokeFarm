@@ -685,14 +685,15 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 @media(max-width:560px){#battle .garena:not(.dbl) .ginfo.f,#battle .garena:not(.dbl) .ginfo.m{width:56%!important;padding:4px 8px!important}#battle .gpanel.sg{grid-template-columns:minmax(0,1fr)!important}#battle .gb.mvb .mvpp{position:static}}
 /* ===== 双打改版（Kris 2026-12-19）：站位、阵营、目标光圈、行动顺序、集中攻击、守住 ===== */
 @media(min-width:561px){
-#battle .garena.dbl:not(.raid) .gsp.dm0{left:4%!important;bottom:3%!important;width:25%!important}
-#battle .garena.dbl:not(.raid) .gsp.dm1{left:33%!important;bottom:11%!important;width:22%!important}
-#battle .garena.dbl:not(.raid) .gsp.df0{right:33%!important;bottom:56%!important;width:18%!important}
-#battle .garena.dbl:not(.raid) .gsp.df1{right:8%!important;bottom:50%!important;width:18%!important}
-#battle .garena.dbl:not(.raid) .gplat.dm0{left:3%!important;bottom:1%!important;width:27%!important}
-#battle .garena.dbl:not(.raid) .gplat.dm1{left:31%!important;bottom:9%!important;width:25%!important}
-#battle .garena.dbl:not(.raid) .gplat.df0{right:31%!important;bottom:53%!important;width:22%!important}
-#battle .garena.dbl:not(.raid) .gplat.df1{right:6%!important;bottom:47%!important;width:22%!important}
+/* 2026-12-23：我方两只拉开，对方两只一样高、左右对称 */
+#battle .garena.dbl:not(.raid) .gsp.dm0{left:2%!important;bottom:3%!important;width:25%!important}
+#battle .garena.dbl:not(.raid) .gsp.dm1{left:35%!important;bottom:12%!important;width:22%!important}
+#battle .garena.dbl:not(.raid) .gsp.df0{right:35%!important;bottom:50%!important;width:18%!important}
+#battle .garena.dbl:not(.raid) .gsp.df1{right:9%!important;bottom:50%!important;width:18%!important}
+#battle .garena.dbl:not(.raid) .gplat.dm0{left:1%!important;bottom:1%!important;width:27%!important}
+#battle .garena.dbl:not(.raid) .gplat.dm1{left:33%!important;bottom:10%!important;width:25%!important}
+#battle .garena.dbl:not(.raid) .gplat.df0{right:33%!important;bottom:47%!important;width:22%!important}
+#battle .garena.dbl:not(.raid) .gplat.df1{right:7%!important;bottom:47%!important;width:22%!important}
 #battle .garena.dbl:not(.raid) .ginfo.df0{left:2%!important;top:5%!important;width:34%!important}
 #battle .garena.dbl:not(.raid) .ginfo.df1{left:2%!important;top:var(--df1t,calc(5% + 92px + 6px))!important;width:34%!important}
 #battle .garena.dbl:not(.raid) .ginfo.dm0{right:2%!important;bottom:var(--dm0b,calc(3% + 92px + 6px))!important;width:36%!important}
@@ -719,6 +720,34 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 #battle .gb.mvb .mvr{font-weight:800;border-radius:4px;padding:0 5px;line-height:1.5;background:#eef0f4;color:#3a3f4a;border:1px solid #cfd6e0}#battle .gb.mvb .mvr.r-opp,#battle .gb.mvb .mvr.r-all{background:#fff1d6;border-color:#e0b050;color:#8a5a00}#battle .gb.mvb .mvr.r-self,#battle .gb.mvb .mvr.r-fld{background:#e6f2d8;border-color:#9fcf92;color:#2f7a3a}
 #battle .dtgb b{gap:6px}#battle .dtgb .dslot{margin-left:0}
 @media(max-width:560px){#battle .garena.dbl .ginfo .ghr .hpl{display:none}#battle .garena.dbl .ginfo .ghr .gn.small,#battle .garena.dbl .ginfo .ghpv{font-size:11.5px;margin-left:4px}#battle .garena.dbl .ginfo .ghr .ghp{min-width:40px}   /* 手机双打卡片窄：拿掉 HP 字样、数字小一点，血条才不会被挤成一小截（Kris 2026-12-23） */ #battle .garena.dbl:not(.raid) .ginfo.df1{top:var(--df1t,20%)!important}#battle .garena.dbl:not(.raid) .ginfo.dm0{bottom:var(--dm0b,24%)!important}#battle .garena.dbl .ginfo .dslot,#battle .garena.dbl .ginfo .dord{display:none}#battle .garena.dbl .ginfo .gn>b{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#battle .garena.dbl:not(.raid) .ginfo.df0::before,#battle .garena.dbl:not(.raid) .ginfo.dm0::before{font-size:10px;top:-17px;padding:1px 7px}}
+/* ===== 双打第二轮（Kris 2026-12-23）===== */
+/* 编号同色：对方1 红、对方2 橙、我方1 绿、我方2 蓝绿；状态栏左边框、小牌子、场上牌子、行动顺序都用同一个颜色 */
+#battle .garena.dbl:not(.raid){--sf0:#c0392b;--sf1:#d9731a;--sm0:#2f7a3a;--sm1:#16819e}
+#battle .dslot.f0,#battle .gslot.f0,#battle .gtgl.f0,#battle .dob.f0 i{background:var(--sf0,#c0392b)!important}#battle .dslot.f1,#battle .gslot.f1,#battle .gtgl.f1,#battle .dob.f1 i{background:var(--sf1,#d9731a)!important}
+#battle .dslot.m0,#battle .gslot.m0,#battle .dob.m0 i{background:var(--sm0,#2f7a3a)!important}#battle .dslot.m1,#battle .gslot.m1,#battle .dob.m1 i{background:var(--sm1,#16819e)!important}
+#battle .garena.dbl:not(.raid) .ginfo.df0{border-left-color:var(--sf0)!important}#battle .garena.dbl:not(.raid) .ginfo.df1{border-left-color:var(--sf1)!important}#battle .garena.dbl:not(.raid) .ginfo.dm0{border-left-color:var(--sm0)!important}#battle .garena.dbl:not(.raid) .ginfo.dm1{border-left-color:var(--sm1)!important}
+/* 当前行动：状态栏金光呼吸，场上脚下金圈 + 「行动中」 */
+#battle .garena.dbl:not(.raid) .ginfo.act{animation:dactg 1.6s ease-in-out infinite}
+@keyframes dactg{0%,100%{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #f2c230,0 0 0 3px #e0a020,0 0 6px 1px #ffd23a66}50%{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #f2c230,0 0 0 3px #e0a020,0 0 18px 6px #ffd23acc}}
+#battle .gsp.act>.gshd{box-shadow:0 0 0 3px #f2c230,0 0 14px 3px #ffd23a!important;background:radial-gradient(ellipse at center,#ffe48a88,#ffd23a33 60%,transparent 72%)!important}
+#battle .gtgl{position:absolute;left:50%;top:-2%;transform:translate(-50%,-100%);z-index:4;font:800 13px var(--sans);color:#fff;border-radius:999px;padding:1px 10px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0005;line-height:1.6}
+#battle .gtgl.act{background:#c99512;font-size:12px;padding:0 9px}#battle .gtgl.ally{background:#2f9a5a}
+#battle .gsp.tera .gtgl:not(.act){top:-14%}
+/* 选目标：不能选的变暗 */
+#battle .garena.picking .gsp:not(.tgpick)>img.gs{filter:brightness(.45) saturate(.55);transition:filter .2s}#battle .garena.picking .gsp:not(.tgpick) .gslot{opacity:.4}
+#battle .gsp.tgally>.gshd{background:radial-gradient(ellipse at center,#7fe0a088,#2f9a5a44 55%,transparent 72%)!important;box-shadow:0 0 0 3px #5fd08a,0 0 18px 4px #2f9a5a!important}
+/* 滑到招式：会被打到的亮圈（实线）、可以选的（虚线） */
+#battle .gsp.cov>.gshd{box-shadow:0 0 0 3px #ffd23a,0 0 16px 4px #ff9a3a!important;background:radial-gradient(ellipse at center,#ffd23a77,transparent 70%)!important;width:80%!important}
+#battle .gsp.cov1>.gshd{outline:3px dashed #ffd23a;outline-offset:2px;background:radial-gradient(ellipse at center,#ffd23a44,transparent 70%)!important;width:78%!important}
+#battle .garena.covon .gsp:not(.cov):not(.cov1)>img.gs{filter:brightness(.6) saturate(.7)}
+/* 倒下：状态栏留着变灰 */
+#battle .tag.dntag{background:#5a5a62!important;color:#fff!important;font-weight:800}#battle .garena.dbl:not(.raid) .ginfo.dn{opacity:.62;filter:grayscale(1)}
+/* 顶部行动顺序 */
+#battle .dordbar{position:absolute;left:37.5%;top:44px;z-index:6;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;background:#fbfbf6ee;border:2px solid #23232b;box-shadow:0 2px 8px #0003;white-space:nowrap;font:700 12px var(--sans);color:#3a3f4a}
+#battle .dordbar>b{font-size:11px;color:#6a7080;margin-right:2px}#battle .dordbar s{text-decoration:none;color:#9aa0ac}
+#battle .dob{display:inline-flex;align-items:center;gap:2px}#battle .dob i{font-style:normal;color:#fff;border-radius:50%;width:17px;height:17px;display:inline-grid;place-items:center;font-size:11px}#battle .dob img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;margin:-4px 0}#battle .dob em{font-style:normal}
+@media(max-width:560px){#battle .garena.dbl:not(.raid) .gsp.df0{right:29%!important;bottom:47%!important;width:27%!important}#battle .garena.dbl:not(.raid) .gsp.df1{right:2%!important;bottom:47%!important;width:27%!important}#battle .garena.dbl:not(.raid) .gplat.df0{right:27%!important;bottom:45%!important;width:31%!important}#battle .garena.dbl:not(.raid) .gplat.df1{right:0!important;bottom:45%!important;width:31%!important}#battle .garena.dbl:not(.raid) .gsp.dm0{left:0!important;bottom:4%!important;width:30%!important}#battle .garena.dbl:not(.raid) .gsp.dm1{left:31%!important;bottom:13%!important;width:29%!important}#battle .garena.dbl:not(.raid) .gplat.dm0{left:0!important;bottom:2%!important;width:32%!important}#battle .garena.dbl:not(.raid) .gplat.dm1{left:30%!important;bottom:11%!important;width:31%!important}}   /* 手机双打：对方两只一样高、我方两只拉开（不管哪个背景） */
+@media(max-width:560px){#battle .dordbar{top:auto;bottom:auto;left:auto;right:4px;transform:none;padding:2px 6px;gap:2px}#battle .dordbar>b,#battle .dob em{display:none}#battle .dob img{width:22px;height:22px}#battle .gtgl{font-size:11px;padding:0 7px}}
 /* 超级进化挑战（Kris 2026-12-19） */
 .mgtop{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,#fff8e6,#f3ecff 60%,#eaf4ff);border:1px solid #e3d6f5}
 .mgtt small{font:400 12px var(--pix);letter-spacing:.12em;color:#8a6fc4}.mgtt h2{margin:2px 0 4px}
@@ -1701,7 +1730,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v774';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v775';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7318,11 +7347,11 @@ const dAlive=side=>(side==='m'?D.my:D.fo).map((i,s)=>[i,s]).filter(([i])=>i>=0&&
 function dCur(){ return dAlive('m').find(([i,s])=>!D.sel.some(x=>x.slot===s)); }
 function dRender(){
   const d=D, cur=!d.over&&!d.shift&&dCur(), pickT=cur&&d.pm!==null, actSlot=cur?cur[1]:-1, actPi=cur?cur[0]:-1;
-  const mon_=(side,slot)=>{ const i=(side==='m'?d.my:d.fo)[slot]; if(i<0) return null; const o=side==='m'?d.party[i]:d.foes[i], hp=side==='m'?o.mh:o.fh, mx=side==='m'?o.mx:o.fx, id=side==='m'?o.me.id:o.id, lv=side==='m'?o.me.lv:o.lv, sh=side==='m'?o.real.shiny:o.shiny, g=side==='m'?o.real.g:o.g; return {o,i,hp,mx,id,lv,sh,g,dy:o.dyn||0,te:side==='m'?o.me.tera:o.tera,q:Math.max(0,Math.round(100*hp/mx))}; };
-  const ord=d.raid?{}:dOrder(d), foc=pickT?dFocus(d):{};
-  const sprite=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const back=side==='m'?spb(m.id,m.sh):null, tgp=pickT&&side==='f'&&m.hp>0; return `<div class="gsp d${side}${slot} ${side==='m'&&d.raid&&typeof RD!=='undefined'&&RD.slot===slot?'rdme':''} ${m.hp<=0?'dn':''} ${m.dy>0?'dyn':''} ${m.te?'tera':''} ${tgp?'tgpick':''} ${(side==='m'?m.o.me:m.o).prot?'prot':''} ${tgp&&foc[slot]?'focus':''}" ${tgp?`data-d="tg:${slot}" role="button" aria-label="攻击 ${SP[m.id][0]}"`:''}>${d.raid?'':`<span class="gslot ${side}" aria-hidden="true">${side==='f'?'对方':'我方'}${slot+1}</span>`}<i class="gshd" aria-hidden="true"></i><img class="gs ${side==='m'&&!back?'flip':''}" data-k="${side==='m'?2.0:1.4}" src="${back||spf(m.id,m.sh)}" alt=""></div>`; };
-  const info=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const canPick=side==='f'&&pickT&&m.hp>0; const tagH=`${stTags(side==='m'?m.o.me:m.o)}${m.dy>0?`<span class="tag r4">${GMX[m.id]?'超极巨':'极巨'}</span>`:''}${m.te&&!OGTF.has(m.id)?`<span class="tag r3">${teraIc(m.te,14)}太晶 ${m.te}</span>`:''}${(side==='m'&&m.o.me.id!==m.o.real.id)||(side==='f'&&m.o.gm&&m.o.gm.used&&m.o.gm.k==='mega')?`<span class="tag r3">${(side==='m'&&fcTag(m.o.me.id))||(side==='m'&&m.o.me.id===10117?'羁绊变身':side==='m'&&m.o.me.id===10182?'群聚变形':side==='m'&&(m.o.me.id===10022||m.o.me.id===10023||m.o.me.id===10155||m.o.me.id===10156)?'合体':side==='m'&&m.o.me.id===10157?'究极爆发':side==='m'&&m.o.me.id===10190?'无极巨化':side==='m'&&m.o.me.id===10276?'太晶形态':side==='m'&&m.o.me.id===10277?teraIc('星晶',14)+'星晶形态':'Mega')}</span>`:''}`;
-    return `<div class="ginfo d${side}${slot} ${m.hp<=0?'dn':''} ${side==='m'&&slot===actSlot&&!pickT?'act':''} ${side==='m'&&slot===actSlot&&pickT?'act':''} ${canPick?'pickable':''}" ${canPick?`data-d="tg:${slot}" role="button" tabindex="0" aria-label="攻击 ${SP[m.id][0]}"`:''}>${side==='m'&&d.raid&&d.raid.names?`<span class="rdwho ${typeof RD!=='undefined'&&RD.slot===slot?'me':''}">${typeof RD!=='undefined'&&RD.slot===slot?'你':pvlEscH(d.raid.names[slot]||'')}</span>`:''}<div class="gn"><b>${SP[m.id][0]}${gSym(m.g)}</b>${d.raid?'':`<i class="dslot ${side}">${side==='f'?'对方':'我方'}${slot+1}</i>`}${ord[side+slot]?`<i class="dord" title="行动顺序：第 ${ord[side+slot]} 个出手（按速度算，先制招式会更早）">${'①②③④'[ord[side+slot]-1]}</i>`:''}<span>Lv${m.lv}</span></div><div class="gmi">${side==='f'&&pickT&&foc[slot]?'<span class="tag dfoc">集中攻击</span>':''}${tagH}</div>${side==='m'?`<div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div><span class="gn small"><span></span><span>${Math.max(0,m.hp)} / ${m.mx}</span></span></div>`:d.raid?`<div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div>`:`<div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div><span class="ghpv">${m.q}%</span></div>`}${side==='m'?'':`${d.raid?`<div class="rdbhp"><b>${m.q}%</b><span>${gFmt(Math.max(0,m.hp))} / ${gFmt(m.mx)}</span><small>全队共享 HP</small></div>`:''}`}</div>`; };
+  d.__last=d.__last||{}; const mon_=(side,slot)=>{ let i=(side==='m'?d.my:d.fo)[slot]; if(i>=0) d.__last[side+slot]=i; else if(!d.raid&&d.__last[side+slot]!=null){ i=d.__last[side+slot]; const o0=side==='m'?d.party[i]:d.foes[i]; if(!o0||(side==='m'?o0.mh:o0.fh)>0) return null; } else return null;   /* 倒下了、没有替补：状态栏变灰留着（Kris 2026-12-23） */ const o=side==='m'?d.party[i]:d.foes[i], hp=side==='m'?o.mh:o.fh, mx=side==='m'?o.mx:o.fx, id=side==='m'?o.me.id:o.id, lv=side==='m'?o.me.lv:o.lv, sh=side==='m'?o.real.shiny:o.shiny, g=side==='m'?o.real.g:o.g; return {o,i,hp,mx,id,lv,sh,g,dy:o.dyn||0,te:side==='m'?o.me.tera:o.tera,q:Math.max(0,Math.round(100*hp/mx))}; };
+  const ord=d.raid?{}:dOrder(d), foc=pickT?dFocus(d):{}, am=pickT&&!d.raid?dAllyMv(d):'', pSlot=am?dPartnerSlot(d):-1, allyT=!!am&&pSlot>=0, pickF=pickT&&am!=='ally';   /* 帮助这类招式只能选队友；治愈波动、花疗队友对手都能选 */
+  const sprite=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const back=side==='m'?spb(m.id,m.sh):null, tgp=pickF&&side==='f'&&m.hp>0, tga=allyT&&side==='m'&&slot===pSlot&&m.hp>0, act=!d.raid&&side==='m'&&slot===actSlot&&m.hp>0; return `<div class="gsp d${side}${slot} ${side==='m'&&d.raid&&typeof RD!=='undefined'&&RD.slot===slot?'rdme':''} ${m.hp<=0?'dn':''} ${m.dy>0?'dyn':''} ${m.te?'tera':''} ${tgp||tga?'tgpick':''} ${tga?'tgally':''} ${act?'act':''} ${(side==='m'?m.o.me:m.o).prot?'prot':''} ${tgp&&foc[slot]?'focus':''}" ${tgp?`data-d="tg:${slot}" role="button" aria-label="攻击 ${SP[m.id][0]}"`:tga?`data-d="tga" role="button" aria-label="对队友 ${SP[m.id][0]} 使用"`:''}>${d.raid?'':`<span class="gslot ${side} ${side}${slot}" aria-hidden="true">${side==='f'?'对方':'我方'}${slot+1}</span>`}${tgp?`<span class="gtgl ${side}${slot}" aria-hidden="true">目标 ${slot+1}</span>`:tga?'<span class="gtgl ally" aria-hidden="true">队友</span>':act&&!pickT?'<span class="gtgl act" aria-hidden="true">行动中</span>':''}<i class="gshd" aria-hidden="true"></i><img class="gs ${side==='m'&&!back?'flip':''}" data-k="${side==='m'?2.0:1.4}" src="${back||spf(m.id,m.sh)}" alt=""></div>`; };
+  const info=(side,slot)=>{ const m=mon_(side,slot); if(!m) return ''; const canPick=side==='f'&&pickF&&m.hp>0, canAlly=allyT&&side==='m'&&slot===pSlot&&m.hp>0; const tagH=`${m.hp<=0&&!d.raid?'<span class="tag dntag">倒下</span>':''}${stTags(side==='m'?m.o.me:m.o)}${m.dy>0?`<span class="tag r4">${GMX[m.id]?'超极巨':'极巨'}</span>`:''}${m.te&&!OGTF.has(m.id)?`<span class="tag r3">${teraIc(m.te,14)}太晶 ${m.te}</span>`:''}${(side==='m'&&m.o.me.id!==m.o.real.id)||(side==='f'&&m.o.gm&&m.o.gm.used&&m.o.gm.k==='mega')?`<span class="tag r3">${(side==='m'&&fcTag(m.o.me.id))||(side==='m'&&m.o.me.id===10117?'羁绊变身':side==='m'&&m.o.me.id===10182?'群聚变形':side==='m'&&(m.o.me.id===10022||m.o.me.id===10023||m.o.me.id===10155||m.o.me.id===10156)?'合体':side==='m'&&m.o.me.id===10157?'究极爆发':side==='m'&&m.o.me.id===10190?'无极巨化':side==='m'&&m.o.me.id===10276?'太晶形态':side==='m'&&m.o.me.id===10277?teraIc('星晶',14)+'星晶形态':'Mega')}</span>`:''}`;
+    return `<div class="ginfo d${side}${slot} ${m.hp<=0?'dn':''} ${side==='m'&&slot===actSlot&&!pickT?'act':''} ${side==='m'&&slot===actSlot&&pickT?'act':''} ${canPick||canAlly?'pickable':''}" ${canPick?`data-d="tg:${slot}" role="button" tabindex="0" aria-label="攻击 ${SP[m.id][0]}"`:canAlly?`data-d="tga" role="button" tabindex="0" aria-label="对队友 ${SP[m.id][0]} 使用"`:''}>${side==='m'&&d.raid&&d.raid.names?`<span class="rdwho ${typeof RD!=='undefined'&&RD.slot===slot?'me':''}">${typeof RD!=='undefined'&&RD.slot===slot?'你':pvlEscH(d.raid.names[slot]||'')}</span>`:''}<div class="gn"><b>${SP[m.id][0]}${gSym(m.g)}</b>${d.raid?'':`<i class="dslot ${side} ${side}${slot}">${side==='f'?'对方':'我方'}${slot+1}</i>`}${ord[side+slot]&&m.hp>0?`<i class="dord" title="行动顺序：第 ${ord[side+slot]} 个出手（按速度算，先制招式会更早）">${'①②③④'[ord[side+slot]-1]}</i>`:''}<span>Lv${m.lv}</span></div><div class="gmi">${side==='f'&&pickF&&foc[slot]?'<span class="tag dfoc">集中攻击</span>':''}${tagH}</div>${side==='m'?`<div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div><span class="gn small"><span></span><span>${Math.max(0,m.hp)} / ${m.mx}</span></span></div>`:d.raid?`<div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div>`:`<div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${m.q>50?'g':m.q>20?'y':'r'}" style="width:${m.q}%"></i></div><span class="ghpv">${m.q}%</span></div>`}${side==='m'?'':`${d.raid?`<div class="rdbhp"><b>${m.q}%</b><span>${gFmt(Math.max(0,m.hp))} / ${gFmt(m.mx)}</span><small>全队共享 HP</small></div>`:''}`}</div>`; };
   let right='', dAsk='', dLeft='', dPop=''; topUp();
   const dPopBox=(title,body)=>`<div class="plpop bpop" data-dpx="1"><div class="plbox"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title}</b><button class="btn alt" data-d="menu:main">关闭</button></div>${body}</div></div>`;   /* 双打的背包、宝可梦也改成弹窗（和单打一样，Kris 2026-10-31） */
   const D_RUNI='<svg class="gbi" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1v14" stroke="#1f2a1c" stroke-width="2"/><path d="M5 2h8l-2 3 2 3H5z" fill="#fff" stroke="#1f2a1c" stroke-width="1.5"/></svg>';
@@ -7333,11 +7362,12 @@ function dRender(){
   else if(cur&&d.pm===null&&menu==='party'){ dAsk=`${SP[d.party[cur[0]].me.id][0]} 要换成哪一只？${d.raid?'':`（第 ${actSlot+1} 只）`}`; right=dMain('party'); dPop=dPopBox('宝可梦',`<div class="gparty">${d.party.map((p,i)=>{ const q=Math.max(0,Math.round(100*p.mh/p.mx)), on=d.my.includes(i); return `<button class="gpm ${on?'cur':''} ${p.mh<=0?'down':''}" data-d="sw:${i}" ${(on||p.mh<=0)?'disabled':''}><img src="${spfM(p.me,p.real.shiny)}" alt=""><span><span class="gpn"><b>${SP[p.me.id][0]}</b><em>Lv${p.me.lv}${on?' · 出战中':''}</em></span><span class="ghp s"><i class="${q>50?'g':q>20?'y':'r'}" style="width:${q}%"></i></span><small>${Math.max(0,p.mh)}/${p.mx}</small></span></button>`; }).join('')}</div><div class="muted" style="margin-top:6px">换人会用掉这只的这回合</div>`); }
   else if(cur){ const [pi]=cur, p=d.party[pi];
     if(d.pm===null){ dAsk=`${SP[p.me.id][0]} 用什么招式？${d.raid?'':`（第 ${actSlot+1} 只）`}`; dLeft=`<div class="gleft"><div class="gmoves">${p.mvs.map((id,i)=>{ const s=dShown(p,i,p.zOn); return mvBtn({...s,__me:p.me},id,p.pp[i],`data-d="mv:${i}"`,(r=>`<span class="mvr r-${r[0]}">${r[1]}</span>`)(s.tag?['one','单体']:mvRange(s.id))); }).join('')}</div><div class="gim">${dGimHtml(p)}</div></div>`; right=dMain('fight'); }
-    else { const fc=dFocus(d); dAsk='选择攻击目标：点场上发光的对手、状态卡片，或右边的按钮'; right=`<div class="gmenu gmain dtgm">${dAlive('f').map(([fi,fs])=>`<button class="gb mv dtgb" data-d="tg:${fs}"><b><i class="dslot f">对方${fs+1}</i>${SP[d.foes[fi].id][0]}</b><small>HP ${Math.max(0,Math.round(100*d.foes[fi].fh/d.foes[fi].fx))}%${fc[fs]?' · <em class="dfoc">集中攻击</em>':''}</small></button>`).join('')}<button class="gb" data-d="back"><span class="gbi tri">◀</span><span>重选招式</span></button></div>`; } }
+    else if(am==='ally'&&allyT){ const q=d.party[d.my[pSlot]]; dAsk=`选择队友：点场上发光的 ${SP[q.me.id][0]}、它的状态卡片，或右边的按钮`; right=`<div class="gmenu gmain dtgm"><button class="gb mv dtgb" data-d="tga"><b><i class="dslot m m${pSlot}">我方${pSlot+1}</i>${SP[q.me.id][0]}</b><small>队友 · HP ${Math.max(0,Math.round(100*q.mh/q.mx))}%</small></button><button class="gb" data-d="back"><span class="gbi tri">◀</span><span>重选招式</span></button></div>`; }
+    else { const fc=dFocus(d); dAsk=allyT?'选择目标：点场上发光的对手或队友、状态卡片，或右边的按钮':'选择攻击目标：点场上发光的对手、状态卡片，或右边的按钮'; right=`<div class="gmenu gmain dtgm">${dAlive('f').map(([fi,fs])=>`<button class="gb mv dtgb" data-d="tg:${fs}"><b><i class="dslot f f${fs}">对方${fs+1}</i>${SP[d.foes[fi].id][0]}</b><small>HP ${Math.max(0,Math.round(100*d.foes[fi].fh/d.foes[fi].fx))}%${fc[fs]?' · <em class="dfoc">集中攻击</em>':''}</small></button>`).join('')}${allyT?(q=>`<button class="gb mv dtgb" data-d="tga"><b><i class="dslot m m${pSlot}">我方${pSlot+1}</i>${SP[q.me.id][0]}</b><small>队友 · HP ${Math.max(0,Math.round(100*q.mh/q.mx))}%</small></button>`)(d.party[d.my[pSlot]]):''}<button class="gb" data-d="back"><span class="gbi tri">◀</span><span>重选招式</span></button></div>`; } }
   if(!cur&&!d.over) right=`<div class="muted">……</div>`;
   const dots=d.raid?rdDots(d):`<span class="muted" style="font-size:12px">对方还剩 ${d.foes.filter(f=>f.fh>0).length} 只 · 我方还剩 ${d.party.filter(x=>x.mh>0).length} 只</span>`;
   $('#battle').innerHTML=`<div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${d.title}</b><span class="row" style="gap:8px">${dots}<span class="tag">${d.raid?`组队 ${d.raid.n} 人`:'2v2 双打'}${d.turns?' · 第 '+d.turns+' 回合':''}</span>${d.wx?`<span class="tag r3 wxtag" title="${WXN[d.wx][2]}">天气：${WXN[d.wx][0]}${d.wxT?` · 剩 ${d.wxT} 回合`:''}</span>`:''}</span></div>
-  <div class="garena dbl bg-${d.bgk||'arena'} ${d.wx?'wx-'+d.wx:''} ${d.raid?'raid rn'+d.my.length:''}">${d.fo.map((x,s)=>`<div class="gplat df${s}"></div>`).join('')}${d.my.map((x,s)=>`<div class="gplat dm${s}"></div>`).join('')}${d.fo.map((x,s)=>sprite('f',s)).join('')}${d.my.map((x,s)=>sprite('m',s)).join('')}${d.fo.map((x,s)=>info('f',s)).join('')}${d.my.map((x,s)=>info('m',s)).join('')}${d.raid?rdTeamHtml(d):''}</div>
+  <div class="garena dbl bg-${d.bgk||'arena'} ${d.wx?'wx-'+d.wx:''} ${d.raid?'raid rn'+d.my.length:''} ${pickT&&!d.raid?'picking':''}">${d.raid||d.over?'':dOrdBar(d,ord,mon_)}${d.fo.map((x,s)=>`<div class="gplat df${s}"></div>`).join('')}${d.my.map((x,s)=>`<div class="gplat dm${s}"></div>`).join('')}${d.fo.map((x,s)=>sprite('f',s)).join('')}${d.my.map((x,s)=>sprite('m',s)).join('')}${d.fo.map((x,s)=>info('f',s)).join('')}${d.my.map((x,s)=>info('m',s)).join('')}${d.raid?rdTeamHtml(d):''}</div>
   <div class="gpanel sg">${dLeft||`<div class="gtext" id="dlog"><div class="gsc">${d.raid?rdLogHtml(d):d.log.map(l=>`<div>${colorLog(l)}</div>`).join('')}${dAsk?`<div class="dask">${dAsk}</div>`:''}</div></div>`}<div class="gright" ${d.busy?'style="opacity:.5;pointer-events:none"':''}>${right}</div></div>${d.shift&&!d.over?dShiftPop(d):''}${dPop}`;
   fitLog($('#dlog')); sizeSprites(); }
 /* 双打也一样：每个人出招记一拍（日志到哪一行、全场 HP 和站位），回合算完后一拍一拍放出来 */
@@ -7462,8 +7492,8 @@ function dTurn(){
       else if(t==='xdef'){ d.xdef=1; d.log.push(`使用了${ITEMS[k][0]}，我方的防御提升了！`); }
       else if(t==='xspd'){ d.xspd=1; d.log.push(`使用了${ITEMS[k][0]}，我方的速度提升了！`); }
       S.items[k]--; }
-    else acts.push({side:'m',slot:x.slot,mv:x.mv,tg:x.tg,z:x.z,who:d.my[x.slot]}); });
-  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; dFoeGim(d.foes[fi]); nmBoostStart2(d,d.foes[fi],fs);   /* 对方变身在回合一开始、出招之前；梦魇自动强化也在这时候 */ const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg,skip:c.skip}); });   /* skip：真人对战里对方这一只这回合换人了，不出招 */
+    else acts.push({side:'m',slot:x.slot,mv:x.mv,tg:x.tg,ta:x.ta,z:x.z,who:d.my[x.slot]}); });
+  dAlive('f').forEach(([fi,fs])=>{ const al=dAlive('m'); if(!al.length) return; dFoeGim(d.foes[fi]); nmBoostStart2(d,d.foes[fi],fs);   /* 对方变身在回合一开始、出招之前；梦魇自动强化也在这时候 */ const c=dFoeChoose(d.foes[fi],al); acts.push({side:'f',slot:fs,who:fi,mv:c.mv,tg:c.tg,ta:c.ta,skip:c.skip}); });   /* skip：真人对战里对方这一只这回合换人了，不出招 */
   const spd=a=>{ const o=a.side==='m'?d.party[d.my[a.slot]].me:d.foes[d.fo[a.slot]]; return (a.side==='m'&&d.xspd)?1e9:effSpd(o); }, pri=a=>prioOf({id:a.mv});
   acts.sort((a,b)=>pri(b)-pri(a)||spd(b)-spd(a));
   for(const a of acts){ if(d.over) break;
@@ -7472,7 +7502,7 @@ function dTurn(){
     if(a.side==='f'&&(att.__nmLock||a.skip)) continue;   /* 刚变身的这回合不再行动 */
     if(a.side==='f'){ dFoeGim(att);
       if(d.foeItems&&d.foeItems.length&&att.fh>0&&att.fh<att.fx*.35){ const k=d.foeItems.shift(), it=BI.find(x=>x[0]===k); const hv=it?(it[2]==='healp'?Math.ceil(att.fx*it[3]):it[3]>=9999?att.fx:it[3]||30):30; att.fh=Math.min(att.fx,att.fh+hv); const cure=healCure(k,att); d.log.push(`对方使用了${ITEMS[k]?ITEMS[k][0]:'伤药'}，${SP[att.id][0]} 回复了 HP${cure?`，${cure}也治好了`:''}`); dHealBeat('f',a.slot); continue; } }
-    const tside=a.side==='m'?'f':'m'; let tgt=(tside==='m'?d.my:d.fo)[a.tg], thp=tgt>=0?(tside==='m'?d.party[tgt].mh:d.foes[tgt].fh):0; let tslot=a.tg;
+    const tside=a.ta?a.side:a.side==='m'?'f':'m'; let tgt=(tside==='m'?d.my:d.fo)[a.tg], thp=tgt>=0?(tside==='m'?d.party[tgt].mh:d.foes[tgt].fh):0; let tslot=a.tg;
     if(tside==='f'&&tgt>=0&&d.foes[tgt].__nmLock) thp=0;   /* 梦魇里刚变身（进入下一阶段）的对手，这回合剩下的攻击打不到它（Kris 2026-11-29） */
     if(thp<=0){ const al=dAlive(tside).filter(([i])=>!(tside==='f'&&d.foes[i].__nmLock)); if(!al.length){ if(tside==='f'&&dAlive('f').length&&a.side==='m') d.log.push(`${SP[att.me.id][0]} 使用了 ${MV[a.mv]?MV[a.mv][0]:'招式'}，但是对方正在变身，没有打中！`); continue; } [tgt,tslot]=al[0]; }
     const A=a.side==='m'?att.me:att, T=tside==='m'?d.party[tgt].me:d.foes[tgt], nm=(a.side==='m'?'':'对方的 ')+SP[A.id][0];
@@ -7549,7 +7579,8 @@ $('#battle').addEventListener('click',e=>{ if(!D) return; if(D.busy) return; con
   if(m==='back'){ D.pm=null; return dRender(); }
   if(m.startsWith('menu:')){ D.menu=m.slice(5); D.pm=null; if(D.menu==='fight'){ D.menu='fight'; } return dRender(); }
   if(m.startsWith('sw:')||m.startsWith('i:')){ const c=dCur(); if(!c) return; D.sel.push(m.startsWith('sw:')?{slot:c[1],sw:+m.slice(3)}:{slot:c[1],item:m.slice(2),ppj:window.__ppj}); D.menu='main'; D.pm=null; if(dCur()) return dRender(); return dTurn(); }
-  if(m.startsWith('mv:')){ D.pm=+m.slice(3); { const c=dCur(), p=c&&D.party[c[0]], sh=p&&dShown(p,D.pm,p.zOn); if(sh&&!sh.tag&&(isSpread(sh.id)||['self','fld'].includes(mvRange(sh.id)[0]))&&dAlive('f').length) return dPick(dAlive('f')[0][1]); }   /* 自己 / 场地的变化招式也不用选目标（Kris 2026-12-19） */   /* 范围招式不用选目标，直接打全部（Kris 2026-11-18） */ if(dAlive('f').length===1) return dPick(dAlive('f')[0][1]); return dRender(); }
+  if(m==='tga'){ const ps=dPartnerSlot(D); if(D.pm!=null&&ps>=0) dPick(ps,true); return; }
+  if(m.startsWith('mv:')){ D.pm=+m.slice(3); { const c=dCur(), p=c&&D.party[c[0]], sh=p&&dShown(p,D.pm,p.zOn); if(sh&&!sh.tag&&!D.raid&&dAllyMv(D)){ if(dPartnerSlot(D)>=0) return dRender(); if(dAllyMv(D)==='ally'&&dAlive('f').length) return dPick(dAlive('f')[0][1]); }   /* 帮助、治愈波动：要选队友（Kris 2026-12-23） */ if(sh&&!sh.tag&&(isSpread(sh.id)||['self','fld'].includes(mvRange(sh.id)[0]))&&dAlive('f').length) return dPick(dAlive('f')[0][1]); }   /* 自己 / 场地的变化招式也不用选目标（Kris 2026-12-19） */   /* 范围招式不用选目标，直接打全部（Kris 2026-11-18） */ if(dAlive('f').length===1) return dPick(dAlive('f')[0][1]); return dRender(); }
   if(m.startsWith('tg:')) dPick(+m.slice(3)); });
 /* ---------- 双打改版（Kris 2026-12-19）：招式范围、行动顺序、集中攻击、目标光圈 ---------- */
 /* 招式范围：单体 / 对方两只 / 全场 / 自己 / 场地；自己和场地的变化招式不用选目标 */
@@ -7557,19 +7588,46 @@ function mvRange(id){ id=+id; if(SPR_ALL.has(id)) return ['all','全场（含搭
   const e=MVS[id]; if(!e) return ['one','单体']; if(e.k==='ail'||e.k==='swag'||(e.k==='stat'&&e.w)) return ['one','单体']; if(e.k==='wx'||e.k==='haze') return ['fld','场地']; return ['self','自己']; }
 /* 行动顺序（按速度，同速随机；先制招式不算）：给状态卡片标 ①②③④ */
 function dOrder(d){ const L=[]; const sp=o=>{ try{ return stat(o,7)*stgMul(o,'spe')*(o.sta==='par'?.5:1); }catch(e){ return 0; } };
-  d.my.forEach((pi,sl)=>{ const p=pi>=0&&d.party[pi]; if(p&&p.mh>0) L.push(['m'+sl,sp(p.me)]); }); d.fo.forEach((fi,sl)=>{ const f=fi>=0&&d.foes[fi]; if(f&&f.fh>0) L.push(['f'+sl,sp(f)]); });
-  L.sort((a,b)=>b[1]-a[1]); const o={}; L.forEach(([k],i)=>o[k]=i+1); return o; }
+  const pr=sl=>{ const x=(d.sel||[]).find(e=>e.slot===sl&&e.mv!=null&&e.sw==null&&!e.it); try{ return x?prioOf({id:x.mv}):0; }catch(e){ return 0; } };   /* 已经选好的先制招式（电光一闪、守住……）排前面 */
+  d.my.forEach((pi,sl)=>{ const p=pi>=0&&d.party[pi]; if(p&&p.mh>0) L.push(['m'+sl,sp(p.me),pr(sl)]); }); d.fo.forEach((fi,sl)=>{ const f=fi>=0&&d.foes[fi]; if(f&&f.fh>0) L.push(['f'+sl,sp(f),0]); });
+  L.sort((a,b)=>b[2]-a[2]||b[1]-a[1]); const o={}; L.forEach(([k],i)=>o[k]=i+1); return o; }
 /* 集中攻击：搭档已经选好打哪一只（单体招式） */
 const dFocus=d=>{ const o={}; (d.sel||[]).forEach(x=>{ if(x.mv!=null&&x.tg!=null&&mvRange(x.mv)[0]==='one') o[x.tg]=(o[x.tg]||0)+1; }); return o; };
+/* 选队友的招式（Kris 2026-12-23）：帮助、芳香薄雾、牵手、龙声鼓舞只能对队友；治愈波动、花疗队友、对手都能选 */
+const D_ALLYMV=new Set([270,597,607,913]), D_ANYMV=new Set([505,666]);
+function dAllyMv(d){ const c=dCur(); if(!c||d.pm==null) return ''; const p=d.party[c[0]], sh=p&&dShown(p,d.pm,p.zOn); if(!sh||sh.tag) return ''; return D_ALLYMV.has(+sh.id)?'ally':D_ANYMV.has(+sh.id)?'any':''; }
+function dPartnerSlot(d){ const c=dCur(); if(!c) return -1; const o=1-c[1], pi=d.my[o]; return pi>=0&&d.party[pi]&&d.party[pi].mh>0?o:-1; }
+/* 顶部「本回合行动顺序」：按速度，选好的先制招式提前（对方的招式还不知道，只按速度） */
+function dOrdBar(d,ord,mon_){ const L=Object.keys(ord).sort((a,b)=>ord[a]-ord[b]); if(L.length<2) return '';
+  return `<div class="dordbar" aria-label="本回合行动顺序"><b>行动顺序</b>${L.map(k=>{ const m=mon_(k[0],+k[1]); if(!m) return ''; return `<span class="dob ${k}" title="${k[0]==='f'?'对方':'我方'}${+k[1]+1} ${SP[m.id][0]}"><i>${ord[k]}</i><img src="${spf(m.id,m.sh)}" alt=""><em>${SP[m.id][0]}</em></span>`; }).join('<s aria-hidden="true">›</s>')}</div>`; }
 /* 双打的状态卡片两两叠在一起：按第一张的实际高度排第二张（字体随画面大小变，高度不固定） */
-function dStack(){ const h=document.querySelector('#battle .garena.dbl:not(.raid)'); if(!h) return; const f0=h.querySelector('.ginfo.df0'), f1=h.querySelector('.ginfo.df1'), m0=h.querySelector('.ginfo.dm0'), m1=h.querySelector('.ginfo.dm1');
+function dStack(){ const h=document.querySelector('#battle .garena.dbl:not(.raid)'); if(!h) return; { const ob=h.querySelector('.dordbar'), hd=document.querySelector('#battle>.row'); if(ob&&hd){ const t=hd.getBoundingClientRect().bottom-h.getBoundingClientRect().top+4; ob.style.top=Math.max(4,Math.round(t))+'px'; } }   /* 行动顺序条放在顶部那排资讯下面 */ const f0=h.querySelector('.ginfo.df0'), f1=h.querySelector('.ginfo.df1'), m0=h.querySelector('.ginfo.dm0'), m1=h.querySelector('.ginfo.dm1');
   const hr=h.getBoundingClientRect(); if(f0) h.style.setProperty('--df1t',Math.round(f0.getBoundingClientRect().bottom-hr.top+8)+'px'); if(m1) h.style.setProperty('--dm0b',Math.round(hr.bottom-m1.getBoundingClientRect().top+8)+'px'); }   /* 用 CSS 变量，不直接改卡片的 style（暗色主题会改写 inline 样式） */
 /* 卡片高度会在画好之后才变（字体、标签、精灵图大小算完）：盯着卡片大小，一变就重排（Kris 2026-12-19：血量栏撞在一起） */
+/* 招式会打到谁（Kris 2026-12-23）：滑到 / 选中招式按钮时，场上会被打到的宝可梦脚下亮圈（全体招式连队友一起亮） */
+function dCovClear(){ document.querySelectorAll('#battle .gsp.cov,#battle .gsp.cov1').forEach(g=>g.classList.remove('cov','cov1')); const h=document.querySelector('#battle .garena.dbl'); if(h) h.classList.remove('covon'); }
+function dCov(i){ dCovClear(); const d=D, c=d&&dCur(); if(!c||d.raid) return; const p=d.party[c[0]], sh=p&&dShown(p,i,p.zOn); if(!sh) return; const h=document.querySelector('#battle .garena.dbl'); if(!h) return;
+  const r=sh.tag?'one':D_ALLYMV.has(+sh.id)?'ally':D_ANYMV.has(+sh.id)?'any':mvRange(sh.id)[0], me=c[1], ps=1-me, g=k=>h.querySelector('.gsp.'+k+':not(.dn)'), F=['df0','df1'].map(g).filter(Boolean), add=(el,k)=>el&&el.classList.add(k);
+  if(r==='one') F.forEach(e=>add(e,'cov1')); else if(r==='opp') F.forEach(e=>add(e,'cov')); else if(r==='all'){ F.forEach(e=>add(e,'cov')); add(g('dm'+ps),'cov'); } else if(r==='self') add(g('dm'+me),'cov'); else if(r==='ally') add(g('dm'+ps),'cov'); else if(r==='any'){ F.forEach(e=>add(e,'cov1')); add(g('dm'+ps),'cov1'); } else if(r==='fld') [...F,g('dm0'),g('dm1')].forEach(e=>add(e,'cov1'));
+  h.classList.add('covon'); }
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{ const b=e.target.closest&&e.target.closest('#battle .gleft [data-d^="mv:"]'); if(!b||!D||!document.querySelector('#battle .garena.dbl')) return; try{ dCov(+b.dataset.d.slice(3)); }catch(er){} }));
+['mouseout','focusout'].forEach(ev=>document.addEventListener(ev,e=>{ const b=e.target.closest&&e.target.closest('#battle .gleft [data-d^="mv:"]'); if(!b) return; const to=e.relatedTarget; if(to&&to.closest&&to.closest('#battle .gleft [data-d^="mv:"]')) return; dCovClear(); }));
+/* 站位不重叠（Kris 2026-12-23）：同一边两只靠太近、或者太高顶到上面，就把大的那只缩小一点（最多缩到 70%） */
+function dFit(){ const h=document.querySelector('#battle .garena.dbl:not(.raid)'); if(!h||!h.clientHeight) return; const H=h.clientHeight, im=k=>h.querySelector('.gsp.'+k+' img.gs');
+  /* 用版面位置量（不算进场动画的位移 / 缩放），进场动画播放中量也准 */
+  const box=el=>{ let x=0,y=0,e=el; while(e&&e!==h){ x+=e.offsetLeft; y+=e.offsetTop; e=e.offsetParent; } return {left:x,top:y,width:el.offsetWidth,height:el.offsetHeight,right:x+el.offsetWidth,bottom:y+el.offsetHeight}; };
+  const ok=el=>el&&el.naturalWidth&&el.offsetWidth, shrink=(el,f)=>{ f=Math.max(.7,f); if(f<.99) el.style.width=Math.round(el.offsetWidth*f)+'px'; };
+  const ob=h.querySelector('.dordbar'), top=ob&&ob.offsetWidth?ob.offsetTop+ob.offsetHeight+4:4;
+  const cap=(el,maxH,topMin)=>{ if(!ok(el)) return; const r=box(el); let f=1; if(r.height>maxH) f=Math.min(f,maxH/r.height); if(topMin!=null&&r.top<topMin) f=Math.min(f,(r.bottom-topMin)/r.height); shrink(el,f); };
+  cap(im('df0'),H*.42,top); cap(im('df1'),H*.42,top); cap(im('dm0'),H*.62); cap(im('dm1'),H*.58);
+  [['dm0','dm1'],['df0','df1']].forEach(([a,b])=>{ const A=im(a), B=im(b); if(!ok(A)||!ok(B)) return; const ra=box(A), rb=box(B); const [L,Rr]=ra.left<=rb.left?[ra,rb]:[rb,ra]; const ov=L.right-Rr.left, allow=Math.min(ra.width,rb.width)*.12; if(ov<=allow) return;
+    const big=ra.width*ra.height>=rb.width*rb.height?A:B, rbg=big===A?ra:rb; shrink(big,(rbg.width-(ov-allow))/rbg.width); });
+  ['dm0','dm1'].forEach(mk=>{ const M=im(mk); if(!ok(M)) return; ['df0','df1'].forEach(fk=>{ const F=im(fk); if(!ok(F)) return; const rm=box(M), rf=box(F), hov=Math.min(rm.right,rf.right)-Math.max(rm.left,rf.left), lim=rf.bottom+8; if(hov<20||rm.top>=lim||rm.bottom<=lim) return; shrink(M,(rm.bottom-lim)/rm.height); }); });   /* 我方的头 / 翅膀伸进对方身上：我方那只缩小一点 */ }
 let DSTK_RO=null; function dStackWatch(){ if(typeof ResizeObserver==='undefined') return; if(!DSTK_RO) DSTK_RO=new ResizeObserver(()=>{ try{ dStack(); }catch(e){} }); DSTK_RO.disconnect(); document.querySelectorAll('#battle .garena.dbl:not(.raid) .ginfo, #battle .garena.dbl:not(.raid)').forEach(x=>DSTK_RO.observe(x)); }
 /* 对战画面每次重画都会换掉整个战场（有的地方直接调用原始的 dRender），所以盯着 #battle：换了就重排、重新盯卡片大小 */
 { let q=0; new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; try{ if(document.querySelector('#battle .garena.dbl:not(.raid)')){ dStack(); dStackWatch(); } }catch(e){} }); }).observe($('#battle'),{childList:true}); }
 addEventListener('resize',()=>{ try{ dStack(); }catch(e){} });
-function dPick(tg){ const [pi,slot]=dCur(), p=D.party[pi]; D.sel.push({slot,mv:p.mvs[D.pm],tg,z:!!p.zOn}); p.zOn=false; D.pm=null; D.menu='main'; if(dCur()) dRender(); else dTurn(); }
+function dPick(tg,ta){ const [pi,slot]=dCur(), p=D.party[pi]; D.sel.push({slot,mv:p.mvs[D.pm],tg,z:!!p.zOn,...(ta?{ta:1}:{})}); p.zOn=false; D.pm=null; D.menu='main'; if(dCur()) dRender(); else dTurn(); }
 
 /* 两回合招式在双打里：躲起来的宝可梦画面上先藏起来；蓄力中的我方宝可梦下一回合不用再选招式 */
 function dSemiNow(){ const d=D, out=[]; if(!d) return out; d.my.forEach((i,s)=>{ const p=d.party[i]; if(p&&p.me&&p.me._semi) out.push('dm'+s); }); d.fo.forEach((i,s)=>{ const f=d.foes[i]; if(f&&f._semi) out.push('df'+s); }); return out; }
@@ -10903,7 +10961,7 @@ function entCheck(){ const host=document.querySelector('#battle .garena'); if(!h
   ENT.seen.set(st,now); }
 { const _ss2=sizeSprites; sizeSprites=function(){ const r=_ss2.apply(this,arguments); try{ entCheck(); }catch(e){} return r; }; }
 /* 双打的状态栏叠在一起：排法在 dStack（2026-12-19 改成按实际高度、留 8px 空隙），这里画完精灵图也重排一次 */
-{ const _ss3=sizeSprites; sizeSprites=function(){ const r=_ss3.apply(this,arguments); try{ dStack(); }catch(e){} return r; }; }
+{ const _ss3=sizeSprites; sizeSprites=function(){ const r=_ss3.apply(this,arguments); try{ dStack(); dFit(); document.querySelectorAll('#battle .garena.dbl:not(.raid) img.gs').forEach(im=>{ if(!im.__dfit){ im.__dfit=1; im.addEventListener('load',()=>setTimeout(()=>{ try{ dFit(); }catch(e){} },30)); } }); clearTimeout(window.__dfitT); window.__dfitT=setTimeout(()=>{ try{ dFit(); }catch(e){} },350); }catch(e){} return r; }; }   /* 精灵图裁边后会重新载入、重设大小：每次载入完都再排一次 */
 
 /* ---------- 特性补全（Kris 2026-10-31）：给自己的增益、给对手的负面效果
    自己变强：加速（每回合速度+1）、心情不定、不服输 / 好胜（被对手降能力时攻击 / 特攻大幅提升）、正义之心、胆怯、碎裂铠甲、持久力、遇水凝固、蒸汽机、愤怒穴位、怒火冲天、不挠之剑、不屈之盾
@@ -21591,7 +21649,7 @@ function pvlTryResolveD(){ const d=PVL.b; if(!pvlOn(d)||PVL.role!=='host'||d.ove
 function pvlRunD({g}){ const d=PVL.b; if(!pvlOn(d)||d.over) return; PVL.gSel={};
   (g.sel||[]).forEach(e=>{ const fi=d.fo[e.slot]; if(fi==null||fi<0) return;
     if(e.sw!=null){ if(pvlFoeSwD(d,e.slot,+e.sw)) PVL.gSel[+e.sw]={skip:1}; return; }
-    const f=d.foes[fi]; if(e.gim) pvlFoeGimD(d,f,fi,e.gim); PVL.gSel[fi]={mv:+e.mv,tg:+e.tg||0,z:!!e.z}; });
+    const f=d.foes[fi]; if(e.gim) pvlFoeGimD(d,f,fi,e.gim); PVL.gSel[fi]={mv:+e.mv,tg:+e.tg||0,ta:e.ta?1:0,z:!!e.z}; });
   pvlNfD(d); PVL.resolving=1; try{ PVLF.dT(); }finally{ PVL.resolving=0; PVL.gSel=null; } }
 function pvlNeedWait(d){ const need=[...new Set([...(d.__fWait||[]),...(d.need||[])])].filter(s=>d.fo[s]<0); d.need=[]; const bench=d.foes.filter((f,i)=>f.fh>0&&!d.fo.includes(i)).length; d.__fWait=need.slice(0,bench); }
 /* 加入的一方 */
@@ -21622,14 +21680,14 @@ function pvlGuestBye(msg){ const b=PVL.b; if(!pvlOn(b)||b.over) return; b.log.pu
   PVLF.dT=()=>_dT(); PVLF.dGim=m=>_dG(m);
   dTurn=function(){ const d=D; if(!pvlOn(d)||PVL.resolving) return _dT.apply(this,arguments); if(d.over||d.__pvWait) return;
     if(PVL.role==='host'){ PVL.hAct=1; d.__pvWait=1; return dRender(); }
-    const sel=d.sel.map(x=>{ const p=d.party[d.my[x.slot]]; return {slot:x.slot,mv:x.mv,tg:x.tg,z:!!x.z,sw:x.sw,gim:x.sw==null&&p&&p.__pgim||null}; }); d.party.forEach(p=>{ p.__pgim=null; p.zOn=false; });
+    const sel=d.sel.map(x=>{ const p=d.party[d.my[x.slot]]; return {slot:x.slot,mv:x.mv,tg:x.tg,ta:x.ta?1:0,z:!!x.z,sw:x.sw,gim:x.sw==null&&p&&p.__pgim||null}; }); d.party.forEach(p=>{ p.__pgim=null; p.zOn=false; });
     const seq=PVL.mySeq=(PVL.mySeq||0)+1; PVL.actSeq=seq; PVL.net.send('act',{seq,sel}); d.__pvWait=1; dRender(); };
   dGimmick=function(m){ const d=D; if(!pvlOn(d)||PVL.inGim) return _dG.apply(this,arguments); const c=dCur(); if(!c||d.over||d.__pvWait) return; const p=d.party[c[0]];
     if(pvlSideUsed(d.gu)||d.party.some(q=>q!==p&&(q.__pgim||q.zOn))) return toast('Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次');
     if(m==='z') return _dG.apply(this,arguments); p.__pgim=p.__pgim===m?null:m; p.zOn=false; d.menu='fight'; dRender(); };
   dFoeChoose=function(f,al){ const d=D; if(!(pvlOn(d)&&PVL.role==='host'&&PVL.gSel)) return _dfc.apply(this,arguments); const fi=d.foes.indexOf(f), e=PVL.gSel[fi];
     if(!e||e.skip) return {mv:(f.fmv||[33])[0],tg:0,skip:1}; const k=f.fmv.indexOf(e.mv); if(k<0) return {mv:(f.fmv||[33])[0],tg:0,skip:1};
-    if(!isDgMv(e.mv)&&PVL.fpp[fi]) PVL.fpp[fi][k]=Math.max(0,PVL.fpp[fi][k]-1); if(e.z&&!pvlSideUsed(PVL.gUsed)) f.__zNext=e.mv; return {mv:e.mv,tg:e.tg}; };
+    if(!isDgMv(e.mv)&&PVL.fpp[fi]) PVL.fpp[fi][k]=Math.max(0,PVL.fpp[fi][k]-1); if(e.z&&!pvlSideUsed(PVL.gUsed)) f.__zNext=e.mv; return {mv:e.mv,tg:e.tg,ta:e.ta}; };
   dFoeSh=function(f,mv){ const d=D; if(pvlOn(d)&&PVL.role==='host'&&f.__zNext===mv){ delete f.__zNext; const base=plain(mv), z=ZC[zcOf(f)];
       if(base.pow>0&&z&&z.t===base.type&&(!z.sp||z.sp.includes(f.id))&&!pvlSideUsed(PVL.gUsed)){ const fi=d.foes.indexOf(f); PVL.gUsed[fi]='z'; d.log.push(`对方的 ${SP[f.id][0]} 全身充满了 Z 力量！`); const sl=d.fo.indexOf(fi); if(sl>=0) GFXQ.push({k:'z',sel:`.gsp.df${sl} img`,n:d.log.length-1,bt:d});
         return z.sp?{...base,name:z.mv,pow:z.pw,acc:101,tag:'Z招式'}:{...base,name:ZN[base.type],pow:zPow(base.pow),acc:101,tag:'Z招式'}; } if(zStOK(f,base)&&!pvlSideUsed(PVL.gUsed)){ const fi=d.foes.indexOf(f); PVL.gUsed[fi]='z'; d.log.push(`对方的 ${SP[f.id][0]} 全身充满了 Z 力量！`); const sl=d.fo.indexOf(fi); if(sl>=0) GFXQ.push({k:'z',sel:`.gsp.df${sl} img`,n:d.log.length-1,bt:d}); return zStSh(base); } }
