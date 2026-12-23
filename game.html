@@ -794,8 +794,9 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .ttno{grid-column:1/-1;text-align:center;padding:16px}
 .ttpop .ttph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ttpop .ttph .ttl{font-size:17px;padding:5px 16px}
 .ttpd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13.5px}.ttpd dt{color:var(--muted)}.ttpd dd{margin:0}.ttok{color:#2f8a3e}
+.tc-rnin{font:400 20px var(--pix);padding:2px 8px;border:2px solid var(--leaf);border-radius:8px;width:min(220px,60%);background:#fff;color:var(--ink)}.tc-rnb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font:700 13px var(--sans);cursor:pointer;color:var(--ink)}.tc-rnb.ok{background:var(--leaf);border-color:var(--leaf);color:#fff}.tc-rnb.df{font-weight:500;font-size:12px}.tc-rnmsg{color:#c0392b;font-size:12px}
+.hpop button{position:relative}.hpop button i{position:absolute;top:-6px;right:-6px;font-style:normal;font-size:10px;background:var(--leaf);color:#fff;border-radius:999px;padding:0 5px}
 .tc-rn{margin-left:8px;vertical-align:middle;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;font:600 12px var(--sans);color:var(--ink2);cursor:pointer}.tc-rn:hover{border-color:var(--leaf);color:var(--leaf)}
-.tnrow input{flex:1 1 200px;max-width:320px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:600 15px var(--sans);background:#fff;color:var(--ink)}
 .heroes{display:flex;flex-wrap:wrap;gap:8px}.heroes button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--ink2);font-family:var(--sans)}.heroes button img{width:54px;height:54px;object-fit:contain;image-rendering:pixelated}.heroes button[aria-pressed=true]{border-color:var(--leaf);background:#e6f2d8;color:var(--leaf);font-weight:700}
 .stars-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px}.stars-list li{display:flex;gap:8px;align-items:baseline}.stars-list .k{width:22px;flex:none;text-align:center}.stars-list .done{color:var(--leaf);font-weight:700}.stars-list .pg{color:var(--ink2);font-size:12.5px;margin-left:auto;font-variant-numeric:tabular-nums}
 
@@ -1735,7 +1736,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v802';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v803';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -9059,7 +9060,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 /* 徽章展开 / 收起；更换形象（跳到「选择主角」）；点地区图鉴看那个地区的收集情况 */
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tcbd],[data-tchero],[data-tcreg]'); if(!t) return;
   if(t.dataset.tcbd!=null){ tcBdOpen=!tcBdOpen; const w=t.closest('.tcard').querySelector('.tc-bwrap'); w.classList.toggle('open',tcBdOpen); t.setAttribute('aria-expanded',String(tcBdOpen)); t.textContent=tcBdOpen?'收起徽章 ▴':'查看全部徽章 ▾'; return; }
-  if(t.dataset.tchero!=null){ const cp=$('#cardpop'); if(cp) cp.hidden=true; if(tab!=='card') go('card'); setTimeout(()=>{ const hb=document.querySelector('#main .heroes'), cd=hb&&hb.closest('.card'); if(!cd) return; cd.scrollIntoView({behavior:'smooth',block:'center'}); cd.classList.remove('tcflash'); void cd.offsetWidth; cd.classList.add('tcflash'); },60); return; }
+  if(t.dataset.tchero!=null){ heroPop(); return; }   /* 更换形象改成弹窗（Kris 2026-12-24） */
   const i=+t.dataset.tcreg, g=REGDEX[i]; if(!g) return; const ids=[]; for(let k=g[0];k<=g[1];k++) ids.push(k); const dx=S.dex||{}, dS=S.dexS||{}, sn=S.seen||{}, n=ids.filter(k=>dx[k]).length, ns=ids.filter(k=>dS[k]).length;
   showRes({title:`${TR.regions[i].region_zh} 图鉴`,body:`<div class="tcrg-h"><span>已捕获 <b>${n}</b> / ${ids.length}</span><span><i class="tc-sx">✦</i> 异色 <b>${ns}</b> 种</span><span class="muted">灰色剪影是还没捉到的</span></div>
     <div class="tcrg">${ids.map(k=>{ const on=!!dx[k], kn=on||sn[k]; return `<span class="tcrg-c${on?' on':''}${dS[k]?' sh':''}" title="#${k} ${kn?SP[k][0]:'？？？'}${on?'':kn?'（见过，还没捉到）':'（还没见过）'}"><img loading="lazy" src="${spf(k,!!dS[k])}" alt=""><small>${kn?SP[k][0]:'#'+k}</small></span>`; }).join('')}</div>`,actions:[['关闭',()=>{ $('#gpop').hidden=true; },'alt']]}); });
@@ -9071,23 +9072,29 @@ function cardInfo(){ const L=S.tl||1, n=nPlots(), soil=Array.from({length:n},(_,
   return {farm:{n,max:FARM_MAX,soil},mine:{depth:mineDepth(),crews:mineSlots(),dug:(S.mine&&S.mine.dug)||0},ex:{maps:L<FEAT.explore?0:EXA.filter(a=>L>=a.lv).length,total:EXA.length,teams:exSlots()},owned:S.mons.length,teams:S.tn||1}; }
 /* 主角：选好后可以锁定，锁定后想换要花金币（Kris 2026-10-26） */
 const HERO_COST=1000;
+
+/* 更换形象弹窗（Kris 2026-12-24）：选主角、锁定；锁定后再换要花金币，在同一个弹窗里确认 */
+function heroPop(pend){ const close=()=>{ $('#gpop').hidden=true; }, h=pend&&HEROES.find(x=>x[0]===pend);
+  const body=h?`<div class="row" style="gap:14px;align-items:center"><img alt="" src="data:image/png;base64,${TCIMG[pend]}" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated"><div>主角已经锁定了。换成 <b>${h[2]}${h[1]}主角</b> 要花 <b>${HERO_COST} 金币</b>（你现在有 ${S.coins.toLocaleString()}）。换完仍然是锁定状态。</div></div>`
+    :`<div class="muted" style="margin-bottom:10px">参考游戏里的男 / 女主角，选一个当你的人物图（也决定性别显示）。${S.heroLock?`已锁定，想换要花 ${HERO_COST} 金币。`:'选好后可以锁定；锁定之后再换要花 '+HERO_COST+' 金币。'}</div><div class="heroes hpop">${HEROES.map(x=>`<button type="button" data-heropk="${x[0]}" aria-pressed="${x[0]===S.hero}"><img alt="" src="data:image/png;base64,${TCIMG[x[0]]}">${x[2]}${x[1]}主角${x[0]===S.hero?'<i>使用中</i>':''}</button>`).join('')}</div>`;
+  const acts=h?[[`确认更换（${HERO_COST} 金币）`,()=>{ if(!pay(HERO_COST)) return; S.hero=pend; toast('已更换主角'); save(); render(); heroPop(); },'',S.coins<HERO_COST],['返回',()=>heroPop(),'alt']]
+    :[...(S.heroLock?[]:[['🔒 锁定主角',()=>{ S.heroLock=1; toast(`主角已锁定，之后再换要花 ${HERO_COST} 金币`); save(); render(); heroPop(); },'alt']]),['完成',close,'']];
+  showRes({title:'更换形象'+(S.heroLock?' <span class="tag r4" style="font:600 12px var(--sans)">🔒 已锁定</span>':''),body,actions:acts});
+  document.querySelectorAll('#gpop [data-heropk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.heropk; if(k===S.hero) return; if(!S.heroLock){ S.hero=k; save(); render(); return heroPop(); } heroPop(k); }); }
+/* 卡片上直接改名（Kris 2026-12-24）：按 ✏ 名字变成输入框，Enter / ✓ 保存，Esc / ✕ 取消 */
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tcrename]'); if(!b) return; const nm=b.closest('.tc-nm'); if(!nm||nm.querySelector('.tc-rnin')) return;
+  const old=nm.innerHTML; nm.innerHTML=`<input class="tc-rnin" maxlength="12" value="${pvlEscH(CONSOLE_USER.name)}" aria-label="训练家名字"><button type="button" class="tc-rnb ok" data-rnok title="保存">✓</button><button type="button" class="tc-rnb" data-rnno title="取消">✕</button>${S.tname?'<button type="button" class="tc-rnb df" data-rndef title="恢复默认名字">恢复默认</button>':''}<small class="tc-rnmsg"></small>`;
+  const inp=nm.querySelector('input'), msg=nm.querySelector('.tc-rnmsg'); inp.focus(); inp.select();
+  const cancel=()=>{ nm.innerHTML=old; }, ok=()=>{ const v=inp.value.replace(/[<>"'`]/g,'').trim().slice(0,12); if(!v){ msg.textContent='名字不能是空的'; inp.focus(); return; } S.tname=v; CONSOLE_USER.name=v; save(); toast('训练家名字改成「'+v+'」'); nm.innerHTML=`<b>${pvlEscH(v)}</b><button type="button" class="tc-rn" data-tcrename title="改训练家名字">✏ 改名</button>`; render(); };
+  inp.onkeydown=ev=>{ if(ev.key==='Enter') ok(); if(ev.key==='Escape'){ ev.stopPropagation(); cancel(); } };
+  nm.querySelector('[data-rnok]').onclick=ok; nm.querySelector('[data-rnno]').onclick=cancel;
+  const df=nm.querySelector('[data-rndef]'); if(df) df.onclick=()=>{ delete S.tname; CONSOLE_USER.name='训练家'; save(); toast('名字恢复成默认'); try{ fetch('/api/members/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(m=>{ if(m&&(m.name||m.username)&&!S.tname){ CONSOLE_USER.name=m.name||m.username; render(); } }).catch(()=>{}); }catch(err){} render(); }; });
 function rCard(){
   const st=tcStars(), oi=-1, d=myCard();
   $('#main').innerHTML=`<section class="panel"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">训练家卡片</h2><button class="btn alt" id="cardback">← 返回</button></div>${cardHtml(d)}</div>
-  ${oi<0?`<div class="card"><h2>星星条件</h2><ul class="stars-list">${st.list.map(c=>`<li><span class="k">${c[2]?'★':'☆'}</span><span class="${c[2]?'done':''}">${c[0]}：${c[1]}</span><span class="pg">${c[3]}</span></li>`).join('')}</ul></div>
-  <div class="card"><h2 style="margin:0 0 6px">训练家名字</h2><div class="muted" style="margin-bottom:8px">卡片、主页、拍卖、对战房里显示的名字。最多 12 个字。</div><div class="row tnrow" style="gap:8px;flex-wrap:wrap"><input id="tname" maxlength="12" value="${pvlEscH(CONSOLE_USER.name)}" placeholder="输入新名字" aria-label="训练家名字"><button class="btn" id="tnsave">保存名字</button>${S.tname?'<button class="btn alt" id="tnreset">恢复默认</button>':''}<span class="muted" id="tnmsg"></span></div></div>
-  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">选择主角</h2>${S.heroLock?'<span class="tag r4">🔒 已锁定</span>':'<button class="btn" id="herolock">锁定主角</button>'}</div><div class="muted" style="margin-bottom:8px">参考游戏里的男 / 女主角，选一个当你的人物图（也决定性别显示）。${S.heroLock?`已锁定，想换要花 ${HERO_COST} 金币。`:`选好后可以锁定；锁定之后再换要花 ${HERO_COST} 金币。`}</div><div class="heroes">${HEROES.map(x=>`<button data-hero="${x[0]}" aria-pressed="${x[0]===S.hero}"><img alt="" src="data:image/png;base64,${TCIMG[x[0]]}">${x[2]}${x[1]}主角</button>`).join('')}</div></div>`:''}</section>`;
+  ${oi<0?`<div class="card"><h2>星星条件</h2><ul class="stars-list">${st.list.map(c=>`<li><span class="k">${c[2]?'★':'☆'}</span><span class="${c[2]?'done':''}">${c[0]}：${c[1]}</span><span class="pg">${c[3]}</span></li>`).join('')}</ul></div>`:''}</section>`;
   $('#cardback').onclick=()=>go(cardFrom);
-  document.querySelectorAll('[data-tcrename]').forEach(b=>b.onclick=()=>{ const i=$('#tname'); if(!i) return; i.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>{ i.focus(); i.select(); },250); });
-  { const inp=$('#tname'), msg=$('#tnmsg'); const saveN=()=>{ const v=inp.value.replace(/[<>"'`]/g,'').trim().slice(0,12); if(!v){ msg.textContent='名字不能是空的'; return; } if(v===CONSOLE_USER.name&&S.tname){ msg.textContent='名字没有变'; return; } S.tname=v; CONSOLE_USER.name=v; save(); toast('训练家名字改成「'+v+'」'); render(); };
-    $('#tnsave').onclick=saveN; inp.onkeydown=e=>{ if(e.key==='Enter') saveN(); };
-    const rs=$('#tnreset'); if(rs) rs.onclick=()=>{ delete S.tname; CONSOLE_USER.name='训练家'; save(); toast('名字恢复成默认'); try{ fetch('/api/members/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(m=>{ if(m&&(m.name||m.username)&&!S.tname){ CONSOLE_USER.name=m.name||m.username; render(); } }).catch(()=>{}); }catch(e){} render(); }; }
-  document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{ cardView=b.dataset.cv; render(); });
-  const hl=$('#herolock'); if(hl) hl.onclick=()=>{ S.heroLock=1; toast(`主角已锁定，之后再换要花 ${HERO_COST} 金币`); save(); render(); };
-  document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{ const k=b.dataset.hero; if(k===S.hero) return;
-    if(!S.heroLock){ S.hero=k; save(); return render(); }
-    const h=HEROES.find(x=>x[0]===k);
-    showRes({title:'更换主角',body:`<div class="row" style="gap:14px;align-items:center"><img alt="" src="data:image/png;base64,${TCIMG[k]}" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated"><div>主角已经锁定了。换成 <b>${h[2]}${h[1]}主角</b> 要花 <b>${HERO_COST} 金币</b>（你现在有 ${S.coins}）。换完仍然是锁定状态。</div></div>`,actions:[[`确认更换（${HERO_COST} 金币）`,()=>{ if(!pay(HERO_COST)) return; S.hero=k; document.getElementById('gpop').hidden=true; toast('已更换主角'); save(); render(); },'',S.coins<HERO_COST],['取消',()=>{ document.getElementById('gpop').hidden=true; },'alt']]}); });
+
 }
 /* ---------- 拍卖 / 交换（Kris 2026-10-24）---------- */
 S.auc=S.auc||{list:[],hist:[]}; S.trade=S.trade||{offers:[],mine:[],hist:[],day:null};
