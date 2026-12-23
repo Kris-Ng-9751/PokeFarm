@@ -1719,7 +1719,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v789';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v790';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -18888,6 +18888,15 @@ nav#subnav [data-tab="map"]{display:none!important}
   /* ---------- 顶栏的声音按钮 ---------- */
   /* 右上角「菜单」（Kris 2026-11-19）：原本的喇叭按钮和「中 / EN」合在一起，点开是「语言」和「声音」 */
   const ICON=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
+  /* 存档文件：{game:'pokefarm', ver, t, save:S}；导入也接受直接是存档内容的旧文件 */
+  window.saveParse=txt=>{ let o=JSON.parse(txt); const t=o&&o.t; if(o&&o.game==='pokefarm'&&o.save) o=o.save; if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.mons)||!Array.isArray(o.team)) return null; o=JSON.parse(JSON.stringify(o)); if(t) Object.defineProperty(o,'__t',{value:t,enumerable:false}); return o; };
+  window.saveExport=async()=>{ save(); const d=new Date(), z=n=>String(n).padStart(2,'0'), name=`pokefarm-save-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+    const data=JSON.stringify({game:'pokefarm',ver:APP_VER,t:Date.now(),save:S});
+    try{ const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null; if(dl){ await dl.save({filename:name,data}); toast('存档已导出：'+name); return; } }catch(e){ if(e&&/declin|cancel|denied|not_granted/i.test(String(e.code||e.message||e))) return toast('没有导出'); }
+    try{ const u=URL.createObjectURL(new Blob([data],{type:'application/json'})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('存档已导出：'+name); }
+    catch(e){ toast('这个浏览器不能下载文件，没有导出'); } };
+  window.saveImport=async(o,q)=>{ try{ S=o; save(); if(window.__POKEFARM_SYNC){ q.innerHTML='正在同步到服务器…'; try{ syncDirty=true; await syncPush(); }catch(e){} } q.innerHTML='导入好了，重新载入…'; setTimeout(()=>location.reload(),300); }
+    catch(e){ q.innerHTML='<span class="bad">导入失败：这个浏览器不能存档（可能空间不够）。</span>'; } };
   function btnSync(){ const tb=document.getElementById('hmtop'); if(!tb) return; let b=tb.querySelector('.mnbtn'); if(!b){ b=document.createElement('button'); b.type='button'; b.className='mnbtn'; b.innerHTML=ICON+'<span>菜单</span>'; b.onclick=e=>{ e.stopPropagation(); popToggle(); }; tb.appendChild(b); }
     b.title=b.ariaLabel='菜单'; b.setAttribute('aria-expanded',String(!!document.querySelector('.mnpop:not([hidden])'))); }
   function popToggle(){ let p=document.querySelector('.mnpop'); if(p&&!p.hidden){ p.hidden=true; return btnSync(); } if(!p){ p=document.createElement('div'); p.className='mnpop'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','菜单'); document.body.appendChild(p);
@@ -18906,8 +18915,21 @@ nav#subnav [data-tab="map"]{display:none!important}
       w.querySelector('#mnsync').textContent=(st&&st.textContent)||'还没有同步';
       const a=w.querySelector('.mnback'); a.href=(bl&&bl.getAttribute('href'))||'/'; a.textContent='← 返回 Console';
       p.appendChild(w); }
+    /* 导出 / 导入存档（Kris 2026-12-23）：存档平常放在这个浏览器里；导出成一个文件，可以备份，也可以拿到别的设备、别的浏览器导入接着玩 */
+    { const w=document.createElement('div'); w.className='mnsave';
+      w.innerHTML=`<b class="sndh">存档</b><div class="mnsv"><button type="button" data-svexp>导出存档</button><button type="button" data-svimp>导入存档</button></div><input type="file" accept=".json,application/json" data-svfile hidden><div class="mnsvq" aria-live="polite"></div>`;
+      p.appendChild(w); }
     { const v=document.createElement('div'); v.className='mnver'; v.textContent='版本 '+APP_VER; p.appendChild(v); }   /* 版本号（Kris 2026-12-09）：看得出开的是不是最新版 */
     p.hidden=false;
+    p.querySelector('[data-svexp]').onclick=()=>saveExport();
+    { const f=p.querySelector('[data-svfile]'), q=p.querySelector('.mnsvq'); p.querySelector('[data-svimp]').onclick=()=>{ f.value=''; f.click(); };
+      f.onchange=async()=>{ const file=f.files&&f.files[0]; if(!file) return; let o=null; try{ o=saveParse(await file.text()); }catch(err){}
+        if(!o){ q.innerHTML='<span class="bad">这个文件不是牧场的存档，没有导入。</span>'; return; }
+        const n=(o.mons||[]).length, when=o.__t?new Date(o.__t).toLocaleString('zh-CN',{hour12:false}):'';
+        q.innerHTML=`<div class="mnsvc">导入「${pvlEscH(file.name)}」？<br><small>${when?`导出时间 ${when} · `:''}宝可梦 ${n} 只 · 金币 ${gFmt(o.gold||0)}</small><br><b>现在这个浏览器里的进度会被换掉</b>，建议先导出一份备份。<div class="mnsvb"><button type="button" class="btn red" data-svgo>导入</button><button type="button" class="btn alt" data-svno>取消</button></div></div>`;
+        q.querySelector('[data-svno]').onclick=()=>{ q.innerHTML=''; };
+        q.querySelector('[data-svgo]').onclick=()=>saveImport(o,q); };
+    }
     p.querySelectorAll('[data-setlang]').forEach(c=>c.onclick=()=>{ const k=c.dataset.setlang; if(k===L) return; try{ localStorage.setItem('ose.ranch.lang',k); }catch(err){ return toast('这个浏览器不能保存语言设置'); } location.reload(); });
     p.querySelectorAll('[data-snd]').forEach(c=>c.onchange=()=>{ SND[c.dataset.snd]=c.checked?1:0; keep(); vols(); bgmSync(); if(c.dataset.snd==='sfx'&&c.checked) sfx('tap'); if(c.dataset.snd==='cry'&&c.checked) cry(25); });
     const v=p.querySelector('[data-sndv]'); v.oninput=()=>{ SND.vol=v.value/100; keep(); vols(); }; v.onchange=()=>sfx('tap');
@@ -18932,6 +18954,8 @@ nav#subnav [data-tab="map"]{display:none!important}
 .mnlang{display:flex;gap:6px}.mnlang button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font:700 13px var(--sans);color:var(--ink);cursor:pointer}.mnlang button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff;cursor:default}
 .mvdt{border:0;background:none;color:var(--leaf,#2f6b3a);font:inherit;font-size:12px;cursor:pointer;padding:0 2px;text-decoration:underline}.mvdd{margin-top:4px;padding:6px 8px;border-radius:6px;background:rgba(80,140,90,.08);font-size:13px;line-height:1.5}
 .mnver{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+.mnsv{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mnsv button{padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:700 13px var(--sans);cursor:pointer}.mnsv button:hover{background:#f4f1e6}
+.mnsvq:empty{display:none}.mnsvq{margin-top:6px;font-size:12.5px;line-height:1.5}.mnsvq .bad{color:#c0392b}.mnsvc{padding:8px 10px;border:1px solid #e0b25a;border-radius:10px;background:#fff8e6}.mnsvc small{color:var(--muted)}.mnsvb{display:flex;gap:6px;margin-top:6px}.mnsvb .btn{flex:1;padding:6px 8px}
 .mnpop{position:fixed;z-index:60;width:270px;background:var(--card,#fffdf6);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnpop[hidden]{display:none}.sndh{font:400 17px var(--pix)}
 .sndr{display:flex;align-items:center;gap:10px;cursor:pointer}.sndr span{flex:1;display:flex;flex-direction:column}.sndr input{position:absolute;opacity:0;pointer-events:none}.sndr i{flex:0 0 auto;width:40px;height:22px;border-radius:999px;background:#cfd5c6;position:relative;transition:background .15s}.sndr i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}.sndr input:checked+i{background:var(--leaf)}.sndr input:checked+i::after{left:21px}.sndr input:focus-visible+i{outline:2px solid var(--leaf);outline-offset:2px}
 .sndv{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px}.sndv input{flex:1;accent-color:var(--leaf)}
