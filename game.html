@@ -1701,7 +1701,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v771';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v772';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -5818,7 +5818,7 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
   if(m==='done'){ S.mons=S.mons.filter(x=>!x.test); if(B.cfg.kind==='wild'&&(B.over==='catch'||(B.over==='end'&&B.fh<=0))) S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); const nx=B.over==='end'&&B.fh<=0?B.cfg.next:null; B=null; $('#modal').hidden=true; if(nx) return nx(); return render(); }   /* 连战：赢了就接下一场 */
   if(m==='ball'){ const key=B.ball||'ball'; if(monCnt()>=MON_CAP) return toast(capMsg()); if(!(S.items[key]>0)) return; S.items[key]--; lifeAdd('ball'); const bn=ITEMS[key][0]; const p=catchP(B,key); S.cb=0; const ok=Math.random()<p, b0=B; B.busy=true;
     return catchAnim(key,ok,()=>{ if(B!==b0) return; B.busy=false;
-    if(ok){ const f=B.foe; const nm={uid:S.nuid++,id:f._oid||f.id,lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); B.log.push(tgain(5)); B.log.push(`${bn}摇了三下……捕捉成功！${SP[f.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
+    if(ok){ const f=B.foe; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); B.log.push(tgain(5)); B.log.push(`${bn}摇了三下……捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
     if(B&&B.fled){ const f=document.querySelector('#bfoe'); if(f){ try{ f.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-8%) translateY(-6%)',opacity:1,offset:.2},{transform:'translateX(60%)',opacity:0}],{duration:700,fill:'forwards',composite:'add'}); }catch(e){} setTimeout(()=>{ if(f) f.style.visibility='hidden'; },700); } } }); }   /* 逃走：往后一跳、跑出画面 */
   if(m==='shift:yes'){ if(B&&B.shift){ B.menu='party'; bRender(); } return; }
   if(m==='shift:no'){ if(B&&B.shift) bSendNext(); return; }
@@ -12107,7 +12107,11 @@ function fcTick(){ if(!FCQ.length) return; const cur=fcSt();
 setInterval(()=>{ if(FCQ.length) try{ sizeSprites(); }catch(e){} },150);
 
 /* ---- 各个特性 ---- */
+/* 只在战斗里出现的样子：抓到 / 存档里都要变回原本的样子（Kris 2026-12-19：在下雨的野外抓到的飘浮泡泡变成了「雨水的样子」） */
+const fcBase=id=>FC_BASE[id]||id;   /* FC_BASE 在下面 */
 const FC_REV={10026:681,10017:555,10187:877,10402:845,10403:845,10018:648,10013:351,10014:351,10015:351,10408:421,10127:746,10136:774,10137:774,10138:774,10139:774,10140:774,10141:774,10142:774};   /* 换下场再上场就变回来 */
+const FC_BASE={...FC_REV,10143:778,10185:875,10256:964,10404:1017,10405:10273,10406:10274,10407:10275};
+{ let n=0; S.mons.forEach(m=>{ const b=FC_BASE[m.id]; if(b){ m.id=b; n++; } }); if(n) save(); }
 const fcCore=o=>10136+((o.__mc!=null?o.__mc:(o.__mc=Math.floor(Math.random()*7)))%7);
 function fcWx(o){ const st=fcSt(); if(!st||!o) return; const w=st.wx, a=abOf(o), b=FCN[o.id]||o.id;
   if(b===351&&a===59){ const to=w==='sun'||w==='hsun'?10013:w==='rain'||w==='hrain'?10014:w==='hail'||w==='snow'?10015:351; if(to!==o.id) fcTo(o,to,`${fcNm(o)} 的特性：阴晴不定！${to===351?'变回了普通的样子':'变成了'+fcTag(to)}！`); }
