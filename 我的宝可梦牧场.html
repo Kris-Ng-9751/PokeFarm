@@ -1737,7 +1737,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v807';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v808';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6631,15 +6631,25 @@ function chnInter(){ const R=CHN; if(!R){ $('#modal').hidden=true; return render
     <div class="muted" style="margin:10px 0 4px">你的队伍：按住拖动可以调整出场顺序，不能换别的宝可梦（HP 不会回复，倒下的不能再上场）</div><div class="grparty">${party}</div>
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-gr="go">继续挑战</button><button class="btn alt" data-gr="quit">放弃</button></div></div>`;
   $('#modal').hidden=false; grDrag(); }
-/* 连战中间按住拖动调整出场顺序（Kris 2026-11-19，手机、电脑都能拖）：拖到哪一格就插到那里 */
-function grDrag(){ const box=document.querySelector('.grparty'); if(!box) return; let drag=null;
-  box.querySelectorAll('.grdr').forEach(el=>{ el.onpointerdown=e=>{ if(e.button>0) return; e.preventDefault(); const r=el.getBoundingClientRect(); drag={el,from:+el.dataset.gri,dx:e.clientX-r.left,dy:e.clientY-r.top,ghost:null,to:null,x0:e.clientX,y0:e.clientY}; el.setPointerCapture(e.pointerId); };
-    el.onpointermove=e=>{ if(!drag||drag.el!==el) return; if(!drag.ghost){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6) return; const g=el.cloneNode(true), r=el.getBoundingClientRect(); g.classList.add('grghost'); g.style.width=r.width+'px'; document.body.appendChild(g); drag.ghost=g; el.classList.add('grsrc'); }
-      drag.ghost.style.left=(e.clientX-drag.dx)+'px'; drag.ghost.style.top=(e.clientY-drag.dy)+'px';
-      drag.ghost.style.display='none'; const t=document.elementFromPoint(e.clientX,e.clientY), over=t&&t.closest('.grdr'); drag.ghost.style.display='';
-      box.querySelectorAll('.grdr').forEach(x=>x.classList.toggle('grover',x===over&&x!==el)); drag.to=over?+over.dataset.gri:null; };
-    el.onpointerup=el.onpointercancel=e=>{ if(!drag||drag.el!==el) return; const d=drag; drag=null; if(d.ghost) d.ghost.remove(); box.querySelectorAll('.grdr').forEach(x=>x.classList.remove('grover','grsrc'));
-      if(d.ghost&&d.to!=null&&d.to!==d.from){ const TM=S.team.filter(u=>mon(u)), [m]=TM.splice(d.from,1); TM.splice(d.to,0,m); S.team=TM; save(); chnInter(); } }; }); }
+/* 连战中间按住拖动调整出场顺序（Kris 2026-11-19，手机、电脑都能拖）：拖到哪一格就插到那里
+   2026-12-24 修：浏览器中途收回拖动（在窗口外放开、触控板 / 手势打断、切走分页）时不会有 pointerup，拖着的那张卡就一直浮在画面上。
+   现在任何一种结束方式（放开、取消、失去捕获、窗口失焦、按 Esc、画面重画）都会收掉；放开时才按最后指到的格子换位置 */
+let GRDRAG=null;
+function grDragEnd(drop){ const d=GRDRAG; GRDRAG=null; document.querySelectorAll('.grghost').forEach(g=>g.remove()); document.querySelectorAll('.grdr').forEach(x=>x.classList.remove('grover','grsrc'));
+  window.removeEventListener('blur',grDragAbort); document.removeEventListener('keydown',grDragKey); document.removeEventListener('visibilitychange',grDragAbort);
+  if(drop&&d&&d.ghost&&d.to!=null&&d.to!==d.from){ const TM=S.team.filter(u=>mon(u)), [m]=TM.splice(d.from,1); TM.splice(d.to,0,m); S.team=TM; save(); chnInter(); } }
+function grDragAbort(){ if(GRDRAG) grDragEnd(false); }
+function grDragKey(e){ if(e.key==='Escape') grDragAbort(); }
+function grDrag(){ grDragEnd(false); const box=document.querySelector('.grparty'); if(!box) return;
+  box.querySelectorAll('.grdr').forEach(el=>{ el.onpointerdown=e=>{ if(e.button>0||GRDRAG) return; e.preventDefault(); const r=el.getBoundingClientRect(); GRDRAG={el,id:e.pointerId,from:+el.dataset.gri,dx:e.clientX-r.left,dy:e.clientY-r.top,ghost:null,to:null,x0:e.clientX,y0:e.clientY}; try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      window.addEventListener('blur',grDragAbort); document.addEventListener('keydown',grDragKey); document.addEventListener('visibilitychange',grDragAbort); };
+    el.onpointermove=e=>{ const d=GRDRAG; if(!d||d.el!==el||e.pointerId!==d.id) return; if(!el.isConnected) return grDragAbort();
+      if(!d.ghost){ if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6) return; const g=el.cloneNode(true), r=el.getBoundingClientRect(); g.classList.add('grghost'); g.style.width=r.width+'px'; document.body.appendChild(g); d.ghost=g; el.classList.add('grsrc'); }
+      d.ghost.style.left=(e.clientX-d.dx)+'px'; d.ghost.style.top=(e.clientY-d.dy)+'px';
+      const t=document.elementFromPoint(e.clientX,e.clientY), over=t&&t.closest('.grparty .grdr');   /* 影子本身 pointer-events:none，不用先藏起来 */
+      box.querySelectorAll('.grdr').forEach(x=>x.classList.toggle('grover',x===over&&x!==el)); d.to=over?+over.dataset.gri:null; };
+    el.onpointerup=e=>{ if(GRDRAG&&GRDRAG.el===el) grDragEnd(true); };
+    el.onpointercancel=el.onlostpointercapture=e=>{ if(GRDRAG&&GRDRAG.el===el) grDragEnd(false); }; }); }
 /* 结算：奖励 + 星级评价，rec 是这个难度的记录 {c 通关, st 最佳星数, d 今天领过} */
 function grSettle(rec,b,t,first,daily,star){ const team=S.team.map(mon).filter(Boolean), ts=Array.isArray(t)?t:[t], anti=m=>[SP[m.id][2],SP[m.id][8]].filter(Boolean).some(x=>ts.some(tt=>((CHART[x]||{})[tt]||1)>1));
   const s1=b.party.filter(p=>p.mh>0).length>=3, s2=(b.lastMyM||0)>1, s3=team.filter(anti).length>=3, n=[s1,s2,s3].filter(Boolean).length, old=rec.st||0, msgs=[];
