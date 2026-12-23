@@ -1716,7 +1716,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v778';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v779';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -21817,13 +21817,13 @@ function rdLobby(){ if(!RD.on) return; const host=RD.role==='host', join=RD.role
     <div class="rdin"><label>名字 <input id="rdnm" value="${pvlEscH(pvlName())}" maxlength="10"></label><label>房间号 <input id="rdroom" inputmode="numeric" maxlength="4" placeholder="例如 4821"></label><button class="btn" data-rd="join">加入</button></div><div class="muted" id="rdst">${pvlEscH(RD.msg||'')}</div>`);
   const M=RD.members||[], all=M.length>=2&&M.every(m=>m.ready), me=M.find(m=>m.pid===RD.pid);
   const slot=k=>{ const m=M[k]; if(!m) return `<div class="rdslot empty"><span>等待队友加入…</span></div>`;
-    return `<div class="rdslot ${m.ready?'ok':''}"><div class="rdav">${pvlAv({hero:m.hero,name:m.name},52)}</div><div class="rdinf"><b>${pvlEscH(m.name)}${m.pid===RD.pid?' <small>（你）</small>':''}${k===0?' <span class="tag r4">房主</span>':''}</b><div class="rdtm">${m.team.map(x=>`<img src="${spf(x.id,x.shiny)}" alt="${SP[x.id][0]}" title="${SP[x.id][0]} Lv${x.lv}">`).join('')}</div></div><span class="rdrdy">${m.ready?'✓ 已准备':'未准备'}</span></div>`; };
+    return `<div class="rdslot ${m.ready?'ok':''}"><div class="rdav">${pvlAv({hero:m.hero,name:m.name},52)}</div><div class="rdinf"><b>${pvlEscH(m.name)}${m.pid===RD.pid?' <small>（你）</small>':''}${k===0?' <span class="tag r4">房主</span>':''}${m.ai?' <span class="tag r3">AI</span>':''}</b><div class="rdtm">${m.team.map(x=>`<img src="${spf(x.id,x.shiny)}" alt="${SP[x.id][0]}" title="${SP[x.id][0]} Lv${x.lv}">`).join('')}</div></div><span class="rdrdy">${m.ready?'✓ 已准备':'未准备'}</span>${m.ai&&host?`<button class="btn alt" data-rd="airm:${k}" title="请 AI 离开" style="margin-left:6px;padding:4px 10px">×</button>`:''}</div>`; };
   const n=Math.max(1,M.length);
   rdPop(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">组队挑战世界 Boss</h2><button class="btn alt" data-rd="leave">${host?'解散':'离开'}</button></div>
     ${b?`<div class="rdboss"><img src="${spf(b.id,b.shiny)}" alt=""><div><b>${rdBossLine(b)}</b><small>${n} 人：Boss HP ×${n}${n>1?`、能力值 +${(n-1)*10}%`:''} · 打赢后每人奖励 +${Math.min(3,n-1)*20}%、捕捉机会 +${Math.min(3,n-1)*2} 次</small></div></div>`:''}
     <div class="rdroom">房间号 <b>${RD.room||'—'}</b><small>${host?'把房间号告诉队友（同一个浏览器开别的分页 →「世界 Boss」→「加入组队」）':'等房主开始'}</small></div>
     <div class="rdslots">${[0,1,2,3].map(slot).join('')}</div>
-    <div class="row" style="justify-content:flex-end;gap:8px">${host?`<button class="btn red" data-rd="go" ${all?'':'disabled'}>${M.length<2?'至少要 2 个人':all?'开始挑战！':'等大家准备'}</button>`:`<button class="btn ${me&&me.ready?'alt':''}" data-rd="ready">${me&&me.ready?'取消准备':'准备'}</button>`}</div>
+    <div class="row" style="justify-content:flex-end;gap:8px">${host&&TEST&&!window.__POKEFARM_SYNC?`<button class="btn alt" data-rd="ai" ${M.length>=RD_MAX?'disabled':''} title="开发者模式：加入一位 AI 队友（自动准备、自动出招）" style="margin-right:auto">＋ 邀请 AI 加入</button>`:''}${host?`<button class="btn red" data-rd="go" ${all?'':'disabled'}>${M.length<2?'至少要 2 个人':all?'开始挑战！':'等大家准备'}</button>`:`<button class="btn ${me&&me.ready?'alt':''}" data-rd="ready">${me&&me.ready?'取消准备':'准备'}</button>`}</div>
     <div class="muted" id="rdst">${pvlEscH(RD.msg||'')}</div>`); }
 function rdClick(e){ const x=e.target.closest('[data-rd]'); if(!x) return; const a=x.dataset.rd;
   if(a==='close'){ rdLeave(); return rdPopClose(); }
@@ -21831,6 +21831,8 @@ function rdClick(e){ const x=e.target.closest('[data-rd]'); if(!x) return; const
   if(a==='join'){ const r=(document.getElementById('rdroom').value||'').trim(); if(!/^\d{4}$/.test(r)){ RD.msg='房间号是 4 位数字'; return rdLobby(); } if(rdMyTeam().length<1){ RD.msg='队伍里没有能上场的宝可梦'; return rdLobby(); }
     RD.room=r; rdNet(); RD.msg='正在加入…'; rdSend('hello',rdMem()); RD.jt=setTimeout(()=>{ if(RD.role==='join'){ RD.msg='找不到这个房间（房主的分页要开着）'; rdLobby(); } },2500); return rdLobby(); }
   if(a==='ready'){ const me=(RD.members||[]).find(m=>m.pid===RD.pid); if(!me) return; me.ready=!me.ready; rdSend('ready',{pid:RD.pid,ready:me.ready}); return rdLobby(); }
+  if(a==='ai'&&RD.role==='host'&&!RD.started){ if(RD.members.length>=RD_MAX) return; RD.members.push(rdAiMem()); rdBcast(); return rdLobby(); }
+  if(a.startsWith('airm:')&&RD.role==='host'&&!RD.started){ const k=+a.slice(5); if(RD.members[k]&&RD.members[k].ai){ RD.members.splice(k,1); rdBcast(); } return rdLobby(); }
   if(a==='go'&&RD.role==='host') return rdHostStart(); }
 function rdLeave(quiet){ if(!RD.on) return; try{ if(RD.net) rdSend('bye',{pid:RD.pid}); }catch(e){} if(RD.net) RD.net.close(); clearTimeout(RD.jt);
   clearInterval(RD.ti); const d=RD.d; Object.keys(RD).forEach(k=>delete RD[k]); RD.on=false; if(!quiet&&d&&D===d&&!d.over){ d.over='lose'; d.log.push('你离开了组队对战。'); dRender(); } }
@@ -21871,6 +21873,7 @@ function rdGone(k){ const d=RD.d; if(!rdOn(d)||d.over) return; const m=RD.member
   if(!d.party.some(p=>p.mh>0)){ d.over='lose'; d.log.push('队伍全部倒下了……'); } dRender(); rdTry(); }
 /* 房主：所有还在场上的人都选好了才一起放 */
 function rdTry(){ const d=RD.d; if(!rdOn(d)||RD.role!=='host'||d.over||d.busy||(d.beats&&d.beats.length)||window.__opening||window.__openHold) return;
+  rdAiFill(d);   /* AI 队友马上选好 */
   const need=d.my.map((pi,s)=>[pi,s]).filter(([pi,s])=>pi>=0&&d.party[pi]&&d.party[pi].mh>0&&!(RD.members[s]&&RD.members[s].gone));
   if(!need.length||need.some(([,s])=>!RD.acts[s])) return;
   const sel=[]; need.forEach(([pi,s])=>{ const a=RD.acts[s]; if(a.gim&&!d.gu[d.party[pi].real.uid]){ RD.force=s; try{ RD.inGim=1; RD.prevDG(a.gim); }finally{ RD.inGim=0; RD.force=null; } } sel.push({slot:s,mv:a.mv,tg:0,z:!!a.z}); });
@@ -21922,7 +21925,15 @@ function rdResHtml(d){ const M=RD.members||[], st=d.__st||{dmg:[],tak:[],ko:[]},
     <table><thead><tr><th>训练家</th><th>造成伤害</th><th>占比</th><th>承受伤害</th><th>倒下</th></tr></thead><tbody>${M.map((m,s)=>`<tr class="${s===RD.slot?'me':''}"><td>${mx>0&&st.dmg[s]===mx?'<span class="rdmvp">MVP</span>':''}${pvlEscH(rdName(s))}</td><td><b>${gFmt(st.dmg[s]||0)}</b></td><td><span class="rdbar"><i style="width:${Math.round(100*(st.dmg[s]||0)/tot)}%"></i></span>${Math.round(100*(st.dmg[s]||0)/tot)}%</td><td>${gFmt(st.tak[s]||0)}</td><td>${st.ko[s]||0}</td></tr>`).join('')}</tbody></table></div>`; }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-rdres]')){ const r=document.querySelector('#battle .rdres'); if(r) r.classList.toggle('min'); } });
 /* 掉线保护（房主）：这回合可以选招后 60 秒还没选的队友，房主代他出招（选威力最高、还有 PP 的招式）；标成暂离，之后每回合都自动，直到他自己再选 */
-function rdAuto(){ const d=RD.d; if(!rdOn(d)||RD.role!=='host'||d.over||d.busy||(d.beats&&d.beats.length)||window.__opening||window.__openHold) return; RD.afk=RD.afk||{};
+/* 开发者模式：AI 队友（Kris 2026-12-23）。房主那边帮它选招：挑对 Boss 伤害最高的招式（算属性相克） */
+const RD_AINM=['AI 小光','AI 小刚','AI 小霞','AI 阿速','AI 小遥','AI 小茂'];
+function rdAiMem(){ const used=new Set((RD.members||[]).map(m=>m.name)), name=RD_AINM.find(n=>!used.has(n))||('AI '+((RD.members||[]).length+1));
+  const mine=rdMyTeam(), lv=mine.length?Math.round(mine.reduce((a,m)=>a+m.lv,0)/mine.length):50, P=Object.keys(SP).map(Number).filter(id=>id<=1025&&SP[id][10]<2&&SP[id][3]>=2&&!(EVO[id]&&EVO[id].length)), team=[];
+  while(team.length<RD_TEAM&&P.length){ const id=P.splice(Math.floor(Math.random()*P.length),1)[0]; const m={id,lv,exp:0,shiny:Math.random()<.05,g:gRoll(id),ab:0}; m.mv=initMoves(id,lv).slice(0,4); team.push(m); }
+  return {pid:'ai'+Math.random().toString(36).slice(2,7),name,hero:'',team,ready:true,ai:1}; }
+function rdAiPick(d,pi){ const p=d.party[pi], f=d.foes[d.fo[0]]; let k=-1, best=-1; p.mvs.forEach((m,i)=>{ if(!(p.pp[i]>0)) return; let v=0; try{ const sh=dShown(p,i,false); v=sh&&sh.pow>0?(dmg(p.me,f,sh).d||0):0; }catch(e){ v=(MV[m]&&MV[m][2])||0; } if(v>best){ best=v; k=i; } }); if(k<0) k=Math.max(0,p.pp.findIndex(x=>x>0)); return {mv:p.mvs[k],z:false,ai:1}; }
+function rdAiFill(d){ if(RD.role!=='host'||!d||d.over) return 0; let n=0; d.my.forEach((pi,s)=>{ const m=RD.members[s]; if(m&&m.ai&&!m.gone&&pi>=0&&d.party[pi]&&d.party[pi].mh>0&&!RD.acts[s]){ RD.acts[s]=rdAiPick(d,pi); n++; } }); return n; }
+function rdAuto(){ const d=RD.d; if(!rdOn(d)||RD.role!=='host'||d.over||d.busy||(d.beats&&d.beats.length)||window.__opening||window.__openHold) return; RD.afk=RD.afk||{}; if(rdAiFill(d)){ rdSelSend(); rdPanel(); if(rdTry()) return; }
   const need=d.my.map((pi,s)=>[pi,s]).filter(([pi,s])=>s!==RD.slot&&pi>=0&&d.party[pi]&&d.party[pi].mh>0&&!(RD.members[s]&&RD.members[s].gone)&&!RD.acts[s]); if(!need.length){ return; }
   if(RD.tTurn!==d.turns){ RD.tTurn=d.turns; RD.t0=Date.now(); }
   let ch=0; need.forEach(([pi,s])=>{ if(!RD.afk[s]&&Date.now()-RD.t0<60000) return; const p=d.party[pi]; let k=-1, best=-1; p.mvs.forEach((m,i)=>{ const pw=(MV[m]&&MV[m][2])||0; if(p.pp[i]>0&&pw>best){ best=pw; k=i; } }); if(k<0) k=Math.max(0,p.pp.findIndex(x=>x>0));
