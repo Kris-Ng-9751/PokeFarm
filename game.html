@@ -549,7 +549,7 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .shc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border-radius:14px;border:2px solid color-mix(in srgb,var(--rc) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 8%,#fff),#fff 60%);padding:12px 10px 10px;min-width:0}
 .shc.r3{background:linear-gradient(180deg,#fff4d0,#fff 65%)}.shc.dim{opacity:.6}
-.shci{height:64px;display:flex;align-items:center;justify-content:center}.shci img{width:56px!important;height:56px!important;object-fit:contain;image-rendering:pixelated}
+.shci{height:64px;display:flex;align-items:center;justify-content:center}.shci img,.shci svg{width:56px!important;height:56px!important;object-fit:contain;image-rendering:pixelated}
 .shcn{font-size:14px}.shct{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:11.5px}
 .shcd{font-size:12px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
 .shcp{display:flex;align-items:baseline;gap:8px;margin-top:auto}.shcp s{color:var(--muted);font-size:12px}.shcp b{font:400 18px var(--pix);display:inline-flex;align-items:center;gap:3px;color:var(--ink)}
@@ -1718,7 +1718,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v781';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v782';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6274,7 +6274,7 @@ const shopCard=(it,i,o)=>`<div class="shc r${o.r}${o.dim?' dim':''}" style="--rc
 { const _rs=rShop; rShop=function(){ _rs(); if(shopMode!=='buy') return; const card=$('#main>section.panel>.card:not(.xhero)'); const list=card&&card.querySelector('.list'); if(!list) return;
   const items=[...list.children].filter(e=>e.classList.contains('item')); if(!items.length) return; dealsFor();
   const grid=document.createElement('div'); grid.className='shg'; const store=document.createElement('div'); store.className='bagstore'; store.hidden=true;
-  items.forEach((it,i)=>{ const b=it.querySelector('.l b'), raw=b?b.textContent.trim():'', name=raw.replace(/\s*×\s*\d+$/,''), K=bagCellKey(name), img=it.querySelector('.l>img'), desc=[...it.querySelectorAll('.l div.muted')].map(x=>x.innerHTML).filter(Boolean)[0]||'', act=it.querySelector(':scope>.row'), bt=act&&act.querySelector('button'), tag=act&&!bt&&act.querySelector('.tag');
+  items.forEach((it,i)=>{ const b=it.querySelector('.l b'), raw=b?b.textContent.trim():'', name=raw.replace(/\s*×\s*\d+$/,''), K=bagCellKey(name), img=it.querySelector('.l>img, .l>svg'),   /* 交换连接线的图是画的（svg），以前没被抓进卡片（Kris 2026-12-23） */ desc=[...it.querySelectorAll('.l div.muted')].map(x=>x.innerHTML).filter(Boolean)[0]||'', act=it.querySelector(':scope>.row'), bt=act&&act.querySelector('button'), tag=act&&!bt&&act.querySelector('.tag');
     const deal=bt&&bt.dataset.deal!=null?S.deals.list[+bt.dataset.deal]:null, dealDone=shopTab==='deal'&&!bt?S.deals.list[i]:null, D0=deal||dealDone;
     const price=D0?D0.price:bt&&bt.dataset.pr?+bt.dataset.pr:bt&&bt.dataset.buy&&/^tm:/.test(bt.dataset.buy)?tmPrice(+bt.dataset.buy.split(':')[1]):null;
     const have=K.k?(S.items[K.k]||0):/^TM\d+/.test(name)?null:null;
@@ -7247,7 +7247,9 @@ function exScore(A,mons){ const avg=mons.reduce((a,m)=>a+m.lv,0)/mons.length, ma
 function exStars(sc){ return sc>=1.5?3:sc>=1.1?2:sc>=.8?1:0; }
 const exNeed=m=>inAnyTeam(m.uid)?.25:0;
 /* 宝可梦的状态（Kris 2026-11-19）：战斗完不再重置。HP（按比例存在 m.hpr，没有 = 满血，0 = 倒下）、异常状态（m.sta / m.slpT）、招式 PP（m.pp，招式编号 → 剩几次）都带到下一场；到「宝可梦中心」免费治好。以前的「战败休息 10 分钟 / 花金币治疗」拿掉了 */ const monHpR=m=>m&&m.hpr!=null?m.hpr:1, isFnt=m=>!!m&&m.hpr===0, curHp=m=>isFnt(m)?0:Math.max(1,Math.round(maxhp(m)*monHpR(m))); const ppUps=(m,id)=>Math.min(3,Math.max(0,(m&&m.ppu&&m.ppu[id])||0)), ppMax=(m,id)=>MV[id][4]+Math.floor(MV[id][4]/5)*ppUps(m,id);   /* PP 上限（Kris 2026-12-06）：点数强化每个 +原本的 1/5，最多 3 次（照原作） */ const ppLeft=(m,id)=>m&&m.pp&&m.pp[id]!=null?Math.min(m.pp[id],ppMax(m,id)):ppMax(m,id); const needHeal=m=>!!m&&(monHpR(m)<1||!!m.sta||!!(m.pp&&Object.keys(m.pp).length)); function healMon(m){ delete m.hpr; delete m.sta; delete m.slpT; delete m.toxN; delete m.pp; } const STA_TAG={psn:['中毒','#a040a0'],tox:['剧毒','#7a2e7a'],par:['麻痹','#d8b020'],brn:['灼伤','#e05a2a'],slp:['睡眠','#7a8aa0'],frz:['冰冻','#4aa8d8']}; const hpTag=m=>{ if(!m) return ''; if(isFnt(m)) return '<span class="tag r4" title="倒下了，到「宝可梦中心」治疗">倒下</span>'; const r=monHpR(m), t=m.sta&&STA_TAG[m.sta]; return (r<1?`<span class="hpmini" title="HP ${curHp(m)}/${maxhp(m)}"><i style="width:${Math.max(4,Math.round(r*100))}%;background:${r>.5?'#4caf50':r>.2?'#f2b01e':'#e04a3a'}"></i></span>`:'')+(t?`<span class="tag" style="background:${t[1]};color:#fff;border-color:${t[1]}">${t[0]}</span>`:''); }; const canSend=m=>!isBusy(m)&&!inAnyTeam(m.uid);   /* 派遣（探索 / 矿洞 / 农夫）和推荐都不选带「队伍」标签的宝可梦 */
-function exBest(A,n=3,skip=[]){ const free=S.mons.filter(m=>canSend(m)&&!skip.includes(m.uid)); const sc=m=>m.lv/A.lv+.3*(A.ty.length===0||A.ty.includes(SP[m.id][2])||A.ty.includes(SP[m.id][8])?1:0)-exNeed(m)+(m.shiny?.001:0); return free.sort((x,y)=>sc(y)-sc(x)).slice(0,n); }
+/* 推荐派谁（Kris 2026-12-23）：满级（Lv100）的排最后，全部都满级才会选到；其余属性对路的优先，再选等级低的，让别的宝可梦多升级 */
+const xMax=m=>m.lv>=100?1:0;
+function exBest(A,n=3,skip=[]){ const free=S.mons.filter(m=>canSend(m)&&!skip.includes(m.uid)), ok=m=>A.ty.length===0||A.ty.includes(SP[m.id][2])||A.ty.includes(SP[m.id][8])?1:0; return free.sort((x,y)=>xMax(x)-xMax(y)||ok(y)-ok(x)||exNeed(x)-exNeed(y)||x.lv-y.lv||(y.shiny?1:0)-(x.shiny?1:0)).slice(0,n); }
 const exStarStr=n=>n?'★'.repeat(n):'☆';
 function exStart(i,A,ms){ cnt().ex++; S.ex.slots[i]={area:A.k,mons:ms.map(m=>m.uid),ready:Date.now()+A.min*60000,start:Date.now()}; }
 function exCollect(i){ const sl=S.ex.slots[i], A=EXA.find(x=>x.k===sl.area), ms=sl.mons.map(mon).filter(Boolean);
@@ -7931,7 +7933,7 @@ function mineCollect(i){ const M=S.mine, sl=M.miners[i]; if(!sl||sl.ready>Date.n
   ms.forEach(m=>{ const mul=mineMatch(m)?2:1; M.dug+=2; rs.push({coins:Math.round((120+Math.random()*80)*(1+d*.3)*mul),stars:3*mul,items:{[minePool()]:mul}}); rs.push({items:{[minePool()]:1}}); addExp(m,Math.round(8*(S.tl||1)*mul)); const f=fossilDrop((.04+.0006*d)*mul); if(f) fg.push(f); { const c=depthChest(d,MINE_DEEP,.12*mul); if(c) fg.push(CHESTN[c]); } wg+=mineWild(.08*mul); });
   const r=mergeR(rs); give(r); const msg=`矿工队 ${i+1}：${rtext(r)}${fg.length?`，挖到了 ${fg.join('、')}`:''}${wg}；`+tgain(10); M.log.push(`矿工队 ${i+1}：${rtext(r)}`); M.log=M.log.slice(-8); M.miners[i]=null; for(let k=0;k<ms.length*2;k++) prog('mine'); return {msg,ms}; }
 /* 自动领取并重新派遣：矿工回来后自动领奖，同一批宝可梦再出发；今天的派遣次数用完、或者它们进了出战队伍就停 */
-const mineBest=skip=>S.mons.filter(m=>canSend(m)&&!skip.includes(m.uid)).sort((a,b)=>Number(mineMatch(b))-Number(mineMatch(a))||b.lv-a.lv).slice(0,3);   /* 推荐：属性对路的优先，再按等级 */
+const mineBest=skip=>S.mons.filter(m=>canSend(m)&&!skip.includes(m.uid)).sort((a,b)=>xMax(a)-xMax(b)||Number(mineMatch(b))-Number(mineMatch(a))||a.lv-b.lv).slice(0,3);   /* 推荐：满级的排最后；属性对路的优先，再选等级低的（Kris 2026-12-23） */
 function mineFillIdle(){ let n=0; const used=[]; for(let i=0;i<mineSlots();i++){ const sl=S.mine.miners[i]; if(sl) sl.mons.forEach(u=>used.push(u)); }
   for(let i=0;i<mineSlots();i++){ if(S.mine.miners[i]||!mgCan()) continue; const ms=mineBest(used); if(!ms.length) break; cnt().mg++; S.mine.miners[i]={mons:ms.map(m=>m.uid),ready:Date.now()+30*60000}; ms.forEach(m=>used.push(m.uid)); n++; } return n; }
 let mineBusy=false;
@@ -8296,7 +8298,7 @@ function mineAutoDig(){ const M=S.mine; if(!S.chosen||!M||!M.autoDig) return 0; 
 setInterval(()=>{ try{ if(mineAutoDig()){ save(); if(tab==='mine') rMine(); else renderShell(); } }catch(e){} },5000);
 function rMine(){
   const M=S.mine, en=mineEn(), now=Date.now(), n=mineSlots(); M.miners.length=Math.max(M.miners.length,n);
-  const free=S.mons.filter(canSend).sort((a,b)=>Number(mineMatch(b))-Number(mineMatch(a))||b.lv-a.lv);
+  const free=S.mons.filter(canSend).sort((a,b)=>xMax(a)-xMax(b)||Number(mineMatch(b))-Number(mineMatch(a))||a.lv-b.lv);
   const sel=`<select id="mhelper" style="padding:5px;border-radius:6px;border:1px solid var(--line);font:inherit;max-width:100%"><option value="">没有帮手</option>${free.slice(0,80).map(m=>`<option value="${m.uid}" ${M.helper===m.uid?'selected':''}>${SP[m.id][0]} Lv${m.lv}${mineMatch(m)?'（属性对路，×2）':''}</option>`).join('')}</select>`;
   const slot=i=>{ const sl=M.miners[i];
     if(sl){ const ms=sl.mons.map(mon).filter(Boolean), rd=sl.ready<=now; return xTeam({th:XART['mt'+(i%6)],t:`矿工队 ${i+1}`,tag:rd?'挖完了':'挖掘中',rd,nm:xNames(ms,mineMatch),ms,tattr:'data-ml',ready:sl.ready,dur:30*60000,rdTxt:'可以领取',btn:rd?`<button class="btn" data-mcol="${i}">领取</button>`:`<button class="btn alt" data-mrec="${i}">召回</button>`}); }
@@ -8358,7 +8360,7 @@ function fishCollect(i){ const F=FS(), sl=F.crews[i]; if(!sl||sl.ready>Date.now(
   ms.forEach(m=>{ const mul=fishMatch(m)?2:1; F.cast=(F.cast||0)+2; rs.push({coins:Math.round((120+Math.random()*80)*(1+d*.3)*mul),stars:3*mul,items:{[fishPool()]:mul}}); rs.push({items:{[fishPool()]:1}}); found+=fishWild(.1*mul); { const c=depthChest(d,FISH_DEEP,.12*mul); if(c) found+=`，钓到了 ${CHESTN[c]}`; } addExp(m,Math.round(8*(S.tl||1)*mul)); got.add(m.uid); });
   (S.team||[]).map(mon).filter(m=>m&&!got.has(m.uid)).forEach(m=>addExp(m,Math.round(8*(S.tl||1))));   /* 钓鱼的宝可梦 + 队伍里的宝可梦各得一份经验，和探索一样 */
   const r=mergeR(rs); give(r); const msg=`钓鱼队 ${i+1}：${rtext(r)}${found}；`+tgain(10); F.log.push(`钓鱼队 ${i+1}：${rtext(r)}`); F.log=F.log.slice(-8); F.crews[i]=null; return {msg,ms}; }
-const fishBest=skip=>S.mons.filter(m=>canSend(m)&&!skip.includes(m.uid)).sort((a,b)=>Number(fishMatch(b))-Number(fishMatch(a))||b.lv-a.lv).slice(0,3);   /* 推荐：水系 / 冰系优先，再按等级 */
+const fishBest=skip=>S.mons.filter(m=>canSend(m)&&!skip.includes(m.uid)).sort((a,b)=>xMax(a)-xMax(b)||Number(fishMatch(b))-Number(fishMatch(a))||a.lv-b.lv).slice(0,3);   /* 推荐：满级的排最后；水系 / 冰系优先，再选等级低的（Kris 2026-12-23） */
 function fishFillIdle(){ const F=FS(); let n=0; const used=[]; for(let i=0;i<fishSlots();i++){ const sl=F.crews[i]; if(sl) sl.mons.forEach(u=>used.push(u)); }
   for(let i=0;i<fishSlots();i++){ if(F.crews[i]||!fgCan()) continue; const ms=fishBest(used); if(!ms.length) break; cnt().fg=(cnt().fg||0)+1; F.crews[i]={mons:ms.map(m=>m.uid),ready:Date.now()+FISH_MIN*60000}; ms.forEach(m=>used.push(m.uid)); n++; } return n; }
 let fishBusy=false;
@@ -8380,7 +8382,7 @@ function fishAutoCast(){ const F=S.fish; if(!S.chosen||!F||!F.autoCast) return 0
 setInterval(()=>{ try{ if(fishAutoCast()){ save(); if(tab==='fish') rFish(); else renderShell(); } }catch(e){} },5000);
 function rFish(){
   const F=FS(), en=fishEn(), now=Date.now(), n=fishSlots(); F.crews.length=Math.max(F.crews.length,n);
-  const free=S.mons.filter(canSend).sort((a,b)=>Number(fishMatch(b))-Number(fishMatch(a))||b.lv-a.lv);
+  const free=S.mons.filter(canSend).sort((a,b)=>xMax(a)-xMax(b)||Number(fishMatch(b))-Number(fishMatch(a))||a.lv-b.lv);
   const sty='padding:5px;border-radius:6px;border:1px solid var(--line);font:inherit;max-width:100%';
   const sel=`<select id="fhelper" style="${sty}"><option value="">没有帮手</option>${free.slice(0,80).map(m=>`<option value="${m.uid}" ${F.helper===m.uid?'selected':''}>${SP[m.id][0]} Lv${m.lv}${fishMatch(m)?'（属性对路，×2）':''}</option>`).join('')}</select>`;
   const slot=i=>{ const sl=F.crews[i];
