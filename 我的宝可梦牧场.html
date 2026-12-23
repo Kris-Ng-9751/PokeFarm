@@ -1215,7 +1215,7 @@ body{padding-inline:clamp(12px,2vw,36px)}
 .tv-sw{flex:none;width:28px;height:28px;font-size:13px}
 .tv-stage{position:relative;overflow:hidden}
 .tv-stage[data-ty]{background:radial-gradient(circle at 50% 42%,#fff 0,color-mix(in srgb,var(--c1,#7ac74c) 6%,#fff) 30%,color-mix(in srgb,var(--c1,#7ac74c) 16%,#eef5e6) 80%)}
-.tv-circ{width:min(100%,300px);min-height:0;grid-template:100%/100%}.tv-circ>.tv-big{min-height:0;min-width:0;max-height:84%;max-width:84%}   /* 比较高的精灵图（路卡利欧……）会把圆撑成椭圆：不让内容撑高（Kris 2026-12-23） */.tv-fx{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;border-radius:50%;border:0;background:none;display:block;cursor:default}   /* 全站的 canvas 规则有绿底、绿框，这里要透明 */
+.tv-circ{width:min(100%,300px);min-height:0;grid-template:100%/100%}.tv-circ>.tv-big{min-height:0;min-width:0;max-height:84%;max-width:84%}   /* 比较高的精灵图（路卡利欧……）会把圆撑成椭圆：不让内容撑高（Kris 2026-12-23） */.tv-fx{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;border-radius:50%;border:0!important;background:none!important;display:block;cursor:default}   /* !important：暗色主题会把通用 canvas 的边框写进 inline，变成多一圈（Kris 2026-12-23） */   /* 全站的 canvas 规则有绿底、绿框，这里要透明 */
 .tv-big{position:relative;width:84%;height:84%;cursor:pointer;animation:tvidle 2.6s ease-in-out infinite}.tv-big.in{animation:tvpop .45s ease-out,tvidle 2.6s ease-in-out .45s infinite}.tv-big.hop{animation:tvhop .55s ease-out,tvidle 2.6s ease-in-out .55s infinite}
 @keyframes tvidle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(1.01,.99)}}
 @keyframes tvpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
@@ -1733,7 +1733,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v800';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v801';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2117,7 +2117,10 @@ function polish(){
 function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
 /* 某一页出错时不要卡在上一页的内容上：显示提示，其他页面还能照常点（Kris 2026-10-27） */
 { const _render=render; render=function(){ try{ return _render.apply(this,arguments); }catch(e){ console.error(e); try{ $('#main').innerHTML=`<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">${String(e&&e.message||e)}。换一页再回来试试；如果一直这样，把这行字告诉我。</div></div></section>`; }catch(x){} } }; }
-$('#nav').onclick=e=>{const b=e.target.closest('[data-grp]'); if(!b) return; const g=GROUPS.find(x=>x[0]===b.dataset.grp); go(g[2].includes(lastSub[g[0]])?lastSub[g[0]]:g[2][0]); };
+/* 上面的大分类按钮每次都回到固定的第一页（Kris 2026-12-23）：主页→主页、宝可梦→队伍、每日→签到 / 任务、珍宝阁→活动·神兽、冒险→野外、对战→对战、排行榜→段位、背包→背包、商场→商场、指南→新手入门 */
+$('#nav').onclick=e=>{const b=e.target.closest('[data-grp]'); if(!b) return; const g=GROUPS.find(x=>x[0]===b.dataset.grp);
+  if(g[0]==='gacha') gTab='ev1'; if(g[0]==='rank'){ try{ localStorage.setItem('ose.ranch.rk','rating'); }catch(err){} if(window.__rkReset) window.__rkReset(); } if(g[0]==='guide'){ guideTab='start'; try{ localStorage.setItem('ose.ranch.guide','start'); }catch(err){} }
+  go(g[2][0]); };
 $('#wallet').onclick=e=>{ if(e.target.closest('#tchip')) go(tab==='card'?cardFrom:'card'); };
 $('#subnav').onclick=e=>{const b=e.target.closest('[data-tab]'); if(b) go(b.dataset.tab)};
 // 方向键在同一排分页之间移动
@@ -18858,6 +18861,7 @@ nav#subnav [data-tab="map"]{display:none!important}
   /* ---------- 排行榜：段位 / 图鉴 / 异色 / 本周紧急任务 ---------- */
   const RKT=[['rating','段位',d=>d.rating||0,d=>rankText(d.rating||0)],['dex','图鉴',d=>d.caught||0,d=>`${d.caught||0} 种`],['shiny','异色',d=>d.shiny||0,d=>`${d.shiny||0} 种`],['urg','本周紧急任务',d=>d.urgW||0,d=>d.urgW==null?'—':`${d.urgW} 个`]];
   let rkTab=(()=>{ try{ return localStorage.getItem('ose.ranch.rk')||'rating'; }catch(e){ return 'rating'; } })(), rkQ='';
+  window.__rkReset=()=>{ rkTab='rating'; rkQ=''; };   /* 上面「排行榜」按钮回到段位 */
   /* 排行榜改版（Kris 2026-12-19）：上面概览（跟分类变）、前三名领奖台、第 4 名起双列卡片、底部固定「我的排名」；
      排名变化：每个分类记一份「昨天」的名次（过了 0 点那次打开时把今天的当成新的基准），↑ / ↓ / NEW 都是跟昨天比 */
   const RKU={rating:'分',dex:'种',shiny:'种',urg:'个'};
