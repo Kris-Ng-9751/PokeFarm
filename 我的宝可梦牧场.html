@@ -274,12 +274,13 @@ code{font-family:ui-monospace,monospace;background:#eee9cf;padding:0 4px;border-
 .gcpick{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid #cfd6c8;border-radius:10px;background:#fffdf6;color:#1f2a1c;cursor:pointer;text-align:left;font:inherit}.gcpick:hover{border-color:#e0b25a}.gcpick img{image-rendering:pixelated;flex:none}
 .gcpick span{display:flex;flex-direction:column;min-width:0}.gcpick b{font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gcpick small{font-size:.78em;color:#6b6655}
 .gcrate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:96px;padding:4px 8px;border-radius:10px;background:#00000040}.gcrate small{font-size:.75em;color:#cfd6c8}.gcrate b{font:400 1.7em var(--pix);line-height:1.1}
-.gcrate b.hi,.bcard em.hi{color:#5fd06a}.gcrate b.mid,.bcard em.mid{color:#ffcf4a}.gcrate b.lo,.bcard em.lo{color:#ff7a6a}
+.gcrate b.hi{color:#5fd06a}.gcrate b.mid{color:#ffcf4a}.gcrate b.lo{color:#ff7a6a}
 .gcact{display:grid;grid-template-columns:2fr 1fr;gap:8px}.gcact .btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px}.gcact .gcgo{background:#d8473a;border-color:#a8302a;color:#fff;font-weight:800}.gcact .gcgo img{image-rendering:pixelated}
 .bsort{display:flex;align-items:center;gap:6px;margin:4px 0 8px}.bsort button{padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:600 13px var(--sans);cursor:pointer;color:var(--ink)}.bsort button[aria-pressed="true"]{background:#2e7d32;border-color:#2e7d32;color:#fff}
 .bpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:min(46vh,340px);overflow:auto;padding:2px}
 .bcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;font:12px var(--sans)}.bcard img{image-rendering:pixelated}.bcard b{font-size:12.5px;white-space:nowrap}.bcard small{color:var(--ink2)}
-.bcard em{font-style:normal;font-weight:800;font-size:13px;padding:0 8px;border-radius:999px;background:#1f2a1c}.bcard:hover:not(:disabled){border-color:#e0b25a}.bcard.on{border-color:#2e7d32;box-shadow:0 0 0 2px #2e7d3240;background:#f0fbf1}.bcard:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
+.bcard em{font-style:normal;font-weight:800;font-size:12.5px;padding:1px 9px;border-radius:999px;border:1px solid}   /* 捕获率：跟面板同样的浅色主题（Kris 2026-12-23） */
+.bcard em.hi{background:#e6f4e7;border-color:#9fcfa3;color:#2e7d32}.bcard em.mid{background:#fff4d6;border-color:#ecc76a;color:#9a6200}.bcard em.lo{background:#fde7e3;border-color:#f0aaa0;color:#b8392b}.bcard:hover:not(:disabled){border-color:#e0b25a}.bcard.on{border-color:#2e7d32;box-shadow:0 0 0 2px #2e7d3240;background:#f0fbf1}.bcard:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
 .bcard .bon{position:absolute;top:3px;right:3px;font-style:normal;font-size:10px;background:#2e7d32;color:#fff;border-radius:999px;padding:0 5px}.bdesc{margin-top:8px;font-size:12.5px}
 @media(max-width:600px){.gcrate{min-width:78px}.gcrate b{font-size:1.4em}.bpgrid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}}
 .gim{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}.gim .btn{padding:6px 8px;font-size:12px}
@@ -1732,7 +1733,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v796';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v797';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
