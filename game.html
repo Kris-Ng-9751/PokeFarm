@@ -269,6 +269,19 @@ code{font-family:ui-monospace,monospace;background:#eee9cf;padding:0 4px;border-
 /* 名字太长时名字缩成省略号，等级固定在名字右边不换行（Kris 2026-11-21） */
 .gpm .gpn{display:flex;align-items:baseline;gap:5px;min-width:0}.gpm .gpn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gpm .gpn em{flex:none;font-style:normal;white-space:nowrap}.gpm small{color:var(--ink2)}.gpm.cur{outline:3px solid var(--sun)}.gpm.down{opacity:.45}.gpm:disabled{cursor:default}
 .gcatch{display:flex;flex-direction:column;gap:8px}
+/* 捕获面板（2026-12-23） */
+.gc2{gap:10px!important}.gcsel{display:flex;gap:10px;align-items:stretch}
+.gcpick{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid #cfd6c8;border-radius:10px;background:#fffdf6;color:#1f2a1c;cursor:pointer;text-align:left;font:inherit}.gcpick:hover{border-color:#e0b25a}.gcpick img{image-rendering:pixelated;flex:none}
+.gcpick span{display:flex;flex-direction:column;min-width:0}.gcpick b{font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gcpick small{font-size:.78em;color:#6b6655}
+.gcrate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:96px;padding:4px 8px;border-radius:10px;background:#00000040}.gcrate small{font-size:.75em;color:#cfd6c8}.gcrate b{font:400 1.7em var(--pix);line-height:1.1}
+.gcrate b.hi,.bcard em.hi{color:#5fd06a}.gcrate b.mid,.bcard em.mid{color:#ffcf4a}.gcrate b.lo,.bcard em.lo{color:#ff7a6a}
+.gcact{display:grid;grid-template-columns:2fr 1fr;gap:8px}.gcact .btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px}.gcact .gcgo{background:#d8473a;border-color:#a8302a;color:#fff;font-weight:800}.gcact .gcgo img{image-rendering:pixelated}
+.bsort{display:flex;align-items:center;gap:6px;margin:4px 0 8px}.bsort button{padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:600 13px var(--sans);cursor:pointer;color:var(--ink)}.bsort button[aria-pressed="true"]{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.bpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:min(46vh,340px);overflow:auto;padding:2px}
+.bcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;font:12px var(--sans)}.bcard img{image-rendering:pixelated}.bcard b{font-size:12.5px;white-space:nowrap}.bcard small{color:var(--ink2)}
+.bcard em{font-style:normal;font-weight:800;font-size:13px;padding:0 8px;border-radius:999px;background:#1f2a1c}.bcard:hover:not(:disabled){border-color:#e0b25a}.bcard.on{border-color:#2e7d32;box-shadow:0 0 0 2px #2e7d3240;background:#f0fbf1}.bcard:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
+.bcard .bon{position:absolute;top:3px;right:3px;font-style:normal;font-size:10px;background:#2e7d32;color:#fff;border-radius:999px;padding:0 5px}.bdesc{margin-top:8px;font-size:12.5px}
+@media(max-width:600px){.gcrate{min-width:78px}.gcrate b{font-size:1.4em}.bpgrid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}}
 .gim{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}.gim .btn{padding:6px 8px;font-size:12px}
 @media(min-width:700px){.garena{aspect-ratio:2.3/1}}
 @media(max-width:560px){.gpanel{grid-template-columns:minmax(0,1fr)}.gtext{height:100px}.ginfo{padding:3px 6px}.gn{font-size:12px}.garena{aspect-ratio:4/3}.ginfo.f{width:50%;top:3%}.ginfo.m{width:54%;bottom:3%}.gplat.f{bottom:40%;width:46%}.gsp.foe{right:3%;bottom:44%;width:34%}.gsp.me{left:2%;bottom:16%;width:38%}.gplat.m{bottom:11%;width:56%}}
@@ -1719,7 +1732,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v795';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v796';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2403,9 +2416,13 @@ $('#main').addEventListener('change',monChange);
 $('#main').addEventListener('change',e=>{ if(e.target.id==='lvm'){ S.lvMode=e.target.value; save(); if(tab==='arena'){ genNpcs(); toast('等级模式已更改，NPC 对手已刷新'); } else toast('等级模式已更改'); render(); } }); $('#battle').addEventListener('change',monChange);
 
 /* ---------- box (my pokemon) ---------- */
-let boxF={tag:'',g:'',q:'',sort:'lv',n:60};
+let boxF={tag:'',g:'',q:'',sort:'lv',n:60,ty:[],rr:'',ct:''};   /* ty：属性（可多选，符合任一个）；rr：稀有度；ct：自定义标签（2026-12-23） */
+let BDD='';   /* 筛选栏现在打开的弹出面板：ty / rr / ct */
+const BRR=[['r1','普通'],['r2','稀有'],['r3','超稀有'],['r4','传说'],['l2','神兽'],['l3','幻兽']];
+const brrOK=(m,r)=>{ const f=SP[m.id][10]||0, k=SP[m.id][3]; return r[0]==='l'?f===+r[1]:f<2&&k===+r[1]; };
+const boxActive=()=>(boxF.ty.length?1:0)+(boxF.rr?1:0)+(boxF.ct?1:0)+(boxF.tag?1:0)+(boxF.g?1:0)+(boxF.q.trim()?1:0);
 const BOXSORT={lv:(a,b)=>b.lv-a.lv||b.exp-a.exp,pow:(a,b)=>monPow(b)-monPow(a)||b.lv-a.lv,id:(a,b)=>a.id-b.id,rar:(a,b)=>SP[b.id][3]-SP[a.id][3]||b.lv-a.lv,new:(a,b)=>b.uid-a.uid};
-function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort(BOXSORT[boxF.sort]); }   /* 也能搜特性、性格（2026-12-18） */
+function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.ty.length||boxF.ty.includes(SP[m.id][2])||boxF.ty.includes(SP[m.id][8]))&&(!boxF.rr||brrOK(m,boxF.rr))&&(!boxF.ct||(m.tags||[]).includes(boxF.ct))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort(BOXSORT[boxF.sort]); }   /* 也能搜特性、性格（2026-12-18） */
 /* 卡片：左上角「队伍」/ 异色 ★，右上角 ♥ 最爱；中间图；名字、Lv · 编号；属性；稀有度 + 战力；底下派遣中 / 可进化等标签。异色卡片金色边框 */
 const BXT=[['派遣中','p'],['合体中','p'],['可进化','b']];
 const boxTags=m=>{ const t=tagsOf(m); return BXT.filter(([k])=>t.includes(k)).slice(0,2).map(([k,c])=>`<span class="bt ${c}">${k}</span>`).join(''); };
@@ -2416,34 +2433,50 @@ function boxGrid(){ const L=boxList(), sh=L.slice(0,boxF.n);
   $('#bgrid').innerHTML=sh.map(m=>{ const tm=inAnyTeam(m.uid); return `<div class="bc ${m.shiny?'shy':''}" data-pick="${m.uid}"><span class="bcl">${tm?'<i class="bctm">队伍</i>':''}${m.shiny?'<i class="bcs" title="异色">★</i>':''}</span><button class="bch ${m.fav?'on':''}" data-bfav="${m.uid}" aria-label="最爱" title="${m.fav?'取消最爱':'设为最爱'}">${heartSvg(m.fav)}</button><img src="${spm(m)}" alt=""><b>${nameOf(m)} ${gSym(gOf(m))}</b><small>Lv${m.lv} · #${String(dynBase(m.id)).padStart(3,'0')}</small><span class="btys">${[SP[m.id][2],SP[m.id][8]].filter(Boolean).map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')}</span><span class="bpw">${rarTag(m)}<small>⚔ ${monPow(m).toLocaleString()}</small></span><div class="bts">${boxTags(m)}</div></div>`; }).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
   $('#bgrid').querySelectorAll('[data-bfav]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const m=mon(+b.dataset.bfav); if(!m) return; m.fav=!m.fav; save(); boxGrid(); });
   $('#bmore').hidden=L.length<=boxF.n; $('#bcount').textContent=`显示 ${Math.min(L.length,boxF.n)} / ${L.length} 只`; }
+/* 筛选的弹出面板（Kris 2026-12-23）：属性用卡片同色的按钮排成格子、可以多选；稀有度、自定义标签单选。点外面或 Esc 关掉 */
+function bddPanel(k,custom){ const cnt=f=>S.mons.filter(f).length;
+  if(k==='ty') return `<div class="bddp bddty" role="dialog" aria-label="属性筛选"><div class="bddh"><b>属性</b><small>可以多选，符合任一个就显示</small><button type="button" class="btn alt" data-bddx>完成</button></div>
+    <div class="btyg"><button type="button" class="bty all ${boxF.ty.length?'':'on'}" data-bty="">全部</button>${TYPES.map(t=>{ const n=cnt(m=>SP[m.id][2]===t||SP[m.id][8]===t), on=boxF.ty.includes(t); return `<button type="button" class="bty ${on?'on':''}" data-bty="${t}" aria-pressed="${on}" style="--tc:${TYC[t]}" ${n||on?'':'disabled'}>${t}<small>${n}</small></button>`; }).join('')}</div></div>`;
+  if(k==='rr') return `<div class="bddp bddrr" role="dialog" aria-label="稀有度筛选"><div class="bddh"><b>稀有度</b></div><div class="brrl"><button type="button" class="brr2 ${boxF.rr?'':'on'}" data-brr="">全部</button>${BRR.map(([v,l])=>{ const n=cnt(m=>brrOK(m,v)); return `<button type="button" class="brr2 ${boxF.rr===v?'on':''} ${v}" data-brr="${v}" ${n||boxF.rr===v?'':'disabled'}>${l}<small>${n}</small></button>`; }).join('')}</div></div>`;
+  if(k==='ct') return `<div class="bddp bddct" role="dialog" aria-label="自定义标签筛选"><div class="bddh"><b>自定义标签</b></div><div class="brrl"><button type="button" class="brr2 ${boxF.ct?'':'on'}" data-bct="">全部</button>${custom.map(t=>`<button type="button" class="brr2 ${boxF.ct===t?'on':''}" data-bct="${t.replace(/"/g,'&quot;')}">${t}<small>${cnt(m=>(m.tags||[]).includes(t))}</small></button>`).join('')}</div></div>`;
+  return ''; }
+document.addEventListener('click',e=>{ if(!BDD||tab!=='box') return; if(e.target.closest&&e.target.closest('.bddp,[data-bdd]')) return; BDD=''; if(document.querySelector('.bddp')) rBox(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&BDD&&document.querySelector('.bddp')){ BDD=''; rBox(); } });
 function rBox(){
   /* 我的宝可梦（2026-12-18 按 Kris 给的建议整理）：上面是收藏统计（拥有 / 队伍中 / 异色 / 可兑换，点一下就筛选）、分两层的分类按钮；
      筛选栏多了「按战力」排序、「重置筛选」；搜索也能搜特性、性格；卡片加编号、属性、稀有度、战力，异色有金色边框；
      「♻ 回收中心」按钮打开「重复宝可梦回收中心」弹窗：统计、兑换条件、筛选、奖励预览、兑换清单，最后确认才换（保护规则照旧） */
-  const all=new Set(); S.mons.forEach(m=>tagsOf(m).forEach(t=>all.add(t)));
   const custom=[...new Set(S.mons.flatMap(m=>m.tags||[]))];
   const chip=(t,l)=>`<button class="bchip ${boxF.tag===t?'on':''}" data-ft="${t}">${l||t}</button>`;
-  const sel1=(id,label,opts)=>`<select id="${id}" class="bsel" aria-label="${label}"><option value="">${label}</option>${opts.filter(o=>all.has(o)||custom.includes(o)).map(o=>`<option ${boxF.tag===o?'selected':''}>${o}</option>`).join('')}</select>`;
   const c=dupCandsX(), nDup=S.mons.filter(isDup).length, nTeam=S.mons.filter(m=>inAnyTeam(m.uid)).length, nShy=S.mons.filter(m=>m.shiny).length;
   const st=(n,l,t,cl)=>`<button class="bst ${cl||''} ${t&&boxF.tag===t?'on':''}" ${t?`data-ft="${boxF.tag===t?'':t}"`:'data-ft=""'}><b>${n.toLocaleString()}</b><span>${l}</span></button>`;
-  const fil=!!(boxF.tag||boxF.g||boxF.q.trim());
+  const nAct=boxActive();
+  const bddBtn=(k,l,v)=>`<button type="button" class="bddb ${BDD===k?'open':''} ${v?'set':''}" data-bdd="${k}" aria-expanded="${BDD===k}"><span>${l}</span>${v?`<em>${v}</em>`:''}<i aria-hidden="true">▾</i></button>`;
   $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero bxh"><div class="xin" style="max-width:100%;position:relative"><div class="bxart" style="background-image:url(${XART.box})"></div>
     <div class="bttl"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>我的宝可梦 <span class="bcap">${monCnt().toLocaleString()} / ${MON_CAP.toLocaleString()} 只</span></h2>
     <div class="bstats">${st(S.mons.length,'拥有','')}${st(nTeam,'队伍中','队伍','g')}${st(nShy,'异色','异色','y')}${st(nDup,'重复','重复','o')}</div></div>
-    <div class="bchips"><span class="blab">收藏</span>${chip('','全部')}${['队伍','最爱','异色','可进化'].map(t=>chip(t)).join('')}<span class="bdiv"></span><span class="blab">特殊</span>${['重复','神兽','幻兽'].map(t=>chip(t)).join('')}${[['M','♂ 雄性'],['F','♀ 雌性'],['N','无性别']].map(([k,l])=>`<button class="bchip ${boxF.g===k?'on':''}" data-fg="${k}">${l}</button>`).join('')}</div></div></div>
-  <div class="card bxlist"><div class="bfil">${sel1('ftype','属性',TYPES.map(t=>t+'系'))}${sel1('frar','稀有度',RARN.slice(1))}${custom.length?sel1('fcus','自定义标签',custom):''}
-  <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号 / 特性 / 性格" value="${boxF.q}"></span><select id="bsort" class="bsel">${[['lv','按等级'],['pow','按战力'],['id','按编号'],['rar','按稀有度'],['new','最近获得']].map(([k,n])=>`<option value="${k}" ${boxF.sort===k?'selected':''}>${n}</option>`).join('')}</select>
-  ${fil?'<button class="btn alt" id="breset">↺ 重置筛选</button>':''}<span class="bcount" id="bcount"></span>
-  <button class="btn alt" id="bmgr">♻ 回收中心${c.length?` <b class="bmn">${c.length}</b>`:''}</button></div>
+</div></div>
+  <div class="card bxlist"><div class="bfil2">
+    <div class="bfr">${bddBtn('ty','属性',boxF.ty.length?boxF.ty.map(t=>`<i style="background:${TYC[t]}">${t}</i>`).join(''):'')}${bddBtn('rr','稀有度',boxF.rr?(BRR.find(x=>x[0]===boxF.rr)||['',''])[1]:'')}${custom.length?bddBtn('ct','自定义标签',boxF.ct):''}
+      <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号 / 特性 / 性格" value="${boxF.q}"></span>
+      <span class="bfx">${nAct?`<span class="bnact">已选 <b>${nAct}</b> 个条件</span><button class="btn alt" id="breset">✕ 清除筛选</button>`:''}</span></div>
+    <div class="bfr">${chip('','全部')}${['队伍','最爱','异色','可进化'].map(t=>chip(t)).join('')}<span class="bdiv"></span>${['重复','神兽','幻兽'].map(t=>chip(t)).join('')}<span class="bdiv"></span>${[['M','♂ 雄性'],['F','♀ 雌性'],['N','无性别']].map(([k,l])=>`<button class="bchip ${boxF.g===k?'on':''}" data-fg="${k}">${l}</button>`).join('')}
+      <span class="bfx"><select id="bsort" class="bsel" aria-label="排序">${[['lv','按等级'],['pow','按战力'],['id','按编号'],['rar','按稀有度'],['new','最近获得']].map(([k,n])=>`<option value="${k}" ${boxF.sort===k?'selected':''}>${n}</option>`).join('')}</select><span class="bcount" id="bcount"></span>
+      <button class="btn alt" id="bmgr">♻ 回收中心${c.length?` <b class="bmn">${c.length}</b>`:''}</button></span></div>
+    ${BDD?bddPanel(BDD,custom):''}</div>
   <div id="bgrid"></div><div class="row" style="margin-top:10px;justify-content:center"><button class="btn alt" id="bmore">再显示 60 只</button></div></div>
 </section>`;
   boxGrid();
   document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ boxF.tag=b.dataset.ft; boxF.n=60; rBox(); });
   document.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{ boxF.g=boxF.g===b.dataset.fg?'':b.dataset.fg; boxF.n=60; rBox(); });
-  [['ftype'],['frar'],['fcus']].forEach(([id])=>{ const e=$('#'+id); if(e) e.onchange=()=>{ boxF.tag=e.value; boxF.n=60; rBox(); }; });
+  document.querySelectorAll('[data-bdd]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); BDD=BDD===b.dataset.bdd?'':b.dataset.bdd; rBox(); });
+  document.querySelectorAll('[data-bty]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const t=b.dataset.bty; if(!t) boxF.ty=[]; else boxF.ty=boxF.ty.includes(t)?boxF.ty.filter(x=>x!==t):[...boxF.ty,t]; boxF.n=60; rBox(); });
+  document.querySelectorAll('[data-brr]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); boxF.rr=b.dataset.brr; boxF.n=60; BDD=''; rBox(); });
+  document.querySelectorAll('[data-bct]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); boxF.ct=b.dataset.bct; boxF.n=60; BDD=''; rBox(); });
+  document.querySelectorAll('[data-bddx]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); BDD=''; rBox(); });
   let bcomp=false; $('#bq').addEventListener('compositionstart',()=>{ bcomp=true; }); $('#bq').addEventListener('compositionend',e=>{ bcomp=false; boxF.q=e.target.value; boxF.n=60; boxGrid(); });
   $('#bmgr').onclick=()=>{ window.__xOpen=1; xchRender(); };
-  const rs=$('#breset'); if(rs) rs.onclick=()=>{ boxF.tag=''; boxF.g=''; boxF.q=''; boxF.n=60; rBox(); };
+  const rs=$('#breset'); if(rs) rs.onclick=()=>{ boxF.tag=''; boxF.g=''; boxF.q=''; boxF.ty=[]; boxF.rr=''; boxF.ct=''; boxF.n=60; BDD=''; rBox(); };
   $('#bq').oninput=e=>{ if(bcomp) return; boxF.q=e.target.value; boxF.n=60; boxGrid(); }; $('#bsort').onchange=e=>{ boxF.sort=e.target.value; boxGrid(); }; $('#bmore').onclick=()=>{ boxF.n+=60; boxGrid(); };
   if(window.__xOpen) xchRender();
 }
@@ -3208,17 +3241,37 @@ const WILD_AREAS=[
 @keyframes wbcPop{0%{transform:scale(.1) translateY(30px);opacity:0}70%{transform:scale(1.08) translateY(-6px);opacity:1}100%{transform:none}}
 .wbcn{font:400 22px var(--pix);display:flex;align-items:center;gap:4px;animation:gcUp .4s 1.1s both}.wbcm{font-size:13px;color:var(--ink2);animation:gcUp .4s 1.15s both}.wbct{display:flex;gap:4px;justify-content:center;animation:gcUp .4s 1.2s both}.wbct .gty{font-size:12px}
 .wbcr.gcq{position:absolute;left:10px;bottom:10px;top:auto;animation:gcUp .4s 1.3s both}.wbcp.q2 .wbcr{background:#4a8fd0}.wbcp.q3 .wbcr{background:#a45fd8}.wbcp.qL .wbcr{background:linear-gradient(90deg,#d8473a,#e0a020)}
-.wbcball{position:absolute;right:8px;bottom:6px;z-index:3;animation:gcUp .4s 1.3s both}
+
 .wbcb{position:absolute;left:50%;top:89px;width:64px;height:64px;margin-left:-32px;z-index:4;animation:wbcBall .85s both;pointer-events:none}.wbcb img{display:block;width:64px;height:64px;image-rendering:pixelated}
 @keyframes wbcBall{0%{transform:scale(.4);opacity:0}20%{transform:scale(1);opacity:1}35%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}65%{transform:rotate(0)}85%{transform:scale(1.15);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .wbcf{position:absolute;left:50%;top:121px;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;opacity:0;z-index:3;animation:gcFl .6s .72s both;pointer-events:none}.wbcp.qL .wbcf{background:#ffe08a}
 .wbsp{position:absolute;z-index:4;color:#e0a020;font-size:22px;text-shadow:0 0 8px #ffd76a;animation:gTw 1.3s ease-in-out infinite;animation-delay:1.1s;opacity:0;animation-fill-mode:both}.wbsp.s1{top:20px;left:22px}.wbsp.s2{top:46px;right:18px;font-size:17px;animation-delay:1.4s}.wbsp.s3{top:150px;left:26px;font-size:15px;animation-delay:1.7s}
 .wbcx{display:flex;flex-direction:column;gap:10px;min-width:0}.wbch{font:400 34px var(--pix);color:#2d6a33;letter-spacing:.06em;animation:wbcH .5s .9s cubic-bezier(.2,1.4,.4,1) both}@keyframes wbcH{from{transform:scale(.6);opacity:0}}
 .wbcs{font-size:15px;animation:gcUp .4s 1.05s both}.wbcg{display:flex;flex-wrap:wrap;gap:6px;animation:gcUp .4s 1.2s both}.wbcst{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 11px;background:#f1eedf;display:inline-flex;align-items:center;gap:4px}.wbcst.nw{background:#d8473a;color:#fff}.wbcst.nw.sh,.wbcst.sh{background:linear-gradient(90deg,#e0a020,#d8473a);color:#fff}.wbcst.dup{background:#e8e6dc;color:var(--ink2)}
-.wbcrw{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;animation:gcUp .4s 1.35s both}.wbcri{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:6px}.wbcri>span{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center}.wbcri>span>:first-child{grid-row:span 2}.wbcri b{font-size:16px}.wbcri small{font-size:12px;color:var(--ink2)}.wbcexp b{font:400 26px var(--pix);color:#2d6a33}.wbcexp .wbtx{font-size:11px;padding:3px 5px}
+
 .wbcup{margin-top:8px;font-size:13px;font-weight:700;color:#a5620a;background:#fff5d6;border-radius:10px;padding:5px 10px}
-@media(max-width:620px){.wbcp{grid-template-columns:1fr;justify-items:center;text-align:center}.wbcg,.wbcri{justify-content:center}.wbch{font-size:28px}.wbcx{align-items:center}}
-@media(prefers-reduced-motion:reduce){.wbci,.wbcn,.wbcm,.wbct,.wbcr.gcq,.wbcball,.wbch,.wbcs,.wbcg,.wbcrw,.wbsp{animation:none;opacity:1}.wbcb,.wbcf{display:none}}
+/* 世界 Boss 捕捉成功 2026-12-23 */
+.wbcp.v2{position:relative}.wbfx{position:absolute;inset:-10px;pointer-events:none;overflow:hidden;z-index:0}.wbcp.v2>*:not(.wbfx){position:relative;z-index:1}
+.wbst{position:absolute;left:var(--x);top:var(--y);font-style:normal;font-size:var(--s);color:#f6c945;text-shadow:0 0 6px #ffe7a0;opacity:0;animation:wbTw var(--d) 1.2s ease-in-out infinite alternate}
+@keyframes wbTw{from{opacity:0;transform:scale(.5)}to{opacity:.9;transform:scale(1.1)}}
+.wbcf2{position:absolute;left:var(--x);top:-12px;width:8px;height:12px;background:var(--c);border-radius:2px;opacity:0;animation:wbCf var(--d) 1s ease-in both}
+@keyframes wbCf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(var(--r))}}
+.wbcp.v2 .wbch{background:linear-gradient(180deg,#fff3b0 0,#f6c945 45%,#c9861a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #8a5a0a;filter:drop-shadow(0 2px 0 #0002)}
+.wbhalo{position:absolute;left:50%;top:44%;width:230px;height:230px;margin:-115px;border-radius:50%;background:radial-gradient(circle,#ffe9a0aa 0,#f6c94555 40%,transparent 70%);z-index:0;pointer-events:none;animation:wbHalo 2.6s 1s ease-in-out infinite}
+@keyframes wbHalo{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+.wbcp.v2 .wbcc{border-width:3px}.wbcp.v2.first .wbcc{box-shadow:0 0 0 3px #f2b632,0 0 30px -2px #f2b632}.wbcp.v2.dup .wbcc{box-shadow:0 0 0 3px #b9bec6,0 0 18px -4px #8b939e}
+.wbcp.v2 .wbci{width:184px!important;height:184px!important;margin-top:6px}.wbcp.v2 .wbcr{position:absolute;left:10px;top:10px;bottom:auto!important;right:auto;height:auto!important;width:auto!important;z-index:3}.wbcp.v2 .wbcc{height:340px}
+.wbcp.v2 .wbcm{font-weight:700;color:var(--ink)}
+.wbcfoot{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink2);border-top:1px dashed #d9d3bf;padding-top:6px;width:100%;animation:gcUp .4s 1.3s both}.wbcfoot img{image-rendering:pixelated}.wbcfoot b{color:var(--ink)}
+.wbcst.nw{background:linear-gradient(90deg,#f6c945,#f2a33a);color:#5a3500}.wbcst.dup{background:#e4e6ea;color:#4a515c}.wbcst.sh{background:linear-gradient(90deg,#ffe58a,#ffd0f0);color:#7a3a7a}.wbcst.fm{background:#d9ecff;color:#1f5e9e}
+.wbcp.v2 .wbrh{font-weight:800;font-size:13px;color:var(--ink2);animation:gcUp .4s 1.3s both}
+.wbcr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;animation:gcUp .4s 1.35s both}.wbrb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;background:#fff;border:1px solid var(--line);border-radius:14px;text-align:center}
+.wbrb b{font:400 20px var(--pix)}.wbrb small{font-size:12px;color:var(--ink2)}.wbrb img{width:44px;height:44px;image-rendering:pixelated}.wbrb .wbtx{margin-bottom:2px}
+#gpop .btn.wbgo1{background:#2e7d32;border-color:#2e7d32;color:#fff;font-weight:800}
+@media(max-width:620px){.wbcr2{grid-template-columns:1fr 1fr;width:100%}.wbcp.v2 .wbci{width:150px!important;height:150px!important}}
+@media(prefers-reduced-motion:reduce){.wbst,.wbcf2,.wbhalo{animation:none}.wbcf2{display:none}}
+@media(max-width:620px){.wbcp{grid-template-columns:1fr;justify-items:center;text-align:center}.wbcg,.wbch{font-size:28px}.wbcx{align-items:center}}
+@media(prefers-reduced-motion:reduce){.wbci,.wbcn,.wbcm,.wbct,.wbcr.gcq,.wbch,.wbcs,.wbcg,.wbcr2,.wbrh,.wbcfoot,.wbsp{animation:none;opacity:1}.wbcb,.wbcf{display:none}}
 /* 组队世界 Boss（Kris 2026-12-18） */
 .rdbox{display:flex;flex-direction:column;gap:10px}.rdin{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.rdin label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink2)}.rdin input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;width:140px}
 .rdboss{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#2a2340,#51307a);color:#fff;border-radius:12px;padding:8px 12px}.rdboss img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}.rdboss b{display:block;font-size:15px}.rdboss small{opacity:.85;font-size:12px}
@@ -3650,7 +3703,14 @@ function bRender(){
   const mainMenu=`<div class="gmenu gmain"><button class="gb ${menu==='fight'?'on':''}" data-m="menu:${menu==='fight'?'main':'fight'}" ${act?'':'disabled'}><span class="gbi tri">${menu==='fight'?'◀':'▶'}</span><span>${menu==='fight'?'返回':'战斗'}</span></button><button class="gb ${menu==='bag'?'on':''}" data-m="menu:bag" ${act?'':'disabled'}><span class="gbi">${pxIcon('items')}</span><span>背包</span></button><button class="gb ${menu==='party'?'on':''}" data-m="menu:party" ${act||b.pick?'':'disabled'}><span class="gbi">${iImg('ball',20)}</span><span>宝可梦</span></button><button class="gb" data-m="run" ${act?'':'disabled'}>${b.cfg.kind==='wild'?RUNI:FLAGI}<span>${b.cfg.kind==='wild'?'逃跑':'认输'}</span></button></div>`;
   const popBox=(title,body,close)=>`<div class="plpop bpop" ${close?'data-bpx="1"':''}><div class="plbox"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${title}</b>${close?'<button class="btn alt" data-m="menu:main">关闭</button>':''}</div>${body}</div></div>`;
   if(b.over==='catch'){
-    right=`<div class="gcatch"><div class="row">${iImg(b.ball,44)}<label class="muted" for="bsel">用哪种球</label><select id="bsel" style="padding:5px;border-radius:6px;border:1px solid var(--line);font:inherit;max-width:100%">${BALLS.filter(x=>has(x.k)).map(x=>`<option value="${x.k}" ${b.ball===x.k?'selected':''}>${x.n} ×${S.items[x.k]}</option>`).join('')}</select><b>捕获率约 ${Math.round(catchP(b,b.ball)*100)}%</b>${fleeP(b)?`<span class="muted">挣脱后逃走 ${Math.round(fleeP(b)*100)}%</span>`:''}</div><div class="muted">${(BALLS.find(x=>x.k===b.ball)||BALLS[0]).d}</div><div class="row"><button class="btn" data-m="ball" ${has(b.ball)?'':'disabled'}>扔出去</button><button class="btn alt" data-m="done">放走它</button></div></div>`;
+    /* 捕获面板（Kris 2026-12-23）：不用下拉菜单；右边是现在选的球、捕获率、挣脱后逃走率和「扔出精灵球 / 放走它」，按「换球」弹出带图标的球面板（每颗球的数量和捕获率，没有的变灰，可按捕获率 / 数量排序） */
+    const cb=BALLS.find(x=>x.k===b.ball)||BALLS[0], cp=Math.round(catchP(b,b.ball)*100), fp0=fleeP(b), nb=S.items[b.ball]||0;
+    right=`<div class="gcatch gc2"><div class="gcsel"><button type="button" class="gcpick" data-m="menu:balls" title="换一种球">${iImg(b.ball,40)}<span><b>${cb.n}</b><small>×${nb} · 换球 ▸</small></span></button><div class="gcrate"><small>捕获率</small><b class="${cp>=60?'hi':cp>=25?'mid':'lo'}">${cp>=100?'必定捕获':cp+'%'}</b>${fp0&&cp<100?`<small>挣脱后逃走 ${Math.round(fp0*100)}%</small>`:''}</div></div>
+      <div class="gcact"><button class="btn gcgo" data-m="ball" ${nb>0?'':'disabled'}>${iImg(b.ball,20)} 扔出精灵球</button><button class="btn alt" data-m="done">放走它</button></div></div>`;
+    if(b.menu==='balls'){ const srt=B_SORT, L=BALLS.map(x=>({x,n:S.items[x.k]||0,p:catchP(b,x.k)})).sort((a,c)=>(c.n>0)-(a.n>0)||(srt==='n'?c.n-a.n:c.p-a.p)||c.n-a.n);
+      pop=popBox('选择精灵球',`<div class="bsort" role="group" aria-label="排序"><span class="muted">排序</span><button type="button" data-m="bsort:p" aria-pressed="${srt!=='n'}">捕获率</button><button type="button" data-m="bsort:n" aria-pressed="${srt==='n'}">数量</button></div>
+        <div class="bpgrid">${L.map(({x,n,p})=>{ const q=Math.round(p*100); return `<button type="button" class="bcard ${x.k===b.ball?'on':''}" data-m="bsel:${x.k}" ${n>0?'':'disabled'} title="${x.d.replace(/"/g,'')}">${iImg(x.k,36)}<b>${x.n}</b><small>×${n}</small><em class="${q>=60?'hi':q>=25?'mid':'lo'}">${q>=100?'必定':q+'%'}</em>${x.k===b.ball?'<i class="bon">已选</i>':''}</button>`; }).join('')}</div>
+        <div class="muted bdesc">${cb.n}：${cb.d}</div>`,1); }
   } else if(b.over&&!b.pick){
     right=`<div class="gmenu"><button class="gb" data-m="done">关闭</button></div>`;
   } else {
@@ -3661,7 +3721,7 @@ function bRender(){
   }
   $('#battle').innerHTML=`<div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${b.cfg.title}</b><span class="tag">${b.cfg.tag||{wild:'野生战斗',npc:'NPC 对战'}[b.cfg.kind]}${b.turns?` · 第 ${b.turns} 回合`:''}</span>${b.wx?`<span class="tag r3 wxtag" title="${WXN[b.wx][2]}">天气：${WXN[b.wx][0]}${b.wxT?` · 剩 ${b.wxT} 回合`:''}</span>`:''}${b.scr?['me','foe'].map(sd=>['phys','spec'].filter(t=>b.scr[sd][t]>0).map(t=>`<span class="tag r3">${sd==='me'?'我方':'对方'}${t==='phys'?'反射壁':'光墙'} ${b.scr[sd][t]}</span>`).join('')).join(''):''}</div>${arena}
   <div class="gpanel sg">${left}<div class="gright">${right}</div></div>${pop}${b.shift&&menu!=='party'&&!b.over&&!(typeof GFXEND==='number'&&performance.now()<GFXEND)?shiftPop(b):''}${b.plPop&&!b.over?`<div class="plpop" data-m="plpop"><div class="plbox"><div class="row" style="justify-content:space-between"><b>石板 · 阿尔宙斯</b><button class="btn alt" data-m="plpop">关闭</button></div><div class="gmoves bag">${[...(plOwned('pl_blank')?[]:['']),...PL_ORDER.filter(plOwned)].map(k=>`<button class="gb mv ${(b.me.plate||'')===k?'on':''}" data-m="pl:${k}" ${(b.me.plate||'')===k?'disabled':''}><b>${k?iImg(k,22)+' '+ITEMS[k][0]:'不用石板'}</b><small>${k?(PLATES[k]==='legend'?'制裁光砾变成效果最好的属性':'变成 '+PLATES[k]+' 属性'):'变回一般属性'}${(b.me.plate||'')===k?' · 使用中':''}</small></button>`).join('')}</div><div class="muted" style="margin:4px 0">换石板会用掉 1 回合</div></div></div>`:''}`;
-  fitLog($('#blog')); const bs=$('#bsel'); if(bs) bs.onchange=e=>{ B.ball=e.target.value; bRender(); }; sizeSprites();
+  fitLog($('#blog')); sizeSprites();
 }
 function flash(id){ const e=$(id); if(e){ e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit') } }
 /* 一回合里双方的出招不再同时显示：每次出招记一拍（日志到哪一行、双方当时的 HP），回合算完后按顺序一拍一拍放出来 */
@@ -5750,12 +5810,20 @@ function catchAnim(key,ok,done){ const host=document.querySelector('#battle .gar
   const flash=(x,y)=>{ const f=mk('<div></div>',`width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 40%,rgba(255,255,255,0) 70%)`); an(f,[{transform:`translate(${x+Z/2-8}px,${y+Z/2-8}px) scale(.5)`,opacity:1},{transform:`translate(${x+Z/2-8}px,${y+Z/2-8}px) scale(7)`,opacity:0}],{duration:420,fill:'forwards'}); T(450,()=>f.remove()); };
   const arc=[]; for(let i=0;i<=12;i++){ const q=i/12; arc.push({transform:at(x0+(x1-x0)*q,y0+(y1-y0)*q-Math.sin(q*Math.PI)*90,q*900)}); }
   an(ball,arc,{duration:650,fill:'forwards'});   /* ① 转着飞过去 */
+  /* 大师球 / 起源球专属动画（Kris 2026-12-23）：紫色光芒、拖尾光点，命中时一圈紫色冲击波 + 光柱，不摇晃直接收服 */
+  const MB=key==='b_master'||key==='b_origin';
+  if(MB){ ball.style.filter='drop-shadow(0 0 6px #d58cff) drop-shadow(0 0 14px #8a2be2)';
+    for(let i=1;i<12;i++) T(i*52,()=>{ const q=i/12, px=x0+(x1-x0)*q+Z/2, py=y0+(y1-y0)*q-Math.sin(q*Math.PI)*90+Z/2, d=mk('<div></div>',`width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#e3b4ff 40%,rgba(160,80,255,0) 70%)`); an(d,[{transform:`translate(${px-5}px,${py-5}px) scale(1.2)`,opacity:.95},{transform:`translate(${px-5}px,${py+8}px) scale(.2)`,opacity:0}],{duration:520,fill:'forwards'}); T(560,()=>d.remove()); });
+    T(650,()=>{ const cx=x1+Z/2, cy=y1+Z/2, rg=mk('<div></div>','width:40px;height:40px;border-radius:50%;border:4px solid #c77dff;box-shadow:0 0 18px #a64dff,inset 0 0 12px #e0b0ff');
+      an(rg,[{transform:`translate(${cx-20}px,${cy-20}px) scale(.3)`,opacity:1},{transform:`translate(${cx-20}px,${cy-20}px) scale(5)`,opacity:0}],{duration:700,fill:'forwards'}); T(720,()=>rg.remove());
+      const col=mk('<div></div>',`width:60px;height:${Math.max(120,gy-y1+140)}px;background:linear-gradient(to top,rgba(200,120,255,.0),rgba(214,150,255,.75),rgba(255,255,255,.0))`);
+      an(col,[{transform:`translate(${cx-30}px,${cy-140}px) scaleX(.2)`,opacity:0},{transform:`translate(${cx-30}px,${cy-140}px) scaleX(1)`,opacity:1,offset:.35},{transform:`translate(${cx-30}px,${cy-140}px) scaleX(.1)`,opacity:0}],{duration:900,fill:'forwards'}); T(920,()=>col.remove()); }); }
   T(650,()=>{ flash(x1,y1); an(foe,[{transform:'none',filter:'none',opacity:1},{transform:'scale(.15) translateY(30%)',filter:'brightness(4)',opacity:0}],{duration:380,fill:'forwards'}); an(ball,[{transform:at(x1,y1,0)},{transform:at(x1,y1-10,0,1.15),offset:.5},{transform:at(x1,y1,0)}],{duration:380,fill:'forwards'}); });   /* ② 白光一闪，宝可梦被吸进球里 */
   T(1050,()=>an(ball,[{transform:at(x1,y1)},{transform:at(x1,gy),offset:.55},{transform:at(x1,gy-16),offset:.75},{transform:at(x1,gy),offset:.9},{transform:at(x1,gy-4),offset:.95},{transform:at(x1,gy)}],{duration:520,fill:'forwards'}));   /* ③ 掉到地上弹两下 */
-  const n=ok?3:1+Math.floor(Math.random()*2);
+  const n=MB&&ok?1:ok?3:1+Math.floor(Math.random()*2);
   for(let i=0;i<n;i++) T(1750+i*700,()=>an(ball,[{transform:at(x1,gy,0)},{transform:at(x1-5,gy,-28),offset:.25},{transform:at(x1+5,gy,28),offset:.6},{transform:at(x1,gy,0)}],{duration:480,fill:'forwards'}));   /* ④ 摇几下 */
   const tE=1750+n*700;
-  T(tE,()=>{ if(ok){ ball.style.filter='brightness(.75)'; for(let i=0;i<5;i++){ const st=mk('<div></div>','width:7px;height:7px;background:#ffd34a;border:1px solid #8a6a00'), a=-Math.PI/2+(i-2)*.5; an(st,[{transform:`translate(${x1+Z/2}px,${gy}px) rotate(45deg) scale(.4)`,opacity:1},{transform:`translate(${x1+Z/2+Math.cos(a)*34}px,${gy+Math.sin(a)*34}px) rotate(45deg) scale(1)`,opacity:0}],{duration:650,fill:'forwards'}); T(680,()=>st.remove()); } }   /* ⑤ 成功：咔、冒星星 */
+  T(tE,()=>{ if(ok){ ball.style.filter='brightness(.75)'; for(let i=0;i<5;i++){ const st=mk('<div></div>',MB?'width:8px;height:8px;background:#e3b4ff;border:1px solid #7a2bc2;box-shadow:0 0 6px #c77dff':'width:7px;height:7px;background:#ffd34a;border:1px solid #8a6a00'), a=-Math.PI/2+(i-2)*.5; an(st,[{transform:`translate(${x1+Z/2}px,${gy}px) rotate(45deg) scale(.4)`,opacity:1},{transform:`translate(${x1+Z/2+Math.cos(a)*34}px,${gy+Math.sin(a)*34}px) rotate(45deg) scale(1)`,opacity:0}],{duration:650,fill:'forwards'}); T(680,()=>st.remove()); } }   /* ⑤ 成功：咔、冒星星 */
     else { flash(x1,gy); ball.remove(); an(foe,[{transform:'scale(.15) translateY(30%)',filter:'brightness(4)',opacity:0},{transform:'none',filter:'none',opacity:1}],{duration:380,fill:'forwards'}); } });   /* 失败：宝可梦跳出来 */
   T(tE+(ok?800:450),()=>{ ball.remove(); done(); }); }
 /* 单打对战背景（Kris 2026-10-30）：8 张像素背景图，按野外区域选：森林、山洞、沙漠、水边、雪山、废墟、火山；矿洞里遇到的用月见山。其他单打（NPC、道馆、四天王……）用森林；世界 Boss 保持原来的夜空。
@@ -5890,10 +5958,12 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
   if(m.startsWith('sn:')){ const L=STARTER_ALL, k=L.indexOf(stId); starterDetail(L[(k+(m==='sn:next'?1:-1)+L.length)%L.length]); return; }
   if(!B) return;
   if(B.busy) return;
+  if(m.startsWith('bsel:')){ const k=m.slice(5); if(B.over==='catch'&&S.items[k]>0){ B.ball=k; B.menu='main'; bRender(); } return; }
+  if(m.startsWith('bsort:')){ B_SORT=m.slice(6); bRender(); return; }
   if(m==='done'){ S.mons=S.mons.filter(x=>!x.test); if(B.cfg.kind==='wild'&&(B.over==='catch'||(B.over==='end'&&B.fh<=0))) S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); const nx=B.over==='end'&&B.fh<=0?B.cfg.next:null; B=null; $('#modal').hidden=true; if(nx) return nx(); return render(); }   /* 连战：赢了就接下一场 */
   if(m==='ball'){ const key=B.ball||'ball'; if(monCnt()>=MON_CAP) return toast(capMsg()); if(!(S.items[key]>0)) return; S.items[key]--; lifeAdd('ball'); const bn=ITEMS[key][0]; const p=catchP(B,key); S.cb=0; const ok=Math.random()<p, b0=B; B.busy=true;
     return catchAnim(key,ok,()=>{ if(B!==b0) return; B.busy=false;
-    if(ok){ const f=B.foe; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); B.log.push(tgain(5)); B.log.push(`${bn}摇了三下……捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
+    if(ok){ const f=B.foe; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); B.log.push(tgain(5)); B.log.push(`${key==='b_master'||key==='b_origin'?`${bn}发出紫色的光芒……`:`${bn}摇了三下……`}捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
     if(B&&B.fled){ const f=document.querySelector('#bfoe'); if(f){ try{ f.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-8%) translateY(-6%)',opacity:1,offset:.2},{transform:'translateX(60%)',opacity:0}],{duration:700,fill:'forwards',composite:'add'}); }catch(e){} setTimeout(()=>{ if(f) f.style.visibility='hidden'; },700); } } }); }   /* 逃走：往后一跳、跑出画面 */
   if(m==='shift:yes'){ if(B&&B.shift){ B.menu='party'; bRender(); } return; }
   if(m==='shift:no'){ if(B&&B.shift) bSendNext(); return; }
@@ -6227,6 +6297,7 @@ ITEMS.ball=['精灵球','最普通的球。捕获率 ×1。'];
 const BALLPRICE={ball:30,b_great:100,b_ultra:200,b_safari:150,b_premier:30,b_sport:200,b_net:250,b_dive:250,b_nest:250,b_repeat:250,b_timer:250,b_luxury:250,b_dusk:250,b_heal:300,b_quick:250,b_dream:400,b_beast:800,b_lure:300,b_level:300,b_moon:300,b_heavy:300,b_fast:300,b_friend:300,b_love:300,b_strange:100,b_leaden:60,b_gigaton:150,b_feather:40,b_wing:120,b_jet:220};
 /* 野外捕捉：挣脱后有几率逃走，等级越高越容易（Kris 2026-11-06）：5% + 每级 0.4%，最多 50%（Lv10 9%、Lv50 25%、Lv100 45%） */
 { const _ssF=sizeSprites; sizeSprites=function(){ const r=_ssF.apply(this,arguments); try{ if(B&&(B.fled||B.caughtOK)){ const f=document.querySelector('#bfoe'); if(f&&!f.getAnimations().length) f.style.visibility='hidden'; } }catch(e){} return r; }; }   /* 逃走 / 捉到以后重画也不再显示 */
+let B_SORT='p';   /* 选球面板的排序：p 捕获率 / n 数量 */
 const fleeP=b=>b&&b.cfg&&b.cfg.kind==='wild'?Math.min(.5,.05+(b.foe.lv||1)*.004):0;
 function catchP(b,key){ const x=BALLS.find(y=>y.k===key)||BALLS[0]; const f=b.foe; const m=x.f({id:f.id,lv:f.lv,turns:b.turns||0,mylv:b.mon.lv,myid:b.mon.id}); if(m>=99) return 1; return Math.min(.99,[0,.8,.6,.4,.15][SP[f.id][3]]*m*(S.cb?1.5:1)); }
 
@@ -8029,7 +8100,7 @@ setInterval(mineAuto,1500);
 .fsel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:4px 6px 4px 12px}.fsel select{border:0;font:inherit;font-weight:600;background:none;padding:4px}
 .fbar{display:flex;flex-wrap:wrap;margin:14px -18px 0;border-top:1px solid var(--line);background:#fffdf6}.fbar>div{display:flex;align-items:center;gap:10px;padding:10px 18px;border-right:1px solid var(--line);flex:1 1 auto}.fbar>div:last-child{border-right:0;justify-content:flex-end}.fbar .btn{white-space:nowrap}
 .bxh{}.bxh .bxart{position:absolute;right:-18px;top:-16px;bottom:-14px;width:27%;background:center/cover no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 30%);mask:linear-gradient(90deg,#0000,#000 30%);pointer-events:none;border-top-right-radius:10px}.bxh .xin>:not(.bxart){position:relative}@media(max-width:820px){.bxh .bxart{display:none}}.bxh .xt{margin-bottom:10px!important}
-.bchips{display:flex;flex-wrap:wrap;gap:8px;max-width:82%}.bxh .bchips{max-width:76%}@media(max-width:820px){.bchips{max-width:none}}.bchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}.bchip.on{background:var(--leaf);border-color:var(--leaf);color:#fff}.bchip:hover:not(.on){border-color:var(--leaf)}
+.bchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}.bchip.on{background:var(--leaf);border-color:var(--leaf);color:#fff}.bchip:hover:not(.on){border-color:var(--leaf)}
 .bfil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 4px}   /* 2026-12-18：筛选栏和列表分到自己的卡片，大标题框单独一张，和其他页一致（Kris） */.bsel{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:600 13.5px var(--sans);background:#fff;color:var(--ink)}
 .bsrch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;min-width:200px;flex:0 1 260px}.bsrch input{border:0;outline:0;font:inherit;padding:8px 0;width:100%;background:none}
 #bgrid.bgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:12px;margin-top:6px}
@@ -8087,7 +8158,20 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .bst{display:inline-flex;align-items:baseline;gap:5px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font:inherit;color:inherit;text-align:left;transition:border-color .12s,transform .12s}.bst:hover{border-color:var(--leaf);transform:translateY(-1px)}
 .bst b{font:400 17px var(--pix);line-height:1.2}.bst span{font-size:12.5px;color:var(--ink2)}.bst.g b{color:#2d7a3a}.bst.y b{color:#c08a00}.bst.o b{color:#c06a20}.bst.on{border-color:var(--leaf);box-shadow:0 0 0 2px #2d6a3133;background:#f2f9ec}
 .bchips .blab{font-size:12.5px;font-weight:700;color:var(--ink2);align-self:center}.bdiv{width:1px;align-self:stretch;background:var(--line);margin:0 4px}.bmn{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#d8473a;color:#fff;font-size:11.5px;line-height:18px;text-align:center}
-.bcount{font-size:13px;color:var(--ink2)}#bmgr{margin-left:auto}
+.bcount{font-size:13px;color:var(--ink2)}
+/* 我的宝可梦筛选栏（2026-12-23）：两行 + 弹出面板 */
+.bfil2{position:relative;display:flex;flex-direction:column;gap:8px;margin:0 0 6px}.bfr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bfx{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bddb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer;max-width:340px}.bddb>i{font-style:normal;font-size:11px;transition:transform .15s}.bddb.open>i{transform:rotate(180deg)}
+.bddb.set{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf) inset}.bddb em{font-style:normal;display:inline-flex;flex-wrap:wrap;gap:3px;color:var(--leaf);font-weight:800;overflow:hidden}.bddb em i{font-style:normal;color:#fff;font-size:11.5px;padding:0 6px;border-radius:999px}
+.bnact{font-size:13px;color:var(--ink2)}.bnact b{color:var(--leaf)}
+.bddp{position:absolute;left:0;top:46px;z-index:30;width:min(560px,100%);background:var(--card,#fffdf6);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003;padding:12px}
+.bddh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bddh b{font:400 16px var(--pix)}.bddh small{color:var(--ink2);flex:1}.bddh .btn{padding:4px 12px;margin-left:auto}
+.btyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+.bty{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 9px;border:2px solid var(--tc,#999);border-radius:10px;background:color-mix(in srgb,var(--tc,#999) 12%,#fff);color:color-mix(in srgb,var(--tc,#999) 75%,#000);font:700 13px var(--sans);cursor:pointer}.bty small{font-weight:600;opacity:.75;font-size:11px}
+.bty.on{background:var(--tc);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--tc) 60%,#000)}.bty:disabled{opacity:.35;cursor:not-allowed}.bty.all{--tc:#5a6b4f;justify-content:center}
+.brrl{display:flex;flex-wrap:wrap;gap:6px}.brr2{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer}.brr2 small{color:var(--ink2);font-size:11px}.brr2.on{background:var(--leaf);border-color:var(--leaf);color:#fff}.brr2.on small{color:#e8f5e9}.brr2:disabled{opacity:.4;cursor:not-allowed}
+.bddrr,.bddct{width:min(420px,100%)}
+@media(max-width:700px){.bfx{margin-left:0}.bfr .bsrch{flex:1 1 100%;min-width:0}.bddp{top:44px}.btyg{grid-template-columns:repeat(3,1fr)}}#bmgr{margin-left:auto}
 .bc.shy{border-color:#e8c25a;background:linear-gradient(180deg,#fffbea,#fff 60%);box-shadow:0 0 0 1px #f3d77a,0 4px 12px -6px #c8960088}
 .bcl{position:absolute;left:8px;top:7px;display:flex;align-items:center;gap:3px}.bcl .bcs{position:static}.bctm{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#3d8a3a;border-radius:6px;padding:1px 6px}
 .btys{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}.btys i{font-style:normal;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;text-shadow:0 1px 1px #0004}
@@ -8686,15 +8770,20 @@ setInterval(()=>{ const b=typeof B!=='undefined'?B:null; if(!b||b.over) return;
    右边写首次捕获 / 图鉴 NEW / 重复、异色、用了几球，奖励单独一块；按钮「查看这只宝可梦」「返回世界 Boss」。异色多一圈星星 */
 function wbCatchPop(b,m,o){ const id=b.id, lg=SP[id][10]>=2, rar=lg?(SP[id][10]===3?'幻兽':'神兽'):RARN[Math.min(3,SP[id][3])], rq=lg?'L':Math.min(3,SP[id][3]), T=[SP[id][2],SP[id][8]].filter(Boolean);
   const pill=t=>`<span class="gty" style="background:${TYC[t]||'#888'}"><span style="display:inline-flex">${tyIcon(t,14)}</span>${t}</span>`, gN={M:'♂ 雄性',F:'♀ 雌性',N:'无性别'}[b.g]||'';
-  const st=o.snw?['异色 · 图鉴 NEW','nw sh']:o.nw?['图鉴 NEW · 首次捕获','nw']:!o.owned?['首次捕获','nw']:['重复获得','dup'];
-  showRes({title:'世界 Boss · 捕捉成功',body:`<div class="wbcp ${b.shiny?'sh':''} q${rq}">
-    <div class="pulls fixed wbcl"><div class="pull dc rv tf wbcc q${rq}" style="--i:0;${tyFrame(id)}"><span class="wbcb">${iImg('b_premier',64)}</span><span class="wbcf"></span>${b.shiny?'<span class="wbsp s1">✦</span><span class="wbsp s2">✦</span><span class="wbsp s3">✦</span>':''}
-      <img class="wbci" src="${spf(id,b.shiny)}" alt="${SP[id][0]}"><div class="wbcn"><b>${SP[id][0]}</b>${gSym(b.g)}</div><div class="wbcm">Lv${b.lv}</div><div class="wbct">${T.map(pill).join('')}</div>
-      <span class="wbcr gcq">${rar}</span><span class="wbcball" title="纪念球">${iImg('b_premier',22)}</span></div></div>
+  /* 2026-12-23 改版：状态标签只显示符合的（首次收服 / 重复收服 / 异色收服 / 特殊形态）；卡片首次金边、重复银边；等级和性别同一行，底下纪念球和用了几球；
+     奖励分两块（训练家经验 / 入队）；标题金色、卡片金色光环、星光，首次收服多一阵彩带 */
+  const first=!o.owned||o.nw, spc=!!(b.form||(typeof REGFORM!=='undefined'&&REGFORM[id]));
+  const tags=[first?['首次收服'+(o.nw?' · 图鉴 NEW':''),'nw']:['重复收服','dup'],b.shiny?['✦ 异色收服','sh']:null,spc?['特殊形态','fm']:null].filter(Boolean);
+  const spark=[...Array(first?14:8)].map((_,k)=>`<i class="wbst" style="--x:${(k*37)%100}%;--y:${(k*53)%90}%;--d:${(k%5)*.35+.9}s;--s:${8+(k*7)%10}px">✦</i>`).join('');
+  const conf=first?[...Array(18)].map((_,k)=>`<i class="wbcf2" style="--x:${(k*29)%100}%;--r:${(k*47)%360}deg;--c:${['#f2b632','#e8564a','#4aa3df','#5fc36a','#b47cf0'][k%5]};--d:${1.2+(k%6)*.12}s"></i>`).join(''):'';
+  showRes({title:'世界 Boss · 捕捉成功',body:`<div class="wbcp v2 ${b.shiny?'sh':''} ${first?'first':'dup'} q${rq}"><div class="wbfx" aria-hidden="true">${spark}${conf}</div>
+    <div class="pulls fixed wbcl"><div class="pull dc rv tf wbcc q${rq}" style="--i:0;${tyFrame(id)}"><span class="wbhalo" aria-hidden="true"></span><span class="wbcb">${iImg('b_premier',64)}</span><span class="wbcf"></span>${b.shiny?'<span class="wbsp s1">✦</span><span class="wbsp s2">✦</span><span class="wbsp s3">✦</span>':''}
+      <span class="wbcr gcq">${rar}</span><img class="wbci" src="${spf(id,b.shiny)}" alt="${SP[id][0]}"><div class="wbcn"><b>${SP[id][0]}</b></div><div class="wbcm">Lv${b.lv}${gN?` · ${gN}`:''}</div><div class="wbct">${T.map(pill).join('')}</div>
+      <div class="wbcfoot">${iImg('b_premier',20)}<span>纪念球 · 用了 <b>${b.thr||1}</b> 球</span></div></div></div>
     <div class="wbcx"><div class="wbch">捕捉成功！</div><div class="wbcs">${SP[id][0]} 加入了你的牧场${b.shiny?'，而且是<b>异色</b>的！':'！'}</div>
-      <div class="wbcg"><span class="wbcst ${st[1]}">${st[0]}</span>${b.shiny&&!o.snw?'<span class="wbcst sh">✦ 异色</span>':''}${gN?`<span class="wbcst">${gN}</span>`:''}<span class="wbcst">${iImg('b_premier',14)} 用了 ${b.thr||1} 球</span></div>
-      <div class="wbcrw"><div class="wbrh">获得奖励</div><div class="wbcri"><span class="wbcexp"><i class="wbtx">EXP</i><b data-wbexp="${b.lv}">+0</b><small>训练家经验</small></span><span><img src="${spf(id,b.shiny)}" alt="" style="width:30px;height:30px;image-rendering:pixelated"><b>${SP[id][0]}</b><small>已加入牧场 · Lv${b.lv}</small></span></div>${o.up?`<div class="wbcup">🎉 训练家升到 Lv${S.tl}！（每升 1 级送 100 金币、5 星尘）</div>`:''}</div></div></div>`,
-    actions:[['查看这只宝可梦',()=>{ $('#gpop').hidden=true; go('box'); setTimeout(()=>{ try{ sel=m.uid; showMon(m.uid); }catch(e){} },80); },''],['返回世界 Boss',()=>{ $('#gpop').hidden=true; },'alt']]});
+      <div class="wbcg">${tags.map(([t,c])=>`<span class="wbcst ${c}">${t}</span>`).join('')}</div>
+      <div class="wbrh">获得奖励</div><div class="wbcr2"><div class="wbrb"><i class="wbtx">EXP</i><b data-wbexp="${b.lv}">+0</b><small>训练家经验</small></div><div class="wbrb"><img src="${spf(id,b.shiny)}" alt=""><b>${SP[id][0]} · Lv${b.lv}</b><small>入队 · 已加入牧场</small></div></div>${o.up?`<div class="wbcup">🎉 训练家升到 Lv${S.tl}！（每升 1 级送 100 金币、5 星尘）</div>`:''}</div></div>`,
+    actions:[['查看这只宝可梦',()=>{ $('#gpop').hidden=true; go('box'); setTimeout(()=>{ try{ sel=m.uid; showMon(m.uid); }catch(e){} },80); },'wbgo1'],['返回世界 Boss',()=>{ $('#gpop').hidden=true; },'alt']]});
   /* 经验数字跳上去 */
   const el=document.querySelector('#gpop [data-wbexp]'); if(el){ const n=+el.dataset.wbexp, t0=performance.now()+1500, f=()=>{ if(!el.isConnected) return; const r=Math.max(0,Math.min(1,(performance.now()-t0)/700)); el.textContent='+'+Math.round(n*r); if(r<1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
 /* ===== 世界 Boss 改版（Kris 2026-12-18）：Boss 卡片三栏（立绘 / 战斗资料 / 状态、奖励和按钮），背景按 Boss 属性换，神兽金色、幻兽紫色；
