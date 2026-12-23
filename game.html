@@ -1718,7 +1718,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v782';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v783';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2750,6 +2750,7 @@ function nurInfo(i,pv){ const N=nurSt(), sl=pv?null:N.slots[i]; const a=mon(sl?s
     <dt>异色几率</dt><dd>基本 ${SHINY_RATE*100}%${bon?` + 培育栏 Lv${nurLv(i)} 加成 ${Math.round(bon*100)}%`:''}${ps?' + 父母有异色 10%':''}</dd>
     <dt>性格</dt><dd>70% 随父母其中一只（${[a,b].filter(Boolean).map(m=>NATS[natOf(m)][0]).join(' / ')}），其余随机</dd>
     ${sl?`<dt>开始</dt><dd>${d(sl.start)}</dd><dt>孵化</dt><dd>${d(sl.ready)}（${sl.ready<=Date.now()?'已完成':'剩余 '+hms(sl.ready-Date.now())}）</dd>`:`<dt>时间</dt><dd>${nurT(NUR_MIN[nurRar(a)])}</dd>`}<dt>费用</dt><dd>${coinIcon(14)} ${cost.toLocaleString()} 金币（取消退还一半）</dd></dl></div>`; $('#modal').hidden=false; }
+let nurPlan=()=>[];
 function rNursery(){
   if(NURPG==='nat') return rNature(); 
   const N=nurSt(), now=Date.now(), shR=new Set(S.mons.filter(m=>m.shiny).map(nurRoot)), ms0=S.mons.filter(nurFree), ms=ms0.filter(m=>!shR.has(nurRoot(m))), nShHid=ms0.length-ms.length;   /* 这一系已经有异色的，不再出现在配对里（Kris 2026-11-04） */
@@ -2758,6 +2759,9 @@ function rNursery(){
   const takenC={}, taken=i=>takenC[i]||(takenC[i]=(()=>{ const t=new Set(); for(let j=0;j<NUR_MAX;j++) if(j!==i){ t.add(+N['pa'+j]||0); t.add(+N['pb'+j]||0); } return t; })());   /* 每个栏只算一次 */
   const grp=new Map(); ms.forEach(m=>{ const r=nurRoot(m); if(!grp.has(r)) grp.set(r,[]); grp.get(r).push(m); });   /* 按进化线分组：配对只在同一组里找，不再两两比全部宝可梦 */   /* 另一个培育栏里已经选了的，不再自动选 */
   const matches=(a,i)=>{ const t=taken(i); return (grp.get(nurRoot(a))||[]).filter(x=>x.uid!==a.uid&&!t.has(x.uid)&&!nurOK(a,x)).sort((x,y)=>y.lv-x.lv); };
+  /* 一键培育（Kris 2026-12-23）：每个空着的培育栏配一对（已经选好的那对优先），先便宜的、同稀有度选等级高的；一对只用一次 */
+  nurPlan=()=>{ const used=new Set(), plan=[]; for(let i=0;i<nurN();i++){ if(N.slots[i]) continue; const A0=mon(+N['pa'+i]||0), B0=mon(+N['pb'+i]||0); if(A0&&B0&&!nurOK(A0,B0)&&nurFree(A0)&&nurFree(B0)&&!used.has(A0.uid)&&!used.has(B0.uid)){ used.add(A0.uid); used.add(B0.uid); plan.push([i,A0,B0]); continue; }
+    let best=null; ms.forEach(a=>{ if(used.has(a.uid)) return; const b=(grp.get(nurRoot(a))||[]).filter(x=>x.uid!==a.uid&&!used.has(x.uid)&&!nurOK(a,x)).sort((x,y)=>y.lv-x.lv)[0]; if(!b) return; const k=[nurRar(a),-(a.lv+b.lv)]; if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&k[1]<best.k[1])) best={a,b,k}; }); if(!best) continue; used.add(best.a.uid); used.add(best.b.uid); plan.push([i,best.a,best.b]); } return plan; };
   const autoPair=i=>{ let best=null; const t=taken(i); ms.filter(a=>!t.has(a.uid)).forEach(a=>{ const b=matches(a,i)[0]; if(!b) return; const k=[nurRar(a),-(a.lv+b.lv)]; if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&k[1]<best.k[1])) best={a,b,k}; }); return best; };
   /* 孵蛋培育的新卡片（Kris 2026-11-06 给的图）：两栏排列；左边 ♂ × ♀ → 蛋，右边状态 / 预计获得 / 进度；下面培育描述；最底下异色加成（升级）和按钮 */
   const box=(m,da,emp)=>{ const g=m?gOf(m):''; const inner=m?`${g!=='N'?`<i class="ncsx ${g==='M'?'m':'f'}">${g==='M'?'♂':'♀'}</i>`:''}<img src="${spm(m)}" alt="${nameOf(m)}"><small>Lv.${m.lv}</small>${m.shiny?'<em class="ncshy">异色</em>':''}`:`<span class="ncadd">＋</span><small>${emp}</small>`;
@@ -2779,10 +2783,11 @@ function rNursery(){
       <div class="ncb"><div class="ncp">${box(A,`data-nura="${i}"`,'选第一只')}<span class="ncx">×</span>${box(Bm,A&&okB.length?`data-nurb="${i}"`:'data-nurb="'+i+'" disabled',A?(okB.length?'选第二只':'没有能配的'):'先选第一只')}<span class="ncx">→</span>${A&&Bm&&!bad?`<button class="ncegg" data-nureggp="${i}" title="点一下看预计结果">${EGGSVG(54)}</button>`:`<div class="ncegg off">${EGGSVG(54)}</div>`}</div>
       <dl class="nci"><dt>当前状态</dt><dd>${EGGSVG(14)} ${A&&Bm?(bad||'已配好，可以开始'):'空闲'}</dd><dt>预计获得</dt><dd>${EGGSVG(14)} ${A?`${SP[root][0]} 的蛋（Lv${EVO[root]&&EVO[root].length?5:10}）`:'—'}${A?shOwn(root).replace(/>已有异色：[^<]*</,'>已有异色<'):''}</dd><dt>所需</dt><dd>${A?`${coinIcon(14)} ${cost.toLocaleString()} 金币 · ${nurT(mins)}`:'—'}</dd></dl></div>
       ${desc(A,Bm)}<div class="ncf">${chip(i)}<button class="btn alt" data-nurauto="${i}" title="自动找一对能配的：先找便宜的（普通 → 稀有），同稀有度选等级高的">自动配对</button><button class="btn alt" data-nurclr="${i}" ${A||Bm?'':'disabled'}>清除</button><button class="btn" data-nurgo="${i}" ${bad?'disabled':''} title="${bad}">开始培育</button></div></div>`; };
-  $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero xhs nuh"><div class="xart" style="background-image:url(${XART.nue})"></div><div class="xin"><h2 class="xt"><span class="xi">🥚</span>孵蛋培育</h2><div class="muted">同一系的一公一母，孵出这一系的第一形态，有机会出异色。普通 ${NUR_COST[1]} 金币 · ${nurT(NUR_MIN[1])}，稀有 ${NUR_COST[2]} · ${nurT(NUR_MIN[2])}，超稀有 ${NUR_COST[3]} · ${nurT(NUR_MIN[3])}；培育栏升级提高异色几率。</div>${nurTabs()}</div></div>${(()=>{ const nd=N.slots.filter(x=>x&&x.ready<=now).length, nr=N.slots.filter(x=>x&&x.ready>now).length; return `<div class="nurbar"><span>培育栏 <b>${nurN()}</b>/${NUR_MAX} 已开放 · <b>${nr}</b> 个孵化中${nd?` · <b class="gold">${nd}</b> 个可以领取`:''}</span><button class="btn" data-nurall="1" ${nd?'':'disabled'}>一键领取${nd?`（${nd}）`:''}</button></div>`; })()}<div class="ncg">${Array.from({length:NUR_MAX},(_,i)=>i).sort((x,y)=>{ const d=k=>N.slots[k]&&N.slots[k].ready<=now&&k<nurN()?0:1; return d(x)-d(y)||x-y; }).map(slot).join('')}</div></section>`;   /* 孵好的排最前面（Kris 2026-12-23） */
+  $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero xhs nuh"><div class="xart" style="background-image:url(${XART.nue})"></div><div class="xin"><h2 class="xt"><span class="xi">🥚</span>孵蛋培育</h2><div class="muted">同一系的一公一母，孵出这一系的第一形态，有机会出异色。普通 ${NUR_COST[1]} 金币 · ${nurT(NUR_MIN[1])}，稀有 ${NUR_COST[2]} · ${nurT(NUR_MIN[2])}，超稀有 ${NUR_COST[3]} · ${nurT(NUR_MIN[3])}；培育栏升级提高异色几率。</div>${nurTabs()}</div></div>${(()=>{ const nd=N.slots.filter(x=>x&&x.ready<=now).length, nr=N.slots.filter(x=>x&&x.ready>now).length; const pl=nurPlan(), cost=pl.reduce((a,[,x])=>a+NUR_COST[nurRar(x)],0); return `<div class="nurbar"><span>培育栏 <b>${nurN()}</b>/${NUR_MAX} 已开放 · <b>${nr}</b> 个孵化中${nd?` · <b class="gold">${nd}</b> 个可以领取`:''}</span><span class="row" style="gap:8px"><button class="btn alt" data-nurone="1" ${pl.length?'':'disabled'} title="${pl.length?`把空着的培育栏都配好一对并开始（共 ${cost.toLocaleString()} 金币）`:'没有空着的培育栏，或找不到能配的一对'}">一键培育${pl.length?`（${pl.length} 栏 · ${coinIcon(13)} ${cost.toLocaleString()}）`:''}</button><button class="btn" data-nurall="1" ${nd?'':'disabled'}>一键领取${nd?`（${nd}）`:''}</button></span></div>`; })()}<div class="ncg">${Array.from({length:NUR_MAX},(_,i)=>i).sort((x,y)=>{ const d=k=>N.slots[k]&&N.slots[k].ready<=now&&k<nurN()?0:1; return d(x)-d(y)||x-y; }).map(slot).join('')}</div></section>`;   /* 孵好的排最前面（Kris 2026-12-23） */
   document.querySelectorAll('[data-nurinfo]').forEach(e=>e.onclick=()=>nurInfo(+e.dataset.nurinfo));
   document.querySelectorAll('[data-nureggp]').forEach(e=>e.onclick=()=>nurInfo(+e.dataset.nureggp,true));
   document.querySelectorAll('[data-nurall]').forEach(e=>e.onclick=()=>nurCollectAll());
+  document.querySelectorAll('[data-nurone]').forEach(e=>e.onclick=()=>{ const pl=nurPlan(); if(!pl.length) return toast('没有能配的一对（要同一系的一公一母，且不在队伍 / 派遣中）'); let n=0, poor=0; pl.forEach(([i,a,b])=>{ if(S.coins<NUR_COST[nurRar(a)]){ poor++; return; } const t=window.toast; window.toast=()=>{}; try{ nurStart(i,a.uid,b.uid); }finally{ window.toast=t; } if(nurSt().slots[i]) n++; }); rNursery(); toast(n?`一键培育：${n} 个培育栏开始孵蛋${poor?`（金币不够，还有 ${poor} 栏没开始）`:''}`:'金币不够'); });
   document.querySelectorAll('[data-nurcancel]').forEach(e=>e.onclick=()=>nurCancel(+e.dataset.nurcancel));
   document.querySelectorAll('[data-nura]').forEach(e=>e.onclick=()=>{ const i=+e.dataset.nura; const can=ms.filter(x=>matches(x,i).length); monPop(can.concat(ms.filter(x=>!can.includes(x))),'选第一只（能配对的排在前面）',u=>{ const a=mon(u); N['pa'+i]=u||0; const b=a&&matches(a,i)[0]; N['pb'+i]=b?b.uid:0; rNursery(); },m=>matches(m,i).length?'':'暂时没有配对'); });   /* 选好第一只，第二只自动选一只能配的（可以再改） */
   document.querySelectorAll('[data-nurauto]').forEach(e=>e.onclick=()=>{ const i=e.dataset.nurauto, p=autoPair(+i); if(!p) return toast('没有能配的一对（要同一系的一公一母，且不在队伍 / 派遣中）'); N['pa'+i]=p.a.uid; N['pb'+i]=p.b.uid; rNursery(); });
@@ -11824,6 +11829,11 @@ const xpnTys=m=>[SP[m.id][2],SP[m.id][8]].filter(Boolean);
 function xpnMult(m,list){ let k=1; xpnTys(m).forEach(t=>{ const c=list.filter(x=>xpnTys(x).includes(t)).length; if(c>k) k=c; }); return Math.min(2,1+.2*(k-1)); }
 const xpnBest=list=>{ const cnt={}; list.forEach(m=>xpnTys(m).forEach(t=>cnt[t]=(cnt[t]||0)+1)); const t=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; return t?[t,cnt[t]]:null; };
 const xpnOpen=()=>tcStars().n>=XPN_STAR;
+/* 一键培育挑谁（Kris 2026-12-23）：同属性越多加成越高，先挑空闲宝可梦里数量最多的属性，再补第二多的……；满级的不放；同一属性里等级低的优先 */
+function xpnAuto(){ let C=S.mons.filter(m=>natFree(m)&&m.lv<100).sort((a,b)=>a.lv-b.lv); const out=[];
+  while(out.length<XPN_MAX&&C.length){ const cnt={}; C.forEach(m=>xpnTys(m).forEach(t=>cnt[t]=(cnt[t]||0)+1)); const inOut=t=>out.filter(m=>xpnTys(m).includes(t)).length;
+    const t=Object.keys(cnt).sort((a,b)=>(cnt[b]+inOut(b))-(cnt[a]+inOut(a)))[0]; const pick=C.filter(m=>xpnTys(m).includes(t)).slice(0,XPN_MAX-out.length); if(!pick.length) break; out.push(...pick); C=C.filter(m=>!pick.includes(m)); }
+  return out; }
 /* 结算：按「已经过去的整小时」补发经验，到满时数为止；100 级不再加 */
 function xpnSettle(silent,early){ const N=nurSt(), F=N&&N.xp; if(!F) return 0; const h=Math.min(F.hrs,Math.floor((Date.now()-F.start)/3600e3)); if(!early&&h<F.hrs) return 0; if(h<=F.done) return 0;   /* 培育完才一次结算；提前结束时按已满的小时数结算（Kris 2026-11-17） */
   const ms=F.mons.map(mon).filter(Boolean), n=h-F.done; let ups=0;
@@ -11869,6 +11879,7 @@ function rXpNur(){
       const mu=xpnMult(m,ms), per=Math.round(XPN_H*mu), mx=m.lv>=100; return `<div class="xpc"><button class="xpx" data-xpnrm="${m.uid}" aria-label="拿出 ${nameOf(m)}">×</button><img src="${spfM(m,m.shiny)}" alt=""><span class="xpn">${nameOf(m)} ${gSym(gOf(m))}</span><small>Lv${m.lv} · ${typeStr(m.id)}</small>${expBar(m)}<div class="xpf">${mx?'<span class="muted">满级，不会加经验</span><span class="xpst max">满级</span>':`<span>×${mu.toFixed(1)} · 预计 <b>+${(per*q.hrs).toLocaleString()}</b></span><span class="xpst idle">待训练</span>`}</div></div>`; };
     const perH=ms.reduce((a,m)=>a+(m.lv>=100?0:Math.round(XPN_H*xpnMult(m,ms))),0);
     body=`<div class="card">${xpnField(ms.filter(Boolean),false)}
+      <div class="nurbar" style="margin:10px 0 0"><span>一键培育：自动放 ${XPN_MAX} 只同属性的（满级的不放，等级低的优先），然后用 <b>${q.hrs} 小时</b>开始</span><button class="btn" data-xpnone="1">一键培育</button></div>
       <div class="xpstat">${sc('训练人数',ms.length,`/ ${XPN_MAX}`)}${sc('每小时经验',perH.toLocaleString())}${sc('训练时长',q.hrs,'小时')}<div class="nprog idle"><div class="nprt"><b>选训练时长</b><span>${ms.length?`合计约 +${(perH*q.hrs).toLocaleString()}`:'—'}</span></div><div class="row" style="gap:6px;flex-wrap:wrap">${XPN_HRS.map(h=>`<button class="btn ${q.hrs===h?'':'alt'}" data-xpnh="${h}">${h} 小时</button>`).join('')}</div></div></div>
       <div class="xpg6">${Array.from({length:XPN_MAX},(_,i)=>slot(i)).join('')}</div>
       <div class="muted" style="margin:10px 0 0;font-size:12.5px">${best&&best[1]>1?`同属性最多：<b>${best[0]}</b> ${best[1]} 只 → 这些宝可梦 ×${Math.min(2,1+.2*(best[1]-1)).toFixed(1)}`:'放同属性的宝可梦一起训练，经验更多（每多 1 只同属性 +20%，最多 ×2）'}</div>
@@ -11876,14 +11887,15 @@ function rXpNur(){
   $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero xhs nuh"><div class="xart" style="background-image:url(${XART.nux})"></div><div class="xin"><h2 class="xt"><span class="xi">📈</span>经验培育</h2>${info}${nurTabs()}</div></div>${body}</section>`; xpnCrop();
 }
 { const _rn=rNursery; rNursery=function(){ if(NURPG==='xp') return rXpNur(); return _rn.apply(this,arguments); }; }
-document.addEventListener('click',e=>{ const t=e.target.closest('[data-xpnadd],[data-xpnclr],[data-xpnrm],[data-xpnh],[data-xpngo],[data-xpnend],[data-xpnstop],[data-xpnfast]'); if(!t||!$('#main').contains(t)) return; const N=xpnSt(), q=N.xq, d=t.dataset;
-  if(d.xpnadd!=null){ const items=S.mons.filter(m=>natFree(m)&&!q.mons.includes(m.uid)).sort((a,b)=>a.lv-b.lv);
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-xpnadd],[data-xpnclr],[data-xpnrm],[data-xpnh],[data-xpngo],[data-xpnone],[data-xpnend],[data-xpnstop],[data-xpnfast]'); if(!t||!$('#main').contains(t)) return; const N=xpnSt(), q=N.xq, d=t.dataset;
+  if(d.xpnadd!=null){ const cur=q.mons.map(mon).filter(Boolean), mu=m=>xpnMult(m,cur.concat([m])), items=S.mons.filter(m=>natFree(m)&&!q.mons.includes(m.uid)).sort((a,b)=>(a.lv>=100)-(b.lv>=100)||mu(b)-mu(a)||a.lv-b.lv);   /* 和已经放进去的同属性的排前面（加成高），满级的排最后（Kris 2026-12-23） */
     const left=XPN_MAX-q.mons.length; if(left<=0) return toast(`最多放 ${XPN_MAX} 只`);
     monPop(items,`放进经验场地（还能放 ${left} 只，可以一次选多只）`,us=>{ [].concat(us).forEach(u=>{ if(q.mons.length<XPN_MAX&&!q.mons.includes(u)) q.mons.push(u); }); save(); rNursery(); },m=>{ const L=q.mons.map(mon).filter(Boolean).concat([m]); const mu=xpnMult(m,L); return `${m.lv>=100?'满级 · ':''}放进去 ×${mu.toFixed(1)}`; },{multi:left}); return; }
   if(d.xpnclr){ q.mons=[]; save(); rNursery(); return; }
   if(d.xpnrm){ q.mons=q.mons.filter(u=>u!==+d.xpnrm); save(); rNursery(); return; }
   if(d.xpnh){ q.hrs=+d.xpnh; save(); rNursery(); return; }
   if(d.xpngo){ xpnStart(); return; }
+  if(d.xpnone){ const L=xpnAuto(); if(!L.length) return toast('没有能放的宝可梦（满级的不放）'); q.mons=L.map(m=>m.uid); xpnStart(); return; }
   if(d.xpnend){ xpnEnd(false); return; }
   if(d.xpnstop){ xpnEnd(true); return; }
   if(d.xpnfast&&N.xp){ N.xp.start-=3600e3; xpnSettle(); rNursery(); return; }
