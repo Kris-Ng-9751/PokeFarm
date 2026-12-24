@@ -1738,7 +1738,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v816';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v817';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2349,10 +2349,10 @@ function showMon(uid,ctx){
       ${EVO[m.id]?`<button class="btn ${(EVO[m.id]||[]).some(e=>evoOK(m,e))?'red':'alt'} pd-evbtn" data-m="evoask:${m.uid}" title="看进化条件和能不能进化">进化</button>`:''}<button class="btn alt pd-evbtn pd-brbtn" data-bree="open" title="喂树果、训练（每只每天 ${BRMAX} 次）、喂粘糕">培育${brFull(m)?'':` <small>${brLeft(m)}/${BRMAX}</small>`}</button></div>
     <div class="pd-mid">
       <div class="pd-id">#${String(m.id).padStart(3,'0')} · ${s[1]} <span class="tag r${s[3]}">${s[10]===3?'幻兽':s[10]===2?'神兽':RARN[s[3]]}</span> <span class="muted">第${s[9]}代</span></div>
-      <h2 class="pd-name">${(()=>{ const bk=ITEMS[monBall(m)]?monBall(m):'ball'; return `<span class="pd-ball" title="${m.ball?`用${ITEMS[bk][0]}捕获`:`${ITEMS[bk][0]}（孵化 / 送的，按稀有度）`}">${iImg(bk,26)}</span>`; })()}${nameOf(m)} ${gTag(m)} ${shTag(m.shiny)}</h2>
+      <h2 class="pd-name">${(()=>{ const bk=ITEMS[monBall(m)]?monBall(m):'ball'; return `<span class="pd-ball" title="${m.src==='pull'?`${ITEMS[bk][0]}（珍宝阁抽到）`:m.ball?`用${ITEMS[bk][0]}捕获`:`${ITEMS[bk][0]}（孵化 / 送的，按稀有度）`}">${iImg(bk,26)}</span>`; })()}${nameOf(m)} ${gTag(m)} ${shTag(m.shiny)}</h2>
       <div class="row" style="gap:6px;flex-wrap:wrap">${tys}</div>
       ${chain}
-      <div class="pd-exp"><div class="row" style="justify-content:space-between;font-size:13px"><b>Lv ${m.lv}${maxed?' · 已满级':''}</b><span class="muted">${maxed?'经验已满':`经验 ${m.exp} / ${need(m.lv)}`} · 亲密度 ${fr}/100${` · 捕获球 ${ITEMS[ITEMS[monBall(m)]?monBall(m):'ball'][0]}`}</span></div><div class="bar md-exp ${maxed?'max':''}"><i style="width:${maxed?100:Math.min(100,100*m.exp/need(m.lv))}%"></i></div></div>
+      <div class="pd-exp"><div class="row" style="justify-content:space-between;font-size:13px"><b>Lv ${m.lv}${maxed?' · 已满级':''}</b><span class="muted">${maxed?'经验已满':`经验 ${m.exp} / ${need(m.lv)}`} · 亲密度 ${fr}/100${` · ${m.src==='pull'?'抽到 · ':'捕获球 '}${ITEMS[ITEMS[monBall(m)]?monBall(m):'ball'][0]}`}</span></div><div class="bar md-exp ${maxed?'max':''}"><i style="width:${maxed?100:Math.min(100,100*m.exp/need(m.lv))}%"></i></div></div>
     </div>
     <div class="pd-right">
       <div class="pd-colh">基础能力 <span class="muted">合计 ${(BASE6[m.id]||[]).reduce((a,x)=>a+x,0)}</span></div>${baseBars(m.id,false)}
@@ -3079,7 +3079,7 @@ function pull(n,ev){
     /* 抽卡改版（Kris 2026-10-28）：普通宝可梦只能抽到第一形态，有进化的 Lv5、没有进化的 Lv10；神兽 / 幻兽不受影响（还是原来的等级） */
     if(SP[id][10]<2) id=rootOf(id);
     let bbHit=0; if(typeof bbRoll==='function'&&bbRoll(id,ev&&E?E.id:0)){ id=656; bbHit=1; }   /* 超稀有档有几率换成带「牵绊变身」的呱呱泡蛙（Kris 2026-11-04） */
-    const sh=rollShiny(), lv=SP[id][10]>=2?rollLv(id,'pull'):(EVO[id]&&EVO[id].length?5:10), g=gRoll(id); let cv=0; { const cand={uid:S.nuid,id,lv,exp:0,shiny:sh,g,ball:rarBall(id,Math.min(3,bbHit?3:SP[id][3]))};   /* 记下抽卡动画里那颗球（2026-12-24） */ if(autoStarOn()&&!sh&&!bbHit&&SP[id][10]<2&&autoStarDup(cand)){ cv=autoStarVal(id); S.stars+=cv; } else { S.nuid++; S.mons.push(cand); } } if(bbHit){ const mm=S.mons[S.mons.length-1]; mm.bb=1; mm.g='M'; window.__bbGot=(window.__bbGot||0)+1; } const nw=!cv&&!(S.dex&&S.dex[id])&&!seen.has(id), snw=!cv&&sh&&!(S.dexS&&S.dexS[id])&&!seen.has('s'+id); seen.add(id); if(sh) seen.add('s'+id);
+    const sh=rollShiny(), lv=SP[id][10]>=2?rollLv(id,'pull'):(EVO[id]&&EVO[id].length?5:10), g=gRoll(id); let cv=0; { const cand={uid:S.nuid,id,lv,exp:0,shiny:sh,g,ball:rarBall(id,Math.min(3,bbHit?3:SP[id][3])),src:'pull'};   /* 记下抽卡动画里那颗球（2026-12-24） */ if(autoStarOn()&&!sh&&!bbHit&&SP[id][10]<2&&autoStarDup(cand)){ cv=autoStarVal(id); S.stars+=cv; } else { S.nuid++; S.mons.push(cand); } } if(bbHit){ const mm=S.mons[S.mons.length-1]; mm.bb=1; mm.g='M'; window.__bbGot=(window.__bbGot||0)+1; } const nw=!cv&&!(S.dex&&S.dex[id])&&!seen.has(id), snw=!cv&&sh&&!(S.dexS&&S.dexS[id])&&!seen.has('s'+id); seen.add(id); if(sh) seen.add('s'+id);
     const mgs=nw&&SP[id][10]>=2?lgMegaGift(id):null;
     lastPull.push({id,sh,lv,g:bbHit?'M':g,ft,bb:bbHit,cv,pv,nw,snw,mgs,uid:cv?null:S.nuid-1}); }
   gLog(ev?(ev===2?'ev2':'ev1'):'std',ev?SP[E.id][0]:'',n,lastPull.map(gLogMon));
