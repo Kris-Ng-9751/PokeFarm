@@ -1738,7 +1738,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v819';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v820';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3321,7 +3321,9 @@ const WILD_AREAS=[
 .rdwho{display:inline-block;font-size:10.5px;font-weight:800;line-height:1.4;padding:0 7px;border-radius:999px;background:#5a4a8a;color:#fff;margin-bottom:2px}.rdwho.me{background:#c0392b}
 #battle .garena.dbl.raid .gsp.df0{left:50%;right:auto;transform:translateX(-50%);bottom:50%;width:34%}#battle .garena.dbl.raid .gplat.df0{left:50%;right:auto;transform:translateX(-50%);bottom:46%;width:40%}
 #battle .garena.dbl.raid .ginfo.df0{left:2%;top:3%;width:44%}
-#battle .garena.dbl.raid .gsp.dm0{left:1%;bottom:3%;width:19%}#battle .garena.dbl.raid .gsp.dm1{left:18%;bottom:13%;width:18%}#battle .garena.dbl.raid .gsp.dm2{left:35%;bottom:3%;width:19%}#battle .garena.dbl.raid .gsp.dm3{left:52%;bottom:13%;width:18%}#battle .garena.dbl.raid.rn3 .gsp.dm0{left:2%;width:21%}#battle .garena.dbl.raid.rn3 .gsp.dm1{left:24%;width:20%}#battle .garena.dbl.raid.rn3 .gsp.dm2{left:46%;width:21%}
+#battle .garena.dbl.raid .gsp.dm0{left:1%;bottom:3%;width:19%}#battle .garena.dbl.raid .gsp.dm1{left:18%;bottom:13%;width:18%}#battle .garena.dbl.raid .gsp.dm2{left:35%;bottom:3%;width:19%}#battle .garena.dbl.raid .gsp.dm3{left:52%;bottom:13%;width:18%}
+/* 手机上四只挤在一起、最左边那只被切掉（2026-12-24）：缩小一点、往右挪 */
+@media(max-width:700px){#battle .garena.dbl.raid .gsp.dm0{left:9%;bottom:3%;width:15%}#battle .garena.dbl.raid .gsp.dm1{left:26%;bottom:19%;width:14%}#battle .garena.dbl.raid .gsp.dm2{left:40%;bottom:3%;width:15%}#battle .garena.dbl.raid .gsp.dm3{left:56%;bottom:19%;width:14%}}#battle .garena.dbl.raid.rn3 .gsp.dm0{left:2%;width:21%}#battle .garena.dbl.raid.rn3 .gsp.dm1{left:24%;width:20%}#battle .garena.dbl.raid.rn3 .gsp.dm2{left:46%;width:21%}
 #battle .garena.dbl.raid.rn2 .gsp.dm0{left:4%;width:26%}#battle .garena.dbl.raid.rn2 .gsp.dm1{left:32%;width:25%}
 #battle .garena.dbl.raid .gplat.dm0,#battle .garena.dbl.raid .gplat.dm1,#battle .garena.dbl.raid .gplat.dm2,#battle .garena.dbl.raid .gplat.dm3{display:none}
 #battle .garena.dbl.raid .ginfo.dm0,#battle .garena.dbl.raid .ginfo.dm1,#battle .garena.dbl.raid .ginfo.dm2,#battle .garena.dbl.raid .ginfo.dm3{right:1.5%;left:auto;width:25%;height:auto;min-height:0;padding:4px 8px;border-radius:10px;border-width:2px}
@@ -22966,6 +22968,39 @@ function pvlBind(){ const g=id=>document.getElementById(id); if(!g('pvlcard')) r
   pvlRoomsDraw(); g('pvlhost').onclick=()=>{ pvlHost(nm()); }; g('pvljoin').onclick=()=>{ pvlJoin(nm(),g('pvlroom').value); }; g('pvlnm').onchange=()=>nm(); const bk=g('pvlback'); if(bk) bk.onclick=pvlUnmin; }
 { const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ if(DEVALL()){ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('pvlcard')){ sec.insertAdjacentHTML('afterbegin',pvlCard()); pvlBind(); } } }catch(e){ console.warn(e); } return r; }; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-m="done"],[data-d="close"]'); if(x&&PVL.on&&PVL.b&&(PVL.b===B||PVL.b===D)) setTimeout(()=>{ pvlClose(); },0); },true);
+/* ===== 全局 UI 规范（Kris 2026-12-24）=====
+   四种语义色：绿 = 主要操作 / 确认 / 成功；金 = 稀有奖励 / 特殊资源；紫 = 超稀有 / 特殊能力；蓝 = 信息 / 普通稀有。
+   统一：卡片圆角阴影、按钮高度和状态（悬停 / 按下 / 键盘焦点 / 停用）、稀有度标签、空状态。
+   这一层在所有页面的样式都加载后才放进去（每次 render 后确认它在最后），所以会盖过各页零散的写法；对战画面里的 #battle 规则不受影响 */
+(function(){ const css=`
+:root{--c-ok:#347447;--c-ok2:#2a5e38;--c-gold:#e8c66d;--c-gold-ink:#8a5a00;--c-epic:#8a5ac0;--c-info:#3b82c4;--c-danger:#d9534f;--r-card:14px;--r-btn:10px}
+html body .card{border-radius:var(--r-card)}
+html body .btn{min-height:34px;border-radius:var(--r-btn);font-weight:600;transition:transform .08s,filter .15s,box-shadow .15s}
+html body .btn:not(:disabled):hover{filter:brightness(1.06)}
+html body .btn:not(:disabled):active{transform:translateY(1px)}
+html body .btn:focus-visible,html body button:focus-visible{outline:3px solid #e8c66dcc;outline-offset:2px}
+html body .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
+html body .btn.red{background:var(--c-danger);border-color:var(--c-danger)}
+html body .btn.gold{background:linear-gradient(180deg,#f3d27a,#e0b43a);border-color:#c9900f;color:#4a3000}
+html body .btn.info{background:var(--c-info);border-color:var(--c-info);color:#fff}
+html body .tag.r2{background:#e3eefb;border-color:#b9d2f0;color:#2c6fb0}
+html body .tag.r3{background:#efe3fb;border-color:#d4bdf0;color:#6b3fa8}
+html body .tag.r4{background:#fbeec4;border-color:#ecd08a;color:var(--c-gold-ink)}
+html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
+html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
+html.dark body .emptyst{background:#1f241b}
+html body #toast.ok{background:var(--c-ok)}html body #toast.bad{background:var(--c-danger)}
+@media(prefers-reduced-motion:reduce){html body .btn{transition:none}}`;
+  const st=document.createElement('style'); st.id='uispec'; st.textContent=css;
+  const last=()=>{ if(document.head.lastElementChild!==st) document.head.appendChild(st); };
+  /* 空状态：只有一句「还没有 / 现在没有 / 没有符合…」的地方，换成统一的空状态框 */
+  const EMPTY=/^(还没有|现在没有|暂时没有|没有符合|没有可|没有空闲|没有这一档|没有道具|背包里还没有)/;
+  const mark=()=>{ document.querySelectorAll('#main .muted:not(.emptyst)').forEach(m=>{ const t=(m.textContent||'').trim(); if(t.length<6||!EMPTY.test(t)) return; const p=m.parentElement; if(!p) return; const sib=[...p.children].filter(x=>x!==m&&!/^H[1-4]$/.test(x.tagName)&&!x.classList.contains('hmh')&&!x.classList.contains('bagbar')); if(sib.length) return; m.classList.add('emptyst'); }); };
+  const run=()=>{ try{ last(); mark(); }catch(e){} };
+  run(); const _r=render; render=function(){ const r=_r.apply(this,arguments); run(); return r; };
+  /* toast 按内容上色：失败 / 不够 / 用完 → 红；成功 / 获得 → 绿 */
+  const _t=toast; toast=function(msg){ const r=_t.apply(this,arguments); try{ const el=document.getElementById('toast'); if(el){ const t=String(msg||''); el.classList.toggle('bad',/失败|不够|不足|用完|没有|不能|不可以|先/.test(t)); el.classList.toggle('ok',!el.classList.contains('bad')&&/成功|获得|领取了|拿到|完成|学会|进化成/.test(t)); } }catch(e){} return r; };
+})();
 /* ===== 真人对战 结束 ===== */
 </script>
 
