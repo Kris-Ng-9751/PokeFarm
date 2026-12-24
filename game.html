@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v824';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v825';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8513,7 +8513,7 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .ugh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}.ugh b{font-size:16px}.ugk{background:var(--c);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
 .ugok{color:#2d6a33;font-weight:700}
 @media(max-width:760px){.ugi img{width:52px;height:52px}}
-.prpg{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}.prpn{min-width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;font:700 13.5px var(--sans);color:var(--ink);cursor:pointer}.prpn[aria-current=page]{background:var(--leaf);border-color:var(--leaf);color:#fff}.prpg .muted{margin-left:6px}.xprs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.xpr{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 6px}.xpr img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}.xpr b{font-size:13.5px}.xpr .xpg{font-size:12.5px;color:#2d6a33;font-weight:700}.xpr .xpl{font-size:12px;color:var(--ink2)}.xpr em{font-style:normal;font-weight:800;color:var(--ink)}.xpr i{font-style:normal;color:#d8473a;font-weight:800}@media(max-width:520px){.xprs{grid-template-columns:repeat(2,minmax(0,1fr))}}.gtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font:700 14px var(--sans);color:var(--ink);cursor:pointer}.gtabs button[aria-selected=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.prpg{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}.prpn{min-width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;font:700 13.5px var(--sans);color:var(--ink);cursor:pointer}.prpn[aria-current=page]{background:var(--leaf);border-color:var(--leaf);color:#fff}.prpg .muted{margin-left:6px}.xprs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.xpr{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 6px}.xpr img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}.xpr b{font-size:13.5px}.xpr .xpg{font-size:12.5px;color:#2d6a33;font-weight:700}.xpfr{color:#d0457a}.xpr .xpl{font-size:12px;color:var(--ink2)}.xpr em{font-style:normal;font-weight:800;color:var(--ink)}.xpr i{font-style:normal;color:#d8473a;font-weight:800}@media(max-width:520px){.xprs{grid-template-columns:repeat(2,minmax(0,1fr))}}.gtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font:700 14px var(--sans);color:var(--ink);cursor:pointer}.gtabs button[aria-selected=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
 .gbody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.gbody.one{grid-template-columns:1fr}.gleft>.card,.gleft>.gcards{margin-bottom:12px}.gleft .gcards{display:grid;grid-template-columns:1fr!important;gap:12px}.gleft .evc .evrow{flex-wrap:wrap}
 /* 珍宝阁改版（Kris 2026-12-18）：卡池横幅按卡池换主题；召唤中心、奖池内容、结果卡片、特写、召唤记录、概率详情 */
 .card.gh.gh3{grid-template-columns:176px auto minmax(0,1fr);min-height:150px;gap:18px;position:relative;overflow:hidden}
@@ -9604,7 +9604,7 @@ const GSEC={
   gBox(gH('培育中心','孵蛋'),`<p>把<b>同一系的一公一母</b>（或两只同种类的无性别宝可梦）放进培育栏，一段时间后孵出这一系的第一形态（有进化的 Lv5，没有进化的 Lv10），有机会出异色，性格大概率随父母。神兽 / 幻兽不能培育；队伍里、派遣中的不能选，培育时两只都不能做别的事。训练家 Lv${FEAT.nursery} 开放。</p>`+gTable(['稀有度','金币','时间'],[1,2,3].map(r=>[['','普通','稀有','超稀有'][r],NUR_COST[r],nurT(NUR_MIN[r])]))+`<p>培育栏开始有 ${NUR_BASE} 个，最多 ${NUR_MAX} 个，第 3、4 个用金币买（${NUR_BUY.map(x=>x.toLocaleString()).join(' / ')} 金币）。每个培育栏可以升级到 Lv5，孵出异色的几率更高：</p>`+gTable(['培育栏等级','孵出异色','升级费用'],[1,2,3,4,5].map(l=>['Lv'+l,'+'+Math.round(NUR_SHINY[l]*100)+'%',NUR_UP[l].toLocaleString()+' 金币']))),
 gBox(gH('酋雷姆合体','黑暗石 / 光明石 / 基因之楔'),`<p>第一次得到<b>捷克罗姆</b>送<b>黑暗石</b>，第一次得到<b>莱希拉姆</b>送<b>光明石</b>，第一次得到<b>酋雷姆</b>送<b>基因之楔</b>。都是专属道具，带上以后自己属性的攻击招式威力 ×1.2（捷克罗姆、莱希拉姆不变身）。黑暗石、光明石是共用的：捷克罗姆 / 莱希拉姆和酋雷姆都能带。</p><ul class="gul"><li>酋雷姆带<b>黑暗石 / 光明石</b>：点「战斗」后可以合体成<b>闇黑酋雷姆 / 焰白酋雷姆</b>，不花回合，一场一次，变了就不能变回。</li><li>酋雷姆带<b>基因之楔</b>：战斗中可以在酋雷姆 / 闇黑酋雷姆 / 焰白酋雷姆之间自由切换，每次切换花一回合（这回合不能出招）。</li><li>合体后冰封世界 → 冰冻伏特 / 极寒冷焰，鬼面 → 交错闪电 / 交错火焰；战斗结束变回原样。</li></ul>`),
 gBox(gH('小智版甲贺忍蛙','牵绊变身'),`<p>抽宝可梦抽到<b>超稀有</b>时，有 5% 的几率换成带特性<b>「牵绊变身」</b>的<b>呱呱泡蛙</b>（算超稀有，一定是雄性，宝可梦详情里会标出来；活动卡池只有水 / 恶系的周才会出），进化后一直保留。</p><p>带这个特性的<b>甲贺忍蛙</b>在战斗里<b>用招式打倒对手</b>后，当场变成<b>小智版甲贺忍蛙</b>（攻击 145、特攻 153、速度 132），「飞水手里剑」威力 15 → 20，而且固定连打 3 下。一场只变一次，战斗结束变回原样。打倒的是最后一只（野外对手只有一只）时战斗直接结束，不会变身。带牵绊变身的甲贺忍蛙不能 Mega 进化。</p>`),
-gBox(gH('经验培育','培育中心第三页'),`<p>训练家卡片 <b>1 星</b>开放。只有 <b>1 个场地</b>，不能升级，最多放 <b>6 只</b>宝可梦。选 6 / 12 / 18 / 24 小时，<b>培育完成后一次结算经验</b>：每只每小时 200 经验 × 属性加成。可以提前结束，按已满的小时数结算。</p>`+gTable(['场地里同属性的数量（算自己）','加成'],[[1,'×1'],[2,'×1.2'],[3,'×1.4'],[4,'×1.6'],[5,'×1.8'],[6,'×2（最多）']])+`<p class="muted">双属性的宝可梦取比较多的那个属性。培育中的宝可梦不能做别的事；满 100 级就不再加经验。</p>`),
+gBox(gH('经验培育','培育中心第三页'),`<p>训练家卡片 <b>1 星</b>开放。只有 <b>1 个场地</b>，不能升级，最多放 <b>6 只</b>宝可梦。选 6 / 12 / 18 / 24 小时，<b>培育完成后一次结算经验和亲密度</b>：每只每小时 200 经验 × 属性加成，另外每小时亲密度 +1（不受加成影响，最多 100，满级的宝可梦也会加）。可以提前结束，按已满的小时数结算。</p>`+gTable(['场地里同属性的数量（算自己）','加成'],[[1,'×1'],[2,'×1.2'],[3,'×1.4'],[4,'×1.6'],[5,'×1.8'],[6,'×2（最多）']])+`<p class="muted">双属性的宝可梦取比较多的那个属性。培育中的宝可梦不能做别的事；满 100 级就不再加经验。</p>`),
 gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和<b>一个性格薄荷</b>放进性格栏，时间到了，这只宝可梦的性格变成薄荷的性格。薄荷放进去时就用掉。</p>`+gTable(['宝可梦稀有度','时间'],[1,2,3,4].map(t=>[NAT_TN[t],NAT_H[t]+' 小时']))+`<p>性格栏开始有 ${NAT_BASE} 个，最多 ${NAT_MAX} 个，后面的用金币买（${NAT_BUY.map(x=>x.toLocaleString()).join(' / ')} 金币）。每个性格栏可以升到 Lv5，培育时间依次缩短 5% / 10% / 15% / 20% / 25%（升级费用 ${NAT_UP.slice(1).map(x=>x.toLocaleString()).join(' / ')} 金币）。队伍里、派遣中的宝可梦不能选，培育期间这只也不能做别的事。薄荷从珍宝阁「常驻 · 道具（薄荷）」抽，25 种性格都能抽到。</p>`),
   gBox(gH('其他培育要点'),`<ul class="gul"><li><b>异色</b>：很少见，图鉴里单独记录。</li><li><b>携带道具</b>：超级石、Z 纯晶要让宝可梦携带，战斗时才能用。<b>宝石</b>放在单独的宝石栏，不占携带道具；阿尔宙斯的<b>石板</b>不用携带，收集到的都能用。</li><li><b>重复的宝可梦</b>可以兑换成经验、道具、金币或星尘（队伍和最爱里的不行）。</li><li><b>技能</b>：一只最多 4 个，升级会学新技能，也可以用 TM；有的宝可梦有专属招式。</li></ul>`)].join(''),
  unlock:()=>[
@@ -12254,7 +12254,7 @@ function depthChestTxt(d,max){ const w=depthChestW(d,max); return [1,2,3,4].filt
 /* ---------- 经验培育（Kris 2026-11-04）：培育中心第三页。只有 1 个场地、不能升级，训练家卡片 1 星开放。
    放最多 6 只宝可梦，选 6 / 12 / 18 / 24 小时；培育完成后一次结算经验（每只每小时 XPN_H 经验 × 属性加成）。
    属性加成：场地里和它同属性的宝可梦越多越高（算它自己），每多 1 只 +20%，最多 ×2（6 只同属性）。 ---------- */
-const XPN_H=200, XPN_HRS=[6,12,18,24], XPN_MAX=6, XPN_STAR=1;
+const XPN_H=200, XPN_HRS=[6,12,18,24], XPN_MAX=6, XPN_STAR=1, XPN_FR=1;   /* XPN_FR：每只每小时 +1 亲密度（Kris 2026-12-24，满级的也会加，最多 100） */
 /* 经验场地（Kris 2026-11-06 给的图）：开始培育后，放进去的宝可梦出现在场地里，走来走去、跳一跳 */
 const XPN_POS=[[33,55],[50,50],[67,55],[27,76],[50,80],[73,76]], XPN_POS2=[[33,45],[50,37],[67,45],[27,80],[50,87],[73,80]];   /* 第二组：场景裁短后的位置（Kris 2026-12-23） */
 const XPN_ACT=['sparl','jump','sparr','run','walk','run'];   /* 训练动作：0、2 号面对面对练，1 号原地跳，3、5 号跑步，4 号走路 */
@@ -12301,37 +12301,38 @@ function xpnAuto(){ let C=S.mons.filter(m=>natFree(m)&&m.lv<100).sort((a,b)=>a.l
 /* 结算：按「已经过去的整小时」补发经验，到满时数为止；100 级不再加 */
 function xpnSettle(silent,early){ const N=nurSt(), F=N&&N.xp; if(!F) return 0; const h=Math.min(F.hrs,Math.floor((Date.now()-F.start)/3600e3)); if(!early&&h<F.hrs) return 0; if(h<=F.done) return 0;   /* 培育完才一次结算；提前结束时按已满的小时数结算（Kris 2026-11-17） */
   const ms=F.mons.map(mon).filter(Boolean), n=h-F.done; let ups=0;
-  ms.forEach(m=>{ const per=Math.round(XPN_H*(F.mult[m.uid]||1)); for(let i=0;i<n;i++){ if(m.lv>=100) break; ups+=addExp(m,per); F.g[m.uid]=(F.g[m.uid]||0)+per; } });
+  ms.forEach(m=>{ const per=Math.round(XPN_H*(F.mult[m.uid]||1)); for(let i=0;i<n;i++){ if(m.lv>=100) break; ups+=addExp(m,per); F.g[m.uid]=(F.g[m.uid]||0)+per; }
+    F.f=F.f||{}; F.fr0=F.fr0||{}; if(F.fr0[m.uid]==null) F.fr0[m.uid]=m.fr||0; const fr0=m.fr||0; m.fr=Math.min(100,fr0+n*XPN_FR); F.f[m.uid]=(F.f[m.uid]||0)+(m.fr-fr0); });
   F.done=h; save(); return ups; }
 function xpnStart(){ const N=xpnSt(), q=N.xq; if(N.xp) return; if(!xpnOpen()) return toast(`训练家卡片 ${XPN_STAR} 星开放`);
   const ms=q.mons.map(mon).filter(Boolean); if(!ms.length) return toast('先放至少 1 只宝可梦');
   const bad=ms.find(m=>!natFree(m)); if(bad) return toast(`${nameOf(bad)} 在队伍里、派遣中或培育中，先换别的`);
-  if(ms.every(m=>m.lv>=100)) return toast('放进去的宝可梦都满级了');
+  if(ms.every(m=>m.lv>=100&&(m.fr||0)>=100)) return toast('放进去的宝可梦都满级、亲密度也满了');
   const mult={}; ms.forEach(m=>mult[m.uid]=xpnMult(m,ms));
   N.xp={mons:ms.map(m=>m.uid),hrs:q.hrs,start:Date.now(),done:0,mult,g:{},lv0:Object.fromEntries(ms.map(m=>[m.uid,m.lv]))}; N.xq={mons:[],hrs:q.hrs};
-  toast(`开始经验培育：${q.hrs} 小时，培育完成后一次结算经验`); save(); rNursery(); }
+  toast(`开始经验培育：${q.hrs} 小时，培育完成后一次结算经验和亲密度`); save(); rNursery(); }
 function xpnEnd(early){ const N=xpnSt(), F=N.xp; if(!F) return; xpnSettle(true); let done=F.done>=F.hrs;
-  if(!done&&!early) return; if(!done){ const h=Math.min(F.hrs,Math.floor((Date.now()-F.start)/3600e3)); if(!confirm(`现在结束经验培育？会按已满的 ${h} 小时结算经验，剩下的 ${F.hrs-h} 小时不会再有经验。`)) return; xpnSettle(true,true); }
-  const L=F.mons.map(mon).filter(Boolean).map(m=>({m,g:F.g[m.uid]||0,a:F.lv0[m.uid],b:m.lv}));
+  if(!done&&!early) return; if(!done){ const h=Math.min(F.hrs,Math.floor((Date.now()-F.start)/3600e3)); if(!confirm(`现在结束经验培育？会按已满的 ${h} 小时结算经验和亲密度，剩下的 ${F.hrs-h} 小时不会再加。`)) return; xpnSettle(true,true); }
+  const L=F.mons.map(mon).filter(Boolean).map(m=>({m,g:F.g[m.uid]||0,a:F.lv0[m.uid],b:m.lv,f:(F.f||{})[m.uid]||0,fr:m.fr||0}));
   N.xp=null; save(); rNursery(); xpnShow(L,done); }
 /* 经验培育结果改成弹窗（Kris 2026-11-18） */
 function xpnShow(L,done){ let el=$('#rwpop'); if(!el){ el=document.createElement('div'); el.id='rwpop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-rwx]')) el.hidden=true; }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden) el.hidden=true; }); }
-  const tot=L.reduce((a,x)=>a+x.g,0);
-  el.hidden=false; el.innerHTML=`<div class="rwc"><div class="rwart">${rwArt}</div><h3 class="rwt">${done?'经验培育完成':'经验培育已结束'}</h3><div class="muted" style="text-align:center">${L.length} 只宝可梦，共 +${tot.toLocaleString()} 经验</div>
-    <div class="xprs">${L.map(x=>`<div class="xpr"><img src="${spm(x.m)}" alt=""><b>${nameOf(x.m)}</b><span class="xpg">+${x.g.toLocaleString()} 经验</span><span class="xpl">Lv${x.a} → <em>Lv${x.b}</em>${x.b>x.a?` <i>↑${x.b-x.a}</i>`:''}</span></div>`).join('')}</div>
+  const tot=L.reduce((a,x)=>a+x.g,0), totF=L.reduce((a,x)=>a+(x.f||0),0);
+  el.hidden=false; el.innerHTML=`<div class="rwc"><div class="rwart">${rwArt}</div><h3 class="rwt">${done?'经验培育完成':'经验培育已结束'}</h3><div class="muted" style="text-align:center">${L.length} 只宝可梦，共 +${tot.toLocaleString()} 经验${totF?`、亲密度 +${totF}`:''}</div>
+    <div class="xprs">${L.map(x=>`<div class="xpr"><img src="${spm(x.m)}" alt=""><b>${nameOf(x.m)}</b><span class="xpg">+${x.g.toLocaleString()} 经验${x.f?` · <span class="xpfr">♥ +${x.f}</span>`:''}</span><span class="xpl">Lv${x.a} → <em>Lv${x.b}</em>${x.b>x.a?` <i>↑${x.b-x.a}</i>`:''}</span></div>`).join('')}</div>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn big" data-rwx="ok" id="rwok">知道了</button></div></div>`;
   const ok=$('#rwok'); if(ok) ok.focus(); }
 function rXpNur(){
   const N=xpnSt(), F=N.xp, now=Date.now(), st=tcStars().n, ran=F?Math.min(F.hrs,Math.floor((now-F.start)/3600e3)):0;
   if(!xpnOpen()){ $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero xhs nuh"><div class="xart" style="background-image:url(${XART.nux})"></div><div class="xin"><h2 class="xt"><span class="xi">📈</span>经验培育</h2><div style="text-align:center;margin:14px 0"><b style="font:20px var(--pix)">训练家卡片 ${XPN_STAR} 星开放</b></div><div class="muted" style="text-align:center">你现在是 ${st} 星。完成训练家卡片上的目标就能升星。</div>${nurTabs()}</div></div><div class="card"><h2>经验场地</h2>${xpnField([],false)}</div></section>`; return; }
   if(F) xpnSettle(true);
-  const info=`<div class="muted">最多 ${XPN_MAX} 只，每只每小时 ${XPN_H} 经验，培育完成后一次结算；同属性越多加成越高（最多 ×2）。</div>`;
+  const info=`<div class="muted">最多 ${XPN_MAX} 只，每只每小时 ${XPN_H} 经验、亲密度 +${XPN_FR}，培育完成后一次结算；同属性越多经验加成越高（最多 ×2），亲密度不受加成影响、最多 100。</div>`;
   /* 改版（Kris 2026-12-23）：上面训练场（裁短），中间统计栏，下面六宫格卡片 */
   const sc=(lab,val,unit)=>`<div class="xpsc"><small>${lab}</small><b>${val}${unit?`<em> ${unit}</em>`:''}</b></div>`;
   const expBar=m=>m.lv>=100?'<div class="xpb"><i style="width:100%;background:#c9c9c9"></i></div>':`<div class="xpb" title="${m.exp} / ${need(m.lv)}"><i style="width:${Math.min(100,Math.round(100*m.exp/need(m.lv)))}%"></i></div>`;
   let body;
   if(F){ const ms=F.mons.map(mon).filter(Boolean), end=F.start+F.hrs*3600e3, done=F.done>=F.hrs, pct=Math.min(100,Math.round((now-F.start)/(F.hrs*3600e3)*100)), perH=ms.reduce((a,m)=>a+(m.lv>=100?0:Math.round(XPN_H*(F.mult[m.uid]||1))),0);
-    const card=m=>{ const mu=F.mult[m.uid]||1, per=Math.round(XPN_H*mu), got=F.g[m.uid]||0, mx=m.lv>=100; return `<div class="xpc"><img src="${spfM(m,m.shiny)}" alt=""><span class="xpn">${nameOf(m)} ${gSym(gOf(m))}</span><small>Lv${F.lv0[m.uid]}${m.lv!==F.lv0[m.uid]?` → <b>Lv${m.lv}</b>`:''} · ×${mu.toFixed(1)}（${per}/小时）</small>${expBar(m)}<div class="xpf">${done?`<span>已得 <b>+${got.toLocaleString()}</b> 经验</span><span class="xpst done">完成</span>`:mx?`<span class="muted">满级，不再加经验</span><span class="xpst max">满级</span>`:`<span>本轮预计 <b>+${(per*F.hrs).toLocaleString()}</b></span><span class="xpst run">训练中</span>`}</div></div>`; };
+    const card=m=>{ const mu=F.mult[m.uid]||1, per=Math.round(XPN_H*mu), got=F.g[m.uid]||0, mx=m.lv>=100; return `<div class="xpc"><img src="${spfM(m,m.shiny)}" alt=""><span class="xpn">${nameOf(m)} ${gSym(gOf(m))}</span><small>Lv${F.lv0[m.uid]}${m.lv!==F.lv0[m.uid]?` → <b>Lv${m.lv}</b>`:''} · ×${mu.toFixed(1)}（${per}/小时）</small>${expBar(m)}<div class="xpf">${done?`<span>已得 <b>+${got.toLocaleString()}</b> 经验${(F.f||{})[m.uid]?` · ♥ +${F.f[m.uid]}`:''}</span><span class="xpst done">完成</span>`:mx?`<span class="muted">满级 · 亲密度预计 +${Math.min(F.hrs*XPN_FR,100-(m.fr||0))}</span><span class="xpst max">满级</span>`:`<span>本轮预计 <b>+${(per*F.hrs).toLocaleString()}</b> · ♥ +${Math.min(F.hrs*XPN_FR,100-(m.fr||0))}</span><span class="xpst run">训练中</span>`}</div></div>`; };
     body=`<div class="card">${xpnField(ms,done,F)}
       <div class="xpstat">${sc('训练人数',ms.length,`/ ${XPN_MAX}`)}${sc('每小时经验',perH.toLocaleString())}${sc('训练时长',F.hrs,'小时')}${nprog(pct,done?'训练完成，可以领取经验了':`已训练 ${ran} / ${F.hrs} 小时 · 剩余 ${hms(end-now)}`,'xp',done,null,'本轮训练进度')}</div>
       <div class="xpg6">${ms.map(card).join('')}</div>
@@ -12340,7 +12341,7 @@ function rXpNur(){
   } else {
     const q=N.xq; q.mons=q.mons.filter(u=>{ const m=mon(u); return m&&natFree(m); }); const ms=q.mons.map(mon), best=xpnBest(ms);
     const slot=i=>{ const m=ms[i]; if(!m) return `<button class="xpc empty" data-xpnadd="${i}"><span>＋</span><small>放宝可梦</small></button>`;
-      const mu=xpnMult(m,ms), per=Math.round(XPN_H*mu), mx=m.lv>=100; return `<div class="xpc"><button class="xpx" data-xpnrm="${m.uid}" aria-label="拿出 ${nameOf(m)}">×</button><img src="${spfM(m,m.shiny)}" alt=""><span class="xpn">${nameOf(m)} ${gSym(gOf(m))}</span><small>Lv${m.lv} · ${typeStr(m.id)}</small>${expBar(m)}<div class="xpf">${mx?'<span class="muted">满级，不会加经验</span><span class="xpst max">满级</span>':`<span>×${mu.toFixed(1)} · 预计 <b>+${(per*q.hrs).toLocaleString()}</b></span><span class="xpst idle">待训练</span>`}</div></div>`; };
+      const mu=xpnMult(m,ms), per=Math.round(XPN_H*mu), mx=m.lv>=100; return `<div class="xpc"><button class="xpx" data-xpnrm="${m.uid}" aria-label="拿出 ${nameOf(m)}">×</button><img src="${spfM(m,m.shiny)}" alt=""><span class="xpn">${nameOf(m)} ${gSym(gOf(m))}</span><small>Lv${m.lv} · ${typeStr(m.id)}</small>${expBar(m)}<div class="xpf">${mx?`<span class="muted">满级，只加亲密度 ♥ +${Math.min(q.hrs*XPN_FR,100-(m.fr||0))}</span><span class="xpst max">满级</span>`:`<span>×${mu.toFixed(1)} · 预计 <b>+${(per*q.hrs).toLocaleString()}</b> · ♥ +${Math.min(q.hrs*XPN_FR,100-(m.fr||0))}</span><span class="xpst idle">待训练</span>`}</div></div>`; };
     const perH=ms.reduce((a,m)=>a+(m.lv>=100?0:Math.round(XPN_H*xpnMult(m,ms))),0);
     body=`<div class="card">${xpnField(ms.filter(Boolean),false)}
       <div class="nurbar" style="margin:10px 0 0"><span>一键培育：自动放 ${XPN_MAX} 只同属性的（满级的不放，等级低的优先），然后用 <b>${q.hrs} 小时</b>开始</span><button class="btn" data-xpnone="1">一键培育</button></div>
@@ -12354,7 +12355,7 @@ function rXpNur(){
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-xpnadd],[data-xpnclr],[data-xpnrm],[data-xpnh],[data-xpngo],[data-xpnone],[data-xpnend],[data-xpnstop],[data-xpnfast]'); if(!t||!$('#main').contains(t)) return; const N=xpnSt(), q=N.xq, d=t.dataset;
   if(d.xpnadd!=null){ const cur=q.mons.map(mon).filter(Boolean), mu=m=>xpnMult(m,cur.concat([m])), items=S.mons.filter(m=>natFree(m)&&!q.mons.includes(m.uid)).sort((a,b)=>(a.lv>=100)-(b.lv>=100)||mu(b)-mu(a)||a.lv-b.lv);   /* 和已经放进去的同属性的排前面（加成高），满级的排最后（Kris 2026-12-23） */
     const left=XPN_MAX-q.mons.length; if(left<=0) return toast(`最多放 ${XPN_MAX} 只`);
-    monPop(items,`放进经验场地（还能放 ${left} 只，可以一次选多只）`,us=>{ [].concat(us).forEach(u=>{ if(q.mons.length<XPN_MAX&&!q.mons.includes(u)) q.mons.push(u); }); save(); rNursery(); },m=>{ const L=q.mons.map(mon).filter(Boolean).concat([m]); const mu=xpnMult(m,L); return `${m.lv>=100?'满级 · ':''}放进去 ×${mu.toFixed(1)}`; },{multi:left}); return; }
+    monPop(items,`放进经验场地（还能放 ${left} 只，可以一次选多只）`,us=>{ [].concat(us).forEach(u=>{ if(q.mons.length<XPN_MAX&&!q.mons.includes(u)) q.mons.push(u); }); save(); rNursery(); },m=>{ const L=q.mons.map(mon).filter(Boolean).concat([m]); const mu=xpnMult(m,L); return `${m.lv>=100?'满级 · ':''}放进去 ×${mu.toFixed(1)} · 亲密度 ${m.fr||0}/100`; },{multi:left}); return; }
   if(d.xpnclr){ q.mons=[]; save(); rNursery(); return; }
   if(d.xpnrm){ q.mons=q.mons.filter(u=>u!==+d.xpnrm); save(); rNursery(); return; }
   if(d.xpnh){ q.hrs=+d.xpnh; save(); rNursery(); return; }
