@@ -1739,7 +1739,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v811';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v812';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3210,7 +3210,7 @@ function rGacha(){
   } else if(T==='std'){ const L=gStdList();
     art=`<div class="gsp6">${[[25,0,'普通'],[58,0,'稀有'],[149,0,'超稀有'],[6,1,'异色'],[150,0,'神兽'],[151,0,'幻兽']].map(([id,sh,n])=>`<span title="${SP[id][0]}"><img src="${sh?SPRS[id]:SPR[id]}" alt="${SP[id][0]}"></span>`).join('')}</div>`; tag='常驻'; title='抽宝可梦'; sub=`${clk} 常驻卡池 · 不换期，保底一直保留`;
     cards=sumCard('常驻 · 宝可梦','std','stars',gPit([['超稀有保底',S.pity||0,30,''],['传说保底',Math.min(S.pulls||0,LEGEND_PULLS),LEGEND_PULLS,'var(--sun)',`还差 ${LEGEND_PULLS-Math.min(S.pulls||0,LEGEND_PULLS)} 抽必出神兽 / 幻兽`]]),gBtns('stars','id="p1"','id="p10"',10,100),
-      `<b>第一次抽到有超级进化的神兽 / 幻兽，直接送它的超级石</b>（盖欧卡 / 固拉多送宝珠，超梦两颗都送）。<b>每抽有 1% 出神兽或幻兽</b>，连续 ${LEGEND_PULLS} 抽没出则第 ${LEGEND_PULLS} 抽必出；30 抽没出超稀有以上，第 30 抽必出。<b>每累计 300 抽</b>送自选券。`);
+      `<b>每抽有 1% 出神兽或幻兽</b>，连续 ${LEGEND_PULLS} 抽没出则第 ${LEGEND_PULLS} 抽必出；30 抽没出超稀有以上，第 30 抽必出。<b>每累计 300 抽</b>送自选券。`);
     side=`${gDist([1,2,3,'L'].map(r=>[GQN[r],gStdP[r],GQC[r],L[r].length]))}${['L',3,2,1].map(r=>qrow(r,L[r],`${gStdP[r]}% · 现在能抽到 ${L[r].length} 种`)).join('')}`;
   } else if(T==='item'){
     art=`<div class="gsp4">${['ball','br_sitrus','i83','m_xp2','ms_venusaurite','zc_electrium-z'].map(x=>iImg(x,52)).join('')}</div>`; tag='常驻'; title='抽道具'; sub=`${clk} 常驻卡池 · 还有宝石、薄荷卡池`;
