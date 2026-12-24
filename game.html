@@ -1737,7 +1737,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v822';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v823';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -19189,8 +19189,10 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
      那一句是招式带出来的（「使用了 剑舞，……提升了」），等招式特效放完再响。野生宝可梦逃走（「逃走了……」「被打飞了，逃走了！」）放逃走音效；
      我方从野生对战逃跑，按下「逃跑」成功就马上放。特性带来的能力变化（威吓、下载……）跟着宝可梦身上的箭头特效一起响（要等它出场、特性发动） */
   /* 能力升降的那句是谁：单打看「对方的」，双打按名字找场上那一只 */
-  const stgSprite=t=>{ const foe=/^(对方的|Boss) /.test(t)||/^对方的/.test(t), nm=(t.replace(/^(对方的 |Boss )/,'').match(/^(.+?) ?的/)||[])[1];
-    if(typeof D!=='undefined'&&D&&D.my&&document.querySelector('#battle .garena.dbl')){ const L=foe?D.fo.map((i,sl)=>[i>=0&&D.foes[i],'df'+sl]):D.my.map((i,sl)=>[i>=0&&D.party[i]&&D.party[i].me,'dm'+sl]); const h=L.find(([o])=>o&&nm&&SP[o.id]&&nm.startsWith(SP[o.id][0]))||(L.filter(x=>x[0]).length===1?L.find(x=>x[0]):null); return h?document.querySelector(`#battle .gsp.${h[1]} img`):null; }
+  /* 一句话说的是哪一只（2026-12-24）：组队对战的记录前面有「你」「AI 小霞」「Boss」这种谁在行动的标签，要先去掉；「对方的」= 对面那一边 */
+  const stgWho=c=>{ c=c.trim().replace(/^Boss/,'').replace(/^你/,'').replace(/^AI /,''); const opp=/^\S*?对方的/.test(c)&&c.indexOf('对方的')<c.indexOf(' 的'); const nm=((opp?c.slice(c.indexOf('对方的')+3):c).trim().match(/^(.+?) ?的/)||[])[1]; return {foe:opp,nm}; };
+  const stgSprite=t=>{ const w=stgWho(t), foe=w.foe, nm=w.nm;
+    if(typeof D!=='undefined'&&D&&D.my&&document.querySelector('#battle .garena.dbl')){ const L=foe?D.fo.map((i,sl)=>[i>=0&&D.foes[i],'df'+sl]):D.my.map((i,sl)=>[i>=0&&D.party[i]&&D.party[i].me,'dm'+sl]); const h=L.find(([o])=>o&&nm&&SP[o.id]&&nm.startsWith(SP[o.id][0]))||L.find(([o])=>o&&nm&&SP[o.id]&&nm.includes(SP[o.id][0]))||(L.filter(x=>x[0]).length===1?L.find(x=>x[0]):null); return h?document.querySelector(`#battle .gsp.${h[1]} img`):null; }
     return document.querySelector(foe?'#bfoe':'#bme'); };
   const STRE=/(攻击|防御|特攻|特防|速度|命中|闪避)(?:极大幅|大幅)?(提升|提高|下降|降低)了/, FLRE=/逃走了……|被打飞了，逃走了/, STSEEN=new WeakMap(); let MVN=null;
   const mvDur=t=>{ if(typeof fxOn!=='function'||!fxOn()) return 0; const m=t.match(/使用了 (.+?)(?:，|。|！|$)/); if(!m) return 0;
@@ -19202,7 +19204,12 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
     let o=STSEEN.get(st); if(!o){ o={k:st.turns?rows.length:0}; STSEEN.set(st,o); }   /* 打到一半重新打开的对战：之前的不再放 */
     /* 按战斗记录第几句来记（Kris 2026-11-19：以前按「有几句」来数，选招式时记录不显示、数目变 0，回来又把旧的那句再放一次） */
     let k=o.k; for(;k<rows.length;k++){ const d=rows[k], t=d.textContent; if(d.classList.contains('gfxwait')||d.classList.contains('wxpend')) break;
-      if(STRE.test(t)&&!abLine(t)&&!/霸主气场/.test(t)){   /* 霸主开场的气场不放能力提升音效（Kris 2026-11-29） */ const mt=t.match(STRE), up=/提升|提高/.test(mt[2]), n=/极大幅/.test(t)?3:/大幅/.test(t)?2:1; const go=()=>{ if(!inBattle()) return; if(typeof abfxReady==='function'&&(!abfxReady(true)||!abfxReady(false))) return setTimeout(go,150);   /* 双方都完全出场了才放（开场时的能力变化） */ const img=stgSprite(t); if(img&&typeof abfxStat==='function'&&fxOn()) abfxStat(img,up,n); else sfx(up?'statUp':'statDown',null,250); }; setTimeout(go,mvDur(t)); }   /* 能力升降：宝可梦身上跑蓝色上升 / 红色下降的箭头（Kris 2026-12-19），音效由 abfxStat 带 */
+      if(STRE.test(t)&&!abLine(t)&&!/霸主气场/.test(t)){   /* 霸主开场的气场不放能力提升音效（Kris 2026-11-29） */
+        /* 2026-12-24 修：一行里常常有好几个能力变化（例如对方提升、自己下降），以前只看第一个——另一个方向的音效和箭头就没了。
+           现在一句一句拆开：每只宝可梦、每个方向各放一次，按顺序间隔 0.35 秒；箭头画在那句话说的那只身上 */
+        const seen=new Set(), ev=[]; t.split(/[，。！]/).forEach(c=>{ const mt=c.match(STRE); if(!mt) return; const cl=c.trim(), up=/提升|提高/.test(mt[2]), n=/极大幅/.test(cl)?3:/大幅/.test(cl)?2:1, w=stgWho(cl), key=(w.foe?'f':'m')+'|'+w.nm+'|'+up; if(seen.has(key)) return; seen.add(key); ev.push({cl,up,n}); });
+        const go=(i)=>{ if(!inBattle()||i>=ev.length) return; if(typeof abfxReady==='function'&&(!abfxReady(true)||!abfxReady(false))) return setTimeout(()=>go(i),150);   /* 双方都完全出场了才放（开场时的能力变化） */ const e=ev[i], img=stgSprite(e.cl); if(img&&typeof abfxStat==='function'&&fxOn()) abfxStat(img,e.up,e.n); else sfx(e.up?'statUp':'statDown',null,250); if(i+1<ev.length) setTimeout(()=>go(i+1),350); };
+        setTimeout(()=>go(0),mvDur(t)); }   /* 能力升降：宝可梦身上跑蓝色上升 / 红色下降的箭头（Kris 2026-12-19），音效由 abfxStat 带 */
       if(FLRE.test(t)) sfx('flee',null,600); }
     o.k=Math.max(o.k,k); }catch(e){} },100);
   if(typeof abfxStat==='function'){ const _as=abfxStat; abfxStat=function(img,up){ try{ sfx(up?'statUp':'statDown',null,250); }catch(e){} return _as.apply(this,arguments); }; }
