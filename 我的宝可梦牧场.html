@@ -1739,7 +1739,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v817';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v818';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2029,7 +2029,8 @@ const DIGI_IMG={};
 const TABS=[['diary','日记'],['ranch','主页'],['team','队伍'],['box','我的宝可梦'],['daily','签到 / 任务'],['cm','委托任务'],['urg','紧急任务'],['nursery','培育中心'],['pcenter','宝可梦中心'],['gacha','珍宝阁'],['wild','野外'],['arena','对战'],['gym','道馆'],['e4','四天王'],['legend','传奇训练家'],['bag','背包'],['chest','宝箱'],['craft','制作'],['shop','商场'],['dex','图鉴'],['lab','图鉴研究所'],['card','训练家卡片'],['farm','农场'],['explore','地图探索'],['sq','特别任务'],['ms','里程碑'],['mine','矿洞'],['fish','钓鱼池'],['fossil','化石复原'],['boss','世界 Boss'],['auction','拍卖'],['trade','交换'],['map','全地图'],['rank','排行榜'],['guide','游玩指南'],['devtools','开发者工具'],['devfx','技能特效'],['digi','数码宝贝'],['lgc','传说宝可梦挑战'],['ttm','霸主宝可梦挑战'],['evil','讨伐战']];
 let tab='ranch';
 /* 14 个分页分成 5 组：上面一排是大类，有子页的再显示第二排（Kris 2026-10-24） */
-const GROUPS=[['home','牧场',['ranch','map','explore','farm','mine','fish','fossil','nursery','pcenter']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['gacha','珍宝阁',['gacha']],['adv','冒险',['wild','boss','lgc','ttm']],['battle','对战',['arena','gym','evil','e4','legend']],['rank','排行榜',['rank']],['items','背包',['bag','chest','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
+/* 2026-12-24 按 Kris 给的结构重新分组：主页只放综合控制台；牧场 = 探索 / 农场 / 矿洞 / 钓鱼 / 化石；培养 = 培育中心 / 宝可梦中心；世界 Boss 放进对战；宝箱放进珍宝阁 */
+const GROUPS=[['home','主页',['ranch']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['gacha','珍宝阁',['gacha','chest']],['adv','冒险',['wild','lgc','ttm']],['battle','对战',['arena','boss','gym','evil','e4','legend']],['ranchg','牧场',['explore','farm','mine','fish','fossil']],['care','培养',['nursery','pcenter']],['rank','排行榜',['rank']],['items','背包',['bag','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
 /* GitHub 版没有数码宝贝（Kris 2026-12-24）：gh_build.py 会在网页最前面放 window.__POKEFARM_NODIGI=1，并把数码宝贝的资料清空；Artifacts / 下载版照旧 */
 const NODIGI=!!window.__POKEFARM_NODIGI;
 if(NODIGI){ const g=GROUPS.find(x=>x[0]==='dev'); if(g) g[2]=g[2].filter(t=>t!=='digi'); }
@@ -2049,6 +2050,8 @@ const PXI={home:['#d8473a','#f4efdc','#8a5a2b','#8fd0ee',['00011000','00111100',
  rank:['#ffe27a','#a8740a','#ffffff','#6b4a1f',['01111110','31133112','10311121','01311120','00112200','00012000','00011000','04444440']],
  guide:['#3b82c4','#f4efdc','#1f4a7a','#f2b632',['33333330','31111130','31222130','31222130','31222130','31111130','34444330','03333300']],
  gacha:['#4a2a7a','#b27cf0','#ffffff','#f2b632',['00000000','00111100','01322310','11111111','12222221','01222210','00122100','00011000']],
+ ranchg:['#3f9a4a','#8a5a2b','#c8863f','#7cc46e',['01100110','14110411','01111110','00111100','00011000','00011000','22222222','23232323']],
+ care:['#f4efdc','#3f9a4a','#c9a46a','#d8473a',['00033000','00311300','03122130','03111130','31221113','31111113','03111130','00333300']],
  dev:['#51604b','#d9d3b8','#22302a','#f2b632',['00400400','04444440','43122134','41222214','41222214','43122134','04444440','00400400']]};
 const pxIcon=k=>{ const d=PXI[k]; if(!d) return '•'; let r=''; d[4].forEach((row,y)=>[...row].forEach((c,x)=>{ if(c!=='0') r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${d[c-1]}"/>`; })); return `<svg class="pxi" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
 /* 红圈数字：派遣完成（探索 / 矿洞 / 农场成熟）和没领的奖励（签到、每日任务、委托、特别任务）。大类上是子页数字之和 */
@@ -2126,7 +2129,7 @@ function polish(){
 function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(NODIGI&&tab==='digi') tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,chest:rChest,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
 /* 某一页出错时不要卡在上一页的内容上：显示提示，其他页面还能照常点（Kris 2026-10-27） */
 { const _render=render; render=function(){ try{ return _render.apply(this,arguments); }catch(e){ console.error(e); try{ $('#main').innerHTML=`<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">${String(e&&e.message||e)}。换一页再回来试试；如果一直这样，把这行字告诉我。</div></div></section>`; }catch(x){} } }; }
-/* 上面的大分类按钮每次都回到固定的第一页（Kris 2026-12-23）：主页→主页、宝可梦→队伍、每日→签到 / 任务、珍宝阁→活动·神兽、冒险→野外、对战→对战、排行榜→段位、背包→背包、商场→商场、指南→新手入门 */
+/* 上面的大分类按钮每次都回到固定的第一页（Kris 2026-12-23）：主页→主页、宝可梦→队伍、每日→签到 / 任务、珍宝阁→活动·神兽、冒险→野外、对战→对战、牧场→地图探索、培养→培育中心、排行榜→段位、背包→背包、商场→商场、指南→新手入门（2026-12-24 加牧场、培养） */
 $('#nav').onclick=e=>{const b=e.target.closest('[data-grp]'); if(!b) return; const g=GROUPS.find(x=>x[0]===b.dataset.grp);
   if(g[0]==='gacha') gTab='ev1'; if(g[0]==='rank'){ try{ localStorage.setItem('ose.ranch.rk','rating'); }catch(err){} if(window.__rkReset) window.__rkReset(); } if(g[0]==='guide'){ guideTab='start'; try{ localStorage.setItem('ose.ranch.guide','start'); }catch(err){} }
   go(g[2][0]); };
@@ -3651,7 +3654,7 @@ function wxBlock(m){ const w=WXAB[m.id]; return w?`<div class="row"><b>天气特
 function startBattle(cfg){
   fixTeam(); monOpen=false; dexOpen=false;
   const avail=m=>m&&!isBusy(m)&&!isFnt(m)&&(!cfg.only||cfg.only(m))&&!(cfg.carry&&cfg.carry[m.uid]===0);   /* 连战：上一场倒下的不能再上 */
-  if(!cfg.partyMons&&!S.team.map(mon).filter(avail).length){ const fn=S.team.map(mon).filter(m=>m&&!isBusy(m)&&isFnt(m)); return toast(fn.length?'队伍里能上场的宝可梦都倒下了，先到「牧场 → 宝可梦中心」治疗':'队伍里的宝可梦都在探索中，先召回再来'); }
+  if(!cfg.partyMons&&!S.team.map(mon).filter(avail).length){ const fn=S.team.map(mon).filter(m=>m&&!isBusy(m)&&isFnt(m)); return toast(fn.length?'队伍里能上场的宝可梦都倒下了，先到「培养 → 宝可梦中心」治疗':'队伍里的宝可梦都在探索中，先召回再来'); }
   if(cfg.cnt) cnt()[cfg.cnt]=(cnt()[cfg.cnt]||0)+1;
   const party=cfg.partyMons?cfg.partyMons.map(real=>{ gOf(real); const me={...real}; delete me.tera; const mvs=getMoves(real).slice(), mx=maxhp(me); return {real,me,mh:mx,mx,mvs,pp:mvs.map(i=>ppMax(real,i))}; }):S.team.map(mon).filter(avail).map(real=>{   /* 真人对战（cfg.partyMons）：用指定的那几只（复制品），全部回满（Kris 2026-12-04） */ gOf(real); const me={...real}; delete me.tera; const mvs=getMoves(real).slice(); return {real,me,mh:cfg.carry&&cfg.carry[real.uid]!=null?Math.min(maxhp(me),cfg.carry[real.uid]):Math.max(1,Math.round(maxhp(me)*monHpR(real))),mx:maxhp(me),mvs,pp:mvs.map(i=>ppLeft(real,i))}; });   /* HP / PP 接着上次（宝可梦的状态不再每场重置） */   /* 连战：HP 接着上一场 */
   const foes=(cfg.foes||[cfg.foe]).map(f=>({...f,g:f.g||gRoll(f.id),fx:Math.round(maxhp(f)*(f.hpm||1)),fh:Math.round(maxhp(f)*(f.hpm||1)),fmv:f.mv?f.mv.filter(x=>MV[x]).slice(0,4):initMoves(f.id,f.lv)})); foes.forEach(f=>{ S.seen=S.seen||{}; S.seen[f.id]=1; });   /* 对手可以指定招式（f.mv，Kris 2026-11-28：闪焰队照原作） */
@@ -7560,7 +7563,7 @@ function duoCard(){
 function bindDuo(){ const r=$('#dref'); if(r) r.onclick=()=>{ if(!refPay('rd')) return; genDuos(); render(); }; document.querySelectorAll('[data-duo]').forEach(b=>b.onclick=()=>{ const o=S.duos[+b.dataset.duo]; if(!arLeft('duo')) return toast('今天的对战次数用完了，0 点刷新'); const ng=npcGm(o.team);
   startDouble(o.n,o.team,o.r,o.rating,()=>{ o.done=1; },undefined,'duo',{gm:o.gm,items:o.items,gk:ng&&ng.gm.k,gt:ng&&ng.gm.t,av:npcAv(o)}); }); }
 function startDouble(title,team,reward,rating,onWin,onLose,ckey,opts){
-  fixTeam(); const pm=opts&&opts.partyMons, mine=pm||S.team.map(mon).filter(m=>m&&!isBusy(m)&&!isFnt(m)).slice(0,6);   /* 真人对战（opts.partyMons）：用指定的那几只（复制品），全部回满 */   /* 双打队伍 6 只全部可以上场（Kris 2026-11-29） */ if(mine.length<2) return toast(S.team.map(mon).some(m=>m&&isFnt(m))?'2v2 需要至少 2 只能上场的宝可梦：倒下的先到「牧场 → 宝可梦中心」治疗':'2v2 需要队伍里至少 2 只宝可梦（到「队伍」里再加）');
+  fixTeam(); const pm=opts&&opts.partyMons, mine=pm||S.team.map(mon).filter(m=>m&&!isBusy(m)&&!isFnt(m)).slice(0,6);   /* 真人对战（opts.partyMons）：用指定的那几只（复制品），全部回满 */   /* 双打队伍 6 只全部可以上场（Kris 2026-11-29） */ if(mine.length<2) return toast(S.team.map(mon).some(m=>m&&isFnt(m))?'2v2 需要至少 2 只能上场的宝可梦：倒下的先到「培养 → 宝可梦中心」治疗':'2v2 需要队伍里至少 2 只宝可梦（到「队伍」里再加）');
   if(ckey) cnt()[ckey]=(cnt()[ckey]||0)+1;
   D={title,reward,rate:rating,onWin,onLose,party:mine.map(real=>{ gOf(real); const mvs=getMoves(real).slice(); const me={...real}; delete me.tera; return {real,me,mh:pm?maxhp(real):Math.max(1,Math.round(maxhp(real)*monHpR(real))),mx:maxhp(real),mvs,pp:mvs.map(i=>pm?ppMax(real,i):ppLeft(real,i))}; }),foes:team.map(f=>({...f,g:gRoll(f.id),fx:maxhp(f),fh:maxhp(f),fmv:f.mv?f.mv.filter(x=>MV[x]).slice(0,4):initMoves(f.id,f.lv)})),   /* 双打也认指定招式（Kris 2026-11-29） */
     my:[0,1],fo:[0,1],nm:2,nf:2,log:[`${title} 想要对战！`],over:null,sel:[],pm:null,part:new Set([0,1]),xp:0,turns:0,av:(opts&&opts.av)||null};   /* av：对方训练家的人物图（开场进场、打赢后走出来，和单打一样） */
@@ -9562,19 +9565,19 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('训练家等级决定开放什么'),`<p>你现在是训练家 <b>Lv${S.tl||1}</b>。训练家经验来自签到、任务、对战和捕捉，每升 1 级送 100 金币、5 星尘。</p>`+gTable(['功能','开放等级','说明'],[['对战（NPC、玩家）',FEAT.arena,`对战 → 对战。每天 ${ARN_DAY} 次，赢了得经验、金币和段位分`],
    ['紧急任务',FEAT.urg,'每日 → 紧急任务。平息暴走、派宝可梦处理、交补给，每天 5 个'],
    ['道馆',FEAT.gym,'对战 → 道馆。每位馆主还有自己的训练家等级要求'],
-   ['农场',FEAT.farm,`主页 → 农场。默认 ${FARM_BASE} 块地，之后用金币买，最多 ${FARM_MAX} 块；每块地可以升级地力`],
-   ['矿洞',FEAT.mine,`主页 → 矿洞。第 1 支矿工队免费，Lv30 开第 2 支，之后用金币再买 ${MINE_BUY.length} 支；越深越容易挖到化石`],
-   ['钓鱼池',FEAT.fish,`主页 → 钓鱼池。派钓鱼队去钓宝可梦和道具（水系、冰系帮手效率 ×2），每天最多 ${FISH_DAY} 次；钓鱼队 Lv30 开第 2 支，之后用金币再买 ${FISH_BUY.length} 支`],
+   ['农场',FEAT.farm,`牧场 → 农场。默认 ${FARM_BASE} 块地，之后用金币买，最多 ${FARM_MAX} 块；每块地可以升级地力`],
+   ['矿洞',FEAT.mine,`牧场 → 矿洞。第 1 支矿工队免费，Lv30 开第 2 支，之后用金币再买 ${MINE_BUY.length} 支；越深越容易挖到化石`],
+   ['钓鱼池',FEAT.fish,`牧场 → 钓鱼池。派钓鱼队去钓宝可梦和道具（水系、冰系帮手效率 ×2），每天最多 ${FISH_DAY} 次；钓鱼队 Lv30 开第 2 支，之后用金币再买 ${FISH_BUY.length} 支`],
    ['特别任务',FEAT.sq,'每日 → 特别任务。每周一随机刷新 4 个击败任务和 4 个提交任务'],
    ['交换',FEAT.trade,'商场 → 交换。用道具或宝可梦和别人交换'],
-   ['地图探索',FEAT.explore,`主页 → 地图探索。探索队 Lv12、Lv30 各开一支，之后用金币再买 ${EX_BUY.length} 支`],
+   ['地图探索',FEAT.explore,`牧场 → 地图探索。探索队 Lv12、Lv30 各开一支，之后用金币再买 ${EX_BUY.length} 支`],
    ['四天王',FEAT.e4,'对战 → 四天王。要集齐该地区全部徽章，并达到每位的等级要求'],
-   ['培育中心',FEAT.nursery,`主页 → 培育中心。孵出第一形态；默认 ${NUR_BASE} 个培育栏，再用金币买 ${NUR_BUY.length} 个，培育栏升级越高越容易孵出异色`],
+   ['培育中心',FEAT.nursery,`培养 → 培育中心。孵出第一形态；默认 ${NUR_BASE} 个培育栏，再用金币买 ${NUR_BUY.length} 个，培育栏升级越高越容易孵出异色`],
    ['拍卖',FEAT.auction,'商场 → 拍卖。出价或一口价买道具，也可以把自己的道具挂上去'],
    ['2v2 双打',DUO_LV,'对战 → 对战，页面里的「2v2 双打」'],
-   ['化石复原',FEAT.fossil,`主页 → 化石复原。把矿洞挖到的化石放进复原机，等 ${FOS_MIN} 分钟复原成古代宝可梦；Lv40 开第 2 台，之后用金币再买 ${FOS_BUY.length} 台`],
+   ['化石复原',FEAT.fossil,`牧场 → 化石复原。把矿洞挖到的化石放进复原机，等 ${FOS_MIN} 分钟复原成古代宝可梦；Lv40 开第 2 台，之后用金币再买 ${FOS_BUY.length} 台`],
    ['传奇训练家',FEAT.legend,'对战 → 传奇训练家。每位有特定条件和等级要求，第一次打赢奖励丰厚']].sort((a,b)=>a[1]-b[1]))),
-  gBox(gH('宝可梦的状态和宝可梦中心','牧场 → 宝可梦中心'),`<p>打完一场，宝可梦的<b>HP、异常状态（中毒、麻痹、灼伤、睡眠、冰冻）、招式 PP</b> 都会带到下一场，不会自己恢复。到<b>「牧场 → 宝可梦中心」</b>免费、马上治好：可以点选队伍或牧场里要治疗的几只，也可以一次全部治好。</p><ul class="gul"><li>倒下的宝可梦不能出战；队伍页、出战确认窗会显示 HP 和状态。</li><li>队伍全部倒下（眼前一片漆黑）：关掉对战后会回到宝可梦中心、全部治好，掉一点金币（队伍最高等级 × 按徽章数 8～120 的倍数）。</li><li>剧毒在对战结束后变回普通中毒；抓到的宝可梦保持被抓时的 HP 和状态，用治愈球抓会回满。</li></ul>`),
+  gBox(gH('宝可梦的状态和宝可梦中心','培养 → 宝可梦中心'),`<p>打完一场，宝可梦的<b>HP、异常状态（中毒、麻痹、灼伤、睡眠、冰冻）、招式 PP</b> 都会带到下一场，不会自己恢复。到<b>「培养 → 宝可梦中心」</b>免费、马上治好：可以点选队伍或牧场里要治疗的几只，也可以一次全部治好。</p><ul class="gul"><li>倒下的宝可梦不能出战；队伍页、出战确认窗会显示 HP 和状态。</li><li>队伍全部倒下（眼前一片漆黑）：关掉对战后会回到宝可梦中心、全部治好，掉一点金币（队伍最高等级 × 按徽章数 8～120 的倍数）。</li><li>剧毒在对战结束后变回普通中毒；抓到的宝可梦保持被抓时的 HP 和状态，用治愈球抓会回满。</li></ul>`),
   gBox(gH('道馆、四天王的等级要求'),`<p>每位馆主、四天王的训练家等级要求约为他们<b>平均等级的 55%</b>。比如小刚平均 Lv13，要求 Lv7。四天王还要先集齐该地区<b>全部徽章</b>。</p><div class="row" style="gap:6px">${TR.regions.map((r,ri)=>`<span class="chip">${bImg(ri,0,20)} ${r.region_zh} <b>${r.gyms.length}</b> 枚</span>`).join('')}</div>`),
   gBox(gH('战斗道具：通关才开放'),`<p>战斗里用的药品、强化、树果要<b>通关到一定程度</b>才能买、才能获得（没开放的，宝箱和奖励里也不会出）。</p>`+gTable(['条件','开放的道具'],[['赢下同一地区 3 个道馆',['potion','br_oran','m_xatk','m_xdef','br_sitrus']],['赢下同一地区 5 个道馆',['m_super','m_xspd','br_leppa','m_ether','br_liechi','br_ganlon','br_salac']],['集齐同一地区 8 个道馆',['m_revive','m_hyper','br_lum','m_elixir']],['拿下 1 个地区的冠军',['m_max','m_maxrevive']],['拿下 3 个地区的冠军',['m_full']]].map(([c,l])=>[c,l.map(k=>`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`).join(' ')]))),
   gBox(gH('变身能力：极巨化、太晶化、Mega、Z 招式'),gTable(['能力','怎么开放','怎么用'],[['Mega 进化',`让宝可梦携带对应的超级石 ${gIt('ms_venusaurite')}，要超级手环`,'战斗里点一次'],['原始回归（盖欧卡、固拉多）',`带上专属道具蓝色 / 红色宝珠 ${gIt('ms_blue-orb')}${gIt('ms_red-orb')}（在宝可梦详情的「专属道具」里带，要超级手环）`,'开启强烈的大雨 / 大日照'],['Z 招式',`携带对应的 Z 纯晶 ${gIt('zc_electrium-z')}，要 Z 手环`,'对应属性的攻击招式变成 Z 招式；变化招式（剑舞、诅咒、挥指……）用通用 Z 纯晶会变成「Z 招式名」，先得到 Z 力量的追加效果（提高能力、复原被降低的能力、HP 回满、下一只上场回满 HP、容易击中要害、叫出的招式变 Z 招式等，照原作；治愈之愿、新月舞没有追加效果）再照常使用'],['极巨化','赢下伽勒尔 3 个道馆',`3 回合，HP ×1.5；有超极巨形态的 ${Object.keys(GMX).length} 种（喷火龙、皮卡丘、卡比兽……）会超极巨化，对应属性的招式变成专属超极巨招式；和原作一样，只有剑 / 盾里出现的宝可梦能极巨化（共 ${SWSH.size-3} 种，苍响、藏玛然特、无极汰那除外）`],['太晶化','赢下帕底亚 3 个道馆','变成太晶属性，该属性技能 ×2']])+`<p class="muted">训练家 Lv50 以后，对战 NPC 和 2v2 对手也会使用特殊形态（Mega、极巨化、太晶化），整场只用一次，在对方第一次出招时发动。</p><p class="muted"><b>Mega 进化、极巨化、太晶化每只宝可梦只能三选一</b>：在宝可梦详情的「战斗设定 → 特殊形态」里选好，战斗里这只就只能用选中的这一种；选 Mega / Z 招式 / 太晶化时，超级石、Z 纯晶、太晶属性放在「战斗设定 → 特殊道具」，下面的「携带道具」可以同时带一般的携带道具（吃剩的东西、讲究围巾等）。</p><p class="muted">四个手环 / 腕带默认各有 1 个，可以反复使用。一场战斗每种能力只能用一次。</p>`),
@@ -18737,7 +18740,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
 /* ===== 第十三阶段 · 阴晴不定结束 ===== */
 /* ===== 第十三阶段 · 主页（Kris 2026-11-17）：牧场 + 全地图合成主页；左：训练家 / 今日目标 / 本周进度 / 联盟公告；中：综合控制台（运营状态 / 活动与挑战 / 任务与奖励，2026-12-24 拿掉地图）；右：队伍 / 待处理事项 / 快捷入口 ===== */
 (function(){
-  TABNAME.ranch='主页'; GROUPS[0][1]='主页';
+  TABNAME.ranch='主页';
   const st=document.createElement('style'); st.textContent=`
 .hm{display:grid;grid-template-columns:270px minmax(0,1fr) 310px;gap:16px;align-items:start}
 .hm .card{margin:0}.hmc{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -18754,7 +18757,9 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
 .hmev{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:8px 12px;cursor:pointer;background:linear-gradient(90deg,#fde3c8,#f6b98f);text-align:left;font:inherit;color:inherit}.hmev img{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto}.hmev b{display:block;font:800 15px var(--sans);color:#b8321f;line-height:1.3}.hmev small{color:#7a3a20}.hmev .ar{margin-left:auto;width:28px;height:28px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#b8321f}
 .hmqk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hmqk button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;cursor:pointer;font:600 12.5px var(--sans);color:var(--ink)}.hmqk button:hover{border-color:var(--leaf)}.hmqk .im{width:40px;height:40px;border-radius:50%;background:center/cover no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}.hmqk .nbadge{position:absolute;top:2px;right:4px}.hmqk button.lock{opacity:.45}
 @media(min-width:861px){.wrap.shell{grid-template-columns:minmax(0,1fr)!important}aside.side{display:none!important}}
-.hmtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;margin:-24px -34px 0;padding:10px 34px;background:#fffdf6;border-bottom:1px solid var(--line);box-shadow:0 3px 12px #0000000d}.hmlogo{display:flex;align-items:center;gap:10px;flex:0 0 auto;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}.hmlogo svg{width:44px;height:44px;flex:0 0 auto;filter:drop-shadow(0 2px 2px #0002)}.hmlogo b{display:block;font:800 21px var(--sans);color:var(--ink);letter-spacing:.02em;white-space:nowrap}.hmlogo small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px;white-space:nowrap}@media(max-width:1300px){.hmlogo span{display:none}.hmtop .hmnav button{padding:6px 9px;gap:4px}}@media(max-width:1150px){.hmtop .hmnav .ni{display:none}.hmtop{gap:10px}}@media(max-width:1500px){.hmlogo small{display:none}.hmlogo b{font-size:19px}.hmlogo svg{width:38px;height:38px}.hmtop{gap:14px}}.hmtop .hmnav{margin:0;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px;padding:2px}.hmtop .hmnav::-webkit-scrollbar{display:none}.hmtop .hmnav button{flex:0 0 auto;padding:8px 13px;font-size:14px;gap:6px}@media(max-width:1500px){.hmtop .hmnav button{padding:7px 10px;font-size:13.5px}.hmtop .hmnav .ni svg{width:18px;height:18px}}@media(max-width:1300px){.hmtop .hmnav{flex-wrap:wrap;overflow:visible}}
+.hmtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;margin:-24px -34px 0;padding:10px 34px;background:#fffdf6;border-bottom:1px solid var(--line);box-shadow:0 3px 12px #0000000d}.hmlogo{display:flex;align-items:center;gap:10px;flex:0 0 auto;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}.hmlogo svg{width:44px;height:44px;flex:0 0 auto;filter:drop-shadow(0 2px 2px #0002)}.hmlogo b{display:block;font:800 21px var(--sans);color:var(--ink);letter-spacing:.02em;white-space:nowrap}.hmlogo small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px;white-space:nowrap}@media(max-width:1300px){.hmlogo span{display:none}.hmtop .hmnav button{padding:6px 9px;gap:4px}}@media(max-width:1200px){.hmtop .hmnav .ni{display:none}.hmtop{gap:10px}}@media(max-width:1500px){.hmlogo small{display:none}.hmlogo b{font-size:19px}.hmlogo svg{width:38px;height:38px}.hmtop{gap:14px}}.hmtop .hmnav{margin:0;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px;padding:2px}.hmtop .hmnav::-webkit-scrollbar{display:none}.hmtop .hmnav button{flex:0 0 auto;padding:8px 13px;font-size:14px;gap:6px}@media(max-width:1500px){.hmtop .hmnav button{padding:7px 10px;font-size:13.5px}.hmtop .hmnav .ni svg{width:18px;height:18px}}/* 2026-12-24 多了「牧场」「培养」两组：一排放得下，不再折成两行——先藏标题字，再缩小按钮，最后藏图标 */
+@media(max-width:1600px){.hmtop .hmlogo>span{display:none}.hmtop .hmnav{gap:5px}.hmtop .hmnav button{padding:7px 9px;font-size:13.5px;gap:4px}}
+@media(max-width:1300px){.hmtop .hmnav button{padding:6px 8px;font-size:13px}.hmtop .hmnav .ni svg{width:16px;height:16px}}
 
 
 .hmtop[hidden]{display:none}@media(max-width:860px){aside.side{display:none!important}.content{padding:0 12px 24px}.hmtop{flex-wrap:wrap;gap:8px 10px;margin:0 -12px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.hmlogo span{display:block!important}.hmlogo small{display:none}.hmlogo b{font-size:17px}.hmlogo svg{width:32px;height:32px}.hmtop .tbsync{order:1}.hmtop .tbback{order:1;padding:4px 10px;font-size:12px}.hmtop .mnbtn{order:2;margin-left:auto}.hmtop .hmnav{order:3;flex:1 0 100%;margin:0 -12px;padding:2px 12px 2px;width:auto;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important}.hmtop .hmnav button{padding:7px 12px;font-size:13.5px}.hmtop .hmnav .ni{display:inline-flex!important}}   /* 手机版（Kris 2026-11-18）：拿掉底部图标和旧的深色训练家栏，跟电脑一样用顶部标题栏，大类按钮左右滑 */.tbsync{font-size:12px;color:var(--muted);white-space:nowrap}.tbsync:empty{display:none}.tbback{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);color:var(--ink2);text-decoration:none;background:#fff}.tbback[hidden]{display:none}
@@ -18885,7 +18890,6 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
   addEventListener('resize',()=>{ try{ hmNavSync(); }catch(e){} });
   { const _rs=renderShell; renderShell=function(){ const r=_rs.apply(this,arguments); try{ hmNavSync(); }catch(e){} return r; }; }
   rRanch=function(){ rHome(); }; rMap=function(){ tab='ranch'; rHome(); };   /* 全地图从主页拿掉（Kris 2026-12-24），旧存档停在 map 也回主页 */
-  { const g=GROUPS[0][2], i=g.indexOf('map'); if(i>=0) g.splice(i,1); }
   if(typeof RENDER!=='undefined'){ if(RENDER.ranch) RENDER.ranch=rRanch; if(RENDER.map) RENDER.map=rMap; }
   setTimeout(()=>{ try{ if(typeof S!=='undefined'&&S&&S.chosen){ renderShell(); render(); } }catch(e){} },0);   /* 开页时第一次画面在这段代码之前就画好了，这里重画一次，主页和新标签才会出现 */
 })();
@@ -19717,7 +19721,7 @@ const WO_MUL=[8,16,24,36,48,64,80,100,120];
 function woLoss(){ const lv=Math.max(1,...S.team.map(mon).filter(Boolean).map(m=>m.lv)), bd=Math.min(8,Object.keys(S.badges||{}).length); return Math.min(S.coins,lv*WO_MUL[bd]); }
 function doWhiteout(){ if(!S.wo) return; delete S.wo; const c=woLoss(); S.coins-=c; S.mons.forEach(healMon); save(); PCJUST={wo:c}; go('pcenter'); }
 setInterval(()=>{ try{ if(S.wo&&!B&&!(typeof D!=='undefined'&&D)&&$('#modal').hidden) doWhiteout(); }catch(e){} },300);
-/* 宝可梦中心有几只要治疗（队伍里的），显示在「牧场 → 宝可梦中心」旁边 */
+/* 宝可梦中心有几只要治疗（队伍里的），显示在「培养 → 宝可梦中心」旁边 */
 { const _po=pendingOf; pendingOf=function(){ const r=_po.apply(this,arguments); try{ const n=S.team.map(mon).filter(m=>m&&needHeal(m)).length; if(n) r.pcenter=n; }catch(e){} return r; }; }
 /* 队伍页上方：有倒下或受伤的就提醒一句，能直接去宝可梦中心 */
 function pcHint(){ const ms=S.team.map(mon).filter(m=>m&&needHeal(m)); if(!ms.length) return ''; const fn=ms.filter(isFnt).length;
@@ -19822,7 +19826,7 @@ function rCenter(){
 @media(max-width:700px){.pcin{grid-template-columns:1fr}.pchint{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.pcchan.hop,.pcs.glow,.pcscr.on{animation:none}.pcs img{transition:none}}`; document.head.appendChild(st); }
 /* 不弹「出战队伍」确认窗的战斗（特效测试）：能上场的都倒下了，就在开场动画之前挡下来（放在最外层，等全部脚本跑完再包） */
-setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&cfg.noPop&&!S.team.map(mon).some(m=>m&&!isBusy(m)&&!isFnt(m)&&(!cfg.only||cfg.only(m))&&!(cfg.carry&&cfg.carry[m.uid]===0))&&S.team.map(mon).some(m=>m&&isFnt(m))) return toast('队伍里能上场的宝可梦都倒下了，先到「牧场 → 宝可梦中心」治疗'); }catch(e){} return _sb.apply(this,arguments); }; },0);
+setTimeout(()=>{ const _sb=startBattle; startBattle=function(cfg){ try{ if(cfg&&cfg.noPop&&!S.team.map(mon).some(m=>m&&!isBusy(m)&&!isFnt(m)&&(!cfg.only||cfg.only(m))&&!(cfg.carry&&cfg.carry[m.uid]===0))&&S.team.map(mon).some(m=>m&&isFnt(m))) return toast('队伍里能上场的宝可梦都倒下了，先到「培养 → 宝可梦中心」治疗'); }catch(e){} return _sb.apply(this,arguments); }; },0);
 /* ===== 第十八阶段结束 ===== */
 /* ===== 第十九阶段（Kris 2026-11-19）：训练家卡片背面要的统计 —— 战斗次数、Boss 战、捕获、进化、孵化（扔球和交换在原来的代码里直接记） ===== */
 (function(){
