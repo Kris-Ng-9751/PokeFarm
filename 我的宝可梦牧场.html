@@ -528,7 +528,7 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .bagx{display:grid;grid-template-columns:150px minmax(0,1fr) 290px;gap:12px;align-items:start}.bagx.nodet{grid-template-columns:150px minmax(0,1fr)}.bagx.nodet .bagdet{display:none}
 .bagnav{display:flex;flex-direction:column;gap:3px;position:sticky;top:76px;background:var(--card,#fffdf3);border:1px solid var(--line);border-radius:14px;padding:6px}
 .bagn{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:9px;padding:6px 8px;font:600 13px var(--sans);color:var(--ink2);cursor:pointer;text-align:left}.bagn .ii,.bagn img{width:22px!important;height:22px!important;flex:none;image-rendering:pixelated}
-.bagn:hover{background:#eef5e6}.bagn.on{background:#2d6a33;color:#fff}.bagn:focus-visible{outline:2px solid var(--sun)}
+.bagn:hover{background:#eef5e6}.bagn.on{background:#2d6a33;color:#fff}.bagsub{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.bagst{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px 5px 7px;font:600 13px var(--sans);color:var(--ink2);cursor:pointer}.bagst:hover{border-color:var(--leaf)}.bagst.on{background:#e3f0e4;border-color:#2d6a33;color:#1f4f25}.bagst img{width:20px;height:20px}html.dark .bagst{background:#262b22}html.dark .bagst.on{background:#2d4a2f;color:#dff0de}.bagn:focus-visible{outline:2px solid var(--sun)}
 .bagmain{min-width:0}.bagmain>.card{margin-bottom:12px}
 .bagbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.bagq2{flex:1;min-width:140px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;color:var(--ink)}.bags{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff;color:var(--ink)}
 .bagrs{display:inline-flex;gap:3px}.bagr{font:600 11.5px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;cursor:pointer;color:var(--rc,var(--ink2))}.bagr.on{background:var(--rc,#2d6a33);border-color:var(--rc,#2d6a33);color:#fff}
@@ -1739,7 +1739,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v818';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v819';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6021,6 +6021,9 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
 /* ---------- bag ---------- */
 let bagTab='items', tmF={q:'',t:'',c:'',n:40};
 const BAGTABS=[['items','道具'],['berry','树果'],['med','药品'],['hold','携带道具'],['mega','超级石'],['gem','宝石'],['sig','专属道具'],['mint','性格薄荷'],['mochi','粘糕'],['ball','精灵球'],['evo','进化道具'],['tm','技能机器 TM'],['key','手环 / 腕带']];
+/* 背包大类（Kris 2026-12-24）：左边只放 6 个大类，点进去上面再切小分页 */
+const BAGCAT=[['use','道具',['items','med','mochi','mint']],['ball','精灵球',['ball']],['evo','进化',['evo','mega','gem','sig','key']],['hold','携带',['hold']],['mat','材料',['berry']],['tm','招式学习器',['tm']]];
+const bagCatOf=t=>BAGCAT.find(c=>c[2].includes(t))||BAGCAT[0];
 const evoFor=(m,k)=>(EVO[m.id]||[]).find(x=>(x.k==='item'&&'i'+x.item===k)||(x.k==='trade'&&k==='link'));
 /* TM 学得会吗：按每种宝可梦实际能用 TM 学会哪些技能来判断（数据来自 PokeAPI，历代游戏里「机器」学会的技能取并集，1144 个形态）。
    TMC.m = TM 技能的 id 表；TMC.d[宝可梦 id] = 按这个表排的位图（base64）。没有这份数据的形态，退回按属性判断：一般系或自己的属性 */
@@ -6316,7 +6319,8 @@ function bagShow(grid,i){ const det=document.querySelector('.bagdet'); if(!det||
   if(head){ const tl=head.querySelector('[role=tablist]'); if(tl) tl.remove(); [...head.querySelectorAll(':scope>.muted')].forEach(m=>{ if(/开发者模式|测试模式/.test(m.textContent)) m.remove(); });
     head.insertAdjacentHTML('beforeend',`<div class="bagsum"><span>${coinIcon(16)} ${S.coins.toLocaleString()} 金币</span><span>${starIcon(16)} ${(S.stars||0).toLocaleString()} 星尘</span><span>${Object.keys(S.items).filter(k=>S.items[k]>0&&ITEMS[k]).length} 种道具</span>${Object.keys(S.ilock||{}).length?`<span>🔒 锁定 ${Object.keys(S.ilock).length} 种</span>`:''}</div>`); }
   const body=[...sec.children].filter(x=>x!==head), wrap=document.createElement('div'); wrap.className='bagx';
-  wrap.innerHTML=`<nav class="bagnav" aria-label="背包分类">${BAGTABS.map(([k,n])=>`<button type="button" class="bagn${bagTab===k?' on':''}" data-bt="${k}" aria-current="${bagTab===k?'page':'false'}">${bagIcon(k)}<span>${n}</span></button>`).join('')}</nav><div class="bagmain"></div><aside class="bagdet" aria-live="polite"></aside>`;
+  const cat=bagCatOf(bagTab), BN=Object.assign(Object.fromEntries(BAGTABS),{items:'糖果 / 经验'});
+  wrap.innerHTML=`<nav class="bagnav" aria-label="背包分类">${BAGCAT.map(([c,n,ts])=>`<button type="button" class="bagn${cat[0]===c?' on':''}" data-bt="${cat[0]===c?bagTab:ts[0]}" aria-current="${cat[0]===c?'page':'false'}">${bagIcon(ts[0])}<span>${n}</span></button>`).join('')}</nav><div class="bagmain">${cat[2].length>1?`<div class="bagsub" role="tablist" aria-label="${cat[1]}">${cat[2].map(t=>`<button type="button" role="tab" class="bagst${bagTab===t?' on':''}" data-bt="${t}" aria-selected="${bagTab===t}">${bagIcon(t)}<span>${BN[t]}</span></button>`).join('')}</div>`:''}</div><aside class="bagdet" aria-live="polite"></aside>`;
   sec.appendChild(wrap); const main=wrap.querySelector('.bagmain'); body.forEach(x=>main.appendChild(x));
   wrap.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{ bagTab=b.dataset.bt; rBag(); });
   const first=main.querySelector('.card'), list=bagTab==='tm'?main.querySelector('#tmblist .list'):bagTab==='evo'?null:first&&first.querySelector('.list');
