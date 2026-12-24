@@ -1737,7 +1737,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v821';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v822';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7169,17 +7169,19 @@ function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>e
   document.querySelectorAll('[data-evp]').forEach(b=>b.onclick=()=>evPrep(b.dataset.evp)); }
 
 /* ---------- dex ---------- */
-let dexN=60, dexF={q:'',g:'0',o:'0',t:'0',e:'0'};
+let dexN=60, dexF={q:'',g:'0',o:'0',t:'0',e:'0',x:[],s:'num'};   /* 2026-12-24：o = 收集状态（全部 / 已登记 / 未登记），x = 特征（可以多选、一起筛），s = 排序 */
 const bstOf=id=>(BASE6[id]||[]).reduce((a,x)=>a+x,0);
 function dexList(){ const q=dexF.q.trim().toLowerCase(), d=S.dex||{}, ds=S.dexS||{}; const L=Object.keys(SP).map(Number).filter(id=>id<=1025).filter(id=>{ const s=SP[id]; if(dexF.g!=='0'&&s[9]!=dexF.g) return false; if(dexF.t!=='0'&&s[2]!==dexF.t&&s[8]!==dexF.t) return false;
-    const o=dexF.o; if(o==='1'&&!d[id]) return false; if(o==='2'&&d[id]) return false; if(o==='4'&&!ds[id]) return false; if(o==='6'&&!(d[id]&&!ds[id])) return false; if(o==='7'&&!EVO[id]) return false; if(o==='8'&&s[10]!==2) return false; if(o==='9'&&s[10]!==3) return false; if(o==='5'&&!dexTfList(id).length) return false;   /* 会变身的（Kris 2026-11-27） */
+    const o=dexF.o; if(o==='1'&&!d[id]) return false; if(o==='2'&&d[id]) return false;
+    for(const x of (dexF.x||[])){ if(x==='4'&&!ds[id]) return false; if(x==='6'&&!(d[id]&&!ds[id])) return false; if(x==='7'&&!EVO[id]) return false; if(x==='8'&&s[10]!==2) return false; if(x==='9'&&s[10]!==3) return false; if(x==='5'&&!dexTfList(id).length) return false; }   /* 特征可以叠加：例如「神兽 + 未获得异色」 */
     if(dexF.e!=='0'&&topStat(id)!==+dexF.e) return false; if(q&&!(s[0].includes(q)||s[1].toLowerCase().includes(q)||String(id)===q)) return false; return true; });
   if(dexF.e!=='0'){ const k=EVIDX.indexOf(+dexF.e); L.sort((a,b)=>BASE6[b][k]-BASE6[a][k]||a-b); }   /* 按这项能力从高到低排 */
+  else if(dexF.s==='bst') L.sort((a,b)=>bstOf(b)-bstOf(a)||a-b); else if(dexF.s==='rar') L.sort((a,b)=>((SP[b][10]>=2?9:SP[b][3])-(SP[a][10]>=2?9:SP[a][3]))||a-b); else if(dexF.s==='nm') L.sort((a,b)=>SP[a][0].localeCompare(SP[b][0],'zh')||a-b);
   return L; }
 /* 图鉴卡片（2026-12-18）：已登记 = 彩色；见过但没登记 = 灰色图；没见过 = 剪影。登记了异色 = 金色边框 + ✨；登记了普通但还没异色 = 角上一个淡淡的 ✦ */
 function dexGrid(){ const L=dexList(); const sh=L.slice(0,dexN), d=S.dex||{}, ds=S.dexS||{}, sn=S.seen||{};
   $('#dgrid').innerHTML=sh.map(id=>{ const s=SP[id], own=d[id], seen=!own&&sn[id], shy=ds[id], st=own?'own':seen?'seen':'none';
-    return `<div class="pull dc ${st} ${shy?'shy':''}" data-dex="${id}" style="cursor:pointer">${shy?'<i class="dcs" title="已登记异色">✨</i>':own?'<i class="dcs no" title="还没有异色">✦</i>':''}<img loading="lazy" src="${SPR[id]}" alt=""><div class="nm"><b>${s[0]}</b></div><div class="muted">#${String(id).padStart(3,'0')}</div><div class="muted">${typeStr(id)}</div>${dexF.e!=='0'?`<div class="muted">${STN[+dexF.e]} ${BASE6[id][EVIDX.indexOf(+dexF.e)]}</div><div class="muted" style="font-size:11px">${evAreas(id)}</div>`:''}<div class="tg"><span class="tag r${s[3]}">${s[10]>=2?(s[10]===3?'幻兽':'神兽'):RARN[s[3]]}</span><span class="dst ${st}">${own?'已登记':seen?'见过':'未发现'}</span></div></div>`; }).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
+    return `<div class="pull dc ${st} ${shy?'shy':''}" data-dex="${id}" style="cursor:pointer">${shy?'<i class="dcs" title="已登记异色">✨</i>':own?'<i class="dcs no" title="还没有异色">✦</i>':''}<img loading="lazy" src="${SPR[id]}" alt=""><div class="nm"><small class="dxno">#${String(id).padStart(3,'0')}</small><b>${s[0]}</b></div><div class="dxty">${[s[2],s[8]].filter(Boolean).map(t=>`<span class="ty" style="background:${TYC[t]||'#aaa'}">${t}</span>`).join('')}</div>${dexF.e!=='0'?`<div class="muted">${STN[+dexF.e]} ${BASE6[id][EVIDX.indexOf(+dexF.e)]}</div><div class="muted" style="font-size:11px">${evAreas(id)}</div>`:''}<div class="tg"><span class="tag r${s[3]}">${s[10]>=2?(s[10]===3?'幻兽':'神兽'):RARN[s[3]]}</span><span class="dst ${st}">${own?'已登记':seen?'见过':'未发现'}</span></div></div>`; }).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
   $('#dmore').hidden=L.length<=dexN; $('#dcount').textContent=`显示 ${sh.length} / ${L.length} 只`; }
 function dexNums(){ const d=S.dex||{}, ds=S.dexS||{}; let own=0, sh=0; for(let id=1;id<=1025;id++){ if(d[id]) own++; if(ds[id]) sh++; } return {own,sh,pc:Math.round(own/1025*1000)/10}; }
 /* 世代卡片：点一下只看这一代，再点一次取消 */
@@ -7191,14 +7193,15 @@ function rDex(){
   S.dex=S.dex||{}; S.mons.forEach(m=>S.dex[m.id]=1);
   /* 图鉴页（2026-12-18）：顶部是收集统计（已登记 / 总数 / 异色登记 / 完成率，名称统一，「已登记」= 拿到过的种类，「现在拥有」= 盒子里现有的种类）；
      世代卡片可以点来筛选；快速筛选按钮；「刷努力值」移到「🛠 工具」里 */
-  const dn=dexNums(), have=new Set(S.mons.map(m=>m.id).filter(id=>id<=1025)).size, QK=[['0','全部'],['1','已登记'],['2','未登记'],['4','异色已登记'],['6','未获得异色'],['7','可进化'],['8','神兽'],['9','幻兽'],['5','会变身']];
+  const dn=dexNums(), have=new Set(S.mons.map(m=>m.id).filter(id=>id<=1025)).size, QK=[['0','全部'],['1','已登记'],['2','未登记']], QX=[['4','异色已登记'],['6','未获得异色'],['7','可进化'],['8','神兽'],['9','幻兽'],['5','会变身']];
+  if(!['0','1','2'].includes(dexF.o)){ dexF.x=[dexF.o]; dexF.o='0'; } dexF.x=dexF.x||[]; dexF.s=dexF.s||'num';   /* 旧的单选状态转成新的 */
   $('#main').innerHTML=`<section class="panel"><div class="card xhero dxh"><div class="xart" style="background-image:url(${XART.dex})"></div><div class="xin"><div class="bttl"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>宝可梦图鉴 <span class="dxst">${dn.own>=1025?'已经全部登记！':'收集进行中'}</span></h2>
     <div class="dxtiles"><span><b>${dn.own}</b> 已登记</span><span><b>1025</b> 全国图鉴</span><span><b>${dn.sh}</b> 异色登记</span><span><b>${dn.pc}%</b> 完成率</span></div></div>
     <div class="dxprog"><span>全国图鉴 ${dn.own} / 1025</span><span class="muted">${dn.own>=1025?'全部登记完成':`还差 ${1025-dn.own} 只`} · 盒子里现在有 ${have} 种</span></div><div class="xbar" style="width:min(620px,100%);height:12px"><i style="width:${dn.pc}%;background:var(--leaf)"></i></div></div></div>
   <div class="card">${dexGens()}
-  <div class="dqk">${QK.map(([k,n])=>`<button class="bchip ${dexF.o===k?'on':''}" data-dqk="${k}">${n}</button>`).join('')}</div>
-  <div class="row" style="margin:10px 0"><input id="dq" placeholder="搜索名字 / 编号" value="${dexF.q}" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;width:170px"><select id="dg" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit"><option value="0">全部世代</option>${[1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}" ${dexF.g==g?'selected':''}>第 ${g} 代</option>`).join('')}</select><select id="dt" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit">${dexTypeOpts()}</select>
-    ${dexF.o!=='0'||dexF.g!=='0'||dexF.t!=='0'||dexF.q||dexF.e!=='0'?'<button class="btn alt" id="dreset">↺ 重置筛选</button>':''}<span class="muted" id="dcount"></span><button class="btn alt ${window.__dexTool||dexF.e!=='0'?'on':''}" id="dtool" style="margin-left:auto">🛠 工具${dexF.e!=='0'?`：刷 ${STN[+dexF.e]}`:''}</button>${window.__POKEFARM_SYNC?'':'<button class="btn red" id="dall">全开（测试）</button><button class="btn alt" id="dnone">还原</button>'}</div>
+  <div class="dqk2"><div class="dqg"><span class="dql">收集状态</span>${QK.map(([k,n])=>`<button class="bchip ${dexF.o===k?'on':''}" data-dqk="${k}" aria-pressed="${dexF.o===k}">${n}</button>`).join('')}</div><div class="dqg"><span class="dql">特征 <small>可多选</small></span>${QX.map(([k,n])=>`<button class="bchip ${dexF.x.includes(k)?'on':''}" data-dqx="${k}" aria-pressed="${dexF.x.includes(k)}">${dexF.x.includes(k)?'✓ ':''}${n}</button>`).join('')}</div></div>
+  <div class="row" style="margin:10px 0"><input id="dq" placeholder="搜索名字 / 编号" value="${dexF.q}" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;width:170px"><select id="dg" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit"><option value="0">全部世代</option>${[1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}" ${dexF.g==g?'selected':''}>第 ${g} 代</option>`).join('')}</select><select id="dt" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit">${dexTypeOpts()}</select><select id="dsort" aria-label="排序" style="padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit">${[['num','按编号'],['bst','种族值 高→低'],['rar','稀有度 高→低'],['nm','按名字']].map(([k,n])=>`<option value="${k}" ${dexF.s===k?'selected':''}>${n}</option>`).join('')}</select>
+    ${dexF.o!=='0'||dexF.x.length||dexF.g!=='0'||dexF.t!=='0'||dexF.q||dexF.e!=='0'||dexF.s!=='num'?'<button class="btn alt" id="dreset">↺ 重置筛选</button>':''}<span class="muted" id="dcount"></span><button class="btn alt ${window.__dexTool||dexF.e!=='0'?'on':''}" id="dtool" style="margin-left:auto">🛠 工具${dexF.e!=='0'?`：刷 ${STN[+dexF.e]}`:''}</button>${window.__POKEFARM_SYNC?'':'<button class="btn red" id="dall">全开（测试）</button><button class="btn alt" id="dnone">还原</button>'}</div>
   ${window.__dexTool||dexF.e!=='0'?`<div class="dxtool"><b>刷努力值</b><span class="muted">选一项能力，只看打倒后会加这项努力值的宝可梦（按这项种族值从高到低排），卡片上会写常见区域</span><select id="de" aria-label="刷努力值"><option value="0">不用</option>${[4,5,6,8,9,7].map(i=>`<option value="${i}" ${dexF.e==i?'selected':''}>刷 ${STN[i]}</option>`).join('')}</select></div>`:''}
   <div class="muted dxnote">已登记 = 拿到过（会一直留着）；见过 = 在野外 / 对战里遇到过但还没拿到（灰色）；没见过的是剪影。点一只看种族值、进化、招式和收集记录。</div>
   <div class="pulls" id="dgrid"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="dmore">再显示 60 只</button></div></div></section>`;
@@ -7207,8 +7210,10 @@ function rDex(){
   $('#dt').onchange=e=>{dexF.t=e.target.value;re()}; $('#dq').oninput=e=>{if(e.isComposing)return;dexF.q=e.target.value;dexN=60;dexGrid()}; $('#dq').addEventListener('compositionend',e=>{dexF.q=e.target.value;dexN=60;dexGrid()}); $('#dg').onchange=e=>{dexF.g=e.target.value;re()};
   const de=$('#de'); if(de) de.onchange=e=>{dexF.e=e.target.value;re()};
   $('#dtool').onclick=()=>{ window.__dexTool=!(window.__dexTool||dexF.e!=='0'); if(!window.__dexTool) dexF.e='0'; rDex(); };
-  const rs=$('#dreset'); if(rs) rs.onclick=()=>{ dexF={q:'',g:'0',o:'0',t:'0',e:'0'}; window.__dexTool=false; re(); };
+  const rs=$('#dreset'); if(rs) rs.onclick=()=>{ dexF={q:'',g:'0',o:'0',t:'0',e:'0',x:[],s:'num'}; window.__dexTool=false; re(); };
   document.querySelectorAll('[data-dqk]').forEach(b=>b.onclick=()=>{ dexF.o=b.dataset.dqk; re(); });
+  document.querySelectorAll('[data-dqx]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dqx; dexF.x=dexF.x.includes(k)?dexF.x.filter(v=>v!==k):dexF.x.concat(k); re(); });
+  $('#dsort').onchange=e=>{ dexF.s=e.target.value; re(); };
   document.querySelectorAll('[data-dgen]').forEach(b=>b.onclick=()=>{ dexF.g=dexF.g===b.dataset.dgen?'0':b.dataset.dgen; re(); });
   $('#dmore').onclick=()=>{dexN+=60;dexGrid()};
   // 图鉴格子放在固定高度的框里滚动，快到底时自动再载入 60 只，不用一直按按钮（Kris 2026-10-24）
@@ -8294,7 +8299,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .dgc{display:grid;justify-items:start;gap:1px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}.dgc:hover{transform:translateY(-1px);border-color:var(--leaf)}
 .dgc.on{border:2px solid var(--leaf);background:#f2f9ec}.dgt{font-size:12px;font-weight:700;color:var(--ink2)}.dgc b{font:400 20px var(--pix);line-height:1.1}.dgc small{font-size:11.5px;color:var(--ink2)}
 .dgb{width:100%;height:6px;border-radius:3px;background:#ece7da;overflow:hidden;margin:3px 0}.dgb i{display:block;height:100%;background:var(--blue,#3b82c4);border-radius:3px}.dgc.done .dgb i{background:var(--sun,#f2b632)}.dgc em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink2)}.dgc.done em{color:#9a6a00}.dgc.go em{color:#2d6a31}
-.dqk{display:flex;flex-wrap:wrap;gap:6px}
+.dqk{display:flex;flex-wrap:wrap;gap:6px}.dqk2{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.dqg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dql{font:700 12.5px var(--sans);color:var(--ink2);margin-right:2px}.dql small{font-weight:500;color:var(--muted)}.dxno{display:block;font:600 11px var(--sans);color:var(--muted);letter-spacing:.03em}.dxty{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin:3px 0 2px}.dxty .ty{font:700 10.5px/1.5 var(--sans);color:#fff;border-radius:5px;padding:0 6px;text-shadow:0 1px 1px #0004}
 .dxtool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:#f4f9ee;border:1px solid #cfe3c7;margin-bottom:8px}.dxtool select{padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit}
 #dtool.on{background:#e3f1d6;border-color:var(--leaf)}.dxnote{font-size:12.5px;margin-bottom:8px}
 #dgrid .pull.dc{position:relative}#dgrid .pull.dc.seen img{filter:grayscale(1) opacity(.55)}#dgrid .pull.dc.none img{filter:brightness(0) opacity(.28)}#dgrid .pull.dc.none .nm b{color:var(--ink2)}
