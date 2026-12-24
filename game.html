@@ -1256,8 +1256,7 @@ button.tv-mv{font:inherit;color:inherit;cursor:pointer;text-align:left;transitio
 #rwpop{position:fixed;inset:0;background:rgba(20,30,15,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}#rwpop[hidden]{display:none!important}
 .rwc{background:var(--card);border:2px solid var(--leaf);border-radius:16px;width:min(520px,100%);max-height:calc(100% - 8px);overflow:auto;padding:18px 18px 16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);animation:rwin .22s ease-out}
 .rwart{text-align:center;margin:-6px 0 0}.rwt{margin:0 0 6px;text-align:center;font:400 19px var(--pix);letter-spacing:.04em}
-.rwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:12px 0}
-.rwtile{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.rwtile b{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}.rwtile span{font:400 15px var(--pix);color:var(--leaf)}
+.rwx{margin:12px 0;gap:12px}.rwx .cxg{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 .rwmons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}.rwmons div{display:flex;flex-direction:column;align-items:center;gap:2px}.rwmons img{width:96px;height:96px;image-rendering:pixelated;background:#eef3da;border-radius:12px;border:1px solid var(--line)}
 .rwd{margin-top:6px;border:1px dashed var(--line);border-radius:8px;padding:6px 10px}.rwd summary{cursor:pointer;font-size:13px;color:var(--ink2)}.rwd ul{margin:8px 0 0;max-height:34vh;overflow:auto}
 @keyframes rwin{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}@keyframes rwsp{0%,100%{opacity:.35}50%{opacity:1}}.rwsp{animation:rwsp 1.6s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.rwc,.rwsp{animation:none}}
@@ -1738,7 +1737,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v820';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v821';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6160,7 +6159,7 @@ function rChest(){ if(!chSel){ chSel=[4,3,2,1].find(t=>(S.chests[t]||0)>0)||1; }
 const CHEST_TAG=['','COMMON · 普通','RARE · 稀有','SUPER RARE · 超稀有','LEGENDARY · 传说'];
 const CHEST_DESC=['','金币、星尘和 2 件随机道具。','金币、星尘和 3 件随机道具。','更多金币星尘、4 件随机道具，再保底 1 件稀有道具。','最多的金币星尘、5 件随机道具、保底 2 件稀有道具和 1 个招式学习器。'];
 /* 一张道具卡：tr 稀有度 0 普通 / 1 稀有 / 2 超稀有 / 3 传说；k 道具 key（TM 用 'tm:编号'，货币用 'coins' / 'stars'）；q 数量文字；tag 角标（NEW / 重复） */
-function chCell(tr,k,q,tag,d){ let ic,nm; if(k==='coins'){ ic=coinIcon(40); nm='金币'; } else if(k==='stars'){ ic=starIcon(40); nm='星尘'; } else if(String(k).startsWith('tm:')){ const x=+k.slice(3); ic=iImg('tm_'+MV[TMS[x]][1],44); nm=`TM${String(x).padStart(2,'0')} ${MV[TMS[x]][0]}`; } else { ic=iImg(k,44); nm=(ITEMS[k]||[k])[0]; }
+function chCell(tr,k,q,tag,d){ let ic,nm; if(String(k).startsWith('chest:')){ const t=+k.slice(6); ic=chestIcon(46,t); nm=CHESTN[t]; } else if(k==='coins'){ ic=coinIcon(40); nm='金币'; } else if(k==='stars'){ ic=starIcon(40); nm='星尘'; } else if(String(k).startsWith('tm:')){ const x=+k.slice(3); ic=iImg('tm_'+MV[TMS[x]][1],44); nm=`TM${String(x).padStart(2,'0')} ${MV[TMS[x]][0]}`; } else { ic=iImg(k,44); nm=(ITEMS[k]||[k])[0]; }
   return `<button type="button" class="cxc t${tr}" data-chk="${k}" data-chtr="${tr}"${d!=null?` style="--d:${d}ms"`:''} title="${pvlEscH(nm)}">${tr?`<em>${CHT[tr][0]}</em>`:''}${tag?`<i class="cxtag ${tag==='NEW'?'nw':'dp'}">${tag}</i>`:''}<span class="cxi">${ic}</span><b>${nm}</b>${q?`<small>${q}</small>`:''}</button>`; }
 function chPreview(t){ const lo=80*t, hi=199*t, sl=5*t, sh=14*t, one=k=>Object.keys(k)[0];
   const cur=`<div class="cxcurc"><span>${coinIcon(26)}</span><b>金币</b><small>${lo.toLocaleString()} – ${hi.toLocaleString()}</small></div><div class="cxcurc"><span>${starIcon(26)}</span><b>星尘</b><small>${sl} – ${sh}</small></div><div class="cxcurc rolls"><span>🎲</span><b>随机道具 ×${t+1}</b><small>${t>=3?`保底稀有道具 ×${t>=4?2:1}${t>=4?' · TM ×1':''}`:'每件按掉落概率抽'}</small></div>`;
@@ -6174,7 +6173,8 @@ function chOdds(t){ const row=(n,p,tr)=>`<tr class="t${tr}"><td>${n}</td><td>${p
 /* 点道具卡看详情（小卡片，点别处关掉） */
 function chBindCells(root){ root.querySelectorAll('.cxc[data-chk]').forEach(c=>c.onclick=e=>{ e.stopPropagation(); chDet(c); }); }
 function chDet(c){ document.querySelectorAll('.cxdet').forEach(x=>x.remove()); const k=c.dataset.chk, tr=+c.dataset.chtr; let nm,ds,own;
-  if(k==='coins'){ nm='金币'; ds='买东西、刷新、升级设施都要用。'; own=(+S.coins).toLocaleString(); } else if(k==='stars'){ nm='星尘'; ds='抽宝可梦、强化用的货币。'; own=(+S.stars).toLocaleString(); }
+  if(k.startsWith('chest:')){ const t=+k.slice(6); nm=CHESTN[t]; ds=CHEST_DESC[t]+' 到「珍宝阁 → 宝箱」打开。'; own='×'+(S.chests[t]||0); }
+  else if(k==='coins'){ nm='金币'; ds='买东西、刷新、升级设施都要用。'; own=(+S.coins).toLocaleString(); } else if(k==='stars'){ nm='星尘'; ds='抽宝可梦、强化用的货币。'; own=(+S.stars).toLocaleString(); }
   else if(k.startsWith('tm:')){ const x=+k.slice(3), m=MV[TMS[x]]; nm=`TM${String(x).padStart(2,'0')} ${m[0]}`; ds=`${m[1]}属性招式学习器，在宝可梦详情里教给能学的宝可梦。`; own=S.tm&&S.tm[x]?'已拥有':'还没有'; }
   else { nm=(ITEMS[k]||[k])[0]; ds=(ITEMS[k]||[])[1]||''; own='×'+(S.items[k]||0); }
   const d=document.createElement('div'); d.className='cxdet t'+tr; d.innerHTML=`<b>${pvlEscH(nm)}</b>${tr?`<em>${CHT[tr][0]}</em>`:'<em class="c0">普通</em>'}<p>${pvlEscH(ds)}</p><small>背包里：${own}</small>`; document.body.appendChild(d);
@@ -9659,17 +9659,20 @@ document.addEventListener('click',e=>{ const pop=$('#mpick'); if(!pop||pop.hidde
 let RWACC=null, RWPICS=null;
 { const g0=give; give=function(r){ const o=g0.apply(this,arguments); if(RWACC) RWACC.push(r); return o; }; }
 const rwMon=(id,shiny)=>{ if(RWPICS) RWPICS.push([id,!!shiny]); };   /* 复原 / 得到的宝可梦也画出来 */
-const rwTiles=r=>{ const t=[]; if(r.coins) t.push([coinIcon(44),'金币','+'+r.coins]); if(r.stars) t.push([starIcon(44),'星尘','+'+r.stars]); (r.tms||[]).concat(r.tm?[r.tm]:[]).forEach(n=>t.push([iImg('tm_'+MV[TMS[n]][1],44),`TM${String(n).padStart(2,'0')} ${MV[TMS[n]][0]}`,'×1'])); Object.keys(r.items||{}).forEach(k=>t.push([iImg(k,44),ITEMS[k]?ITEMS[k][0]:k,'×'+r.items[k]])); Object.keys(r.chests||{}).forEach(k=>t.push([chestIcon(44,+k),CHESTN[k],'×'+r.chests[k]])); return t; };
 const rwArt=`<svg viewBox="0 0 96 76" width="108" height="86" aria-hidden="true"><g class="rwsp"><path d="M12 14l2.5 5.5L20 22l-5.5 2.5L12 30l-2.5-5.5L4 22l5.5-2.5z" fill="#f2b632"/><path d="M84 10l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#f2b632"/><path d="M78 40l1.6 3.6 3.6 1.6-3.6 1.6L78 50.4l-1.6-3.6-3.6-1.6 3.6-1.6z" fill="#8fd0ee"/></g><rect x="22" y="34" width="52" height="34" rx="4" fill="#d8473a" stroke="#1f2a1c" stroke-width="3"/><rect x="17" y="24" width="62" height="14" rx="4" fill="#e8604f" stroke="#1f2a1c" stroke-width="3"/><rect x="43" y="24" width="10" height="44" fill="#f2b632" stroke="#1f2a1c" stroke-width="2"/><path d="M48 24c-10-14-24-10-16-3 4 3 12 3 16 3zM48 24c10-14 24-10 16-3-4 3-12 3-16 3z" fill="#f2b632" stroke="#1f2a1c" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 function rwRun(title,fn){ RWACC=[]; RWPICS=[]; let L, acc, pics; try{ L=fn(); }finally{ acc=RWACC; pics=RWPICS; RWACC=null; RWPICS=null; } L=[].concat(L==null?[]:L).filter(Boolean); if(!L.length) return false;
-  const tiles=rwTiles(acc.length?mergeR(acc):{}), nItems=L.filter(l=>!/^训练家 \+/.test(l)).length;
+  /* 2026-12-24：奖励弹窗统一用宝箱那套道具卡（chCell）：传说金光、超稀有紫光、稀有蓝框；金币星尘单独一行；有稀有的另外突出；点道具看详情 */
+  const R=acc.length?mergeR(acc):{}, nItems=L.filter(l=>!/^训练家 \+/.test(l)).length, fx=fxOn();
+  const cells=[]; (R.tms||[]).concat(R.tm?[R.tm]:[]).forEach(x=>cells.push([1,'tm:'+x,'×1'])); Object.keys(R.items||{}).forEach(k=>cells.push([chestTier(k),k,'×'+R.items[k]])); Object.keys(R.chests||{}).forEach(t=>cells.push([+t>=4?3:+t>=3?2:+t>=2?1:0,'chest:'+t,'×'+R.chests[t]]));
+  cells.sort((a,b)=>b[0]-a[0]); const hot=cells.filter(c=>c[0]>=2), step=fx?Math.min(70,Math.round(900/Math.max(1,cells.length))):0, D0=fx?250:0;
+  const cur=(R.coins?`<span>${coinIcon(24)}<b>+${R.coins.toLocaleString()}</b></span>`:'')+(R.stars?`<span>${starIcon(24)}<b>+${R.stars.toLocaleString()}</b></span>`:'');
   let el=$('#rwpop'); if(!el){ el=document.createElement('div'); el.id='rwpop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-rwx]')) el.hidden=true; }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden) el.hidden=true; }); }
   el.hidden=false; el.innerHTML=`<div class="rwc"><div class="rwart">${rwArt}</div><h3 class="rwt">${title}</h3>${nItems>1?`<div class="muted" style="text-align:center">共 ${nItems} 项</div>`:''}
     ${pics.length?`<div class="rwmons">${pics.map(([id,sh])=>`<div><img src="${spf(id,sh)}" alt=""><b>${SP[id][0]}${sh?' ✦':''}</b></div>`).join('')}</div>`:''}
-    ${tiles.length?`<div class="rwgrid">${tiles.map(([ic,n,v])=>`<div class="rwtile">${ic}<b>${n}</b><span>${v}</span></div>`).join('')}</div>`:''}
+    <div class="chx rwx${fx?' anim':''}">${hot.length?`<div class="chxhot"><div class="chxh">✨ 稀有奖励 ×${hot.length}</div><div class="cxg">${hot.map((c,i)=>chCell(c[0],c[1],c[2],'',D0+i*step)).join('')}</div></div>`:''}${cur?`<div class="chxcur">${cur}</div>`:''}${cells.filter(c=>c[0]<2).length?`<div class="cxg">${cells.filter(c=>c[0]<2).map((c,i)=>chCell(c[0],c[1],c[2],'',D0+(hot.length+i)*step)).join('')}</div>`:''}</div>
     <details class="rwd"><summary>看明细</summary><ul class="gul">${L.map(l=>`<li>${l}</li>`).join('')}</ul></details>
     <div class="row" style="justify-content:center;gap:10px;margin-top:12px"><button class="btn big" data-rwx="ok" id="rwok">确认</button><button class="btn alt big" data-rwx="x">关闭</button></div></div>`;
-  const ok=$('#rwok'); if(ok) ok.focus(); return true; }
+  chBindCells(el); const ok=$('#rwok'); if(ok) ok.focus(); return true; }
 /* 所有弹窗都能用 ESC 关闭（Kris 2026-10-27）：宝可梦 / 图鉴 / 起始宝可梦详情、组队大厅、战斗方式选择；领取奖励、抽卡结果、选宝可梦、训练家卡片、地图介绍、队伍选择各自已有 ESC。对战进行中不响应，免得手滑放弃 */
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return;
   if(['rwpop','gpop','mpick','tpop','cardpop','mapop','xpop'].some(id=>{ const x=document.getElementById(id); return x&&!x.hidden; })) return;   /* 上面还有别的弹窗，先让它们关 */
