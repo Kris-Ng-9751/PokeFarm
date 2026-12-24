@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v826';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v827';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6013,6 +6013,8 @@ function bWin(){
   const b=B, c=b.cfg; saveActive(); b.log.push('胜利！');
   const parts=[...b.part].map(mon).filter(Boolean), each=Math.max(1,Math.floor(b.xp/Math.max(1,parts.length)));
   parts.forEach(m=>{ const lv0=m.lv, s0=lvStats(m), up=addExp(m,each); bond(m,3); b.log.push(`${SP[m.id][0]} 获得 ${each} 经验`+(up?`，升到 Lv${m.lv}！`:'')); if(up&&c.kind==='wild'&&typeof lvUpPop==='function') lvUpPop(m,lv0,s0); });
+  /* 升级后，对战画面里那只（对战用的复制品）也跟着换成新等级、新最大 HP（多出来的 HP 直接加上）——以前要等这场打完才更新（Kris 2026-12-24） */
+  (b.party||[]).forEach((p,i)=>{ const r=p&&p.real; if(!r||!p.me||p.me.lv===r.lv) return; const ox=p.mx; p.me.lv=r.lv; p.me.exp=r.exp; const nx=maxhp(p.me); if(!(nx>0)) return; p.mx=nx; if(p.mh>0) p.mh=Math.max(1,Math.min(nx,p.mh+(nx-ox))); if(i===b.cur){ b.me=p.me; b.mx=p.mx; b.mh=p.mh; } });
   S.stats.won++; S.wins++; prog('won'); { const al=b.foes.reduce((a,f)=>a+f.lv,0)/b.foes.length; b.log.push(tgain(Math.max(2,Math.round(al*.5+3))*(c.kind==='wild'?1:2))); } if(learnMsgs.length){ b.log.push(learnMsgs.join('，')); learnMsgs=[]; }
   if(c.reward){ give(c.reward); b.log.push('奖励：'+rtext(c.reward)); }
   if(c.onWin){ const x=c.onWin(); if(x) b.log.push(x); }
