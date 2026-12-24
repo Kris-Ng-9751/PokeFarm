@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v825';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v826';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6012,7 +6012,7 @@ function battleBg0(b){ const c=b.cfg||{}; if(c.bg) return c.bg; if(c.tag==='传�
 function bWin(){
   const b=B, c=b.cfg; saveActive(); b.log.push('胜利！');
   const parts=[...b.part].map(mon).filter(Boolean), each=Math.max(1,Math.floor(b.xp/Math.max(1,parts.length)));
-  parts.forEach(m=>{ const up=addExp(m,each); bond(m,3); b.log.push(`${SP[m.id][0]} 获得 ${each} 经验`+(up?`，升到 Lv${m.lv}！`:'')); });
+  parts.forEach(m=>{ const lv0=m.lv, s0=lvStats(m), up=addExp(m,each); bond(m,3); b.log.push(`${SP[m.id][0]} 获得 ${each} 经验`+(up?`，升到 Lv${m.lv}！`:'')); if(up&&c.kind==='wild'&&typeof lvUpPop==='function') lvUpPop(m,lv0,s0); });
   S.stats.won++; S.wins++; prog('won'); { const al=b.foes.reduce((a,f)=>a+f.lv,0)/b.foes.length; b.log.push(tgain(Math.max(2,Math.round(al*.5+3))*(c.kind==='wild'?1:2))); } if(learnMsgs.length){ b.log.push(learnMsgs.join('，')); learnMsgs=[]; }
   if(c.reward){ give(c.reward); b.log.push('奖励：'+rtext(c.reward)); }
   if(c.onWin){ const x=c.onWin(); if(x) b.log.push(x); }
@@ -6047,9 +6047,10 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
   if(m.startsWith('bsel:')){ const k=m.slice(5); if(B.over==='catch'&&S.items[k]>0){ B.ball=k; B.menu='main'; bRender(); } return; }
   if(m.startsWith('bsort:')){ B_SORT=m.slice(6); bRender(); return; }
   if(m==='done'){ S.mons=S.mons.filter(x=>!x.test); if(B.cfg.kind==='wild'&&(B.over==='catch'||(B.over==='end'&&B.fh<=0))) S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); const nx=B.over==='end'&&B.fh<=0?B.cfg.next:null; B=null; $('#modal').hidden=true; if(nx) return nx(); return render(); }   /* 连战：赢了就接下一场 */
-  if(m==='ball'){ const key=B.ball||'ball'; if(monCnt()>=MON_CAP) return toast(capMsg()); if(!(S.items[key]>0)) return; S.items[key]--; lifeAdd('ball'); const bn=ITEMS[key][0]; const p=catchP(B,key); S.cb=0; const ok=Math.random()<p, b0=B; B.busy=true;
+  if(m==='ball'){ const key=B.ball||'ball'; if(monCnt()>=MON_CAP) return toast(capMsg()); if(!(S.items[key]>0)) return; S.items[key]--; lifeAdd('ball'); B.thr=(B.thr||0)+1; const bn=ITEMS[key][0]; const p=catchP(B,key); S.cb=0; const ok=Math.random()<p, b0=B; B.busy=true;
     return catchAnim(key,ok,()=>{ if(B!==b0) return; B.busy=false;
-    if(ok){ const f=B.foe; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); B.log.push(tgain(5)); B.log.push(`${key==='b_master'||key==='b_origin'?`${bn}发出紫色的光芒……`:`${bn}摇了三下……`}捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
+    if(ok){ const f=B.foe; const cid=fcBase(f._oid||f.id), c0={owned:S.mons.some(x=>x.id===cid),nw:!(S.dex&&S.dex[cid]),tl:S.tl||1}; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); B.log.push(tgain(5)); B.log.push(`${key==='b_master'||key==='b_origin'?`${bn}发出紫色的光芒……`:`${bn}摇了三下……`}捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; B.catchPop={nm,c0,key,thr:B.thr||1}; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
+    if(B&&B.catchPop){ const P=B.catchPop; B.catchPop=null; WCP_ST(()=>wildCatchPop(P),450); }   /* 用载入时的 setTimeout：这时可能正在放特效，特效会临时换掉 setTimeout 改时间 */
     if(B&&B.fled){ const f=document.querySelector('#bfoe'); if(f){ try{ f.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-8%) translateY(-6%)',opacity:1,offset:.2},{transform:'translateX(60%)',opacity:0}],{duration:700,fill:'forwards',composite:'add'}); }catch(e){} setTimeout(()=>{ if(f) f.style.visibility='hidden'; },700); } } }); }   /* 逃走：往后一跳、跑出画面 */
   if(m==='shift:yes'){ if(B&&B.shift){ B.menu='party'; bRender(); } return; }
   if(m==='shift:no'){ if(B&&B.shift) bSendNext(); return; }
@@ -9021,6 +9022,11 @@ setInterval(()=>{ const b=typeof B!=='undefined'?B:null; if(!b||b.over) return;
 { const _bt=bTurn; bTurn=function(m){ const b=B; if(b&&!b.over&&m!=='run'&&(gimNowPend(b)||performance.now()<(b.__gimUntil||0))){ b.__gimQ2=m; return; } return _bt.apply(this,arguments); }; }
 /* 世界 Boss 捕捉成功弹窗（Kris 2026-12-18）：大立绘卡片（属性色边框、左下稀有度、右下纪念球）、精灵球打开 → 宝可梦弹出来 → 标签 → 经验数字跳上去；
    右边写首次捕获 / 图鉴 NEW / 重复、异色、用了几球，奖励单独一块；按钮「查看这只宝可梦」「返回世界 Boss」。异色多一圈星星 */
+/* 野外捕捉成功弹窗（Kris 2026-12-24）：用世界 Boss 那个捕捉弹窗，球换成实际丢的球；「继续」= 结束这场对战 */
+const WCP_ST=window.setTimeout.bind(window);
+function wildCatchPop(P){ const m=P.nm, f={id:m.id,lv:m.lv,g:m.g,shiny:!!m.shiny,thr:P.thr};
+  const fin=()=>{ const d=document.querySelector('#battle [data-m="done"]'); if(d) d.click(); };
+  wbCatchPop(f,m,{owned:P.c0.owned,nw:P.c0.nw,up:(S.tl||1)>P.c0.tl,title:'野外 · 捕捉成功',ball:P.key,exp:5,back:'继续',onBack:fin,onView:fin}); }
 function wbCatchPop(b,m,o){ const id=b.id, lg=SP[id][10]>=2, rar=lg?(SP[id][10]===3?'幻兽':'神兽'):RARN[Math.min(3,SP[id][3])], rq=lg?'L':Math.min(3,SP[id][3]), T=[SP[id][2],SP[id][8]].filter(Boolean);
   const pill=t=>`<span class="gty" style="background:${TYC[t]||'#888'}"><span style="display:inline-flex">${tyIcon(t,14)}</span>${t}</span>`, gN={M:'♂ 雄性',F:'♀ 雌性',N:'无性别'}[b.g]||'';
   /* 2026-12-23 改版：状态标签只显示符合的（首次收服 / 重复收服 / 异色收服 / 特殊形态）；卡片首次金边、重复银边；等级和性别同一行，底下纪念球和用了几球；
@@ -9029,14 +9035,14 @@ function wbCatchPop(b,m,o){ const id=b.id, lg=SP[id][10]>=2, rar=lg?(SP[id][10]=
   const tags=[first?['首次收服'+(o.nw?' · 图鉴 NEW':''),'nw']:['重复收服','dup'],b.shiny?['✦ 异色收服','sh']:null,spc?['特殊形态','fm']:null].filter(Boolean);
   const spark=[...Array(first?14:8)].map((_,k)=>`<i class="wbst" style="--x:${(k*37)%100}%;--y:${(k*53)%90}%;--d:${(k%5)*.35+.9}s;--s:${8+(k*7)%10}px">✦</i>`).join('');
   const conf=first?[...Array(18)].map((_,k)=>`<i class="wbcf2" style="--x:${(k*29)%100}%;--r:${(k*47)%360}deg;--c:${['#f2b632','#e8564a','#4aa3df','#5fc36a','#b47cf0'][k%5]};--d:${1.2+(k%6)*.12}s"></i>`).join(''):'';
-  showRes({title:'世界 Boss · 捕捉成功',body:`<div class="wbcp v2 ${b.shiny?'sh':''} ${first?'first':'dup'} q${rq}"><div class="wbfx" aria-hidden="true">${spark}${conf}</div>
-    <div class="pulls fixed wbcl"><div class="pull dc rv tf wbcc q${rq}" style="--i:0;${tyFrame(id)}"><span class="wbhalo" aria-hidden="true"></span><span class="wbcb">${iImg('b_premier',64)}</span><span class="wbcf"></span>${b.shiny?'<span class="wbsp s1">✦</span><span class="wbsp s2">✦</span><span class="wbsp s3">✦</span>':''}
+  showRes({title:o.title||'世界 Boss · 捕捉成功',body:`<div class="wbcp v2 ${b.shiny?'sh':''} ${first?'first':'dup'} q${rq}"><div class="wbfx" aria-hidden="true">${spark}${conf}</div>
+    <div class="pulls fixed wbcl"><div class="pull dc rv tf wbcc q${rq}" style="--i:0;${tyFrame(id)}"><span class="wbhalo" aria-hidden="true"></span><span class="wbcb">${iImg(o.ball||'b_premier',64)}</span><span class="wbcf"></span>${b.shiny?'<span class="wbsp s1">✦</span><span class="wbsp s2">✦</span><span class="wbsp s3">✦</span>':''}
       <span class="wbcr gcq">${rar}</span><img class="wbci" src="${spf(id,b.shiny)}" alt="${SP[id][0]}"><div class="wbcn"><b>${SP[id][0]}</b></div><div class="wbcm">Lv${b.lv}${gN?` · ${gN}`:''}</div><div class="wbct">${T.map(pill).join('')}</div>
-      <div class="wbcfoot">${iImg('b_premier',20)}<span>纪念球 · 用了 <b>${b.thr||1}</b> 球</span></div></div></div>
+      <div class="wbcfoot">${iImg(o.ball||'b_premier',20)}<span>${ITEMS[o.ball||'b_premier'][0]} · 用了 <b>${b.thr||1}</b> 球</span></div></div></div>
     <div class="wbcx"><div class="wbch">捕捉成功！</div><div class="wbcs">${SP[id][0]} 加入了你的牧场${b.shiny?'，而且是<b>异色</b>的！':'！'}</div>
       <div class="wbcg">${tags.map(([t,c])=>`<span class="wbcst ${c}">${t}</span>`).join('')}</div>
-      <div class="wbrh">获得奖励</div><div class="wbcr2"><div class="wbrb"><i class="wbtx">EXP</i><b data-wbexp="${b.lv}">+0</b><small>训练家经验</small></div><div class="wbrb"><img src="${spf(id,b.shiny)}" alt=""><b>${SP[id][0]} · Lv${b.lv}</b><small>入队 · 已加入牧场</small></div></div>${o.up?`<div class="wbcup">🎉 训练家升到 Lv${S.tl}！（每升 1 级送 100 金币、5 星尘）</div>`:''}</div></div>`,
-    actions:[['查看这只宝可梦',()=>{ $('#gpop').hidden=true; go('box'); setTimeout(()=>{ try{ sel=m.uid; showMon(m.uid); }catch(e){} },80); },'wbgo1'],['返回世界 Boss',()=>{ $('#gpop').hidden=true; },'alt']]});
+      <div class="wbrh">获得奖励</div><div class="wbcr2"><div class="wbrb"><i class="wbtx">EXP</i><b data-wbexp="${o.exp!=null?o.exp:b.lv}">+0</b><small>训练家经验</small></div><div class="wbrb"><img src="${spf(id,b.shiny)}" alt=""><b>${SP[id][0]} · Lv${b.lv}</b><small>入队 · 已加入牧场</small></div></div>${o.up?`<div class="wbcup">🎉 训练家升到 Lv${S.tl}！（每升 1 级送 100 金币、5 星尘）</div>`:''}</div></div>`,
+    actions:[['查看这只宝可梦',()=>{ $('#gpop').hidden=true; if(o.onView) o.onView(); go('box'); setTimeout(()=>{ try{ sel=m.uid; showMon(m.uid); }catch(e){} },80); },'wbgo1'],[o.back||'返回世界 Boss',()=>{ $('#gpop').hidden=true; if(o.onBack) o.onBack(); },'alt']]});
   /* 经验数字跳上去 */
   const el=document.querySelector('#gpop [data-wbexp]'); if(el){ const n=+el.dataset.wbexp, t0=performance.now()+1500, f=()=>{ if(!el.isConnected) return; const r=Math.max(0,Math.min(1,(performance.now()-t0)/700)); el.textContent='+'+Math.round(n*r); if(r<1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
 /* ===== 世界 Boss 改版（Kris 2026-12-18）：Boss 卡片三栏（立绘 / 战斗资料 / 状态、奖励和按钮），背景按 Boss 属性换，神兽金色、幻兽紫色；
@@ -21555,6 +21561,9 @@ function dexTfStats(v,tf){ const tid=tf&&tf.id&&BASE6[tf.id]&&tf.id!==v?tf.id:0;
    （Mega 进化、原始回归、究极爆发、群聚变形、羁绊变身、形态变化、变身招式……）就弹出变身前后的种族值，标出增减；
    极巨化显示 HP 的变化，太晶化显示属性的变化。弹窗几秒后自己关掉，点一下也能马上关。换宝可梦上场不会弹 ---------- */
 const TFP={q:[],busy:0,seen:null};
+/* 野外对战里升级（Kris 2026-12-24）：跟变身数值弹窗同一个弹窗、同样的关闭方式（几秒后自己关、点一下关、按战斗里的按钮就关），显示六项数值升级前后 */
+const lvStats=m=>[maxhp(m),stat(m,5),stat(m,6),stat(m,8),stat(m,9),stat(m,7)];
+function lvUpPop(m,lv0,s0){ TFP.q.push({lvup:1,m,a:lv0,b:m.lv,s0,s1:lvStats(m)}); if(!TFP.busy&&!TFP.wait){ TFP.wait=1; setTimeout(()=>{ TFP.wait=0; tfpNext(); },1400); } }
 function tfpSlots(){ const L=[];
   if(typeof B!=='undefined'&&B&&B.me&&B.foe){ L.push(['m'+B.cur,B.me,true,B.dyn>0,B.mx],['f'+B.fcur,B.foe,false,B.foe.dyn>0,B.fx]); return [B,L]; }
   if(typeof D!=='undefined'&&D&&D.party){ (D.my||[]).forEach((pi,s)=>{ const p=pi>=0&&D.party[pi]; if(p&&p.me) L.push([`m${s}:${pi}`,p.me,true,p.dyn>0,p.mx]); }); (D.fo||[]).forEach((fi,s)=>{ const f=fi>=0&&D.foes[fi]; if(f) L.push([`f${s}:${fi}`,f,false,f.dyn>0,f.fx]); }); return [D,L]; }
@@ -21583,6 +21592,9 @@ function tfpNext(){ if(TFP.busy||!TFP.q.length) return; if(!tfpReady()&&!(TFP.t0
     h=`<div class="tfp-h">${x.who}${SP[x.from][0]} → <b>${SP[x.to][0]}</b></div><img class="tfp-img" src="${spf(x.to,false)}" alt="">
      <div class="tfp-t">${b.map((v,i)=>`<div><span>${B6N[i]}</span><em>${a[i]}</em><i>→</i><b>${v}</b>${sg(v-a[i])}</div>`).join('')}<div class="tfp-sum"><span>合计</span><em>${sa}</em><i>→</i><b>${sb}</b>${sg(sb-sa)}</div></div>`; }
   else if(x.dyn) h=`<div class="tfp-h">${x.who}${SP[x.id][0]} <b>${GMX[x.id]?'超极巨化':'极巨化'}了！</b></div><img class="tfp-img" src="${spf(x.id,false)}" alt=""><div class="tfp-t"><div><span>最大 HP</span><em>${x.a}</em><i>→</i><b>${x.b}</b>${sg(x.b-x.a)}</div></div><div class="muted" style="margin-top:4px">HP ×1.5，持续 3 回合；招式变成极巨招式</div>`;
+  else if(x.lvup){ const N=['HP','攻击','防御','特攻','特防','速度'], sa=x.s0.reduce((p,v)=>p+v,0), sb=x.s1.reduce((p,v)=>p+v,0);
+    h=`<div class="tfp-h">${nameOf(x.m)} <b>升到 Lv${x.b}！</b>${x.b-x.a>1?` <small class="muted">（Lv${x.a} → Lv${x.b}）</small>`:''}</div><img class="tfp-img" src="${spm(x.m)}" alt="">
+     <div class="tfp-t">${x.s1.map((v,i)=>`<div><span>${N[i]}</span><em>${x.s0[i]}</em><i>→</i><b>${v}</b>${sg(v-x.s0[i])}</div>`).join('')}<div class="tfp-sum"><span>合计</span><em>${sa}</em><i>→</i><b>${sb}</b>${sg(sb-sa)}</div></div>`; }
   else if(x.tera) h=`<div class="tfp-h">${x.who}${SP[x.id][0]} <b>太晶化了！</b></div><img class="tfp-img" src="${spf(x.id,false)}" alt=""><div class="tfp-t"><div><span>属性</span><em>${typeStr(x.id)}</em><i>→</i><b>${x.tera}</b></div></div><div class="muted" style="margin-top:4px">种族值不变；${x.tera}属性招式威力提高</div>`;
   let el=document.getElementById('tfpop'); if(!el){ el=document.createElement('div'); el.id='tfpop'; el.setAttribute('role','status'); document.body.appendChild(el); }
   el.innerHTML=`<div class="tfp-c">${h}<div class="tfp-bar"><i></i></div></div>`; el.hidden=false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
