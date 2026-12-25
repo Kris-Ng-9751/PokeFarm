@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v833';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v834';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3126,13 +3126,12 @@ const autoStarDup=c=>{ const g=c.g||'N', n=natOf(c); return S.mons.some(x=>!x.te
 const LEGEND_PULLS=300;   /* 抽宝可梦：第 300 抽必出神兽或幻兽，抽到后累计清 0 重新开始；平时抽不到神兽（Kris 2026-10-26） */
 /* 珍宝阁每周活动卡池（Kris 2026-10-26）：每周一 0 点（SGT）换一只活动神兽，轮换表写在这里。
    活动卡池和常驻卡池分开：各有各的保底，互不影响；活动卡池里累计 EVENT_PITY 抽必出本周神兽（每周重置） */
-const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[150,384,249,250,382,383,483,484,487,644,643,646,789,888,889,1007,1008,716,717,
-    [144,145,146],[243,244,245],[377,378,379,894,895],[380,381],[480,481,482],485,486,488,[638,639,640],[641,642,645,905],718,772,[785,786,787,788],800,890,891,[898,896,897],[1001,1002,1003,1004],[1014,1015,1016],1017,1024],
-  EVENT_MYTH=[1025,151,251,386,493,648,649,385,489,491,492,494,647,719,720,721,801,802,807,808,893];
+const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[[144,145,146],150,[243,244,245],249,250,[377,378,379,894,895],[380,381],382,383,384,[480,481,482],483,484,485,486,487,488,[638,639,640],[641,642,645,905],643,644,646,716,717,718,772,[785,786,787,788],789,800,888,889,890,891,[898,896,897],[1001,1002,1003,1004],1007,1008,[1014,1015,1016],1017,1024],
+  EVENT_MYTH=[151,251,385,386,489,491,492,493,494,647,648,649,719,720,721,801,802,807,808,893,1025];
 /* 2026-12-25（Kris）：活动神兽补齐全部神兽，同一组的（三圣鸟、三神兽、卡璞……）一起一期，保底随机给组里的一只；
    有进化的只放第一形态（科斯莫古、熊徒弟、属性：空、霏欧纳、美录坦），进化后的形态不单独出现。
-   EV_OFF：换表后这一期不变（神兽这期还是超梦，幻兽这期美录梅塔换成美录坦），之后按表的顺序轮 */
-const EV_OFF={1:20,2:1}, EV_GNAME={144:'三圣鸟',243:'三神兽',377:'雷吉家族',380:'拉帝兄妹',480:'湖之三神',638:'正义三剑士',641:'云之化身',785:'守护神卡璞',898:'蕾冠王与爱马',1001:'灾祸四宝',1014:'宝伴三兽'};
+   2026-12-25 晚：两个表都按地区（图鉴编号）排，从 12/25 这一期起两边都从关都重新开始（神兽三圣鸟、幻兽梦幻）；EV_OFF 就是 12/25 那一期的期数 */
+const EV_OFF={1:20,2:20}, EV_GNAME={144:'三圣鸟',243:'三神兽',377:'雷吉家族',380:'拉帝兄妹',480:'湖之三神',638:'正义三剑士',641:'云之化身',785:'守护神卡璞',898:'蕾冠王与爱马',1001:'灾祸四宝',1014:'宝伴三兽'};
 const evGrp=eid=>{ for(const x of [...EVENT_LIST,...EVENT_MYTH]) if(Array.isArray(x)&&x.includes(eid)) return x; return [eid]; };
 const evGNm=eid=>{ const g=evGrp(eid); return g.length>1?(EV_GNAME[g[0]]||g.map(i=>SP[i][0]).join('、')):SP[eid][0]; };
 const evArt=(eid,cls)=>evGrp(eid).map(i=>`<img src="${spf(i,false)}" alt="" title="${SP[i][0]}"${cls?` class="${cls}"`:''}>`).join('');
