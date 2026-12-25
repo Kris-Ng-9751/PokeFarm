@@ -1826,7 +1826,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v878';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v879';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8794,11 +8794,9 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .gits{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.gits span{display:flex;flex-direction:column;align-items:center;gap:1px;width:64px;text-align:center}.gits small{font-size:11px;color:var(--ink2);line-height:1.2}
 /* 结果弹窗：保底进度条 + 余额 */
 .grh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin-bottom:6px}
-.mpc.gbig{width:min(1500px,85vw);height:90vh;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.mpc.gbig{width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 .mpc.gbig>.gbtop{flex:none}.mpc.gbig>.gbmid{flex:1;min-height:0;overflow:auto;margin:10px -4px!important;padding:0 4px}
 .mpc.gbig>.gbfoot{flex:none;border-top:1px solid var(--line);padding-top:10px;align-items:center}
-.mpc.gbig .pulls.fixed{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px}
-.mpc.gbig .pull.dc.gcd{height:240px}.mpc.gbig .pull.dc.gcd img{width:112px;height:112px}.mpc.gbig .pull.dc.gci{height:200px}
 .grh2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .grp2{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;background:#fffc;padding:8px 14px}
 .grp2 small{font-size:12px;color:var(--ink2);font-weight:700}.grp2 b{font:400 15px var(--pix);color:var(--muted)}.grp2 b span{font-size:26px;color:var(--ink)}
@@ -8808,8 +8806,7 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .gcgift{position:absolute;top:6px;right:6px;z-index:3;display:inline-flex;align-items:center;gap:2px;font:800 11px var(--sans);color:#fff;background:linear-gradient(90deg,#8a5cc8,#b46cf0);border-radius:999px;padding:1px 6px 1px 7px;box-shadow:0 1px 4px #8a5cc866}
 .gcgift .ii{background:#fff;border-radius:50%;padding:1px}
 .pull.dc.gcd .gcgift~.gcs,.pull.dc.gcd .gcs+.gcgift{top:28px}
-@media(max-width:900px){.mpc.gbig .pulls.fixed{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}}
-@media(max-width:700px){.mpc.gbig{width:calc(100vw - 12px);height:92vh;max-height:92vh}.grh2{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.grp2{padding:6px 8px}.grp2 small{font-size:11px}.grp2 b{font-size:12px}.grp2 b span{font-size:17px}.grp2 em{font-size:11px}.grp2.bal b{gap:3px}.grp2.bal b span{font-size:14px;word-break:break-all}.mpc.gbig .pull.dc.gcd{height:206px}.mpc.gbig .pull.dc.gcd img{width:84px;height:84px}}
+@media(max-width:700px){.mpc.gbig{max-height:92vh}.grh2{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.grp2{padding:6px 8px}.grp2 small{font-size:11px}.grp2 b{font-size:12px}.grp2 b span{font-size:17px}.grp2 em{font-size:11px}.grp2.bal b{gap:3px}.grp2.bal b span{font-size:14px;word-break:break-all}}
 .grh .gpit{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.grh .gbal{align-self:stretch}
 @media(max-width:620px){.grh{grid-template-columns:1fr}}
 /* 结果卡片：边框 = 属性色；稀有度 = 左上角标签 + 边框粗细 / 光效；异色 = 右上角闪光 */
@@ -10006,7 +10003,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
 const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
- ['2026-12-26','adv','抽卡结果弹窗加大（6 列、卡片和图更大），保底只显示数字、规则收进「详细规则」，按钮固定在底部；送的道具改成右上角「赠」角标'],
+ ['2026-12-26','adv','抽卡结果弹窗：保底只显示数字、规则收进「详细规则」，按钮固定在底部；送的道具改成右上角「赠」角标'],
  ['2026-12-26','adv','珍宝阁第一次抽到神兽 / 幻兽，除了超级石也送它的专属道具（金刚玉、白玉、白金玉……）'],
  ['2026-12-26','start','各页面上方的说明文字精简成一句，详细规则看指南'],
  ['2026-12-26','rank','道馆、讨伐战、四天王、传奇训练家的横幅一样高'],
