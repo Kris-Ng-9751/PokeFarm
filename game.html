@@ -1826,7 +1826,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v879';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v880';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3355,7 +3355,7 @@ function gResHead(rows,c,note){ gNoteNext=note||'';
   /* 抽卡结果的保底（Kris 2026-12-26）：只显示大数字和「还差 N 抽」，完整规则收在「详细规则」里 */
   const rule=([t,v,m,cl,nt])=>`${t}：${nt?nt.replace(/^还差\s*[\d,]+\s*抽/,`每 ${gFmt(m)} 抽`):`每 ${gFmt(m)} 抽必出${t.replace(/保底$/,'')}`}`;
   const C=gCur(c);
-  return `<div class="grh2">${rows.map(([t,v,m,cl])=>`<div class="grp2"><small>${t}</small><b><span>${gFmt(v)}</span> / ${gFmt(m)}</b><div class="bar"><i style="width:${Math.min(100,v/m*100)}%;${cl?'background:'+cl:''}"></i></div><em>还差 ${gFmt(Math.max(1,m-v))} 抽</em></div>`).join('')}<div class="grp2 bal"><small>${C.n}余额</small><b>${C.ic(22)}<span>${gFmt(C.v)}</span></b></div></div><details class="grule"><summary>详细规则</summary><ul>${rows.map(r=>`<li>${rule(r)}</li>`).join('')}</ul></details>`; }
+  return `<div class="grh2">${rows.map(([t,v,m,cl])=>`<div class="grp2"><div class="grp2h"><small>${t}</small><b>${gFmt(v)} / ${gFmt(m)}</b></div><div class="bar"><i style="width:${Math.min(100,v/m*100)}%;${cl?'background:'+cl:''}"></i></div><em>还差 ${gFmt(Math.max(1,m-v))} 抽</em></div>`).join('')}<div class="grp2 bal"><small>${C.n}余额</small><b>${C.ic(18)}${gFmt(C.v)}</b></div></div><details class="grule"><summary>详细规则</summary><ul>${rows.map(r=>`<li>${rule(r)}</li>`).join('')}</ul></details>`; }
 /* 神兽 / 幻兽 / 异色：先暗屏、精灵球打开，单独登场，再回到结果 */
 function gCine(list){ if(!list.length) return; let i=0, el=$('#gcine');
   if(!el){ el=document.createElement('div'); el.id='gcine'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el);
@@ -8797,16 +8797,16 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .mpc.gbig{width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 .mpc.gbig>.gbtop{flex:none}.mpc.gbig>.gbmid{flex:1;min-height:0;overflow:auto;margin:10px -4px!important;padding:0 4px}
 .mpc.gbig>.gbfoot{flex:none;border-top:1px solid var(--line);padding-top:10px;align-items:center}
-.grh2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.grp2{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;background:#fffc;padding:8px 14px}
-.grp2 small{font-size:12px;color:var(--ink2);font-weight:700}.grp2 b{font:400 15px var(--pix);color:var(--muted)}.grp2 b span{font-size:26px;color:var(--ink)}
-.grp2 em{font-style:normal;font-size:12px;color:var(--ink2)}.grp2 .bar{margin:2px 0}
-.grp2.bal b{display:flex;align-items:center;gap:6px;margin-top:4px}
+.grh2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.grp2{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;background:#fffc;padding:6px 10px}
+.grp2h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.grp2 small{font-size:12.5px;color:var(--ink2)}.grp2 b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.grp2 em{font-style:normal;font-size:11.5px;color:var(--muted)}.grp2 .bar{margin:1px 0}
+.grp2.bal{justify-content:center}.grp2.bal b{display:flex;align-items:center;gap:5px;font-size:15px}
 .grule{margin:8px 0 4px;font-size:12.5px;color:var(--ink2)}.grule summary{cursor:pointer;font-weight:700;color:var(--leaf);width:max-content}.grule ul{margin:6px 0 0;padding-left:20px}
 .gcgift{position:absolute;top:6px;right:6px;z-index:3;display:inline-flex;align-items:center;gap:2px;font:800 11px var(--sans);color:#fff;background:linear-gradient(90deg,#8a5cc8,#b46cf0);border-radius:999px;padding:1px 6px 1px 7px;box-shadow:0 1px 4px #8a5cc866}
 .gcgift .ii{background:#fff;border-radius:50%;padding:1px}
 .pull.dc.gcd .gcgift~.gcs,.pull.dc.gcd .gcs+.gcgift{top:28px}
-@media(max-width:700px){.mpc.gbig{max-height:92vh}.grh2{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.grp2{padding:6px 8px}.grp2 small{font-size:11px}.grp2 b{font-size:12px}.grp2 b span{font-size:17px}.grp2 em{font-size:11px}.grp2.bal b{gap:3px}.grp2.bal b span{font-size:14px;word-break:break-all}}
+@media(max-width:700px){.mpc.gbig{max-height:92vh}.grh2{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.grp2{padding:5px 7px}.grp2h{flex-direction:column;align-items:flex-start;gap:0}.grp2 small{font-size:11px}.grp2 b{font-size:12.5px}.grp2 em{font-size:10.5px}.grp2.bal b{font-size:12.5px;word-break:break-all}}
 .grh .gpit{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.grh .gbal{align-self:stretch}
 @media(max-width:620px){.grh{grid-template-columns:1fr}}
 /* 结果卡片：边框 = 属性色；稀有度 = 左上角标签 + 边框粗细 / 光效；异色 = 右上角闪光 */
