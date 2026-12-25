@@ -1826,7 +1826,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v875';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v876';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3344,7 +3344,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-gprob]');
 
 /* ---------- 抽卡结果 ---------- */
 function gMonCard(p,ix){ const id=p.id, lg=SP[id][10]>=2, q=lg?'L':Math.min(3,p.bb?3:SP[id][3]), lab=lg?(SP[id][10]===3?'幻兽':'神兽'):GQN[q];
-  const st=(p.mgs?`<span class="tag gnew" title="首次获得送的超级石">+${p.mgs.map(k=>ITEMS[k][0]).join('、')}</span>`:'')+(p.cv?`<span class="tag gdup">重复 → 星尘 +${p.cv}</span>`:p.snw?'<span class="tag gnew sh">异色 NEW</span>':p.nw?'<span class="tag gnew">NEW</span>':'<span class="tag gdup">重复</span>');
+  const st=(p.mgs?`<span class="tag gnew" title="首次获得送的超级石：${p.mgs.map(k=>ITEMS[k][0]).join('、')}">+${[...new Set(p.mgs.map(k=>ITEMS[k][0].replace(/\s*[XYＸＹ]$/,'')))].join('、')}</span>`:'')+(p.cv?`<span class="tag gdup">重复 → 星尘 +${p.cv}</span>`:p.snw?'<span class="tag gnew sh">异色 NEW</span>':p.nw?'<span class="tag gnew">NEW</span>':'<span class="tag gdup">重复</span>');
   return `<div class="pull dc rv tf gcd q${q}${p.sh?' sh':''}" style="--i:${ix};${tyFrame(id)}"><span class="gcq">${lab}${p.pv?' · 保底':''}</span>${p.sh?'<span class="gcs" title="异色">✦</span>':''}<img src="${spf(id,p.sh)}" alt=""><div class="nm"><b>${SP[id][0]}</b>${gSym(p.g)}</div><div class="muted">Lv${p.lv} · ${typeStr(id)}</div><div class="tg">${st}${p.ft?'<span class="tag r4">本期 UP</span>':''}${p.bb?'<span class="tag r4">牵绊变身</span>':''}</div></div>`; }
 /* 道具卡片：稀有度标签放左上角；sp(d,ik) 返回特别标签（宝石、薄荷……） */
 function gItemCards(ds,sp){ return `<div class="burst r${Math.max(...ds.map(d=>d.tier))+1}"></div><div class="pulls fixed">${ds.map((d,ix)=>{ const ik=Object.keys(d.r.items||{})[0], ic=ik?iImg(ik,56):(d.r.tm||d.r.tm===0)?iImg('tm_'+MV[TMS[d.r.tm]][1],56):d.r.stars?starIcon(56):coinIcon(56), s=sp?sp(d,ik):'';
