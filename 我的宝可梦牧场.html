@@ -1249,6 +1249,7 @@ body{padding-inline:clamp(12px,2vw,36px)}
 .tv-circ.rare::after,.tv-circ.shy::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--c1) 55%,#fff),transparent 30%,color-mix(in srgb,var(--c2) 55%,#fff),transparent 60%);-webkit-mask:radial-gradient(closest-side,transparent 92%,#000 93%);mask:radial-gradient(closest-side,transparent 92%,#000 93%);animation:tvspin 6s linear infinite;pointer-events:none}
 .tv-circ.shy::after{background:conic-gradient(from 0deg,transparent,#ffe680,transparent 25%,#fff,transparent 50%,#ffd0f0,transparent 75%)}
 @keyframes tvspin{to{transform:rotate(360deg)}}
+.tv-circ>.tv-big{z-index:2}.tv-circ.rare::after,.tv-circ.shy::after{z-index:1}   /* 稀有/闪光外圈在宝可梦后面，不挡翅膀（Kris 2026-12-26） */
 .tv-plate{display:grid;justify-items:center;gap:1px;text-align:center}.tv-pn{display:flex;align-items:center;gap:4px}.tv-pn>b{font:400 22px var(--pix);letter-spacing:.04em}.tv-plate .muted{font-size:12.5px}.tv-shy{font-size:12px;font-weight:700;color:#b8860b;margin-left:4px}
 .tv-info{gap:0;padding:6px 16px 14px}.tv-sec{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.tv-sec:last-child{border-bottom:0}
 .tv-info .tv-h{border-top:0;margin:0;padding:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--ink)}
@@ -1759,7 +1760,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v853';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v854';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
