@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v850';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v851';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8939,10 +8939,10 @@ function rFossil(){
   const FI=id=>`<img src="${spf(id)}" alt="" style="${fosStyle}">`;
   const slot=i=>{ const m=F.mach[i];
     if(m){ const left=m.ready-now, rd=left<=0, dur=m.start?m.ready-m.start:FOS_MIN*60000, pct=Math.max(0,Math.min(100,Math.round(100*(1-left/dur))));
-      return `<div class="fm"><div class="fmh"><b>复原机 ${i+1}</b><span class="tag ${rd?'r4':'fmo'}">${rd?'复原好了':'复原中'}</span></div><div class="fmb"><div class="fbox">${rd?`<img src="${spf(m.id)}" alt="">`:FI(m.id)}<small>${rd?SP[m.id][0]:fosName(m.id)}</small></div>
+      return `<div class="fm ${rd?'fmrd':'fmgo'}"><div class="fmh"><b>复原机 ${String(i+1).padStart(2,'0')}</b><span class="tag ${rd?'r4':'fmo'}">${rd?'✓ 复原好了':'复原中'}</span></div><div class="fmto">${rd?'复原出':'正在复原'} <b>${rd?SP[m.id][0]:fosName(m.id)}</b>${rd?'':` → ${SP[m.id][0]}`}</div><div class="fmb"><div class="fbox">${rd?`<img src="${spf(m.id)}" alt="">`:FI(m.id)}<small>${rd?SP[m.id][0]:fosName(m.id)}</small></div>
         <div class="fmt">${rd?'<b>可以领取了！</b>':`<span>${CLOCK}<span data-xl="${m.ready}" data-fos="1">剩余 ${hms(left)}</span></span><div class="fmbar"><div class="xbar"><i data-xbr="${m.ready}" data-xbd="${dur}" style="width:${pct}%"></i></div><em data-fpct="${m.ready}" data-fdur="${dur}">${pct}%</em></div>`}</div>
         ${rd?`<button class="btn" data-xcol="${i}">领取</button>`:`<button class="btn alt" data-xstop="${i}" title="中止：化石放回库存，退还一半金币">中止</button>`}</div></div>`; }
-    return `<div class="fm"><div class="fmh"><b>复原机 ${i+1}</b><span class="tag">空闲</span></div><div class="fmb"><button class="fbox add" data-xpick="${i}" ${ids.length?'':'disabled'} title="${ids.length?'选一块化石':'没有化石'}"><span>＋</span><small>放入化石</small></button>
+    return `<div class="fm fmidle"><div class="fmh"><b>复原机 ${String(i+1).padStart(2,'0')}</b><span class="tag">空闲</span></div><div class="fmb"><button class="fbox add" data-xpick="${i}" ${ids.length?'':'disabled'} title="${ids.length?'选一块化石':'没有化石'}"><span>＋</span><small>放入化石</small></button>
       <div class="fmg"><select data-xs="${i}"><option value="">${ids.length?'选择化石':'没有化石'}</option>${ids.map(id=>`<option value="${id}">${fosName(id)} ×${F.stock[id]}（${RARN[SP[id][3]]}）</option>`).join('')}</select><button class="btn" data-xgo="${i}">${coinIcon(16)} ${FOS_COST} 复原（${FOS_MIN} 分钟）</button></div></div></div>`; };
   const lock=()=>{ const lv=fosLvSlots(), b=Math.min(FOS_BUY.length,F.bought||0), out=[];
     if(lv<2) out.push(`<div class="fm off"><div class="fmh"><b>复原机 2</b><span class="tag">未开放</span></div><div class="muted">训练家 Lv40 开放</div></div>`);
@@ -8953,7 +8953,12 @@ function rFossil(){
     <div class="fstock">${ids.length?ids.map(id=>`<span title="${fosName(id)}（${RARN[SP[id][3]]}）">${FI(id)}×${F.stock[id]}</span>`).join(''):'<em class="fsnone">还没有化石，去矿洞挖挖看吧。</em>'}</div></div></div>   <!-- 没化石也留着这一行，版面不跳（Kris 2026-11-18） -->
   <div class="card xsec"><h2>复原机（${n}/${maxN}）</h2><div class="fms">${Array.from({length:n},(_,i)=>slot(i)).join('')}${lock()}</div></div>
   <div class="card xsec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">化石商店</h2><span class="xchip">今天还能买 ${fosBuyLeft()} / ${FOS_BUY_DAY} 块</span></div><div class="muted" style="margin:6px 0 10px">不想等矿洞掉落时，也可以用金币直接购买化石。普通化石 ${FOS_PRICE[2].toLocaleString()} 金币，稀有化石 ${FOS_PRICE[3].toLocaleString()} 金币；买来的化石和挖到的一样，要放进复原机才能复原。</div>
-    <div class="fshop">${FOS_LIST.map(id=>{ const pr=FOS_PRICE[SP[id][3]]||FOS_PRICE[2]; return `<div class="fsi">${FI(id)}<b>${fosName(id)}</b><small>${RARN[SP[id][3]]}${F.stock[id]?` · 库存 ${F.stock[id]}`:''}</small><button class="btn" data-xshop="${id}" ${fosBuyLeft()>0&&S.coins>=pr?'':'disabled'}>${coinIcon(14)} ${pr.toLocaleString()} 购买</button></div>`; }).join('')}</div></div></section>`;
+    <div class="fshop">${FOS_LIST.map(id=>{ const pr=FOS_PRICE[SP[id][3]]||FOS_PRICE[2], got=(F.rev||{})[id]; return `<div class="fsi r${SP[id][3]}" data-xinfo="${id}" tabindex="0" role="button" aria-label="${fosName(id)} 详情"><span class="fsir tag r${SP[id][3]}">${RARN[SP[id][3]]}</span><div class="fsim">${FI(id)}<i>→</i><img src="${spf(id)}" alt="" class="fsip"></div><b>${fosName(id)}</b><small>复原后：${SP[id][0]}</small><small class="fsio">持有 ${F.stock[id]||0} 块${got?' · 已复原过':''}</small><button class="btn" data-xshop="${id}" ${fosBuyLeft()>0&&S.coins>=pr?'':'disabled'}>${coinIcon(14)} ${pr.toLocaleString()} 购买</button></div>`; }).join('')}</div></div></section>`;
+  /* 化石商店：点卡片看详情（复原出什么、稀有度、价格、今天还能买几块） */
+  document.querySelectorAll('[data-xinfo]').forEach(c=>{ const op=e=>{ if(e.target.closest('button')) return; const id=+c.dataset.xinfo, pr=FOS_PRICE[SP[id][3]]||FOS_PRICE[2], can=fosBuyLeft()>0&&S.coins>=pr;
+      showRes({title:fosName(id),body:`<div class="fsd"><div class="fsdi">${FI(id)}<i>→</i><img src="${spf(id)}" alt=""></div><div class="fsdt"><span class="tag r${SP[id][3]}">${RARN[SP[id][3]]}</span> 复原出 <b>${SP[id][0]}</b>（${[SP[id][2],SP[id][8]].filter(Boolean).join(' / ')}）</div><div class="muted">放进复原机，花 ${FOS_COST} 金币、等 ${FOS_MIN} 分钟，复原出 Lv10 起的 ${SP[id][0]}，有机会是异色。</div><div class="fsdn"><span>持有 <b>${F.stock[id]||0}</b> 块</span><span>价格 <b>${pr.toLocaleString()}</b> 金币</span><span>今天还能买 <b>${fosBuyLeft()}</b> 块</span></div></div>`,
+        actions:[[`${pr.toLocaleString()} 金币购买`,()=>{ $('#gpop').hidden=true; const b=document.querySelector(`[data-xshop="${id}"]`); if(b&&!b.disabled) b.click(); },'',!can],['关闭',()=>{ $('#gpop').hidden=true; },'alt']]}); };
+    c.onclick=op; c.onkeydown=e=>{ if(e.key==='Enter') op(e); }; });
   document.querySelectorAll('[data-xshop]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.xshop, pr=FOS_PRICE[SP[id][3]]||FOS_PRICE[2]; if(fosBuyLeft()<=0) return toast('今天买够了，明天 0 点刷新'); if(!pay(pr)) return; cnt().fb=(cnt().fb||0)+1; F.stock[id]=(F.stock[id]||0)+1; toast(`买了 ${fosName(id)}（金币 -${pr}）`); save(); render(); });
   document.querySelectorAll('[data-xpick]').forEach(b=>b.onclick=()=>{ const s2=document.querySelector(`[data-xs="${b.dataset.xpick}"]`); try{ s2.showPicker(); }catch(e){ s2.focus(); } });
   document.querySelectorAll('[data-xgo]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.xgo, id=+document.querySelector(`[data-xs="${i}"]`).value; if(!id) return toast('先选一块化石'); if(fosStart(i,id)){ F.mach[i].start=Date.now(); toast(`${fosName(id)} 放进复原机了（${FOS_MIN} 分钟）`); save(); render(); } });
@@ -8963,6 +8968,28 @@ function rFossil(){
   $('#xfill').onclick=()=>{ const c=fosFill(); toast(c?`放进了 ${c} 块化石`:'没有可以复原的化石或金币不够'); save(); render(); };
   document.querySelectorAll('[data-xbuy]').forEach(b=>b.onclick=()=>{ const k=Math.min(FOS_BUY.length,F.bought||0); if(k>=FOS_BUY.length||fosLvSlots()<2) return; if(!pay(FOS_BUY[k])) return; F.bought=k+1; toast(`买下了复原机 ${3+k}（金币 -${FOS_BUY[k]}）`); save(); render(); });
 }
+/* ===== 牧场总览栏（Kris 2026-12-26）：探索、农场、矿洞、钓鱼池、化石复原 5 页顶部同一条，显示各自现在的状况，点了跳过去 ===== */
+function ranchOv(cur){ const now=Date.now(), tl=S.tl||1, C=[];
+  const lk=k=>tl<(FEAT[k]||0)?`Lv${FEAT[k]} 开放`:null;
+  try{ const n=exSlots(), L=S.ex.slots.slice(0,n), go=L.filter(x=>x&&x.ready>now).length, rd=L.filter(x=>x&&x.ready<=now).length; C.push(['explore','🗺️','地图探索',lk('explore')||(rd?`${rd} 队可以领`:go?`${go} 队出发中`:'全部空闲'),`今天 ${Math.max(0,EX_DAY()-(cnt().ex||0))} / ${EX_DAY()} 次`,rd]); }catch(e){}
+  try{ const n=nPlots(), P=S.farm.p.slice(0,n), rd=P.filter(x=>x&&x.ready<=now).length, gr=P.filter(x=>x&&x.ready>now).length; C.push(['farm','🌱','农场',lk('farm')||(rd?`${rd} 块成熟了`:gr?`${gr} 块生长中`:'全部空着'),`空地 ${n-rd-gr} / 开放 ${n} 块`,rd]); }catch(e){}
+  try{ const n=mineSlots(), L=S.mine.miners.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; C.push(['mine','⛏️','矿洞',lk('mine')||(rd?`${rd} 队可以领`:go?`${go} 队挖矿中`:'矿工空闲'),`第 ${mineDepth()} 层 · 体力 ${mineEn()}`,rd]); }catch(e){}
+  try{ const F=FS(), n=fishSlots(), L=F.crews.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; C.push(['fish','🎣','钓鱼池',lk('fish')||(rd?`${rd} 队可以领`:go?`${go} 队钓鱼中`:'钓鱼队空闲'),`水深 ${fishDepth()} 层 · 体力 ${fishEn()}`,rd]); }catch(e){}
+  try{ const F=FOS(), n=fosSlots(), L=F.mach.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length, st=Object.values(F.stock).reduce((a,v)=>a+v,0); C.push(['fossil','🦴','化石复原',lk('fossil')||(rd?`${rd} 台复原好了`:go?`${go} / ${n} 台复原中`:`${n} 台空闲`),`化石库存 ${st} 块`,rd]); }catch(e){}
+  return `<nav class="rov" aria-label="牧场总览"><span class="rovt">牧场总览</span>${C.map(([k,ic,t,a,b,rd])=>`<button class="rovi ${k===cur?'on':''} ${rd?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${ic}</span><span class="rovx"><b>${t}</b><em>${a}</em><small>${b}</small></span>${rd?'<i class="rovdot"></i>':''}</button>`).join('')}</nav>`; }
+function ranchOvAdd(cur){ const sec=document.querySelector('#main > section.panel'); if(!sec) return; const old=sec.querySelector(':scope > .rov'); if(old) old.remove(); sec.insertAdjacentHTML('afterbegin',ranchOv(cur)); sec.querySelectorAll('[data-rov]').forEach(b=>b.onclick=()=>{ if(b.dataset.rov!==cur) go(b.dataset.rov); }); }
+/* 农场：土地分四种状态（空地、生长中、成熟、未开放）看得出来；上面加「全部 / 成熟 / 生长中 / 空地 / 未开放」筛选 */
+let farmFilt='all';
+function farmDecor(){ const box=document.querySelector('#main .fps'); if(!box) return; const cs=[...box.querySelectorAll(':scope > .fp')], cnt={all:cs.length,ready:0,grow:0,empty:0,lock:0};
+  cs.forEach(c=>{ const st=c.classList.contains('lock')?'lock':c.classList.contains('ready')?'ready':c.querySelector('[data-plant]')?'empty':'grow'; c.classList.add('st-'+st); c.dataset.st=st; cnt[st]++;
+    if(!c.querySelector('.fpst')) c.insertAdjacentHTML('afterbegin',`<span class="fpst">${{ready:'成熟',grow:'生长中',empty:'空地',lock:'🔒 未开放'}[st]}</span>`); });
+  if(farmFilt!=='all'&&!cnt[farmFilt]) farmFilt='all';
+  const L=[['all','全部'],['ready','成熟'],['grow','生长中'],['empty','空地'],['lock','未开放']].filter(([k])=>k==='all'||cnt[k]);
+  box.insertAdjacentHTML('beforebegin',`<div class="ffilt" role="tablist">${L.map(([k,n])=>`<button class="gtqb ${farmFilt===k?'on':''}" data-ff="${k}" role="tab" aria-selected="${farmFilt===k}">${n} <small>${cnt[k]}</small></button>`).join('')}</div>`);
+  const apply=()=>cs.forEach(c=>{ c.hidden=farmFilt!=='all'&&c.dataset.st!==farmFilt; });
+  apply(); document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{ farmFilt=b.dataset.ff; document.querySelectorAll('[data-ff]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-selected',x===b); }); apply(); }); }
+{ const W=(name,k,extra)=>{ const f=window[name]||eval(name); const g=function(){ const r=f.apply(this,arguments); try{ if(extra) extra(); ranchOvAdd(k); }catch(e){ console.warn(e); } return r; }; return g; };
+  rExplore=W('rExplore','explore'); rFarm=W('rFarm','farm',farmDecor); rMine=W('rMine','mine'); rFish=W('rFish','fish'); rFossil=W('rFossil','fossil'); }
 setInterval(()=>{ if(tab!=='fossil') return; const now=Date.now(); let re=false; document.querySelectorAll('[data-xl]').forEach(e=>{ const l=+e.dataset.xl-now; if(l<=0) re=true; else e.textContent='剩余 '+hms(l); }); document.querySelectorAll('[data-fpct]').forEach(e=>{ e.textContent=Math.max(0,Math.min(100,Math.round(100*(1-(+e.dataset.fpct-now)/+e.dataset.fdur))))+'%'; }); if(re) rFossil(); },1000);
 
 /* ---------- 农场：体力 + 帮手（Kris 2026-10-28：自动农夫移除；种植一次 2 点体力；成熟时间 ×3） ---------- */
@@ -9803,6 +9830,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
+ ['2026-12-26','adv','牧场 5 页（探索、农场、矿洞、钓鱼池、化石复原）顶部加「牧场总览」；农场土地分空地 / 生长中 / 成熟 / 未开放，成熟会发光摇晃，可以筛选；复原机显示正在复原什么，化石商店卡片可以点开看详情'],
  ['2026-12-26','quest','紧急任务、特别任务加「一键完成」：只交道具的任务一次完成，战斗任务不受影响'],
  ['2026-12-26','type','对战进场：野生宝可梦滑进来后跳一下落地、扬起尘土；精灵球放出宝可梦时白光更亮、落地有能量光圈；血条框依次滑入、按钮依次亮起'],
  ['2026-12-26','type','我方派出宝可梦时扔的是它自己的精灵球（捕获时用的球；抽到 / 孵化的按稀有度）'],
@@ -23483,6 +23511,25 @@ canvas.fxov{background:none!important;border:0!important;border-radius:0!importa
 .gnd{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.gndd{font:14px var(--pix);color:#2f6b34;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.gndl{margin:0;padding-left:18px;display:grid;gap:4px}.gndsec{margin-right:6px;font-size:11px;font-weight:800;color:#2f6b34;background:#e2f1d8;border:0;border-radius:6px;padding:1px 6px;cursor:pointer}
 @media(max-width:900px){.gdl{grid-template-columns:1fr}.gdn{position:static;flex-direction:row;overflow-x:auto;padding:6px}.gdn button{flex:none;white-space:nowrap;padding:7px 11px}.gnew{margin-left:4px}}
 @media(max-width:600px){.gtd{grid-template-columns:30px 1fr auto;}.gtd .gtk{grid-column:2;grid-row:2;justify-self:start}.gtd .btn{grid-row:1/3;grid-column:3}.gdbar b{font-size:16px}.gnd{grid-template-columns:1fr}}
+.rov{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:12px}.rovt{display:flex;align-items:center;font-weight:800;color:#2f6b34;font-size:14px;padding:0 4px}
+.rovi{position:relative;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:transform .15s,border-color .15s}.rovi:hover{transform:translateY(-1px);border-color:#7fb857}
+.rovi.on{border-color:#2f6b34;background:color-mix(in srgb,#7fb857 14%,var(--card));box-shadow:0 0 0 2px #7fb85744}.rovic{font-size:22px;flex:none}.rovx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.rovx b{font-size:13px}.rovx em{font-style:normal;font-size:12px;font-weight:700;color:#4a7c3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rovx small{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rovi.rdy em{color:#c88a00}.rovdot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#e0a020;box-shadow:0 0 0 3px #e0a02033;animation:rovp 1.4s infinite}@keyframes rovp{50%{box-shadow:0 0 0 6px #e0a02000}}
+@media(max-width:900px){.rov{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:4px}.rovt{display:none}}
+.ffilt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.ffilt small{opacity:.75;font-weight:800}
+.fp{position:relative}.fpst{position:absolute;top:6px;right:8px;z-index:2;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff8;color:#5a3d1e}
+.fp.st-empty{filter:saturate(.75) brightness(1.05)}.fp.st-empty .fpst{background:#f2ead8;color:#7a6040}
+.fp.st-grow .fpst{background:#dff0d0;color:#2f6b34}
+.fp.st-ready{box-shadow:inset 0 -3px 0 #5f9a3a,0 0 0 3px #f2b632,0 0 18px #f2b63288;animation:fprd 2.2s ease-in-out infinite}.fp.st-ready .fpst{background:#f2b632;color:#fff}
+.fp.st-ready svg,.fp.st-ready .fpd>svg{animation:fpsway 1.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes fprd{50%{box-shadow:inset 0 -3px 0 #5f9a3a,0 0 0 3px #ffd56a,0 0 26px #f2b632aa}}@keyframes fpsway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.fp.st-lock{filter:grayscale(1);opacity:.6}.fp.st-lock .fpst{background:#888;color:#fff}
+.fmto{font-size:12.5px;color:var(--ink2)}.fmto b{color:var(--ink)}
+.fm.fmrd{border-color:#e0a020;box-shadow:0 0 0 2px #f2b63255,0 0 16px #f2b63266;animation:fprd 2.2s ease-in-out infinite}.fm.fmrd .fbox img{animation:fmhop 1.1s ease-in-out infinite}@keyframes fmhop{50%{transform:translateY(-4px)}}
+.fm.fmidle{border-style:dashed}
+.fsi{position:relative;cursor:pointer;transition:transform .15s,border-color .15s}.fsi:hover{transform:translateY(-2px);border-color:#e0a020}.fsir{position:absolute;top:6px;left:6px;font-size:10px}
+.fsim{display:flex;align-items:center;gap:2px}.fsim i{font-style:normal;color:var(--ink2);font-size:12px}.fsim img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}.fsio{color:#4a7c3a!important;font-weight:700}
+.fsd{text-align:left;display:grid;gap:8px}.fsdi{display:flex;align-items:center;justify-content:center;gap:10px}.fsdi img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}.fsdi i{font-style:normal;font-size:20px;color:var(--ink2)}.fsdn{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
 html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
 html.dark body .emptyst{background:#1f241b}
