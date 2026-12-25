@@ -1761,7 +1761,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v858';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v859';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -9852,7 +9852,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
  ['2026-12-26','start','页面右边一直留着滑动栏的位置，换页时版面不会左右跳'],
- ['2026-12-26','raise','宝可梦中心的吉利蛋换成乔伊小姐（火红叶绿人物图），治疗完会鞠躬'],
+ ['2026-12-26','raise','宝可梦中心的吉利蛋换成乔伊小姐（火红叶绿人物图），治疗完会鞠躬；治疗台一直显示，不再缩成一条'],
  ['2026-12-26','type','异色宝可梦在对战里出场时会闪光（星星绕一圈 + 原作闪光音），野外、训练家、双打、换人都有'],
  ['2026-12-26','start','上方分页的图标换成宝可梦道具图（图鉴＝图鉴机、我的宝可梦＝精灵球、宝箱＝道具袋…）'],
  ['2026-12-26','start','每个大类上面的分页（队伍｜我的宝可梦｜…）换成卡片式分页：图标、名字、现在的状况，有待处理的金色加小点'],
@@ -20191,10 +20191,9 @@ function rCenter(){
     :need.length?`欢迎来到宝可梦中心！有 <b>${need.length}</b> 只需要治疗。点下面的宝可梦选要治疗哪几只，或者全部治好。`:'欢迎来到宝可梦中心！你的宝可梦都很有精神。';
   const balls=(sel.length?sel:tm).slice(0,6), btns=(id1,id2)=>`<button class="btn ${sel.length?'':'alt'} pcgo" ${id1} ${sel.length&&!PCBUSY?'':'disabled'} title="${sel.length?'':'先点下面要治疗的宝可梦'}">${sel.length?`治疗选中的（${sel.length} 只）`:'治疗选中的'}</button><button class="btn ${sel.length?'alt':''} pcgo" ${id2} ${need.length&&!PCBUSY?'':'disabled'}>${need.length?`全部治疗（${need.length} 只）`:'不需要治疗'}</button>`;
   const stat=(lab,n,cls)=>`<div class="pcst ${cls||''}"><small>${lab}</small><b>${n}</b><em>只</em></div>`;
-  const healArea=need.length||PCBUSY?`<div class="card pcarea"><div class="pcin">
+  const healArea=`<div class="card pcarea"><div class="pcin">
     <div class="pcdesk"><img class="pcchan joy ${just?'bow':''}" src="${JOY_IMG}" alt="乔伊小姐" ${just?`onload="if(!this.__b){this.__b=1;const s=this.src;setTimeout(()=>{this.src=JOY_BOW;setTimeout(()=>{this.src=s;},1100);},250);}"`:''}><div class="pcmach" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i class="pcs ${i<balls.length?'has':''}">${i<balls.length?iImg(monBall(balls[i]),22):''}</i>`).join('')}<span class="pcscr"></span></div></div>
-    <div class="pctalk"><p>${msg}</p><div class="pcprog" hidden><div class="pcprb"><i></i></div><small>治疗中……</small></div><div class="row pcbtns" style="gap:8px">${btns('id="pcsel"','id="pcheal"')}</div>${sel.length?'':`<div class="muted pcwhy">还没选宝可梦：点下面的卡片选几只，或按「全部治疗」</div>`}</div></div></div>`
-    :`<div class="card pcarea mini"><img class="pcchan joy sm ${just?'bow':''}" src="${just?JOY_BOW:JOY_IMG}" alt="乔伊小姐"><div class="pcmt"><b>${just?'所有宝可梦已经恢复健康！':'你的宝可梦都很有精神'}</b><small>${just?'期待你再来！':'没有要治疗的宝可梦。打完对战受了伤再来吧。'}</small></div><span class="pcok">✓ 全部健康</span></div>`;
+    <div class="pctalk"><p>${msg}</p><div class="pcprog" hidden><div class="pcprb"><i></i></div><small>治疗中……</small></div><div class="row pcbtns" style="gap:8px">${btns('id="pcsel"','id="pcheal"')}</div>${sel.length||!need.length?'':`<div class="muted pcwhy">还没选宝可梦：点下面的卡片选几只，或按「全部治疗」</div>`}</div></div></div>`;
   const tabB=(k,lab,n,tot)=>`<button role="tab" aria-selected="${PCTAB===k}" data-pctab="${k}">${lab}${tot!=null?`（${tot}）`:''}${n?`<span class="pcdot">${n} 只要治疗</span>`:''}</button>`;
   $('#main').innerHTML=`<section class="panel"><div class="card xhero xhs pcxh"><div class="xart" style="background-image:url(${PC_IMG})"></div><div class="xin"><h2 class="xt"><span class="xi">🏥</span>宝可梦中心</h2><div class="muted">免费、马上治好 HP、异常状态和招式 PP。宝可梦的状态打完不会自己恢复，会带到下一场。</div>
     <div class="pcsts">${stat('队伍',tm.length)}${stat('队伍待治疗',tmNeed.length,tmNeed.length?'warn':'')}${stat('牧场待治疗',box.length,box.length?'warn':'')}</div></div></div>
@@ -20249,8 +20248,8 @@ function rCenter(){
 .pcarea.busy .pctalk p{border-color:#4a9a5a;box-shadow:inset 0 0 0 2px #cdebd2}
 .pcprog{display:grid;gap:4px}.pcprb{height:10px;border-radius:6px;background:#e4e7da;overflow:hidden}.pcprb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9fb0,#e8505a)}.pcprog small{font-size:12.5px;color:var(--ink2)}
 .pcwhy{font-size:12.5px;margin-top:6px}
-.pcarea.mini{display:flex;align-items:center;gap:12px;padding:8px 16px;background:linear-gradient(90deg,#fff6f2,#f6fbef)}.pcchan.sm{width:52px;height:52px;margin:0}
-.pcchan.joy{width:auto;height:96px;object-fit:contain;image-rendering:pixelated}.pcchan.joy.sm{width:auto;height:64px;margin:0 6px}.pcmt{display:flex;flex-direction:column;flex:1;min-width:0}.pcmt b{font-size:15px}.pcmt small{font-size:12.5px;color:var(--ink2)}.pcok{background:#e3f3dc;color:#2d6a33;border:1px solid #9fcf92;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+
+.pcchan.joy{width:auto;height:96px;object-fit:contain;image-rendering:pixelated}
 .pz-seg .pcdot{display:inline-block;margin-left:6px;background:#e8505a;color:#fff;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:700;line-height:1.6}
 .pconly{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;padding:0 4px}
 .pcm2{position:relative;display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:inherit;text-align:left;min-width:0}
