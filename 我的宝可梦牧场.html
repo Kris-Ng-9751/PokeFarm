@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v839';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v840';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -1812,7 +1812,7 @@ const initMoves=(id,lv)=>{ const all=[...new Set(lsOf(id).filter(x=>x[0]<=lv).ma
   return out.length?out:[33]; };
 /* 可以重新学的招式（Kris 2026-10-29）：所有宝可梦都能随时学回自己招式表里、等级已经够了但还不会的招式（包括进化时学会的）。点「学会」直接学（有空格），满了就选要替换哪一个 */
 const getMoves=m=>{ if(!m.mv) m.mv=initMoves(m.id,m.lv); return m.mv; };
-function checkLearn(m,old){ getMoves(m); for(const [lv,id] of lsOf(m.id)){ if(lv>old&&lv<=m.lv&&!m.mv.includes(id)){ if(m.mv.length<4){ m.mv.push(id); m.lnew=(m.lnew||[]).concat(id); } else { m.pend=m.pend||[]; if(!m.pend.includes(id)) m.pend.push(id); m.pf=m.pf||[]; if(!m.pf.includes(id)) m.pf.push(id); } } } }
+function checkLearn(m,old){ getMoves(m); for(const [lv,id] of lsOf(m.id)){ if(lv>old&&lv<=m.lv&&!m.mv.includes(id)){ if(m.mv.length<4){ m.mv.push(id); m.lnew=(m.lnew||[]).concat(id); } else { m.pend=m.pend||[]; if(!m.pend.includes(id)) m.pend.push(id); } } } }   /* 招式满了：只记进「想学会」，不弹窗问（Kris 2026-12-25），以后在宝可梦详情的招式里自己换 */
 const rndTM=()=>{ const ks=Object.keys(TMS); const nw=ks.filter(k=>!S.tm[k]); const p=nw.length?nw:ks; return +p[Math.floor(Math.random()*p.length)]; };
 /* 双属性招式的克制倍率（Kris 2026-11-29）：两个都有效就相乘；一个无效（×0）另一个有效，就用有效那个的倍率再 ×2；两个都无效才是没有效果 */
 function mv2Mult(a,b){ return a===0&&b===0?0:a===0?b*2:b===0?a*2:a*b; }
@@ -2780,7 +2780,7 @@ function sigPop(uid){ const m=mon(uid); if(!m) return; sigPopFor=uid; tmPopFor=n
   $('#battle').innerHTML=`<div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${nameOf(m)} 的专属招式</b><button class="btn alt" data-m="sigback:${uid}">返回</button></div><div style="margin-top:8px">${sigBlock(m)}</div>`; }
 function learnPrompt(){
   if(B||monOpen||dexOpen||!$('#modal').hidden||!S.chosen) return;
-  const m=S.mons.find(x=>(x.lnew&&x.lnew.length)||(x.pf&&x.pf.some(id=>(x.pend||[]).includes(id)))); if(m) learnPop(m.uid); }
+  S.mons.forEach(x=>{ if(x.pf&&x.pf.length&&!tmPopFor&&!sigPopFor) x.pf=[]; });   /* 以前升级攒下的「要问」清掉（不再弹「想学会」） */ const m=S.mons.find(x=>x.lnew&&x.lnew.length); if(m) learnPop(m.uid); }
 /* ---------- 培育中心（Kris 2026-10-28）：同一系的一公一母放进培育栏，一段时间后孵出第一形态的宝可梦（有进化 Lv5，没有进化 Lv10）；神兽 / 幻兽不能培育 ---------- */
 const NUR_MIN=[0,60,120,180],   /* 普通 1 小时、稀有 2 小时、超稀有 3 小时（Kris 2026-11-17） */ nurT=m=>m%60?`${m} 分钟`:`${m/60} 小时`, NUR_COST=[0,300,600,1200];
 /* 培育栏（Kris 2026-10-30）：最多 4 个，开始有 2 个，第 3、4 个用金币买；每个培育栏可以升级到 Lv5，越高孵出异色的几率越大 */
@@ -2972,7 +2972,7 @@ function nurNotify(){ try{ if(!S||!S.nur) { NUR_SEEN0=true; return; } const now=
   const msg=!NUR_SEEN0?`培育中心有 ${fresh.length} 项完成了，可以去领取`:fresh.length>1?`培育中心：${fresh.length} 项完成了`:`培育中心：${fresh[0][1]}！`; NUR_SEEN0=true; toast(msg); }catch(e){} }
 setTimeout(nurNotify,4000); setInterval(nurNotify,10000);
 setInterval(()=>{ if(tab!=='nursery') return; const now=Date.now(); let re=false; document.querySelectorAll('[data-nl]').forEach(e=>{ const r=+e.dataset.nl, st=+e.dataset.ns, l=r-now; if(l<=0){ re=true; return; } const pc=Math.min(100,Math.round(100*(now-st)/Math.max(1,r-st))); e.textContent='剩余 '+hms(l); const b=document.querySelector(`[data-nbar="${e.dataset.ni}"]`); if(b) b.style.width=pc+'%'; const p2=document.querySelector(`[data-npct="${e.dataset.ni}"]`); if(p2) p2.textContent=pc+'%'; }); if(re) rNursery(); },1000);
-/* 进化后可以学新形态的招式（Kris 2026-10-29）：进化时学会的（Lv0），和等级不高于现在等级、还不会的招式，都照升级时的规则来：有空格直接学会，满了就进「想学会」并弹窗问；关掉进化画面后弹出 */
+/* 进化后可以学新形态的招式（Kris 2026-10-29）：进化时学会的（Lv0），和等级不高于现在等级、还不会的招式，都照升级时的规则来：有空格直接学会（关掉进化画面后弹「学会了」），满了只记进「想学会」，不弹窗问（2026-12-25） */
 let evoLearnUid=null;
 function evolve(m,to){
   const e=(EVO[m.id]||[]).find(x=>x.to===to); if(!e||!evoOK(m,e)) return;
@@ -8873,7 +8873,7 @@ function rFish(){
 }
 setInterval(()=>{ if(tab!=='fish') return; const now=Date.now(); let re=false; document.querySelectorAll('[data-fl]').forEach(e=>{ const l=+e.dataset.fl-now; if(l<=0) re=true; else e.textContent='还要 '+fmtT(l); }); const en=$('#fen'); if(en){ const v=fishEn(); en.textContent=v; const bb=$('#fenbar'); if(bb) bb.style.width=Math.round(100*v/FISH_MAX)+'%'; } encTime(); if(re) rFish(); },1000);
 /* ---------- 化石复原（Kris 2026-10-27）：矿洞越深越容易挖到化石，放进复原机等 60 分钟，复原出古代宝可梦 ---------- */
-const FOS_LIST=[138,140,142,345,347,408,410,564,566,696,698], FOS_MIN=60, FOS_COST=300, FOS_BUY=[5000,12000,25000];
+const FOS_LIST=[138,140,142,345,347,408,410,564,566,696,698], FOS_MIN=60, FOS_COST=300, FOS_BUY=[5000,12000,25000,40000,60000,85000,115000,150000];   /* 复原机最多 10 台（Kris 2026-12-25）：Lv40 前 2 台 + 金币买 8 台 */
 const FOS=()=>(S.fos=S.fos||{stock:{},mach:[],bought:0,log:[]});
 const fosLvSlots=()=>(S.tl||1)>=40?2:1;
 const fosSlots=()=>fosLvSlots()+Math.min(FOS_BUY.length,FOS().bought||0);
