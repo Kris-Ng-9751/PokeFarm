@@ -956,9 +956,36 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .md-moves:has(.mvdd:not([hidden])){grid-auto-rows:auto}
 .pd-brbtn{margin-top:8px}.pd-brbtn small{font-size:12px;opacity:.75;margin-left:4px}
 .brpop{position:fixed;inset:0;z-index:60;background:rgba(20,30,15,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.brbox{background:var(--card,#fffdf3);border:2px solid var(--leaf);border-radius:14px;padding:16px 18px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-.brmon{display:flex;gap:12px;align-items:center;margin:10px 0}.brmon img{width:72px;height:72px;image-rendering:pixelated}.brmon .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.brmon .bar i{display:block;height:100%;background:var(--sun)}
-.brleft{padding:6px 10px;border-radius:8px;background:#eef6e6;margin-bottom:10px}.brleft.out{background:#fbe7e3;color:#a33}
+.brbox{background:var(--card,#fffdf3);border:2px solid var(--leaf);border-radius:14px;padding:16px 18px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.brtop{display:flex;gap:16px;align-items:center;margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fffef6,#f6f2e0)}
+.brimg{width:96px;height:96px;flex:none;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 3px 2px #0002)}
+.brimg.lvup{animation:brlv 1s ease-out}@keyframes brlv{0%{filter:drop-shadow(0 0 0 #ffd84a) brightness(1)}30%{filter:drop-shadow(0 0 14px #ffd84a) brightness(1.6);transform:translateY(-8px)}100%{filter:drop-shadow(0 3px 2px #0002)}}
+.brinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.brnm{display:flex;align-items:baseline;gap:10px}.brnm b{font-size:17px}.brlv{font:400 20px var(--pix);color:#2f6b34}
+.brbar{height:9px;background:#e6e1cc;border-radius:9px;overflow:hidden}.brbar i{display:block;height:100%;border-radius:9px}.brbar.exp i{background:linear-gradient(90deg,#3b9be0,#6fc8f5)}.brbar.fr{flex:1}.brbar.fr i{background:linear-gradient(90deg,#f06292,#ff9cbf)}
+.brsub{font-size:12px;color:var(--ink2)}.brheart{display:flex;align-items:center;gap:8px;margin-top:3px}.brheart small{font-size:12px;color:var(--ink2);white-space:nowrap}.brh{color:#e8457a;font-size:16px;display:inline-block}.brh.beat{animation:brbeat .7s ease-out}@keyframes brbeat{20%{transform:scale(1.5)}40%{transform:scale(.9)}60%{transform:scale(1.25)}100%{transform:none}}
+.brsts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.brst{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:#eef6e6;color:#2f6b34}.brst.mx,.brst.fr{background:#fff4d6;color:#9a6a00}.brst.lo{background:#fdeef3;color:#c2185b}.brst.nt{background:#eaf0ff;color:#2c4590}.brst.out{background:#fbe7e3;color:#a33}
+.brcg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+.brc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.brch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.brch b{font-size:14.5px}.brch small{font-size:12px;color:var(--ink2)}
+.brfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.brf{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 8px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.brf b{font-size:12px}.brf small{font-size:10.5px;color:var(--ink2)}.brf i{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:10px;color:var(--muted)}
+.brf.on{border-color:var(--leaf);background:#e6f2d8}.brf.on::after{content:"✓";position:absolute;top:2px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--leaf);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.brpv{display:grid;grid-template-columns:auto auto auto 1fr;gap:2px 8px;align-items:baseline;font-size:12.5px;background:#f6f8ef;border-radius:8px;padding:6px 10px}.brpv span{color:var(--ink2)}.brpv em{font-style:normal;color:var(--muted)}.brpv b.up{color:#2f8a3a}
+.brca{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}.brq b{min-width:26px;text-align:center}
+.brbig{font:400 26px var(--pix);color:#2f6b34}.brbig small{font:12px var(--sans);color:var(--ink2)}
+.brcs{margin-top:10px;gap:4px}.brvq{margin-left:auto;font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:3px}.brvq button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 8px;font:700 12px var(--sans);cursor:pointer}.brvq button.on{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.brsr{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}
+.brsn{font-size:13px}.brsev small{font-size:11px;color:var(--ink2)}.brsbar{height:7px;background:#e6e1cc;border-radius:9px;overflow:hidden}.brsbar i{display:block;height:100%;background:linear-gradient(90deg,#5aa64a,#a8d65a)}
+.brsbp{font-size:11.5px;color:#7a4fc0;font-weight:700;white-space:nowrap}
+.brsbs{display:flex;gap:4px}.brsb{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 6px;font:700 12px var(--sans);color:var(--ink);cursor:pointer}.brsb small{font-weight:400;color:var(--muted);font-size:10.5px}.brsb:disabled{opacity:.45;cursor:default}.brsb:not(:disabled):hover{border-color:var(--leaf);background:#f1f8e8}
+.brsfoot{padding-top:6px;border-top:1px dashed var(--line)}
+.brfloat{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;font:800 14px var(--sans);color:#2f8a3a;text-shadow:0 1px 0 #fff,0 0 6px #fff;animation:brfl 1.25s ease-out forwards;white-space:nowrap}
+.brfloat.xp{color:#1e7fd0}.brfloat.fr{color:#e8457a}.brfloat.dn{color:#d8473a}.brfloat.lv{color:#c88a00;font-size:17px}@keyframes brfl{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-190%)}}
+@media(max-width:640px){.brcg{grid-template-columns:1fr}.brsr{grid-template-columns:40px minmax(0,1fr) auto;}.brsbs{grid-column:1/-1;justify-content:flex-end}.brimg{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.brfloat,.brh.beat,.brimg.lvup{animation:none}}
+
+
 .abrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.abdex{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .pd-live>div>span{white-space:nowrap}.pd-live b{white-space:nowrap}
 .pd-rstack{display:flex;flex-direction:column;gap:14px}.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.plc{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;text-align:left;cursor:pointer;min-width:0}.plc b{font-size:13px;white-space:nowrap}.plc small{display:block;font-size:11px;color:var(--muted,#888)}.plc.no{filter:grayscale(1);opacity:.45;cursor:default}.plc.on{border:2px solid var(--leaf);background:#eef6e6}.plc.xc{opacity:1;filter:none;border-style:dashed;cursor:pointer}.plc.no.xc{filter:grayscale(.6);opacity:.8}
@@ -1827,7 +1854,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v883';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v884';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -1919,8 +1946,6 @@ function useMochi(m,k){ if((S.items[k]||0)<1) return toast('没有'+ITEMS[k][0])
 
 function mintBlock(m){ const own=Object.keys(MINTS).filter(k=>(S.items[k]||0)>0); if(!own.length) return '';
   return `<div class="md-sec"><div class="md-h">性格薄荷 <span class="muted">现在是「${NATS[natOf(m)][0]}」，薄荷要放进培育中心的性格栏才有用</span></div><div class="row" style="gap:6px;flex-wrap:wrap">${own.map(k=>`<span class="chip" title="${ITEMS[k][1]}">${iImg(k,20)} ${ITEMS[k][0]} ×${S.items[k]}</span>`).join('')}<button class="btn alt" data-gonat="1">去性格培育</button></div></div>`; }
-function mochiBlock(m){ const own=Object.keys(MOCHI).filter(k=>(S.items[k]||0)>0); if(!own.length&&!bpTotal(m)) return '';
-  return `<div class="md-sec"><div class="md-h">粘糕 <span class="muted">每种最多吃 3 个</span></div><div class="row" style="gap:6px;flex-wrap:wrap">${own.map(k=>{ const i=MOCHI[k][0], full=k!=='mc_clear'&&bpOf(m,i)>=BPMAX, no=k==='mc_clear'&&!bpTotal(m); return `<button class="btn alt" data-mochi="${k}" ${full||no?'disabled':''} title="${ITEMS[k][1]}">${iImg(k,20)} ${ITEMS[k][0]} ×${S.items[k]}${k!=='mc_clear'?` <small>${bpOf(m,i)/BPSTEP}/3</small>`:''}</button>`; }).join('')||'<span class="muted">没有粘糕：道馆重赛同一位馆主拿满 9 星可以领 1 个</span>'}</div></div>`; }
 const evTag=(m,i)=>evBonus(m,i)>0?`<small class="evtag" title="努力值 ${evOf(m,i)}，能力 +${evBonus(m,i)}">(+${evBonus(m,i)})</small> `:'';   /* 有努力值的能力，在数值前注明加了多少（Kris 2026-10-29） */
 const stat=(m,i)=>{ const b6=BASE6[m.id], f=i===8?5:i===9?6:i; const b=b6?(i===5?b6[1]:i===6?b6[2]:i===7?b6[5]:i===8?b6[3]:i===9?b6[4]:SP[m.id][i]):SP[m.id][f]; let v=Math.floor(b*2*m.lv/50)+5+evBonus(m,i); const n=NATS[natOf(m)]; if(n[1]===i) v=Math.floor(v*1.1); else if(n[2]===i) v=Math.floor(v*.9); v+=bpOf(m,i); return m.sm?Math.floor(v*m.sm):v; };   /* m.sm：世界 Boss 的能力值倍数（攻击、防御、特攻、特防、速度；HP 另外用 hpm） */
 const maxhp=m=>Math.floor(SP[m.id][4]*2*m.lv/50)+m.lv+10+evBonus(m,4)+bpOf(m,4);
@@ -2338,8 +2363,6 @@ const feedDef=k=>k==='berry'?{t:'exp',v:18}:BERRY[k];
 let feedSel='berry';
 const feedKey=()=>(FEED_KEYS.includes(feedSel)&&(S.items[feedSel]||0)>0)?feedSel:(FEED_KEYS.find(k=>(S.items[k]||0)>0)||null);
 const feedEff=k=>{ const d=feedDef(k); return d.t==='friend'?`亲密度 +${d.v}`:`经验 +${d.v}，亲密度 +8`; };
-function feedPicker(m){ const have=FEED_KEYS.filter(k=>(S.items[k]||0)>0), cur=feedKey();
-  return `<div class="md-feed"><div class="fchips">${have.map(k=>`<button class="fch ${k===cur?'on':''}" data-fsel="${k}" aria-pressed="${k===cur}" title="${ITEMS[k][1]}">${iImg(k,32)}<b>${ITEMS[k][0]}</b><small>×${S.items[k]}</small></button>`).join('')||'<span class="muted">没有可以喂的树果：到农场种，或到珍宝阁抽。</span>'}</div></div>${cur?`<div class="muted" style="margin:4px 0 6px">${ITEMS[cur][0]}：${feedEff(cur)}</div>`:''}`; }
 /* 可学习的 TM 加搜索 / 属性 / 物理·特殊·变化 分类（Kris 2026-11-28）：只重画列表，打字时输入框不会失焦 */
 let tmLF={q:'',t:'',c:''};
 const tmFilt=(n,F)=>{ const id=TMS[n], q=F.q.trim().toLowerCase(); return (!F.t||MV[id][1]===F.t)&&(!F.c||catName(id)===F.c)&&(!q||MV[id][0].toLowerCase().includes(q)||String(n)===q.replace(/^tm0*/,'')||('tm'+String(n).padStart(2,'0')).includes(q)); };
@@ -2368,12 +2391,54 @@ const brLeft=m=>BRMAX-((m.bd&&m.bd.d===today())?m.bd.n:0);
 const brLvF=m=>m.lv>=100, brFrF=m=>(m.fr||0)>=100, brFull=m=>brLvF(m)&&brFrF(m);   /* 满级就不能再喂经验 / 训练，亲密度满了就不能再喂亲密度树果；两个都满了整个培育关闭 */
 const brCan=(m,k)=>k==='train'?!brLvF(m):(k&&feedDef(k).t==='friend')?!brFrF(m):!brLvF(m);
 const brUse=m=>{ if(!m.bd||m.bd.d!==today()) m.bd={d:today(),n:0}; m.bd.n++; };
-function brPop(m){ const left=brLeft(m), x=need(m.lv), pct=m.lv>=100?100:Math.round(m.exp/x*100);
+/* 培育弹窗改版（Kris 2026-12-26）：上面宝可梦资料（经验条、亲密度爱心条、状态、今日次数）；「树果喂食」「训练」两张卡（选数量、喂食预览）；
+   「能力成长」面板：六项能力各一行，努力值条 + 粘糕 / 增强剂 / 降努力值树果；做完有经验条滑动、+N、爱心跳、升级光效 */
+let BRQ=1, BRQT=1, BRVQ=1, BRFX=null;   /* BRQ：喂食数量，BRQT：训练数量 */
+const BRSTAT=[[4,'HP','mc_hp','vit_hp','br_pomeg'],[5,'攻击','mc_atk','vit_atk','br_kelpsy'],[6,'防御','mc_def','vit_def','br_qualot'],[8,'特攻','mc_spa','vit_spa','br_hondew'],[9,'特防','mc_spd','vit_spd','br_grepa'],[7,'速度','mc_spe','vit_spe','br_tamato']];
+const expSim=(lv,exp,x)=>{ while(x>0&&lv<100){ const nd=need(lv)-exp; if(x>=nd){ x-=nd; lv++; exp=0; } else { exp+=x; x=0; } } if(lv>=100) exp=0; return {lv,exp}; };
+const brFeedMax=(m,k)=>!k?0:Math.max(0,Math.min(S.items[k]||0,brLeft(m),feedDef(k).t==='friend'?Math.ceil((100-Math.min(100,m.fr||0))/feedDef(k).v):99));
+const brTrainMax=m=>Math.max(0,Math.min(brLeft(m),Math.floor((S.coins||0)/20)));
+function brPrev(m,k,n){ const d=feedDef(k); if(d.t==='friend') return {lv:m.lv,exp:m.exp,fr:Math.min(100,(m.fr||0)+d.v*n)}; const r=expSim(m.lv,m.exp,Math.round(d.v*expMult(m))*n); return {...r,fr:Math.min(100,(m.fr||0)+8*n)}; }
+function brStatus(m){ const L=[]; if(canEvo(m)) L.push(['ok','可以进化了']); if(brLvF(m)) L.push(['mx','已满级']); if(brFrF(m)) L.push(['fr','亲密度满了']); else if((EVO[m.id]||[]).some(e=>e.k==='friend')) L.push(['lo','亲密度够了才会进化']); if(!L.length) L.push(['ok','状态良好']); return L.map(([c,t])=>`<span class="brst ${c}">${t}</span>`).join(''); }
+function brPop(m){ const left=brLeft(m), x=need(m.lv), pct=m.lv>=100?100:Math.round(m.exp/x*100), fr=Math.min(100,m.fr||0), fk=feedKey(), fmx=brFeedMax(m,fk), tmx=brTrainMax(m);
+  const fq=Math.max(1,Math.min(BRQ,fmx||1)), tq=Math.max(1,Math.min(BRQT,tmx||1)), pv=fk?brPrev(m,fk,fq):null, tx=Math.round(25*expMult(m));
+  const step=(k,v,mx)=>`<span class="crstep brq"><button type="button" data-brq="-1" data-brk="${k}">−</button><b>${v}</b><button type="button" data-brq="1" data-brk="${k}">＋</button><button type="button" data-brq="max" data-brk="${k}" data-brm="${mx}">最多</button></span>`;
+  const have=FEED_KEYS.filter(k=>(S.items[k]||0)>0);
+  const feedCard=`<div class="brc"><div class="brch"><b>树果喂食</b><small>增加经验与亲密度</small></div>
+    <div class="brfg">${have.map(k=>`<button class="brf ${k===fk?'on':''}" data-fsel="${k}" aria-pressed="${k===fk}" title="${ITEMS[k][0]}：${feedEff(k)}">${iImg(k,30)}<b>${ITEMS[k][0]}</b><small>${feedEff(k).replace('，亲密度 +8','')}</small><i>×${S.items[k]>999?'999+':S.items[k]}</i></button>`).join('')||'<span class="muted">没有可以喂的树果：到农场种，或到珍宝阁抽。</span>'}</div>
+    ${pv?`<div class="brpv"><span>经验</span><b>${m.lv>=100?'满级':`Lv${m.lv} · ${m.exp}`}</b><em>→</em><b class="up">${pv.lv>=100?'满级':`Lv${pv.lv} · ${pv.exp}`}</b><span>亲密度</span><b>${fr}</b><em>→</em><b class="up">${pv.fr}</b></div>`:''}
+    <div class="brca">${step('f',fq,fmx)}<button class="btn" data-a="feed" ${left&&fk&&fmx&&brCan(m,fk)?'':'disabled'}>喂食 ×${fq}</button></div></div>`;
+  const trainCard=`<div class="brc"><div class="brch"><b>训练</b><small>每次 20 金币</small></div><div class="brbig">+${tx} <small>经验 / 次</small></div><div class="muted" style="font-size:12px">亲密度 +4 / 次 · 你有 ${(S.coins||0).toLocaleString()} 金币</div>
+    <div class="brca">${step('t',tq,tmx)}<button class="btn alt" data-a="train" ${left&&tmx&&brCan(m,'train')?'':'disabled'}>训练 ×${tq}（${20*tq} 金币）</button></div></div>`;
+  const vq=BRVQ, evt=evTotal(m);
+  const statRows=BRSTAT.map(([i,n,mk,vk,bk])=>{ const ev=evOf(m,i), bp=bpOf(m,i)/BPSTEP, b=(k,lab,dis,tt)=>`<button class="brsb" data-brs="${k}" ${dis?'disabled':''} title="${tt}">${iImg(k,20)}<span>${lab}</span><small>×${(S.items[k]||0)>999?'999+':(S.items[k]||0)}</small></button>`;
+    return `<div class="brsr" data-brrow="${i}"><b class="brsn">${n}</b><div class="brsev"><div class="brsbar"><i style="width:${ev/252*100}%"></i></div><small>努力值 <b>${ev}</b> / 252</small></div><span class="brsbp" title="粘糕（基础点数）">粘糕 ${bp}/3</span>
+      <div class="brsbs">${b(mk,'+10',!(S.items[mk]>0)||bp>=3,ITEMS[mk][0]+'：'+n+' 基础点数 +10（最多 3 个）')}${b(vk,'+'+10*vq,!(S.items[vk]>0)||!vitRoom(m,vk),ITEMS[vk][0]+'：'+n+'努力值 +10')}${b(bk,'−'+10*vq,!(S.items[bk]>0)||(!ev&&fr>=100),ITEMS[bk][0]+'：'+n+'努力值 −10、亲密度 +10')}</div></div>`; }).join('');
+  const statCard=`<div class="brc brcs"><div class="brch"><b>能力成长</b><small>努力值合计 <b>${evt}</b> / 510 · 粘糕不占培育次数</small><span class="brvq">每次用 ${[1,5,10].map(q=>`<button type="button" class="${vq===q?'on':''}" data-brvq="${q}">${q}</button>`).join('')} 个</span></div>${statRows}
+    ${(S.items.mc_clear||0)>0?`<div class="brsfoot"><button class="btn alt" data-mochi="mc_clear" ${bpTotal(m)?'':'disabled'}>${iImg('mc_clear',18)} 净空粘糕：清掉全部基础点数 ×${S.items.mc_clear}</button></div>`:''}</div>`;
   return `<div class="brpop" data-bree="bg"><div class="brbox" role="dialog" aria-label="培育"><div class="row" style="justify-content:space-between"><h2 style="margin:0">培育 · ${nameOf(m)}</h2><button class="btn alt" data-bree="close">关闭</button></div>
-    <div class="brmon"><img src="${spm(m)}" alt=""><div style="flex:1;min-width:0"><b>Lv ${m.lv}</b> <span class="muted">${m.lv>=100?'已满级':`经验 ${m.exp} / ${x}`} · 亲密度 ${Math.min(100,m.fr||0)}/100</span><div class="bar"><i style="width:${pct}%"></i></div></div></div>
-    <div class="brleft ${left&&!brFull(m)?'':'out'}">${brFull(m)?'已经满级、亲密度也满了，不能再喂树果和训练；粘糕照样可以喂':`今天还可以培育 <b>${left}</b> / ${BRMAX} 次${left?'':'，明天再来吧'}${brLvF(m)?'<br>已经满级：只能喂加亲密度的树果':brFrF(m)?'<br>亲密度已满：喂树果只加经验':''}`}</div>
-    <div class="md-h">喂树果</div>${feedPicker(m)}
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="feed" ${left&&feedKey()&&brCan(m,feedKey())?'':'disabled'}>喂食</button><button class="btn alt" data-a="train" ${left&&S.coins>=20&&brCan(m,'train')?'':'disabled'}>训练（20 金币，+25 经验）</button></div><div style="margin-top:14px">${mochiBlock(m)||'<div class="md-sec"><div class="md-h">粘糕</div><div class="muted">没有粘糕：道馆重赛同一位馆主拿满 9 星可以领 1 个</div></div>'}</div></div></div>`; }   /* 粘糕也在这里喂（不占每天的培育次数，Kris 2026-11-04） */
+    <div class="brtop"><img class="brimg" src="${spm(m)}" alt=""><div class="brinfo"><div class="brnm"><b>${nameOf(m)}</b><span class="brlv">Lv ${m.lv}</span></div>
+      <div class="brbar exp"><i style="width:${pct}%"></i></div><small class="brsub">${m.lv>=100?'已满级':`经验 ${m.exp} / ${x}`}</small>
+      <div class="brheart"><span class="brh">❤</span><div class="brbar fr"><i style="width:${fr}%"></i></div><small>亲密度 <b>${fr}</b> / 100</small></div>
+      <div class="brsts">${brStatus(m)}<span class="brst ${left?'nt':'out'}">今日剩余培育 ${left} / ${BRMAX}</span></div></div></div>
+    <div class="brcg">${feedCard}${trainCard}</div>${statCard}</div></div>`; }
+function brSnap(m){ return {uid:m.uid,lv:m.lv,exp:m.exp,pct:m.lv>=100?100:Math.round(m.exp/need(m.lv)*100),fr:Math.min(100,m.fr||0),ev:{...(m.ev||{})},bp:{...(m.bp||{})}}; }
+function brFloat(el,txt,cls){ if(!el) return; const r=el.getBoundingClientRect(), d=document.createElement('div'); d.className='brfloat '+(cls||''); d.textContent=txt; d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.top+r.height/2)+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),1300); }
+function brFx(){ const o=BRFX; BRFX=null; if(!o) return; const m=mon(o.uid), box=document.querySelector('.brbox'); if(!m||!box) return; const n=brSnap(m), red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const eb=box.querySelector('.brbar.exp i'); if(eb&&!red&&(n.lv!==o.lv||n.pct!==o.pct)){ eb.style.transition='none'; eb.style.width=o.pct+'%'; void eb.offsetWidth; if(n.lv>o.lv){ eb.style.transition='width .45s ease-in'; eb.style.width='100%'; setTimeout(()=>{ eb.style.transition='none'; eb.style.width='0%'; void eb.offsetWidth; eb.style.transition='width .55s ease-out'; eb.style.width=n.pct+'%'; },470); } else { eb.style.transition='width .6s ease-out'; eb.style.width=n.pct+'%'; } }
+  const dx=(n.lv>o.lv?0:0), gain=(()=>{ let x=0, lv=o.lv, e=o.exp; while(lv<n.lv){ x+=need(lv)-e; e=0; lv++; } return x+(n.exp-e); })(); if(gain>0) brFloat(box.querySelector('.brbar.exp'),'+'+gain+' EXP','xp');
+  if(n.fr>o.fr){ const h=box.querySelector('.brh'); if(h){ h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat'); } brFloat(box.querySelector('.brbar.fr'),'❤ +'+(n.fr-o.fr),'fr'); }
+  if(n.lv>o.lv){ const im=box.querySelector('.brimg'); if(im){ im.classList.remove('lvup'); void im.offsetWidth; im.classList.add('lvup'); } brFloat(box.querySelector('.brlv'),'Lv UP! → Lv'+n.lv,'lv'); if(canEvo(m)) setTimeout(()=>brFloat(box.querySelector('.brimg'),'可以进化了！','lv'),700); }
+  BRSTAT.forEach(([i])=>{ const dEv=(n.ev[i]||0)-(o.ev[i]||0), dBp=(n.bp[i]||0)-(o.bp[i]||0), row=box.querySelector(`[data-brrow="${i}"]`); if(!row) return; if(dEv) brFloat(row.querySelector('.brsev'),(dEv>0?'+':'')+dEv+' 努力值',dEv>0?'up':'dn'); if(dBp) brFloat(row.querySelector('.brsbp'),(dBp>0?'+':'')+dBp,dBp>0?'up':'dn');
+    if(dEv&&!red){ const bi=row.querySelector('.brsbar i'); if(bi){ bi.style.transition='none'; bi.style.width=(o.ev[i]||0)/252*100+'%'; void bi.offsetWidth; bi.style.transition='width .5s ease-out'; bi.style.width=(n.ev[i]||0)/252*100+'%'; } } }); }
+document.addEventListener('click',e=>{ const q=e.target.closest('[data-brq]'); if(q){ e.stopPropagation(); const v=q.dataset.brq, k=q.dataset.brk, cur=k==='f'?BRQ:BRQT; let nv=v==='max'?Math.max(1,+q.dataset.brm||1):Math.max(1,cur+(+v)); try{ const m=mon(brOpen); if(m){ const mx=k==='f'?brFeedMax(m,feedKey()):brTrainMax(m); nv=Math.min(nv,Math.max(1,mx)); } }catch(_){} if(k==='f') BRQ=nv; else BRQT=nv; if(typeof showMon==='function'&&brOpen!=null) showMon(brOpen); return; }
+  const vq=e.target.closest('[data-brvq]'); if(vq){ e.stopPropagation(); BRVQ=+vq.dataset.brvq; if(brOpen!=null) showMon(brOpen); return; }
+  const sb=e.target.closest('[data-brs]'); if(sb){ e.stopPropagation(); const m=mon(brOpen); if(!m) return; const k=sb.dataset.brs; BRFX=brSnap(m);
+    if(MOCHI[k]) useMochi(m,k);
+    else if(VIT[k]){ let u=0; for(let j=0;j<BRVQ;j++){ const a=vitRoom(m,k); if(!a||!(S.items[k]>0)) break; const i=VIT[k][1]; m.ev=m.ev||{}; m.ev[i]=(m.ev[i]||0)+a; S.items[k]--; u++; } if(!u){ BRFX=null; return toast('这项努力值已经满了'); } save(); }
+    else { const bv=BERRY[k]; let u=0; for(let j=0;j<BRVQ;j++){ if(!(S.items[k]>0)) break; m.ev=m.ev||{}; const ev=m.ev[bv.s]||0; if(!ev&&(m.fr||0)>=100) break; S.items[k]--; bond(m,10); if(ev>0) m.ev[bv.s]=Math.max(0,ev-10); u++; } if(!u){ BRFX=null; return toast('努力值已经是 0，亲密度也满了'); } save(); }
+    showMon(brOpen); setTimeout(brFx,30); } },true);
+   /* 粘糕也在这里喂（不占每天的培育次数，Kris 2026-11-04） */
 /* 开发者模式：自由修改努力值（Kris 2026-11-30）。每项 0～252，总和照原作最多 510；改完马上存，能力值跟着变 */
 const DEV_EV=[[4,'HP'],[5,'攻击'],[6,'防御'],[8,'特攻'],[9,'特防'],[7,'速度']];
 function devEvPanel(m,T1,T2){ const tot=evTotal(m);
@@ -2542,10 +2607,12 @@ function monClick(e){
   if((k==='feed'||k==='train')&&brLeft(m)<=0) return toast(`今天已经培育 ${BRMAX} 次了，明天再来`);
   if(k==='train'&&!brCan(m,'train')) return toast('已经满级了，不能再训练');
   if(k==='feed'&&feedKey()&&!brCan(m,feedKey())) return toast(feedDef(feedKey()).t==='friend'?'亲密度已经满了':'已经满级了，换加亲密度的树果吧');
-  if(k==='feed'){ const fk=feedKey(); if(!fk) return toast('没有可以喂的树果，到农场种或去珍宝阁抽'); const d=feedDef(fk); S.items[fk]--; S.stats.fed++; prog('fed'); brUse(m);
-    if(d.t==='friend'){ bond(m,d.v); toast(`${nameOf(m)} 吃了${ITEMS[fk][0]}，亲密度 +${d.v}`); }
-    else { bond(m,8); const x=Math.round(d.v*expMult(m)); const u=addExp(m,x); toast(u?`${nameOf(m)} 升到 Lv${m.lv}！`+(canEvo(m)?' 可以进化了':''):`吃得很开心 +${x} 经验`); } }
-  if(k==='train'){ if(S.coins<20) return toast('金币不够'); S.coins-=20; brUse(m); bond(m,4); const x=Math.round(25*expMult(m)); const u=addExp(m,x); toast(u?`${nameOf(m)} 升到 Lv${m.lv}！`:`训练完成 +${x} 经验`); }
+  if(k==='feed'){ const fk=feedKey(); if(!fk) return toast('没有可以喂的树果，到农场种或去珍宝阁抽'); const d=feedDef(fk), n=Math.max(1,Math.min(BRQ,brFeedMax(m,fk)||1)); if(brOpen===m.uid) BRFX=brSnap(m); let c=0;
+    for(let j=0;j<n;j++){ if(!(S.items[fk]>0)||brLeft(m)<=0||!brCan(m,fk)) break; S.items[fk]--; S.stats.fed++; prog('fed'); brUse(m); if(d.t==='friend') bond(m,d.v); else { bond(m,8); addExp(m,Math.round(d.v*expMult(m))); } c++; }
+    if(!(brOpen===m.uid)) toast(`${nameOf(m)} 吃了 ${c} 个${ITEMS[fk][0]}`); }
+  if(k==='train'){ if(S.coins<20) return toast('金币不够'); const n=Math.max(1,Math.min(BRQT,brTrainMax(m)||1)); if(brOpen===m.uid) BRFX=brSnap(m);
+    for(let j=0;j<n;j++){ if(S.coins<20||brLeft(m)<=0||!brCan(m,'train')) break; S.coins-=20; brUse(m); bond(m,4); addExp(m,Math.round(25*expMult(m))); } }
+  if((k==='feed'||k==='train')&&BRFX) setTimeout(brFx,30);
   if(k==='candy'){ if(!rareOK('candy')) return toast(rareNeed('candy')); if(S.items.candy<1) return toast('没有糖果'); if(m.lv>=100) return toast('已经满级了'); S.items.candy--; addExp(m,need(m.lv)-m.exp); toast(`${nameOf(m)} 升到 Lv${m.lv}！`); }
   refresh();
 }
@@ -2554,13 +2621,14 @@ $('#main').addEventListener('change',monChange);
 $('#main').addEventListener('change',e=>{ if(e.target.id==='lvm'){ S.lvMode=e.target.value; save(); if(tab==='arena'){ genNpcs(); toast('等级模式已更改，NPC 对手已刷新'); } else toast('等级模式已更改'); render(); } }); $('#battle').addEventListener('change',monChange);
 
 /* ---------- box (my pokemon) ---------- */
-let boxF={tag:'',g:'',q:'',sort:'lv',n:60,ty:[],rr:'',ct:''};   /* ty：属性（可多选，符合任一个）；rr：稀有度；ct：自定义标签（2026-12-23） */
-let BDD='';   /* 筛选栏现在打开的弹出面板：ty / rr / ct */
+let boxF={tag:'',g:'',q:'',sort:'lv',dir:1,n:60,ty:[],rr:'',ct:''};   /* dir：1 = 默认方向（等级高→低等），-1 = 反过来 */   /* ty：属性（可多选，符合任一个）；rr：稀有度；ct：自定义标签（2026-12-23） */
+let BDD='';   /* 筛选栏现在打开的弹出面板：ty / rr / ct / so（排序） */
+const BSORTS=[['lv','按等级','高→低','低→高'],['pow','按战力','高→低','低→高'],['id','按编号','小→大','大→小'],['rar','按稀有度','高→低','低→高'],['new','最近获得','新→旧','旧→新']];
 const BRR=[['r1','普通'],['r2','稀有'],['r3','超稀有'],['r4','传说'],['l2','神兽'],['l3','幻兽']];
 const brrOK=(m,r)=>{ const f=SP[m.id][10]||0, k=SP[m.id][3]; return r[0]==='l'?f===+r[1]:f<2&&k===+r[1]; };
 const boxActive=()=>(boxF.ty.length?1:0)+(boxF.rr?1:0)+(boxF.ct?1:0)+(boxF.tag?1:0)+(boxF.g?1:0)+(boxF.q.trim()?1:0);
 const BOXSORT={lv:(a,b)=>b.lv-a.lv||b.exp-a.exp,pow:(a,b)=>monPow(b)-monPow(a)||b.lv-a.lv,id:(a,b)=>a.id-b.id,rar:(a,b)=>SP[b.id][3]-SP[a.id][3]||b.lv-a.lv,new:(a,b)=>b.uid-a.uid};
-function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.ty.length||boxF.ty.includes(SP[m.id][2])||boxF.ty.includes(SP[m.id][8]))&&(!boxF.rr||brrOK(m,boxF.rr))&&(!boxF.ct||(m.tags||[]).includes(boxF.ct))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort(BOXSORT[boxF.sort]); }   /* 也能搜特性、性格（2026-12-18） */
+function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.ty.length||boxF.ty.includes(SP[m.id][2])||boxF.ty.includes(SP[m.id][8]))&&(!boxF.rr||brrOK(m,boxF.rr))&&(!boxF.ct||(m.tags||[]).includes(boxF.ct))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort((a,b)=>BOXSORT[boxF.sort](a,b)*(boxF.dir||1)); }   /* 也能搜特性、性格（2026-12-18） */
 /* 卡片：左上角「队伍」/ 异色 ★，右上角 ♥ 最爱；中间图；名字、Lv · 编号；属性；稀有度 + 战力；底下派遣中 / 可进化等标签。异色卡片金色边框 */
 const BXT=[['派遣中','p'],['合体中','p'],['可进化','b']];
 const boxTags=m=>{ const t=tagsOf(m); return BXT.filter(([k])=>t.includes(k)).slice(0,2).map(([k,c])=>`<span class="bt ${c}">${k}</span>`).join(''); };
@@ -2595,7 +2663,7 @@ function rBox(){
     <div class="bstats">${st(S.mons.length,'拥有','')}${st(nTeam,'队伍中','队伍','g')}${st(nShy,'异色','异色','y')}${st(nDup,'重复','重复','o')}</div></div>
     <div class="bchips"><span class="blab">收藏</span>${chip('','全部')}${['队伍','最爱','异色','可进化'].map(t=>chip(t)).join('')}<span class="bdiv"></span><span class="blab">特殊</span>${['重复','神兽','幻兽'].map(t=>chip(t)).join('')}${[['M','♂ 雄性'],['F','♀ 雌性'],['N','无性别']].map(([k,l])=>`<button class="bchip ${boxF.g===k?'on':''}" data-fg="${k}">${l}</button>`).join('')}</div></div></div>
   <div class="card bxlist"><div class="bfil bfil3">${bddBtn('ty','属性',boxF.ty.length?boxF.ty.map(t=>`<i style="background:${TYC[t]}">${t}</i>`).join(''):'')}${bddBtn('rr','稀有度',boxF.rr?(BRR.find(x=>x[0]===boxF.rr)||['',''])[1]:'')}${custom.length?bddBtn('ct','自定义标签',boxF.ct):''}
-  <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号 / 特性 / 性格" value="${boxF.q}"></span><select id="bsort" class="bsel" aria-label="排序">${[['lv','按等级'],['pow','按战力'],['id','按编号'],['rar','按稀有度'],['new','最近获得']].map(([k,n])=>`<option value="${k}" ${boxF.sort===k?'selected':''}>${n}</option>`).join('')}</select>
+  <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号 / 特性 / 性格" value="${boxF.q}"></span>${(()=>{ const so=BSORTS.find(x=>x[0]===boxF.sort)||BSORTS[0], up=boxF.dir===-1; return `<span class="bsog"><button type="button" class="bddb bsob ${BDD==='so'?'open':''}" data-bdd="so" aria-expanded="${BDD==='so'}" aria-label="排序方式"><span>${so[1]}</span><i aria-hidden="true">▾</i></button><button type="button" class="bsod" data-bsdir aria-label="切换顺序：现在${up?so[3]:so[2]}" title="${up?so[3]:so[2]}（点一下反过来）"><b class="${up?'':'on'}">▼</b><b class="${up?'on':''}">▲</b></button>${BDD==='so'?`<div class="bddp bddso" role="dialog" aria-label="排序"><div class="bsol">${BSORTS.map(([k,n,a,d])=>{ const on=boxF.sort===k; return `<button type="button" class="bsoi ${on?'on':''}" data-bso="${k}"><span>${n}</span><small>${on?(up?d:a):a}</small></button>`; }).join('')}</div></div>`:''}</span>`; })()}
   ${nAct?`<span class="bnact">已选 <b>${nAct}</b> 个条件</span><button class="btn alt" id="breset">✕ 清除筛选</button>`:''}<span class="bcount" id="bcount"></span>
   <button class="btn alt" id="bmgr">♻ 回收中心${c.length?` <b class="bmn">${c.length}</b>`:''}</button>${BDD?bddPanel(BDD,custom):''}</div>
   <div id="bgrid"></div><div class="row" style="margin-top:10px;justify-content:center"><button class="btn alt" id="bmore">再显示 60 只</button></div></div>
@@ -2611,7 +2679,7 @@ function rBox(){
   let bcomp=false; $('#bq').addEventListener('compositionstart',()=>{ bcomp=true; }); $('#bq').addEventListener('compositionend',e=>{ bcomp=false; boxF.q=e.target.value; boxF.n=60; boxGrid(); });
   $('#bmgr').onclick=()=>{ window.__xOpen=1; xchRender(); };
   const rs=$('#breset'); if(rs) rs.onclick=()=>{ boxF.tag=''; boxF.g=''; boxF.q=''; boxF.ty=[]; boxF.rr=''; boxF.ct=''; boxF.n=60; BDD=''; rBox(); };
-  $('#bq').oninput=e=>{ if(bcomp) return; boxF.q=e.target.value; boxF.n=60; boxGrid(); }; $('#bsort').onchange=e=>{ boxF.sort=e.target.value; boxGrid(); }; $('#bmore').onclick=()=>{ boxF.n+=60; boxGrid(); };
+  $('#bq').oninput=e=>{ if(bcomp) return; boxF.q=e.target.value; boxF.n=60; boxGrid(); }; document.querySelectorAll('[data-bso]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.bso; if(boxF.sort===k) boxF.dir=-(boxF.dir||1); else { boxF.sort=k; boxF.dir=1; } BDD=''; rBox(); });   const sd=document.querySelector('[data-bsdir]'); if(sd) sd.onclick=e=>{ e.stopPropagation(); boxF.dir=-(boxF.dir||1); rBox(); }; $('#bmore').onclick=()=>{ boxF.n+=60; boxGrid(); };
   if(window.__xOpen) xchRender();
 }
 /* 重复宝可梦回收中心（弹窗，2026-12-18）：兑换后整页照常重画，弹窗跟着重画、保持打开 */
@@ -6908,7 +6976,7 @@ let CHN=null;
 function chnStart(o){ CHN={...o,step:0,carry:null}; chnStep(); }
 function chnStep(){ const R=CHN; if(!R) return; const f=R.fights[R.step], last=R.step===R.fights.length-1;
   const foes=f.foes?f.foes.map(x=>({...x})):f.team.map(id=>({id,lv:f.lv})); if(/重赛$/.test(R.tag||'')) foes.forEach(x=>{ if(x.ab==null&&abHid(x.id)) x.ab=2; });   /* 重赛的对手有隐藏特性的都用隐藏特性（Kris 2026-11-26） */ if(f.foes&&f.gk){ for(let i=foes.length-1;i>=0;i--){ if((f.gk!=='mega'||MEGA[foes[i].id])&&(f.gk!=='dyn'||!NODYN.has(foes[i].id))){ foes[i].gm={k:f.gk,t:f.gk==='tera'&&f.tt&&CHART[f.tt]?f.tt:null}; break; } } } else if(f.gk) foes[foes.length-1].gm={k:f.gk==='dyn'&&NODYN.has(foes[foes.length-1].id)?'tera':f.gk,t:f.gk==='tera'?f.tt:null};
-  startBattle({kind:'npc',tag:f.tag||R.tag,gimNow:!!R.gimNow,av:f.av||null,title:`${R.label} · ${f.name}（${R.step+1}/${R.fights.length}）`,foe:foes[0],foes,reward:null,carry:R.carry,noPop:R.step>0,wx:f.wx,foeItems:f.items?f.items.slice():null,
+  startBattle({kind:'npc',tag:f.tag||R.tag,gimNow:!!R.gimNow,av:f.av||null,logo:R.logo||null,title:`${R.label} · ${f.name}（${R.step+1}/${R.fights.length}）`,foe:foes[0],foes,reward:null,carry:R.carry,noPop:R.step>0,wx:f.wx,foeItems:f.items?f.items.slice():null,
     onWin:()=>{ const b=B; R.carry=R.carry||{}; b.party.forEach(p=>{ R.carry[p.real.uid]=Math.max(0,p.mh); }); if(!last){ R.step++; b.cfg.next=chnInter; return `打败了${f.name}！还要再赢 ${R.fights.length-R.step} 场，中间 HP 不会回复`; } CHN=null; return R.finish(b); },
     onLose:()=>{ CHN=null; } }); }
 function chnInter(){ const R=CHN; if(!R){ $('#modal').hidden=true; return render(); } const f=R.fights[R.step];
@@ -7358,13 +7426,13 @@ function evRange(o){ const L=evLv(o.ri), v=o.f.flatMap(([n,t,r])=>EV_SET[n]?EV_S
 function evFin(o){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o), [ck,dk]=evKey(), dn=''; r.w=Math.min(99,evWins(o)+1); { const J=evJ(); if(evToday().includes(o)&&!J.o.includes(o.k)) J.o.push(o.k); } let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
 function evFight(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); const L=evLv(o.ri), A=lv=>evLvA(lv,o), dn=evWins(o)?`（第 ${evWins(o)+1} 次）`:'';
   /* 火箭队三人组（Kris 2026-11-28）：双打，武藏和小次郎一起上，喵喵最后出来 */
-  if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
+  if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),logo:evLogo(o),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
   const G=EV_GIM[o.ri]||null;
   const fights=o.f.map(([name,team,r,av,gk,tt,shy])=>{ const lv=A(L+(r==='g'?-5:r==='a'?-2:3)); const set=EV_SET[name];
     const g=r==='g'?null:G, t=tt||(g==='tera'?(EV_TT[name]||SP[team[team.length-1]][2]):null);   /* 干部也用地区的变身 */
     if(set) return {name,team,lv:A(Math.max(...set.map(x=>x[1]))),gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:set.map(([id,l,ab,mv,x])=>({id,lv:A(l),...(ab?{abO:ab}:{}),...(mv?{mv}:{}),...(x||{})}))};
     return {name,team,lv,gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:team.map(id=>({id,lv,...(shy&&shy.includes(id)?{shiny:true}:{})}))}; });   /* 弗拉达利的暴鲤龙是异色的（Kris 2026-11-28）；都给 foes，Mega 会挑队伍里能 Mega 的那只 */
-  chnStart({tag:'讨伐战',label:`讨伐战 · ${o.nm}${dn}`,fights,finish:()=>evFin(o)}); }
+  chnStart({tag:'讨伐战',label:`讨伐战 · ${o.nm}${dn}`,fights,logo:evLogo(o),finish:()=>evFin(o)});   /* logo：进入对战的转场用组织标志代替精灵球（Kris 2026-12-26） */ }
 /* 讨伐战页（Kris 2026-12-18 改版）：上面讨伐大厅（进度、今日组织、累计讨伐次数、看今日 / 全部组织 + 地区）；组织卡片用组织的颜色；点「讨伐」先弹讨伐准备（连战路线、规则、奖励、队伍） */
 let evView='today', evReg=-1;
 const evShort=n=>n.replace(/^.*? /,'');
@@ -8591,7 +8659,8 @@ const XART={"guide":"data:image/webp;base64,UklGRhqtAABXRUJQVlA4IA6tAAAQBgKdASr4
 .fbar{display:flex;flex-wrap:wrap;margin:14px -18px 0;border-top:1px solid var(--line);background:#fffdf6}.fbar>div{display:flex;align-items:center;gap:10px;padding:10px 18px;border-right:1px solid var(--line);flex:1 1 auto}.fbar>div:last-child{border-right:0;justify-content:flex-end}.fbar .btn{white-space:nowrap}
 .bxh{}.bxh .bxart{position:absolute;right:-18px;top:-16px;bottom:-14px;width:27%;background:center/cover no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 30%);mask:linear-gradient(90deg,#0000,#000 30%);pointer-events:none;border-top-right-radius:10px}.bxh .xin>:not(.bxart){position:relative}@media(max-width:820px){.bxh .bxart{display:none}}.bxh .xt{margin-bottom:10px!important}
 .bchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}.bchip.on{background:var(--leaf);border-color:var(--leaf);color:#fff}.bchip:hover:not(.on){border-color:var(--leaf)}
-.bfil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 4px}   /* 2026-12-18：筛选栏和列表分到自己的卡片，大标题框单独一张，和其他页一致（Kris） */.bsel{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:600 13.5px var(--sans);background:#fff;color:var(--ink)}
+.bfil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 4px}   /* 2026-12-18：筛选栏和列表分到自己的卡片，大标题框单独一张，和其他页一致（Kris） */.bsog{position:relative;display:inline-flex;align-items:stretch;gap:0}.bsog .bsob{border-radius:10px 0 0 10px}.bsod{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:34px;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:#fff;cursor:pointer;padding:0;line-height:.95}.bsod b{font-size:11px;color:#d4cfbb}.bsod b.on{color:var(--leaf)}.bsod:hover{background:#f1f8e8}
+.bddp.bddso{left:0;right:auto;top:calc(100% + 6px);width:220px;padding:6px}.bsol{display:flex;flex-direction:column;gap:2px}.bsoi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:0;border-radius:8px;background:none;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer;text-align:left}.bsoi small{font-size:11.5px;color:var(--muted);font-weight:500}.bsoi:hover{background:#f1f8e8}.bsoi.on{background:#e6f2d8;color:var(--leaf)}.bsoi.on small{color:var(--leaf)}.bsoi.on span::before{content:"✓ "}
 .bsrch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;min-width:200px;flex:0 1 260px}.bsrch input{border:0;outline:0;font:inherit;padding:8px 0;width:100%;background:none}
 #bgrid.bgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:12px;margin-top:6px}
 .bc{position:relative;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;cursor:pointer;box-shadow:0 2px 6px #0000000a;transition:transform .12s,box-shadow .12s}.bc:hover{transform:translateY(-2px);box-shadow:0 6px 14px #00000014}
@@ -9139,12 +9208,12 @@ function rFossil(){
   document.querySelectorAll('[data-xbuy]').forEach(b=>b.onclick=()=>{ const k=Math.min(FOS_BUY.length,F.bought||0); if(k>=FOS_BUY.length||fosLvSlots()<2) return; if(!pay(FOS_BUY[k])) return; F.bought=k+1; toast(`买下了复原机 ${3+k}（金币 -${FOS_BUY[k]}）`); save(); render(); });
 }
 /* ===== 牧场总览栏（Kris 2026-12-26）：探索、农场、矿洞、钓鱼池、化石复原 5 页顶部同一条，显示各自现在的状况，点了跳过去 ===== */
-function ranchOv(cur){ const now=Date.now(), tl=S.tl||1, C=[];
+function ranchOv(cur){ const now=Date.now(), tl=S.tl||1, C=[];   const W=(S.wild||[]).filter(w=>w&&(!w.exp||w.exp>now)), wn=src=>W.filter(w=>w.src===src).length;   /* 矿洞 / 钓鱼遇到的野生宝可梦还没处理：也要红点（Kris 2026-12-26 补回来） */
   const lk=k=>tl<(FEAT[k]||0)?`Lv${FEAT[k]} 开放`:null;
   try{ const n=exSlots(), L=S.ex.slots.slice(0,n), go=L.filter(x=>x&&x.ready>now).length, rd=L.filter(x=>x&&x.ready<=now).length; C.push(['explore','','地图探索',lk('explore')||(rd?`${rd} 队可以领`:go?`${go} 队出发中`:'全部空闲'),`今天 ${Math.max(0,EX_DAY()-(cnt().ex||0))} / ${EX_DAY()} 次`,rd]); }catch(e){}
   try{ const n=nPlots(), P=S.farm.p.slice(0,n), rd=P.filter(x=>x&&x.ready<=now).length, gr=P.filter(x=>x&&x.ready>now).length; C.push(['farm','','农场',lk('farm')||(rd?`${rd} 块成熟了`:gr?`${gr} 块生长中`:'全部空着'),`空地 ${n-rd-gr} / 开放 ${n} 块`,rd]); }catch(e){}
-  try{ const n=mineSlots(), L=S.mine.miners.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; C.push(['mine','','矿洞',lk('mine')||(rd?`${rd} 队可以领`:go?`${go} 队挖矿中`:'矿工空闲'),`第 ${mineDepth()} 层 · 体力 ${mineEn()}`,rd]); }catch(e){}
-  try{ const F=FS(), n=fishSlots(), L=F.crews.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; C.push(['fish','','钓鱼池',lk('fish')||(rd?`${rd} 队可以领`:go?`${go} 队钓鱼中`:'钓鱼队空闲'),`水深 ${fishDepth()} 层 · 体力 ${fishEn()}`,rd]); }catch(e){}
+  try{ const n=mineSlots(), L=S.mine.miners.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; const w=wn('mine'); C.push(['mine','','矿洞',lk('mine')||(rd?`${rd} 队可以领`:w?`遇到 ${w} 只宝可梦`:go?`${go} 队挖矿中`:'矿工空闲'),`第 ${mineDepth()} 层 · 体力 ${mineEn()}`,rd+w]); }catch(e){}
+  try{ const F=FS(), n=fishSlots(), L=F.crews.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; const w=wn('fish'); C.push(['fish','','钓鱼池',lk('fish')||(rd?`${rd} 队可以领`:w?`遇到 ${w} 只宝可梦`:go?`${go} 队钓鱼中`:'钓鱼队空闲'),`水深 ${fishDepth()} 层 · 体力 ${fishEn()}`,rd+w]); }catch(e){}
   try{ const F=FOS(), n=fosSlots(), L=F.mach.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length, st=Object.values(F.stock).reduce((a,v)=>a+v,0); C.push(['fossil','','化石复原',lk('fossil')||(rd?`${rd} 台复原好了`:go?`${go} / ${n} 台复原中`:`${n} 台空闲`),`化石库存 ${st} 块`,rd]); }catch(e){}
   return `<nav class="rov" aria-label="牧场总览">${C.map(([k,ic,t,a,b,rd])=>`<button class="rovi ${k===cur?'on':''} ${rd?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${sbIc(k)}</span><span class="rovx"><b>${t}</b><em>${a}</em><small>${b}</small></span>${rd?'<i class="rovdot"></i>':''}</button>`).join('')}</nav>`; }
 { const _rs=renderShell; renderShell=function(){ const r=_rs.apply(this,arguments); try{ const sn=document.getElementById('subnav'); if(sn) sn.hidden=true; }catch(e){} return r; }; }   /* 上面的分页（队伍｜我的宝可梦｜…）全部不要了，换成每页顶部的卡片式分页（subBar；牧场是 ranchOv），Kris 2026-12-26 */
@@ -10031,6 +10100,10 @@ const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
  ['2026-12-26','raise','背包的增强剂可以一次用多个（选数量）'],
+ ['2026-12-26','start','牧场上面的矿洞 / 钓鱼池卡片：遇到野生宝可梦没处理时又会亮红点'],
+ ['2026-12-26','adv','讨伐战进入对战的转场，中间的精灵球换成该组织的标志'],
+ ['2026-12-26','raise','「我的宝可梦」排序改成和筛选一样的下拉菜单，旁边的 ▼▲ 可以切换顺序 / 逆序'],
+ ['2026-12-26','raise','宝可梦详情的「培育」改版：经验 / 亲密度条、树果选数量和喂食预览、训练分开；新的「能力成长」面板放粘糕、增强剂、降努力值树果；有经验条滑动和 +N 动画'],
  ['2026-12-26','adv','抽卡结果弹窗：保底只显示数字、规则收进「详细规则」，按钮固定在底部；送的道具改成右上角「赠」角标'],
  ['2026-12-26','adv','珍宝阁第一次抽到神兽 / 幻兽，除了超级石也送它的专属道具（金刚玉、白玉、白金玉……）'],
  ['2026-12-26','start','各页面上方的说明文字精简成一句，详细规则看指南'],
@@ -20211,9 +20284,9 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
   /* 进入对战的转场（Kris 2026-11-18）：像 GBA 一样先闪两下白光，黑条扫过整个画面，再淡出露出战场；
      转场前半段后面看到的是原本的页面（对战画面先藏起来），黑条盖满后才换成对战画面；这段时间对战音乐先开始播，宝可梦出场、训练家丢球都等转场播完。野生：横条；训练家：竖条＋精灵球；世界 Boss（还有没有人物图的馆主类对战）：斜条＋精灵球；馆主 / 四天王 / 冠军 / 传奇训练家：VS 转场（vsIntro） */
   const INTRO=1900;   /* 闪光 0～0.7 秒，黑条 0.7～1.25 秒扫满，全黑停一下，1.5 秒开始淡出 */ window.__btIntroEnd=0;
-  function btIntro(kind,av,nob){ if(!fxOn()) return;   /* nob：数码宝贝对战，转场不放精灵球（Kris 2026-11-30） */ const old=document.querySelector('.btin'); if(old) old.remove();
+  function btIntro(kind,av,nob,logo){   /* logo：讨伐战用组织标志代替精灵球 */ if(!fxOn()) return;   /* nob：数码宝贝对战，转场不放精灵球（Kris 2026-11-30） */ const old=document.querySelector('.btin'); if(old) old.remove();
     if(kind==='vs'&&av) return vsIntro(av);
-    const el=document.createElement('div'); el.className='btin '+kind; el.setAttribute('aria-hidden','true'); el.innerHTML='<i></i>'.repeat(8)+(kind!=='wild'&&!nob?`<b>${iImg('ball',96)}</b>`:''); document.body.appendChild(el);
+    const el=document.createElement('div'); el.className='btin '+kind; el.setAttribute('aria-hidden','true'); el.innerHTML='<i></i>'.repeat(8)+(kind!=='wild'&&!nob?(logo?`<b class="lg"><img src="${logo}" alt=""></b>`:`<b>${iImg('ball',96)}</b>`):''); document.body.appendChild(el);
     window.__btIntroEnd=performance.now()+INTRO; document.body.classList.add('btwait'); setTimeout(()=>document.body.classList.remove('btwait'),1380);   /* 黑条盖满之前，后面看到的还是原本的页面；全黑了才换成对战画面（Kris 2026-11-18） */
     setTimeout(()=>el.classList.add('out'),INTRO-400); setTimeout(()=>{ el.remove(); document.body.classList.remove('btwait'); },INTRO+120);
     setTimeout(()=>{ if(window.__bgmSync) __bgmSync(); },0); }
@@ -20235,18 +20308,18 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
   let pend=null;
   /* 分页在背景时（真人对战开两个分页、或切到别的分页时对方按了开始）：转场和开场流程先不放，宝可梦先藏着，等切回这个分页才从头放（Kris 2026-12-18：
      背景分页的计时器和动画不会真的播，切回来时开场早就跑完了，看起来没有丢球、没有出场动作） */
-  function introRun(k){ if(!fxOn()) return; if(!document.hidden){ btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); return; }
+  function introRun(k){ if(!fxOn()) return; if(!document.hidden){ btIntro(k.k,k.av,k.nob,k.logo); openArm(k.k==='wild'); return; }
     if(navigator.webdriver&&!window.__forceOpen) return;
     window.__openHold=true; window.__wxOpenHold=true; openStart(); document.body.classList.add('opn-hf'); const tk=window.__introTk=(window.__introTk||0)+1;
     const go=()=>{ if(document.hidden) return; document.removeEventListener('visibilitychange',go); if(window.__introTk!==tk) return;
       if(document.querySelector('#modal').hidden){ window.__openHold=false; return openEnd(); }   /* 对战已经结束了 */
-      btIntro(k.k,k.av,k.nob); openArm(k.k==='wild'); };
+      btIntro(k.k,k.av,k.nob,k.logo); openArm(k.k==='wild'); };
     document.addEventListener('visibilitychange',go); }
   window.__introRun=introRun;
   { const _tp=teamPop; teamPop=function(title,go,dbl,info){ const k=pend; pend=null; return _tp.call(this,title,function(){ if(k) try{ introRun(k); }catch(e){} return go.apply(this,arguments); },dbl,info); }; }
   const popWill=cfg=>!window.__noTeamPop&&!(cfg&&cfg.noPop);
-  { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av,nob:!!(cfg&&cfg.unit==='数码宝贝')}; if(popWill(cfg)) pend=k; else try{ introRun(k); }catch(e){} return _sb.apply(this,arguments); }; }
-  { const _sd=startDouble; startDouble=function(){ const o=arguments[7]||{}, k={k:o.vs&&o.av?'vs':o.wild?'boss':'trainer',av:o.av};   /* 双打道馆也用 VS 转场（Kris 2026-11-20） */ if(popWill(o.noPop?o:null)) pend=k; else try{ introRun(k); }catch(e){} return _sd.apply(this,arguments); }; }
+  { const _sb=startBattle; startBattle=function(cfg){ const k={k:kindOf(cfg),av:cfg&&cfg.av,nob:!!(cfg&&cfg.unit==='数码宝贝'),logo:cfg&&cfg.logo}; if(popWill(cfg)) pend=k; else try{ introRun(k); }catch(e){} return _sb.apply(this,arguments); }; }
+  { const _sd=startDouble; startDouble=function(){ const o=arguments[7]||{}, k={k:o.vs&&o.av?'vs':o.wild?'boss':'trainer',av:o.av,logo:o.logo};   /* 双打道馆也用 VS 转场（Kris 2026-11-20） */ if(popWill(o.noPop?o:null)) pend=k; else try{ introRun(k); }catch(e){} return _sd.apply(this,arguments); }; }
   const mo=new MutationObserver(()=>{ try{ apply(); }catch(e){} });
   const arm=()=>{ const h=document.getElementById('battle'); if(h&&!h.__trw){ h.__trw=1; mo.observe(h,{childList:true,subtree:true}); } }; arm(); setInterval(arm,1500);
   const st=document.createElement('style'); st.textContent=`
@@ -20260,7 +20333,7 @@ body.btwait #modal,body.btwait #modal *{visibility:hidden!important}body.wxhold 
 ${[0,1,2,3,4,5,6,7].map(k=>`.btin i:nth-child(${k+1}){animation-delay:${(.68+k*.035).toFixed(3)}s}.btin.wild i:nth-child(${k+1}){top:${k*12.5}%}.btin.trainer i:nth-child(${k+1}){left:${k*12.5}%}.btin.boss i:nth-child(${k+1}){left:${k*19-26}%}`).join('')}
 .btin.trainer i,.btin.boss i{top:0;height:100%;width:12.6%;animation-name:btinv}.btin.trainer i:nth-child(odd),.btin.boss i:nth-child(odd){--f:-101%}.btin.trainer i:nth-child(even),.btin.boss i:nth-child(even){--f:101%}@keyframes btinv{from{transform:translateY(var(--f))}to{transform:none}}
 .btin.boss i{width:19.5%}.btin.boss{transform:skewX(-18deg) scale(1.35)}
-.btin b{position:absolute;z-index:3;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;animation:btball .9s .55s cubic-bezier(.3,.7,.3,1) both}.btin b img{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}@keyframes btball{from{transform:scale(0) rotate(-540deg);opacity:0}60%{opacity:1}to{transform:scale(1) rotate(0);opacity:1}}
+.btin b{position:absolute;z-index:3;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;animation:btball .9s .55s cubic-bezier(.3,.7,.3,1) both}.btin b img{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}.btin b.lg{width:132px;height:132px;margin:-66px 0 0 -66px}.btin b.lg img{object-fit:contain;image-rendering:auto;filter:drop-shadow(0 0 10px #fff8) drop-shadow(0 4px 6px #0008)}@keyframes btball{from{transform:scale(0) rotate(-540deg);opacity:0}60%{opacity:1}to{transform:scale(1) rotate(0);opacity:1}}
 .btin.out{animation:btout .4s ease-in forwards}
 .btin.vs{background:none}.btin.vs::before{display:none}.vsd{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:vsfade .3s both}
 .vsb{position:absolute;left:0;width:100%;height:22%;overflow:hidden}.vsb.f{top:20%;background:linear-gradient(#ff7fd6,#e23aa8 55%,#c42590);animation:vsinl .4s .15s cubic-bezier(.2,.8,.3,1) both}.vsb.m{top:44%;background:linear-gradient(#8fd2ff,#3b9be6 55%,#2a7fd0);animation:vsinr .4s .35s cubic-bezier(.2,.8,.3,1) both}
