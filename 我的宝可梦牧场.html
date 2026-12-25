@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v829';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v830';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2981,12 +2981,13 @@ function evolve(m,to){
   $('#modal').hidden=false; save();
 }
 /* ---------- starter pick ---------- */
+const OAK_IMG='data:image/png;base64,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';   /* 大木博士（FireRed 立绘） */
 const REGIONS=['关都','城都','丰缘','神奥','合众','卡洛斯','阿罗拉','伽勒尔','帕底亚'];
 const STARTER_ALL=[...STARTERS,25,133];
 let stId=null;
 function rStarter(){
   const card=id=>`<div class="pull" data-st="${id}" style="cursor:pointer"><img src="${SPR[id]}" alt=""><div><b>${SP[id][0]}</b></div><div class="muted">${typeStr(id)}</div></div>`;
-  $('#main').innerHTML=`<section class="panel"><div class="card"><h2>选择你的第一只宝可梦</h2><div class="muted">每个世代的草、火、水三只御三家，加上皮卡丘和伊布，一共 29 只。选定的宝可梦从 Lv5 开始。点一只会弹出详情，里面有种族值、进化路线和培养方法，满意再选。只能选一只开始培养，其他的以后可以抽宝可梦、野外捕捉或在培育中心孵化得到。</div></div>
+  $('#main').innerHTML=`<section class="panel"><div class="card stoak"><img class="stoak-img" src="${OAK_IMG}" alt="大木博士"><div class="stoak-say"><div class="stoak-nm">大木博士</div><h2>选择你的第一只宝可梦</h2><div class="muted">欢迎来到宝可梦的世界！这里有每个世代的草、火、水三只御三家，加上皮卡丘和伊布，一共 29 只。选定的宝可梦从 Lv5 开始。点一只会弹出详情，里面有种族值、进化路线和培养方法，满意再选。只能选一只开始培养，其他的以后可以抽宝可梦、野外捕捉或在培育中心孵化得到。</div></div></div>
   ${REGIONS.map((r,g)=>`<div class="card"><h2>第 ${g+1} 代 · ${r}</h2><div class="pulls">${STARTERS.slice(g*3,g*3+3).map(card).join('')}</div></div>`).join('')}
   <div class="card"><h2>特别的搭档</h2><div class="pulls">${[25,133].map(card).join('')}</div></div></section>`;
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>starterDetail(+b.dataset.st));
@@ -23087,6 +23088,12 @@ html body .tag.r4{background:#fbeec4;border-color:#ecd08a;color:var(--c-gold-ink
 html body .hmnav .ni img.navimg,html body .hmtop .hmnav .ni img.navimg{width:28px;height:28px;object-fit:contain;margin:-4px 0}html body .hmqk3 .qi img.navimg{width:32px;height:32px;object-fit:contain}
 @media(max-width:1500px){html body .hmtop .hmnav .ni img.navimg{width:24px;height:24px;margin:-3px 0}}
 @media(max-width:1300px){html body .hmtop .hmnav .ni img.navimg{width:21px;height:21px;margin:-1px 0}}
+.stoak{display:flex;align-items:flex-end;gap:18px}.stoak-img{width:80px;height:126px;image-rendering:pixelated;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.stoak-say{position:relative;flex:1;min-width:0;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.stoak-say:before{content:"";position:absolute;left:-10px;bottom:22px;border:9px solid transparent;border-right-color:var(--line);border-left:0}
+.stoak-say:after{content:"";position:absolute;left:-7px;bottom:23px;border:8px solid transparent;border-right-color:var(--paper);border-left:0}
+.stoak-nm{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4a7c3a;border-radius:6px;padding:1px 8px;margin-bottom:4px}.stoak-say h2{margin:2px 0 4px}
+@media(max-width:600px){.stoak{gap:10px}}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
 html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
 html.dark body .emptyst{background:#1f241b}
