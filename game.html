@@ -635,7 +635,32 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .evsep{width:1px;height:22px;background:var(--line);margin:0 4px}
 /* 图鉴研究所（Kris 2026-12-19 改版）：总览、分类导航、奖励节点、奖励弹窗、研究详情 */
 .lbeng{display:block;font:400 12px var(--pix);letter-spacing:.12em;color:#5a7a3a}
-.lbov2{display:flex;flex-direction:column;gap:10px}.xhero.lbh{min-height:124px;box-sizing:border-box}   /* 跟同一组的「我的宝可梦」「图鉴」横幅一样高（Kris 2026-12-26） */
+.lbov2{display:flex;flex-direction:column;gap:10px}.xhero.lbh{min-height:124px;box-sizing:border-box}
+.jcc{display:flex;flex-direction:column;gap:12px;border-left:4px solid #3b5bb5}
+.jchd{display:flex;align-items:flex-end;gap:14px}
+.jcnpc{position:relative;flex:none;width:92px;height:96px}.jcpol{position:absolute;left:4px;bottom:0;height:88px;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #0002)}.jcdog{position:absolute;right:-8px;bottom:-6px;width:54px;height:54px;object-fit:contain;image-rendering:pixelated}
+.jcq{position:relative;flex:1;min-width:0;background:#fff;border:2px solid #3b5bb5;border-radius:12px;padding:8px 14px;margin-bottom:8px}
+.jcq:before{content:'';position:absolute;left:-10px;bottom:16px;border:9px solid transparent;border-right-color:#3b5bb5;border-left:0}.jcq:after{content:'';position:absolute;left:-6px;bottom:18px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.jcqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.jcqh b{color:#2c4590;font-size:14px}.jcon{font-size:11.5px;color:#2f8a3a;font-weight:700}
+.jcq p{margin:3px 0 6px;font-size:14px;line-height:1.6}
+.jcchips{display:flex;gap:6px;flex-wrap:wrap}.jcchips span{font-size:12px;font-weight:700;background:#eaf0ff;color:#2c4590;border-radius:999px;padding:2px 10px}
+.jcg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.jch{margin:0 0 6px;font-size:14px}.jch small{font-weight:400;font-size:11.5px}
+.jci{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:10px;padding:6px 10px;margin-bottom:6px;background:#fffc}
+.jcace{flex:none;width:52px;height:52px;object-fit:contain;image-rendering:pixelated}
+.jcix{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.jcin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.jcin b{font-size:14.5px}.jcix small{font-size:12px;color:var(--ink2)}
+.jcwk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.jcty{font-style:normal;font-size:11px;font-weight:700;color:#fff;border-radius:999px;padding:0 7px;text-shadow:0 1px 0 #0004}
+.jcgo{flex:none;padding:4px 12px;min-height:30px}
+.jct{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:5px;min-height:42px;box-sizing:border-box;background:#f6f4ee}
+.jctk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#e3dfd0;color:#8a856f}
+.jctx{flex:1;min-width:0;display:flex;flex-direction:column}.jctx b{font-size:13.5px}.jctx small{font-size:11.5px;color:var(--muted)}
+.jcrw{font-size:12px;color:var(--ink2);white-space:nowrap}.jct .btn{padding:4px 14px;min-height:30px}
+.jct.rdy{background:linear-gradient(90deg,#fff1b8,#fffaea);border:2px solid #e0a020}.jct.rdy .jctk{background:#e0a020;color:#fff}
+.jct.cl{background:#eef7e6;border-color:#cfe3c2}.jct.cl .jctk{background:#5aa64a;color:#fff}.jct.cl b{color:#2f7a3a}
+.jct.bonus{border-style:dashed}.jct.bonus .jctk{color:#b07800}
+.jcflash{animation:jcfl 1.3s ease-out}@keyframes jcfl{0%,40%{box-shadow:0 0 0 4px #3b5bb5aa}100%{box-shadow:none}}
+@media(max-width:700px){.jcg{grid-template-columns:1fr}.jcnpc{width:70px;height:76px}.jcpol{height:68px}.jcdog{width:42px;height:42px}}
+   /* 跟同一组的「我的宝可梦」「图鉴」横幅一样高（Kris 2026-12-26） */
 .lbrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .lbst>div.lbrank.lbrank{display:flex;flex-direction:row;align-items:center;gap:10px;flex:1 1 260px;min-width:0;max-width:440px;background:#fffc;border:1px solid var(--line);border-radius:12px;padding:6px 14px 6px 8px}.lbst .lbrank b{font:700 14px var(--sans)}.lbst .lbrank .lbbadge b{font:400 18px var(--pix)}
 .lbrank>span{display:flex;flex-direction:column;flex:1;min-width:0}.lbrank b{font-size:14px}.lbrank small{font-size:12px;color:var(--muted)}
@@ -1800,7 +1825,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v864';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v865';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7300,7 +7325,7 @@ const EVF={g:'F'}, EVM={g:'M'}, EV_SET={   /* 照原作的队伍（Kris 2026-11-
   '天星队老大 牡丹':[[197,62,28,[399,98,608,94],EVM],[134,62,11,[56,98,608,62],EVM],[135,62,95,[87,98,608,42],EVM],[136,62,18,[394,98,608,83],EVM],[470,62,102,[348,98,608,404],EVF],[700,63,56,[585,98,608,247],EVF]],
   '马洲集团总裁 洛兹':[[589,55,75,[529,442,224,14],EVM],[601,56,57,[544,508,528,372]],[598,55,160,[360,438,776,174],EVM],[863,55,181,[442,103,421,675],EVF],[879,57,125,[484,442,667,428],EVF]]};
 function evRange(o){ const L=evLv(o.ri), v=o.f.flatMap(([n,t,r])=>EV_SET[n]?EV_SET[n].map(x=>x[1]):[L+(r==='g'?-5:r==='a'?-2:3)]).map(x=>evLvA(x,o)), a=Math.min(...v), b=Math.max(...v); return a===b?a:`${a}–${b}`; }
-function evFin(o){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o), [ck,dk]=evKey(), dn=''; r.w=Math.min(99,evWins(o)+1); let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
+function evFin(o){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o), [ck,dk]=evKey(), dn=''; r.w=Math.min(99,evWins(o)+1); { const J=evJ(); J.n++; if(evToday().includes(o)&&!J.o.includes(o.k)) J.o.push(o.k); } let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
 function evFight(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); const L=evLv(o.ri), A=lv=>evLvA(lv,o), dn=evWins(o)?`（第 ${evWins(o)+1} 次）`:'';
   /* 火箭队三人组（Kris 2026-11-28）：双打，武藏和小次郎一起上，喵喵最后出来 */
   if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
@@ -7327,10 +7352,36 @@ function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const r=(S.ev
     <div class="chgo"><button class="btn big red" data-evgo="${o.k}" data-chgo="开始${o.dbl?'':'连续'}讨伐" ${chTeOK(!!o.dbl).usable?'':'disabled'}>开始${o.dbl?'':'连续'}讨伐</button></div></div>`;
   $('#modal').hidden=false; }
 document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; chTeSel=null; if(x.dataset.evgo){ window.__tpOnce=1; evFight(x.dataset.evgo); window.__tpOnce=0; } else render(); });
+/* ---------- 君莎警官 · 讨伐协查中心（Kris 2026-12-26）：通缉公告（今日两个组织 + 情报）、协查任务（每天 3 个，小奖励，全部完成再送稀有道具）、对话跟着状态变；人物图用火红叶绿原版的警察 + 卡蒂狗 ---------- */
+const JENNY_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAUCAYAAAC9BQwsAAABh0lEQVR4Xp1TsVLCQBDdOBaMnZ12tA6VdIEqyR8olVhBp3RJRyuV0gU7qRIrtLSDVEgXK6QTO6mks43zFnY9ZjLi+GZusrl77+7d7p7ljyMSpMEo058clG9cS6Z3TdHRYf03HaVBnIl4B8xu9XyrCMDG4CJm4X+gwtlHvFVvcvSOwF/EAmQp+xqGtOe1yLEbujCKFxy79QOdSyZ9Ei6fuJjNqe041En6SnpNixwnkyedAwdcxrqOWdtxsrfQR8ZyB9bAwTo0mpzmaZk3ghX5mjEgHC2HP46sZrzkCbEtMO2BA+6G1emgyDbEMqzJEIvCgVXLsRvaNZdnTWp1Xc6eCWQ79EfUu7/TsvEdew+u8tBW0fUnkzEQmz0sXE1OxT7m04B6sK8bSYw1cAQW/ErjAhcnQ/4K6Xnywv+3j56KkCAWAniLsCSE6WDVAKXau26IlpRnpb3KCbF/TizVVieIA4jAKdPqOhtNXinMiZZX1EkSrVe36qEcVCkQJUaq1Sogd9Uir5E3/w1cVteniAptVwAAAABJRU5ErkJggg==';
+const EVJ_RW={coins:1500,stars:20};
+function evJ(){ const t=today(); if(!S.evJ||S.evJ.d!==t) S.evJ={d:t,o:[],n:0,cl:[0,0,0],all:0}; return S.evJ; }
+function evJTasks(){ const J=evJ(), T=evToday(); return [...T.map(o=>({nm:`讨伐 ${o.nm}`,sub:`${TR.regions[o.ri].region_zh} · 今日通缉`,done:J.o.includes(o.k),p:J.o.includes(o.k)?1:0,max:1})),{nm:'今天累计讨伐 3 次',sub:'任意组织都算',done:J.n>=3,p:Math.min(3,J.n),max:3}].map((x,i)=>({...x,i,cl:!!J.cl[i]})); }
+function evJWeak(ids){ const ace=ids[ids.length-1], ty=[SP[ace][2],SP[ace][8]].filter(Boolean); return Object.keys(TYC).map(a=>[a,ty.reduce((m,d)=>m*gMul(a,d),1)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]); }
+function evJLine(T,tasks){ const J=evJ(), rdy=tasks.filter(t=>t.done&&!t.cl).length+(tasks.every(t=>t.cl)&&!J.all?1:0), dn=T.filter(o=>J.o.includes(o.k));
+  if(rdy) return '辛苦了！协查奖励已经可以领取了，在右边的「协查任务」领吧！';
+  if(dn.length===T.length&&J.all) return '今天的案件全部解决了！各地的治安都靠你了。明天还会有新的通缉情报。';
+  if(dn.length===T.length) return `两个组织都被击退了，干得漂亮！再讨伐 ${3-Math.min(3,J.n)} 次就能完成今天全部的协查任务。`;
+  if(dn.length) return `干得好！${dn[0].nm}已经被击退了，还剩 ${T.find(o=>!J.o.includes(o.k)).nm}，继续加油！`;
+  if(!DEVALL()&&T.every(o=>!evOpen(o))) return `今天通缉的组织在${[...new Set(T.map(o=>TR.regions[o.ri].region_zh))].join('、')}活动，那里的徽章还不够 ${EV_NEED} 个……先去挑战道馆再来协助我们吧！`;
+  return `训练家！今天${T.map(o=>o.nm).join('和')}在各地活动，我已经把情报整理好了，请协助我们讨伐！`; }
+function evJHtml(){ const T=evToday(), J=evJ(), tasks=evJTasks(), allDone=tasks.every(t=>t.cl), pend=tasks.filter(t=>!t.done).length;
+  const intel=T.map(o=>{ const last=o.f[o.f.length-1], ids=last[1], ace=ids[ids.length-1], wk=evJWeak(ids), dn=J.o.includes(o.k), op=evOpen(o)||DEVALL();
+    return `<div class="jci" style="--ac:${o.col}"><img class="jcace" src="${spf(ace,false)}" alt=""><div class="jcix"><div class="jcin"><b>${o.nm}</b><span class="chtag ${dn?'ok':op?'td':''}">${dn?'今日已讨伐':op?'通缉中':'徽章不够'}</span></div><small>${TR.regions[o.ri].region_zh} · 首领 ${evShort(last[0])} · 王牌 ${SP[ace][0]}</small><div class="jcwk">弱点${wk.length?wk.map(t=>`<i class="jcty" style="background:${TYC[t]||'#aaa'}">${t}</i>`).join(''):'<span class="muted">没有明显弱点</span>'}</div></div><button class="btn alt jcgo" data-jcgo="${o.k}">查看 ›</button></div>`; }).join('');
+  const task=tasks.map(t=>`<div class="jct ${t.cl?'cl':t.done?'rdy':''}"><span class="jctk">${t.cl?'✓':t.done?'!':''}</span><div class="jctx"><b>${t.nm}</b><small>${t.sub} · ${t.p}/${t.max}</small></div>${t.cl?'<span class="lbps">已领取</span>':t.done?`<button class="btn" data-jcl="${t.i}">领取</button>`:`<span class="jcrw">${rtextH(EVJ_RW)}</span>`}</div>`).join('')
+    +`<div class="jct bonus ${J.all?'cl':allDone?'rdy':''}"><span class="jctk">★</span><div class="jctx"><b>全部完成奖励</b><small>3 个协查任务都领完 · 稀有道具 ×1</small></div>${J.all?'<span class="lbps">已领取</span>':allDone?'<button class="btn" data-jcl="all">领取</button>':`<span class="jcrw">${tasks.filter(t=>t.cl).length}/3</span>`}</div>`;
+  return `<div class="card jcc"><div class="jchd"><div class="jcnpc" aria-hidden="true"><img class="jcpol" src="${JENNY_IMG}" alt=""><img class="jcdog" src="${spf(58,false)}" alt=""></div><div class="jcq"><div class="jcqh"><b>君莎警官 · 讨伐协查中心</b><span class="jcon">● 值勤中</span></div><p>${evJLine(T,tasks)}</p><div class="jcchips"><span>今日通缉组织 ×${T.length}</span><span>${pend?`待处理案件 ×${pend}`:'案件全部处理完'}</span></div></div></div>
+    <div class="jcg"><div><h3 class="jch">今日通缉公告</h3>${intel}</div><div><h3 class="jch">协查任务 <small class="muted">每天 0 点更新</small></h3>${task}</div></div></div>`; }
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-jcgo]'); if(g){ const b=document.querySelector(`[data-evp="${g.dataset.jcgo}"]`); const c=b&&(b.closest('.chcard,.card')||b); if(c){ c.scrollIntoView({block:'center',behavior:'smooth'}); c.classList.remove('jcflash'); void c.offsetWidth; c.classList.add('jcflash'); } return; }
+  const c=e.target.closest('[data-jcl]'); if(!c) return; const J=evJ(), k=c.dataset.jcl;
+  if(k==='all'){ if(J.all||!evJTasks().every(t=>t.cl)) return; rwRun('协查奖励 · 全部完成',()=>{ const r={items:{}}; Object.entries(rareDrop()).forEach(([a,v])=>r.items[a]=(r.items[a]||0)+v); J.all=1; give(r); return `君莎警官：「谢谢你的协助！这是警察署的一点心意。」${rtext(r)}`; }); }
+  else { const t=evJTasks()[+k]; if(!t||!t.done||t.cl) return; rwRun('协查奖励',()=>{ J.cl[+k]=1; give(EVJ_RW); return `完成协查任务「${t.nm}」：${rtext(EVJ_RW)}`; }); }
+  save(); render(); });
 function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>evReg<0||o.ri===evReg):T, R=TR.regions[(L[0]||T[0]).ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length;
   $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh evhall"><div class="xart" style="background-image:url(${XART['rg'+(R?TR.regions.indexOf(R)+1:0)]||XART.wild})"></div><h2 class="xt">组织讨伐</h2><div class="muted">挑战各地区的邪恶组织：手下 → 干部 → 首领连战，击败首领领取奖励。每天随机刷新两组组织，拿到组织所在地区 ${EV_NEED} 个徽章才能讨伐。</div>
     <div class="lgov"><div><b>${done}<small> / ${EVORG.length}</small></b><span>已讨伐组织</span></div><div><b>${T.length}</b><span>今日组织</span></div><div><b>${EVORG.reduce((a,o)=>a+evWins(o),0)}</b><span>累计讨伐次数</span></div></div>
     <div class="row" style="margin:8px 0 0;gap:6px;align-items:center;flex-wrap:wrap"><b>查看</b><button class="btn fchip ${all?'alt':'on'}" data-evv="today">今日组织</button><button class="btn fchip ${all?'on':'alt'}" data-evv="all">全部组织</button>${all?`<span class="evsep"></span><button class="btn fchip ${evReg<0?'on':'alt'}" data-evr="-1">全部地区</button>${TR.regions.map((r,i)=>EVORG.some(o=>o.ri===i)?`<button class="btn fchip ${evReg===i?'on':'alt'}" data-evr="${i}">${r.region_zh}</button>`:'').join('')}`:''}</div></div>
+  ${evJHtml()}
   <div class="chlist">${L.map(o=>{ const r=rec(o.k), [ck,dk]=evKey(), td=T.includes(o), ok=evOpen(o)&&(td||DEVALL()), RW=evRW(o), wn=evWins(o), dd=r[ck]&&r[dk]===today(), last=o.f[o.f.length-1], ace=last[1][last[1].length-1];
     const st=!td&&!DEVALL()?'off':!ok?'lock':r[ck]?'done':'open';
     const mem=o.dbl?last[1].map(id=>chMon(id,evLvA(evLv(o.ri)+3,o))).join(''):o.f.map(([n,t,rr,a],i,A)=>`<span class="chmem${i===A.length-1?' boss':''}" title="${n}">${evAv(a,t[t.length-1],56)}<b>${evShort(n).replace(/^(.*)(手下|成员|职员|员工)$/,'$2')}</b><small>${evRole(rr,i===A.length-1)} · ${(EV_SET[n]||t).length} 只</small></span>`).join('');
@@ -9928,6 +9979,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
+ ['2026-12-26','rank','组织讨伐加入君莎警官的讨伐协查中心：今日通缉公告（首领、王牌、弱点）、每天 3 个协查任务和额外奖励'],
  ['2026-12-26','rank','组织讨伐取消难度选项：同一个组织每讨伐成功一次，下次对手等级 +10（最高 Lv100）'],
  ['2026-12-26','quest','图鉴研究所：加研究等级徽章；研究奖励弹窗突出下一个目标、列表更紧凑、数字滚动和新达成奖励由灰变金'],
  ['2026-12-26','quest','图鉴研究所加入大木博士：跟着研究进度说话，点他换一句小知识，领奖励时会庆祝'],
