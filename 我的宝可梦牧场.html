@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v835';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v836';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8110,6 +8110,21 @@ function labPClaim(i){ const pg=labProg(), x=labPRow(LAB_RW[i][0],i,pg); if(x.do
 function labReadyCount(){ return labMemo(labReadyCount0); }
 function labReadyCount0(){ let n=0; try{ LAB_SECS.forEach(([k])=>labEntries(k).forEach(e=>e.tiers.forEach((t,i)=>{ if(labState(e,i)==='ready') n++; }))); const pg=labProg(); LAB_RW.forEach(([m],i)=>{ const x=labPRow(m,i,pg); if(x.ready&&!x.done) n++; }); }catch(x){} return n; }
 /* 精灵图的画布大小不统一（地区样子、Mega 常常画布小很多）：加载后裁掉透明边，再按固定的框放大，大小比例才接近 */
+/* 精灵图自动裁边（Kris 2026-12-25）：不同来源的精灵图画布留白不一样（第 8 代以后几乎没留白，旧的 96×96 留很多），放在卡片里大小差很多。
+   主画面、抽卡结果里的方形精灵图载入后自动裁掉透明边，再按原来的框放大，大小就一致。战斗画面不动（体型大小要保留）；加 data-notrim 可以跳过 */
+const SPTRM=new Map(), SPRO=new ResizeObserver(es=>es.forEach(e=>{ if(e.target.offsetWidth){ SPRO.unobserve(e.target); spTrim(e.target); } }));   /* 还没显示（弹窗还藏着）的图，等它有大小再裁 */
+function spTrim(im){ if(im.__tr||im.style.objectViewBox||im.closest('[data-notrim],.garena')) return; if(getComputedStyle(im).imageRendering!=='pixelated') return;
+  const go=()=>{ if(im.__tr) return; const w=im.naturalWidth,h=im.naturalHeight; if(w<32||h<32) return; const R={width:im.offsetWidth,height:im.offsetHeight}; if(!R.width){ SPRO.observe(im); return; } if(R.width<24||Math.abs(R.width-R.height)>4) return;   /* 用排版大小，不受翻牌动画的 transform 影响 */
+    let v=SPTRM.get(im.src); if(v===undefined){ try{ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,w,h).data; let t=h,b=-1,l=w,r=-1; for(let j=0;j<h;j++) for(let i=0;i<w;i++) if(d[(j*w+i)*4+3]>20){ if(j<t)t=j; if(j>b)b=j; if(i<l)l=i; if(i>r)r=i; }
+      if(b<0){ v=null; } else { const cw=r-l+1, ch=b-t+1, s=Math.max(cw,ch), px=Math.max(0,Math.floor((s-cw)/2)), py=Math.max(0,s-ch);   /* 裁成正方形，脚底贴齐，宽的居中 */
+        v=s/Math.max(w,h)>.9?null:`inset(${Math.max(0,t-py)}px ${Math.max(0,w-1-r-px)}px ${Math.max(0,h-1-b)}px ${Math.max(0,l-px)}px)`; } }catch(e){ v=null; } SPTRM.set(im.src,v); }
+    im.__tr=1; if(!v) return; im.style.width=R.width+'px'; im.style.height=R.height+'px'; im.style.objectFit='contain'; im.style.objectViewBox=v; };
+  if(im.complete&&im.naturalWidth) go(); else im.addEventListener('load',go,{once:true}); }
+function spTrimIn(root){ if(!root||!root.querySelectorAll) return; if(root.tagName==='IMG') spTrim(root); root.querySelectorAll('img').forEach(spTrim); }
+{ const IN=n=>n.closest&&n.closest('#main,#gpop,#gcine');
+  const MO=new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(n=>{ if(n.nodeType===1&&(IN(n)||n.id==='gpop'||n.id==='gcine'||n.querySelector&&n.querySelector('#gpop,#gcine'))) spTrimIn(n); }); });
+  const arm=()=>{ MO.observe(document.body,{childList:true,subtree:true}); document.querySelectorAll('#main,#gpop,#gcine').forEach(spTrimIn); };
+  if(document.body) arm(); else document.addEventListener('DOMContentLoaded',arm); }
 function trimImgs(sel){ document.querySelectorAll(sel).forEach(im=>{ const fit=()=>{ try{ const w=im.naturalWidth,h=im.naturalHeight; if(!w||!h) return; const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,w,h).data; let t=h,b=-1,l=w,r=-1; for(let j=0;j<h;j++) for(let i=0;i<w;i++) if(d[(j*w+i)*4+3]>20){ if(j<t)t=j; if(j>b)b=j; if(i<l)l=i; if(i>r)r=i; } if(b<0) return; im.style.objectViewBox=`inset(${t}px ${w-1-r}px ${h-1-b}px ${l}px)`; }catch(e){} }; if(im.complete) fit(); else im.onload=fit; }); }
 const labTierNm=(e,t)=>e.pct?(t.lab==='全部'?'100% 完整奖励':t.lab+' 研究奖励'):e.absolute?`收集 ${t.lab}`:t.lab+'奖励';
 const labRwH=r=>`${rtextH({...r,rare:0})}${r.rare?` <span class="rw">稀有道具 ×${r.rare}</span>`:''}`;
