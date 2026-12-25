@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v847';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v848';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -19769,11 +19769,12 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
     tw.animate([{transform:`translateX(${-R}px)`},{transform:'none'}],{duration:slideMs,easing:'linear'}); return tw; }
   const SLIDE=900;
   function wildEnter(host,sp,ms,dl){ const dx=-(sp.offsetLeft+sp.offsetWidth), hop=Math.max(14,sp.offsetHeight*.22); sp.style.transformOrigin='50% 92%';
-    sp.animate([{transform:`translateX(${dx}px)`,offset:0},{transform:'translateX(0)',offset:.62,easing:'ease-out'},{transform:`translateY(${-hop}px) scale(.96,1.05)`,offset:.82,easing:'ease-in'},{transform:'translateY(0) scale(1.12,.86)',offset:.93},{transform:'none',offset:1}],{duration:ms+dl,easing:'linear',fill:'backwards'});
-    setTimeout(()=>{ if(!sp.isConnected) return; try{ host.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,3px)'},{transform:'translate(3px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'none'}],{duration:260}); }catch(e){} const r=sp.getBoundingClientRect(), hr=host.getBoundingClientRect(), w=Math.max(r.width,hr.width*.14); groundPuff(host,r.left+r.width/2-hr.left,r.bottom-hr.top-r.height*.06,w,'dust'); },(ms+dl)*.93); }
+    const HOP=340, T=ms+HOP, k=ms/T;   /* 滑进来的速度跟以前一样（匀速 ms），滑到位再跳一下 */
+    sp.animate([{transform:`translateX(${dx}px)`,offset:0},{transform:'translateX(0)',offset:k},{transform:`translateY(${-hop}px) scale(.96,1.05)`,offset:k+(1-k)*.5,easing:'ease-in'},{transform:'translateY(0) scale(1.12,.86)',offset:k+(1-k)*.82},{transform:'none',offset:1}],{duration:T,delay:dl,easing:'linear',fill:'backwards'});
+    setTimeout(()=>{ if(!sp.isConnected) return; try{ host.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,3px)'},{transform:'translate(3px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'none'}],{duration:260}); }catch(e){} const r=sp.getBoundingClientRect(), hr=host.getBoundingClientRect(), w=Math.max(r.width,hr.width*.14); groundPuff(host,r.left+r.width/2-hr.left,r.bottom-hr.top-r.height*.06,w,'dust'); },dl+ms+340*.82); }
   function openStart(){ window.__opening=true; document.body.classList.add('opn-lock','opn-hm','opn-if','opn-im'); }   /* 血条框也等宝可梦出来才显示 */
   function openEnd(){ const was=document.body.classList.contains('opn-lock'); window.__opening=false; window.__wxOpenHold=false; document.body.classList.remove('opn-lock','opn-hm','opn-hf','opn-if','opn-im'); wxResync();
-    if(was&&fxOn()) document.querySelectorAll('#battle .gmenu .gb').forEach((b,i)=>{ try{ b.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:i*70,easing:'ease-out',fill:'backwards'}); }catch(e){} }); }   /* 开场结束：战斗按钮依次淡入（2026-12-26） */
+    if(was&&fxOn()) document.querySelectorAll('#battle .gmenu .gb').forEach((b,i)=>{ try{ b.animate([{opacity:.55,filter:'grayscale(.6)'},{opacity:1,filter:'none'}],{duration:260,delay:i*90,easing:'ease-out',fill:'backwards'}); }catch(e){} }); }   /* 开场结束：战斗按钮从灰色依次亮起来（2026-12-26；不再先消失再出现，不然看起来闪两次） */
   async function openSeq(){ const st=(typeof D!=='undefined'&&D&&D.my&&!document.querySelector('#modal').hidden)?D:B, dbl=st&&st===D; if(!st) return openEnd();
     const alive=()=>(dbl?D===st:B===st)&&!document.querySelector('#modal').hidden;
     try{
@@ -19783,7 +19784,7 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
       /* ① 双方进场 */
       const mtw=trEnter(host,SLIDE); let ftw=null;
       const wbOpen=dbl?!!st.raid:/^世界 Boss/.test((st.cfg&&st.cfg.tag)||'');   /* 世界 Boss：Boss 的血量栏等我方宝可梦都出场了才出现（Kris 2026-12-19） */
-      if(wild){ document.body.classList.remove('opn-hf'); host.querySelectorAll(dbl?'.gsp.df0,.gsp.df1':'.gsp.foe').forEach((sp,i)=>wildEnter(host,sp,SLIDE,i*120)); }   /* 野生入场（Kris 2026-12-26）：滑进来、跳一下落地、地面震一下扬起尘土 */
+      if(wild){ document.body.classList.remove('opn-hf'); host.querySelectorAll(dbl?'.gsp.df0,.gsp.df1':'.gsp.foe').forEach(sp=>wildEnter(host,sp,SLIDE,0)); }   /* 野生入场（Kris 2026-12-26）：滑进来、跳一下落地、地面震一下扬起尘土 */
       else if(dbl?st.av:st.cfg.av) ftw=dbl?foeEnterD(host,st.av,SLIDE):foeEnter(host,st.cfg.av,SLIDE);   /* 双打的对方训练家也先进场（Kris 2026-11-20） */
       await sleep(SLIDE+350); if(!alive()) return;
       /* ② 对方派出宝可梦，叫完 */
