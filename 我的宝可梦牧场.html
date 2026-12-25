@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v832';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v833';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -9872,6 +9872,14 @@ function mintCard(){
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-mtd]'); if(b) mintDraw(+b.dataset.mtd); });
 /* 开发者：模拟全部卡池（Kris 2026-10-29）：打开后可以随意指定活动神兽、活动幻兽、本周宝石，石板卡池也一直开着 */
 { const _evN=eventNow; eventNow=function(k){ const r=_evN(k), d=S.devPool; if(d&&d.on){ const id=k===2?d.myth:d.leg; if(id&&SP[id]) return {...r,id,ids:evGrp(id),nm:evGNm(id)}; } return r; }; }
+/* 开发者：查看珍宝阁活动神兽 / 幻兽的轮换表（Kris 2026-12-25）：从这一期开始列一整轮，每期的日期、是哪只（一组的全部列出）；按真实轮换算，不受「模拟全部卡池」影响 */
+let devRotK=1;
+function devRotCard(){ const k=devRotK, P=EVP[k], L=P.list, n=L.length, w=evPeriod(), d0=Date.parse(EVENT_START+'T00:00:00Z'), D=(x,e)=>new Date(d0+(x*EV_DAYS+(e?EV_DAYS-1:0))*864e5).toISOString().slice(5,10).replace('-','/');
+  const rows=[]; for(let j=0;j<n;j++){ const p=w.p+j, i=(((p-(EV_OFF[k]||0))%n)+n)%n, g=[].concat(L[i]);
+    rows.push(`<div class="drr${j===0?' now':''}"><span class="drn">${j===0?'本期':'+'+j}</span><span class="drd">${D(p)} – ${D(p,1)}</span><span class="dri">${g.map(x=>`<img src="${spf(x,false)}" alt="" title="${SP[x][0]}">`).join('')}</span><span class="drt"><b>${evGNm(g[0])}</b>${g.length>1?`<small>${g.map(x=>SP[x][0]).join('、')}</small>`:''}</span></div>`); }
+  return `<div class="card" id="devrot"><h2>珍宝阁轮换表</h2><div class="muted" style="margin-bottom:8px">每 ${EV_DAYS} 天换一期，从本期开始列一整轮（${P.kind} ${n} 期，约 ${Math.round(n*EV_DAYS/30)} 个月）。按真实轮换算，不受上面「模拟全部卡池」影响。</div>
+    <div class="row" style="gap:6px;margin-bottom:8px">${[1,2].map(x=>`<button class="btn ${x===k?'':'alt'}" data-drk="${x}">活动 · ${EVP[x].kind}（${EVP[x].list.length} 期）</button>`).join('')}</div><div class="drl">${rows.join('')}</div></div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-drk]'); if(!b) return; devRotK=+b.dataset.drk; const o=document.getElementById('devrot'); if(o) o.outerHTML=devRotCard(); });
 function devPoolCard(){ const d=S.devPool||{}, on=!!d.on, sel='padding:6px;border-radius:6px;border:1px solid var(--line);font:inherit';
   const opt=(L,v)=>L.map(x=>{ const id=[].concat(x)[0]; return `<option value="${id}" ${+v===id?'selected':''}>${evGNm(id)}</option>`; }).join('');
   return `<div class="card" id="devpool"><h2>模拟全部卡池</h2><div class="muted" style="margin-bottom:10px">打开后，珍宝阁的活动神兽、活动幻兽可以随意指定，阿尔宙斯的石板卡池也会一直开着；关掉就回到真实的轮换（每 3 天）。抽卡会照常花星尘 / 金币、算保底。</div>
@@ -10131,7 +10139,7 @@ function devWhenReady(b,fn,extra){ let ok=0; const t0=performance.now(), it=setI
     const img=document.querySelector('#bme'), cs=img&&getComputedStyle(img);
     const ready=!b.busy&&!b.stg&&!(b.beats&&b.beats.length)&&!b.pick&&!b.shift&&!window.__opening&&!window.__openHold&&!document.body.classList.contains('btwait')&&!$('#modal').hidden&&img&&img.complete&&cs.visibility!=='hidden'&&+cs.opacity>0.9&&!img.closest('.ent,.entin,.balling')&&entWait()<=0&&!GFXQ.length&&!FCQ.length&&performance.now()>=GFXEND&&(!extra||extra());
     ok=ready?ok+1:0; if(ok>=3){ clearInterval(it); try{ fn(); }catch(e){ console.error(e); } } },100); }
-function rDevTools(){ $('#main').replaceChildren(DEVP1); { const sm=DEVP1.querySelector('#dgm'), L=Object.keys(MEGA).map(Number).filter(id=>SP[id]).flatMap(id=>MEGA[id].filter(f=>SP[f]).map(f=>[id,f])); if(sm&&sm.options.length!==L.length){ const v=sm.value; sm.innerHTML=L.map(([id,f])=>`<option value="${id}:${f}">${SP[f][0]}（${SP[id][0]}）</option>`).join(''); if(v) sm.value=v; } const sg=DEVP1.querySelector('#dgg'), G=Object.keys(GMX).map(Number).filter(id=>SP[id]); if(sg&&sg.options.length!==G.length+1){ const v=sg.value; sg.innerHTML=G.map(id=>`<option value="${id}">超极巨${SP[id][0]}</option>`).join('')+'<option value="">其他宝可梦（自己输入）</option>'; sg.value=v; } }   /* 后面才加的 Mega（超级基格尔德等）也要列出来（Kris 2026-11-27） */ const o=DEVP1.querySelector('#devpool'); if(o) o.remove(); DEVP1.insertAdjacentHTML('afterbegin',devPoolCard()); }
+function rDevTools(){ $('#main').replaceChildren(DEVP1); { const sm=DEVP1.querySelector('#dgm'), L=Object.keys(MEGA).map(Number).filter(id=>SP[id]).flatMap(id=>MEGA[id].filter(f=>SP[f]).map(f=>[id,f])); if(sm&&sm.options.length!==L.length){ const v=sm.value; sm.innerHTML=L.map(([id,f])=>`<option value="${id}:${f}">${SP[f][0]}（${SP[id][0]}）</option>`).join(''); if(v) sm.value=v; } const sg=DEVP1.querySelector('#dgg'), G=Object.keys(GMX).map(Number).filter(id=>SP[id]); if(sg&&sg.options.length!==G.length+1){ const v=sg.value; sg.innerHTML=G.map(id=>`<option value="${id}">超极巨${SP[id][0]}</option>`).join('')+'<option value="">其他宝可梦（自己输入）</option>'; sg.value=v; } }   /* 后面才加的 Mega（超级基格尔德等）也要列出来（Kris 2026-11-27） */ const o=DEVP1.querySelector('#devpool'); if(o) o.remove(); const r=DEVP1.querySelector('#devrot'); if(r) r.remove(); DEVP1.insertAdjacentHTML('afterbegin',devPoolCard()+devRotCard()); }
 const FXTMON={火:6,水:9,草:3,电:25,冰:131,格斗:68,毒:89,地面:112,飞行:18,超能力:65,虫:15,岩石:76,幽灵:94,龙:149,恶:229,钢:212,妖精:36,一般:128};
 /* 技能特效测试页（Kris 2026-10-28）：列出全部招式，按属性分组；已经有特效的招式用属性颜色标出来，没有特效的是灰的；可以搜索、只看有特效、或按分类（物理 / 特殊 / 变化）筛 */
 let fxF={q:'',only:false,cat:'all'};
@@ -23161,6 +23169,13 @@ html body .hmnav .ni img.navimg,html body .hmtop .hmnav .ni img.navimg{width:28p
 .stcards{gap:8px;flex-wrap:nowrap}.stc{width:auto;flex:1 1 0;min-width:0;padding:22px 4px 8px}.stc .stimg{width:84px;height:84px}.stc .stimg img{width:76px;height:76px}.stc>b{font-size:13px}.stc small{display:none}.stok{font-size:10px;padding:0 4px}
 .stp-grid{grid-template-columns:1fr}.stp-art{width:110px;height:110px}.stp-art img{width:96px;height:96px}.stp-id h2{font-size:22px}.stp-foot .btn{flex:1}}
 .battle:has(.stp){height:auto!important;max-height:calc(100% - 8px)}
+.drl{display:grid;gap:4px;max-height:460px;overflow:auto;padding-right:4px}
+.drr{display:grid;grid-template-columns:44px 104px auto 1fr;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.drr.now{border-color:#4a7c3a;background:color-mix(in srgb,#7fb857 14%,var(--card))}.drr.now .drn{background:#4a7c3a;color:#fff}
+.drn{font-size:11px;font-weight:800;text-align:center;border-radius:6px;background:var(--line);padding:1px 0}.drd{font:12px var(--pix);color:var(--ink2)}
+.dri{display:flex}.dri img{width:36px;height:36px;image-rendering:pixelated;object-fit:contain;margin-left:-6px}.dri img:first-child{margin-left:0}
+.drt{display:flex;flex-direction:column;min-width:0}.drt b{font-size:13px}.drt small{color:var(--ink2);font-size:11px}
+@media(max-width:600px){.drr{grid-template-columns:40px 1fr;row-gap:2px}.drd{grid-column:2}.dri{grid-column:1}.drt{grid-column:2}}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
 html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
 html.dark body .emptyst{background:#1f241b}
