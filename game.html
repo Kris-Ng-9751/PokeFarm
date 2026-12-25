@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v837';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v838';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -11622,6 +11622,49 @@ function abfxLine(t){ const acts=[]; let m=t.match(/(对方的 )?([^\s，。！�
   for(const s of t.matchAll(ABST)) acts.push(['st',{foe:!!s[1],name:s[2],up:s[5]==='提升',n:s[4]==='极大幅'?3:s[4]==='大幅'?2:1}]);
   if(/提升到了最大/.test(t)) acts.push(['st',{foe:owner.foe,name:owner.name,up:true,n:3}]);
   return acts; }
+/* 被困住每回合的伤害（Kris 2026-12-25）：战斗记录显示「受到 X 的伤害」时，在被困住的那只身上放对应招式的持续特效（约 1 秒）：
+   绑紧 / 紧束 绳圈勒紧、火焰旋涡 火圈、熔岩风暴 熔岩漩涡、潮旋 水涡、流沙地狱 沙暴龙卷、贝壳夹击 贝壳夹住、死缠烂打 小虫爬满、雷电囚笼 电笼、捕兽夹 铁夹 */
+const BINDFX={绑紧:'wrap',紧束:'wrap',火焰旋涡:'fire',熔岩风暴:'magma',潮旋:'water',流沙地狱:'sand',贝壳夹击:'clamp',死缠烂打:'bug',雷电囚笼:'cage',捕兽夹:'trap'};
+function bindFx(img,kind){ const r=img.getBoundingClientRect(); if(!r.width) return; const W=Math.round(r.width*1.5), H=Math.round(r.height*1.4), cv=document.createElement('canvas'), dpr=1;
+  cv.width=W; cv.height=H; cv.className='bindfx'; cv.style.cssText=`position:fixed;left:${r.left+r.width/2-W/2}px;top:${r.top+r.height*.55-H/2}px;width:${W}px;height:${H}px;pointer-events:none;z-index:60;image-rendering:pixelated`; document.body.appendChild(cv);
+  const g=cv.getContext('2d'), cx=W/2, cy=H/2, bw=r.width*.42, bh=r.height*.42, T=1050, P=Math.max(2,Math.round(r.width/40)), t0=performance.now(), rnd=(a,b)=>a+Math.random()*(b-a);
+  const px=(x,y,c,s)=>{ g.fillStyle=c; const z=(s||1)*P; g.fillRect(Math.round(x/P)*P-z/2,Math.round(y/P)*P-z/2,z,z); };
+  const fade=t=>t<.15?t/.15:t>.8?(1-t)/.2:1;
+  const parts=Array.from({length:40},(_,i)=>({a:rnd(0,6.28),k:Math.random(),s:rnd(.7,1.3),o:i}));
+  const swirl=(t,cols,o)=>{ parts.forEach((p,i)=>{ const a=p.a+t*o.spin*p.s, lv=(p.k+t*o.rise)%1, y=cy+bh*(1-2*lv)*o.hgt, rr=bw*(o.cone?(.35+.75*lv):1)*(.9+.2*Math.sin(i)), x=cx+Math.cos(a)*rr, front=Math.sin(a)>0;
+      g.globalAlpha=fade(t)*(front?1:.45); px(x,y+Math.sin(a)*rr*.25,cols[i%cols.length],front?2.2:1.4); if(o.trail) px(x-Math.cos(a)*P*2,y+Math.sin(a)*rr*.25+P,cols[0],1); }); g.globalAlpha=1; };
+  const D={
+    wrap:t=>{ const sq=.5+.5*Math.sin(t*Math.PI*4); [-.45,0,.45].forEach((k,j)=>{ const y=cy+bh*k, rx=bw*(1.05-.18*sq*fade(t)), ry=bh*.16; g.globalAlpha=fade(t);
+      for(let a=0;a<=Math.PI;a+=.09){ const x=cx+Math.cos(a)*rx, yy=y+Math.sin(a)*ry; px(x,yy,'#6a4a1c',2.2); px(x,yy-P*.6,j%2?'#d8b070':'#c89a50',1.4); } }); g.globalAlpha=1; },
+    fire:t=>swirl(t,['#ff4a1a','#ff8a2a','#ffd040','#fff0a0'],{spin:9,rise:.9,hgt:1,trail:1}),
+    magma:t=>{ g.globalAlpha=.35*fade(t); g.fillStyle='#3a0800'; g.fillRect(0,0,W,H); g.globalAlpha=1; swirl(t,['#8a1000','#d83010','#ff6a1a','#ffb040'],{spin:7,rise:.7,hgt:1.1,trail:1}); for(let i=0;i<6;i++){ const q=(t*1.4+i/6)%1; g.globalAlpha=fade(t)*(1-q); px(cx+Math.sin(i*2.1)*bw*.7,cy+bh-q*bh*2.2,'#2a2a2a',2.5); } g.globalAlpha=1; },
+    water:t=>{ swirl(t,['#1a5ac8','#3a8ae8','#7ac0ff','#e8f6ff'],{spin:10,rise:.5,hgt:.9,cone:1}); g.globalAlpha=fade(t)*.6; for(let a=0;a<6.28;a+=.15) px(cx+Math.cos(a+t*12)*bw*1.1,cy+bh*.95+Math.sin(a+t*12)*bh*.15,'#bfe4ff',1.2); g.globalAlpha=1; },
+    sand:t=>{ swirl(t,['#a07830','#c8a050','#e0c080','#8a6020'],{spin:11,rise:1.3,hgt:1.1,cone:1}); },
+    clamp:t=>{ const k=t<.5?Math.abs(Math.sin(t*Math.PI*4)):Math.abs(Math.sin(t*Math.PI*4))*.6, gap=bw*(.15+.95*k); g.globalAlpha=fade(t);
+      [-1,1].forEach(sd=>{ const ox=cx+sd*gap; for(let a=-1.3;a<=1.3;a+=.07){ const x=ox+sd*Math.cos(a)*bw*.55, y=cy+Math.sin(a)*bh*.85; px(x,y,'#5a4a8a',2.6); px(x-sd*P,y,'#a898d8',1.5); }
+        for(let j=0;j<5;j++) px(ox-sd*P,cy-bh*.6+j*bh*.3,'#f0e8ff',1.3); }); g.globalAlpha=1; },
+    bug:t=>{ g.globalAlpha=fade(t); parts.slice(0,16).forEach((p,i)=>{ const a=p.a+t*6*(i%2?1:-1)*p.s+Math.sin(t*30+i)*.3, rr=bw*(.4+.6*p.k), x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*bh*(.4+.6*p.k); px(x,y,i%3?'#5a7a1a':'#8aa02a',1.8); px(x+P,y-P,'#2a3a0a',.9); px(x-P,y+P,'#2a3a0a',.9); px(x-P,y-P,'#2a3a0a',.9); px(x+P,y+P,'#2a3a0a',.9); }); g.globalAlpha=1; },
+    cage:t=>{ const on=Math.floor(t*14)%2; g.globalAlpha=fade(t)*(on?1:.6); for(let i=0;i<7;i++){ const x=cx-bw*1.05+i*bw*2.1/6; for(let y=cy-bh*1.05;y<=cy+bh*1.05;y+=P) px(x+(on&&i%2?P:0)*Math.sin(y),y,on?'#fff6a0':'#f0c020',1.3); }
+      for(let k=0;k<2;k++){ const y=cy+(k?1:-1)*bh*1.05; for(let x=cx-bw*1.05;x<=cx+bw*1.05;x+=P) px(x,y,'#f0c020',1.4); }
+      for(let i=0;i<4;i++){ let x=cx+rnd(-bw,bw), y=cy-bh; for(let j=0;j<6;j++){ const nx=x+rnd(-P*3,P*3), ny=y+bh/3; for(let q=0;q<1;q+=.25) px(x+(nx-x)*q,y+(ny-y)*q,'#ffffff',1); x=nx; y=ny; } } g.globalAlpha=1; },
+    trap:t=>{ const k=Math.abs(Math.sin(t*Math.PI*3)), gap=bh*(.1+.8*k); g.globalAlpha=fade(t);
+      [-1,1].forEach(sd=>{ const y0=cy+sd*gap; for(let x=cx-bw*1.1;x<=cx+bw*1.1;x+=P){ px(x,y0+sd*P*2,'#4a4a52',2); px(x,y0+sd*P*3.5,'#8a8a96',1.2); }
+        for(let i=0;i<9;i++){ const x=cx-bw+i*bw*2/8; for(let j=0;j<4;j++) px(x,y0-sd*j*P,j===3?'#ffffff':'#c8c8d4',1.3-j*.15); } }); g.globalAlpha=1; } };
+  const f=D[kind]||D.wrap;
+  try{ img.animate([{transform:'translateX(0)'},{transform:'translateX(-3px) scaleX(.94)'},{transform:'translateX(3px) scaleX(.94)'},{transform:'translateX(-2px)'},{transform:'translateX(0)'}],{duration:500,iterations:2,composite:'add'}); }catch(e){}
+  const step=now=>{ const t=(now-t0)/T; g.clearRect(0,0,W,H); if(t>=1||!cv.isConnected){ cv.remove(); return; } f(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+/* 找出「受到 X 的伤害」那一句说的是哪一只（单打看「对方的」；双打按名字找场上那一只） */
+function bindFxImg(t){ const c=t.trim().replace(/^Boss/,'').replace(/^你/,'').replace(/^AI \S+ /,''), foe=/对方的/.test(c.split('受到')[0]), nm=((c.split('受到')[0]).replace(/^.*对方的/,'').trim());
+  const host=document.querySelector('#battle .garena'); if(!host) return null;
+  if(host.classList.contains('dbl')&&typeof D!=='undefined'&&D&&D.my){ const L=foe?D.fo.map((i,sl)=>[i>=0&&D.foes[i],'df'+sl]):D.my.map((i,sl)=>[i>=0&&D.party[i]&&D.party[i].me,'dm'+sl]); const h=L.find(([o])=>o&&nm&&SP[o.id]&&nm.endsWith(SP[o.id][0]))||L.find(([o])=>o&&nm&&SP[o.id]&&nm.includes(SP[o.id][0])); return h?host.querySelector(`.gsp.${h[1]} img`):null; }
+  return document.querySelector(foe?'#bfoe':'#bme'); }
+const BINDSEEN=new WeakMap();
+setInterval(()=>{ try{ const host=document.querySelector('#battle .garena'), m=document.getElementById('modal'); if(!host||!m||m.hidden||typeof fxOn!=='function'||!fxOn()) return; const st=host.classList.contains('dbl')?D:B; if(!st) return;
+  const lg=document.querySelector('#blog .gsc')||document.querySelector('#dlog .gsc'); if(!lg) return; const rows=[...lg.children].filter(d=>!d.classList.contains('dask'));
+  let o=BINDSEEN.get(st); if(!o){ o={k:st.turns?rows.length:0}; BINDSEEN.set(st,o); }
+  let k=o.k; for(;k<rows.length;k++){ const d=rows[k]; if(d.classList.contains('gfxwait')||d.classList.contains('wxpend')) break; const mt=d.textContent.match(/受到(.+?)的伤害（-\d+）/); const kind=mt&&BINDFX[mt[1].trim()];
+    if(kind){ const im=bindFxImg(d.textContent); if(im) bindFx(im,kind); } }
+  o.k=Math.max(o.k,k); }catch(e){} },100);
 /* 传说宝可梦开场 / 上场时「展开了…场地」「召来了…」那一句显示出来时，放对应招式的特效（Kris 2026-11-30） */
 const FLD_FX={电气场地:604,青草场地:580,薄雾场地:581,精神场地:678,大晴天:241,大雨:240,沙暴:201,冰雹:258,雪景:883,下雪:883};
 const FLDFX=new WeakMap();
@@ -18993,7 +19036,9 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
     if(b) E.push(`<button class="hmev boss" data-hgo="boss"><img src="${spf(bossSp(b),b.shiny)}" alt=""><span><b>世界 Boss · ${SP[bossSp(b)][0]}</b><small>Lv${b.lv} · ${b.def?'已击败，':''}<span data-bl2="${b.expire}">${fmtT(Math.max(0,b.expire-now))}</span> 后离开</small></span><span class="ar">→</span></button>`);
     if(ev) E.push(`<button class="hmev" data-hev="1"><img src="${spf(ev.id,false)}" alt=""><span><b>${SP[ev.id][10]===3?'幻兽':'神兽'}活动 · ${ev.nm}</b><small>限时活动 · 还剩 ${ev.left} 天</small></span><span class="ar">→</span></button>`);
     if(uOpen) E.push(`<button class="hmev urg" data-hgo="urg"><span class="hmwarn">!</span><span><b>联盟紧急事件</b><small>还有 ${uOpen} 个 · <span data-bl2="${uEnd}">${fmtT(uEnd-now)}</span> 后刷新</small></span><span class="ar">→</span></button>`);
-    if(E.length<3&&tl>=(FEAT.legend||30)) E.push(`<button class="hmev leg" data-hgo="legend"><span class="hmwarn" style="background:#347447">★</span><span><b>传说宝可梦挑战</b><small>挑战传说宝可梦，赢了有机会收服</small></span><span class="ar">→</span></button>`);
+    /* 传说宝可梦挑战（2026-12-25 修：以前写「赢了有机会收服」、点了去传奇训练家）：成为任一地区冠军后显示，只拿奖励不能捕获，点了去「冒险 → 传说宝可梦挑战」 */
+    if(E.length<3){ const lg=(()=>{ try{ const op=[0,1,2,3,4,5,6,7,8].filter(lgcOpen); if(!op.length) return null; const L=op.flatMap(ri=>[...lgcList(ri),LGC_BOSS[ri]].filter(Boolean)); return {n:L.length,w:L.filter(id=>((S.lgc||{})[id]||{}).c).length}; }catch(e){ return null; } })();
+      if(lg) E.push(`<button class="hmev leg" data-hgo="lgc"><span class="hmwarn" style="background:#347447">★</span><span><b>传说宝可梦挑战</b><small>已打赢 ${lg.w} / ${lg.n} · 首次打赢有丰厚奖励（不能捕获）</small></span><span class="ar">→</span></button>`); }
     return `<div class="card"><h3 class="hmh">活动与挑战 <button class="hmmore2" data-hev="1">全部活动 →</button></h3>${E.length?`<div class="hmevs hmevs3">${E.slice(0,3).join('')}</div>`:'<div class="muted hmempty">现在没有进行中的活动。</div>'}</div>`; }
   function hmTasks(){ const P=pendingOf(), ck=!(S.checkin&&S.checkin.last===today()), QGO={won:'wild',caught:'wild',fed:'team',harvest:'farm',mine:'mine',explore:'explore',fish:'fish',boss:'boss'};
     const R=[]; if(ck) R.push({go:'daily',ic:'📅',t:'每日签到',sub:'连续签到有宝箱',ready:1});
