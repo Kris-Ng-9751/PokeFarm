@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v834';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v835';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3134,6 +3134,11 @@ const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[[144,145,146],150,[2
 const EV_OFF={1:20,2:20}, EV_GNAME={144:'三圣鸟',243:'三神兽',377:'雷吉家族',380:'拉帝兄妹',480:'湖之三神',638:'正义三剑士',641:'云之化身',785:'守护神卡璞',898:'蕾冠王与爱马',1001:'灾祸四宝',1014:'宝伴三兽'};
 const evGrp=eid=>{ for(const x of [...EVENT_LIST,...EVENT_MYTH]) if(Array.isArray(x)&&x.includes(eid)) return x; return [eid]; };
 const evGNm=eid=>{ const g=evGrp(eid); return g.length>1?(EV_GNAME[g[0]]||g.map(i=>SP[i][0]).join('、')):SP[eid][0]; };
+/* 一组一期：玩家可以自己选保底给哪一只（Kris 2026-12-25），记在 S.evPick[卡池] = {key:这一期, id}；换期就失效；没选就随机 */
+const evPick=(k,E)=>{ const p=(S.evPick||{})[k]; return E&&E.ids.length>1&&p&&p.key===E.key&&E.ids.includes(p.id)?p.id:0; };
+const evTgt=(k,E)=>{ if(!E||E.ids.length<2) return E?E.nm:''; const id=evPick(k,E); return id?SP[id][0]:E.nm+'（随机一只）'; };
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-evpk]'); if(!b) return; const [k,id]=b.dataset.evpk.split(':').map(Number), E=eventNow(k); if(!E.ids.includes(id)) return;
+  S.evPick=S.evPick||{}; const cur=evPick(k,E); if(cur===id) delete S.evPick[k]; else S.evPick[k]={key:E.key,id}; save(); toast(cur===id?'已取消，保底随机给组里一只':`保底目标：${SP[id][0]}`); render(); });
 const evArt=(eid,cls)=>evGrp(eid).map(i=>`<img src="${spf(i,false)}" alt="" title="${SP[i][0]}"${cls?` class="${cls}"`:''}>`).join('');
 /* 两个活动卡池各有各的保底：1 = 活动·神兽，2 = 活动·幻兽 */
 const EVP={1:{name:'活动·神兽',kind:'神兽',list:EVENT_LIST,pity:'epity',cnt:'apulls'},2:{name:'活动·幻兽',kind:'幻兽',list:EVENT_MYTH,pity:'mpity',cnt:'mpulls'}};
@@ -3159,7 +3164,7 @@ function pull(n,ev){
   const seen=new Set();   /* NEW：抽之前图鉴里没有、这一次召唤里第一次出现（Kris 2026-12-18） */
   for(let i=0;i<n;i++){ let id, ft=0, pv=0;
     if(ev){ S[P.pity]=(S[P.pity]||0)+1; S[P.cnt]=(S[P.cnt]||0)+1;
-      if(S[P.cnt]>=EVENT_PITY){ const g=E.ids[Math.floor(Math.random()*E.ids.length)]; id=okSp(g,S.tl||1)?formRoll(g,S.tl||1):g; ft=1; pv=1; S[P.cnt]=0; } else { if(S[P.pity]>=30) pv=1; id=evRoll(E.id,S[P.pity]>=30); if(E.ids.some(x=>rootOf(x)===rootOf(id))){ ft=1; S[P.cnt]=0; } }
+      if(S[P.cnt]>=EVENT_PITY){ const g=evPick(ev,E)||E.ids[Math.floor(Math.random()*E.ids.length)]; id=okSp(g,S.tl||1)?formRoll(g,S.tl||1):g; ft=1; pv=1; S[P.cnt]=0; } else { if(S[P.pity]>=30) pv=1; id=evRoll(E.id,S[P.pity]>=30); if(E.ids.some(x=>rootOf(x)===rootOf(id))){ ft=1; S[P.cnt]=0; } }
       if(SP[id][3]>=3) S[P.pity]=0; }
     else { S.pity++; S.pulls=(S.pulls||0)+1; S.pkc=(S.pkc||0)+1; if(S.pkc>=300){ S.pkc=0; pkTrig(); }   /* 自选券改成每累计 300 抽送一次，和传说保底无关（Kris 2026-11-17） */   /* 只有传说保底（第 300 抽）才送自选券（Kris 2026-11-04） */   /* 常驻卡池每次触发保底（超稀有 30 抽 / 传说 300 抽）送自选券，5 次一轮（Kris 2026-11-04） */
       if(S.pulls>=LEGEND_PULLS||Math.random()<0.01){ if(S.pulls>=LEGEND_PULLS) pv=1; const q=gStdList().L; id=formRoll(q[Math.floor(Math.random()*q.length)],100); S.pulls=0; }   /* 第 300 抽必出神兽 / 幻兽，不看训练家等级（Kris 2026-10-28） */ else { if(S.pity>=30) pv=1; id=rollMon(S.pity>=30); }
@@ -3231,8 +3236,8 @@ function gProb(T){ const sec=(h,b)=>`<div class="gpsec"><h4>${h}</h4>${b}</div>`
   let title='', body='';
   if(T==='ev1'||T==='ev2'){ const k=T==='ev2'?2:1, P=EVP[k], ev=eventNow(k), eid=ev.id, L=gEvList(eid), pct={1:70,2:22,3:8}, ap=S.aweek===ev.key?(S[P.cnt]||0):0;
     title=`${P.name} · 概率详情`;
-    body=sec('稀有度概率',tb(['稀有度','概率','种数','每只'],[1,2,3].map(r=>[dot(GQC[r],GQN[r]),pct[r]+'%',L[r].length,L[r].length?(pct[r]/L[r].length).toFixed(2)+'%':'—']).concat([[dot(GQC.L,'本期'+P.kind+' · '+ev.nm),'只在活动保底出',String(ev.ids.length),'累计 '+EVENT_PITY+' 抽必出'+(ev.ids.length>1?'其中一只':'')]])))
-      +sec('保底规则',ul([`<b>活动保底</b>：累计 ${EVENT_PITY} 抽必出${ev.nm}${ev.ids.length>1?`（${ev.ids.map(i=>SP[i][0]).join('、')} 随机一只）`:''}，出了清 0。<b>每 3 天换期时清 0，不带到下一期</b>（现在 ${ap}/${EVENT_PITY}，本期还剩 ${ev.left} 天）。`,`<b>超稀有保底</b>：连续 30 抽没出超稀有，第 30 抽必出超稀有；出了超稀有就清 0。换期<b>不清 0</b>。`,`活动 · 神兽、活动 · 幻兽、常驻 · 宝可梦三个卡池的保底<b>各算各的</b>，互不影响。`,`十连 = 连抽 10 次，每一抽都算进保底，没有额外加成。`,`活动卡池<b>不送</b>自选券（自选券只看「常驻 · 宝可梦」的累计抽数）。`]))
+    body=sec('稀有度概率',tb(['稀有度','概率','种数','每只'],[1,2,3].map(r=>[dot(GQC[r],GQN[r]),pct[r]+'%',L[r].length,L[r].length?(pct[r]/L[r].length).toFixed(2)+'%':'—']).concat([[dot(GQC.L,'本期'+P.kind+' · '+ev.nm),'只在活动保底出',String(ev.ids.length),'累计 '+EVENT_PITY+' 抽必出'+(ev.ids.length>1?(evPick(k,ev)?SP[evPick(k,ev)][0]:'其中一只'):'')]])))
+      +sec('保底规则',ul([`<b>活动保底</b>：累计 ${EVENT_PITY} 抽必出${ev.nm}${ev.ids.length>1?`（${ev.ids.map(i=>SP[i][0]).join('、')}，可以在卡池页选保底给哪一只，没选就随机；${evPick(k,ev)?`现在选的是 ${SP[evPick(k,ev)][0]}`:'现在还没选'}）`:''}，出了清 0。<b>每 3 天换期时清 0，不带到下一期</b>（现在 ${ap}/${EVENT_PITY}，本期还剩 ${ev.left} 天）。`,`<b>超稀有保底</b>：连续 30 抽没出超稀有，第 30 抽必出超稀有；出了超稀有就清 0。换期<b>不清 0</b>。`,`活动 · 神兽、活动 · 幻兽、常驻 · 宝可梦三个卡池的保底<b>各算各的</b>，互不影响。`,`十连 = 连抽 10 次，每一抽都算进保底，没有额外加成。`,`活动卡池<b>不送</b>自选券（自选券只看「常驻 · 宝可梦」的累计抽数）。`]))
       +[3,2,1].map(r=>sec(`${GQN[r]}（${L[r].length} 种，每只 ${L[r].length?(pct[r]/L[r].length).toFixed(2):0}%）`,monGrid(L[r]))).join('')
       +(k===2&&plWeek()?sec('活动 · 道具（石板）',ul([`属性石板 10% · 净空石板 2% · 传说石板 0.5%，其余是普通 / 稀有道具（3 : 1）；重复的石板换成金币或星尘。`,`石板保底：${PL_PITY} 抽没出石板必出一块。传说石板保底：本周累计 ${PL_LEG} 抽必出（每周一清 0）。`])):'');
   } else if(T==='std'){ const L=gStdList(); title='常驻 · 宝可梦 · 概率详情';
@@ -3286,9 +3291,10 @@ function rGacha(){
   let art='', tag='', title='', types='', sub='', cards='', side='';
   if(isEv){ const P=EVP[k], ev=eventNow(k), eid=ev.id, ap=S.aweek===ev.key?(S[P.cnt]||0):0, tys=evTypes(eid), L=gEvList(eid), pct={1:70,2:22,3:8};
     art=ev.ids.length>1?`<div class="gevgrp n${ev.ids.length}">${evArt(eid)}</div>`:`<img src="${spf(eid,false)}" alt="">`; tag=`限定 · ${SP[eid][10]===3?'幻兽':'神兽'}`; title=`本期${P.kind} · ${ev.nm}`; types=tys.map(tyPill).join(''); sub=`${clk} 活动剩余 ${ev.left} 天 · 每 3 天轮换 · 下一期：${evGNm(ev.next)}`;
-    cards=sumCard(P.name,T,'stars',gPit([['活动保底',ap,EVENT_PITY,'#d8473a',`还差 ${EVENT_PITY-ap} 抽必出${ev.nm}`],['超稀有保底',S[P.pity]||0,30,'']]),gBtns('stars',`id="e${k}1"`,`id="e${k}10"`,10,100),
-      `本期卡池里只有 <b>${tys.join(' / ')}</b> 系的宝可梦。<b>累计 ${EVENT_PITY} 抽必出${ev.nm}${ev.ids.length>1?'（组里随机一只）':''}</b>，每 3 天换期时清 0；和其他卡池的保底各算各的。`)+(k===2?(plWeek()?`<div class="gcards">${plCard()}</div>`:''):'');
+    cards=sumCard(P.name,T,'stars',gPit([['活动保底',ap,EVENT_PITY,'#d8473a',`还差 ${EVENT_PITY-ap} 抽必出${evTgt(k,ev)}`],['超稀有保底',S[P.pity]||0,30,'']]),gBtns('stars',`id="e${k}1"`,`id="e${k}10"`,10,100),
+      `本期卡池里只有 <b>${tys.join(' / ')}</b> 系的宝可梦。<b>累计 ${EVENT_PITY} 抽必出${evTgt(k,ev)}</b>${ev.ids.length>1?'（可以在右边选保底目标）':''}，每 3 天换期时清 0；和其他卡池的保底各算各的。`)+(k===2?(plWeek()?`<div class="gcards">${plCard()}</div>`:''):'');
     side=`<div class="gup">${ev.ids.length>1?`<div class="gupg">${evArt(eid)}</div>`:`<img src="${spf(eid,false)}" alt="">`}<div><span class="gtag">本期限定</span><b>${ev.nm}</b><small>${P.kind} · 只在活动保底出 · 还差 ${EVENT_PITY-ap} 抽</small></div></div>
+      ${ev.ids.length>1?`<div class="gpick"><div class="gpickh"><b>选择保底目标</b><small>${evPick(k,ev)?`保底必出 ${SP[evPick(k,ev)][0]} · 再点一下取消`:'还没选：保底随机给组里一只'}</small></div><div class="gpickl">${ev.ids.map(i=>`<button class="gpk${evPick(k,ev)===i?' on':''}" data-evpk="${k}:${i}" aria-pressed="${evPick(k,ev)===i}"><img src="${spf(i,false)}" alt=""><span>${SP[i][0]}</span>${evPick(k,ev)===i?'<i>✓</i>':''}</button>`).join('')}</div><div class="muted gpickn">只在这一期有效，换期后要重新选。</div></div>`:''}
       <h4 class="gsub">其他奖励 · ${tys.join(' / ')} 系</h4>${gDist([1,2,3].map(r=>[GQN[r],pct[r],GQC[r],L[r].length]))}
       ${[3,2,1].map(r=>qrow(r,L[r],`${L[r].length} 种 · 每只 ${L[r].length?(pct[r]/L[r].length).toFixed(2):0}%`)).join('')}`;
   } else if(T==='std'){ const L=gStdList();
@@ -9792,7 +9798,7 @@ function showRes(o){ let el=$('#gpop'); if(!el){ el=document.createElement('div'
   el._acts=o.actions; el.hidden=false; el.innerHTML=`<div class="mpc" style="width:min(860px,100%)"><div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${o.title}</b><button class="btn alt" data-gx="1">关闭</button></div>${o.sub?`<div class="muted" style="margin:6px 0">${o.sub}</div>`:''}<div style="margin:10px 0">${o.body}</div><div class="row">${o.actions.map((a,i)=>`<button class="btn ${a[2]||''}" data-ga="${i}" ${a[3]?'disabled':''}>${a[0]}</button>`).join('')}${gNoteNext?`<div class="pknote gfoot">${gNoteNext}</div>`:''}</div></div>`; gNoteNext=''; if(sc0){ const ap=()=>{ el.scrollTop=sc0[0]; [...el.querySelectorAll('.mpc,.pulls')].forEach((x,i)=>{ if(sc0[i+1]) x.scrollTop=sc0[i+1]; }); }; ap(); requestAnimationFrame(ap); } }
 const rewardHtml=r=>{ const parts=[]; if(r.coins) parts.push(`<span class="chip">${coinIcon(20)} 金币 <b>+${r.coins}</b></span>`); if(r.stars) parts.push(`<span class="chip">${starIcon(20)} 星尘 <b>+${r.stars}</b></span>`); ((r.tms||[]).concat(r.tm?[r.tm]:[])).forEach(t=>parts.push(`<span class="chip">${iImg('tm_'+MV[TMS[t]][1],22)} TM${String(t).padStart(2,'0')} ${MV[TMS[t]][0]}</span>`)); Object.keys(r.items||{}).forEach(k=>parts.push(`<span class="chip">${iImg(k,24)} ${ITEMS[k][0]} ×${r.items[k]}</span>`)); return `<div class="row" style="gap:6px">${parts.join('')||'<span class="muted">什么也没有</span>'}</div>`; };
 function gachaMonPop(){ const ev=lastEv, P=ev?EVP[ev]:null, E=ev?eventNow(ev):null;
-  const rows=ev?[['活动保底',S.aweek===E.key?(S[P.cnt]||0):0,EVENT_PITY,'#d8473a',`还差 ${EVENT_PITY-(S.aweek===E.key?(S[P.cnt]||0):0)} 抽必出${E.nm}`],['超稀有保底',S[P.pity]||0,30,'']]:[['超稀有保底',S.pity||0,30,''],['传说保底',Math.min(S.pulls||0,LEGEND_PULLS),LEGEND_PULLS,'var(--sun)']];
+  const rows=ev?[['活动保底',S.aweek===E.key?(S[P.cnt]||0):0,EVENT_PITY,'#d8473a',`还差 ${EVENT_PITY-(S.aweek===E.key?(S[P.cnt]||0):0)} 抽必出${evTgt(ev,E)}`],['超稀有保底',S[P.pity]||0,30,'']]:[['超稀有保底',S.pity||0,30,''],['传说保底',Math.min(S.pulls||0,LEGEND_PULLS),LEGEND_PULLS,'var(--sun)']];
   const note=`${(window.__pkGot||[]).length&&!ev?`<span class="pkn" title="到「自选 · 宝可梦」里用">累计 300 抽！获得 ${window.__pkGot.join('、')}</span>`:''}${lastPull.some(p=>p.cv)?`<span class="pkn sd">重复转星尘 +${lastPull.reduce((a,p)=>a+(p.cv||0),0)}（${lastPull.filter(p=>p.cv).length} 只）</span>`:''}`;
   showRes({title:ev?P.name+' · '+E.nm:'抽宝可梦',body:`${gResHead(rows,'stars',note)}<div class="burst r${Math.max(...lastPull.map(p=>SP[p.id][10]>=2?4:Math.min(3,p.bb?3:SP[p.id][3])))}"></div><div class="pulls fixed">${lastPull.map(gMonCard).join('')}</div>`,actions:[['单抽（10 星尘）',()=>pull(1,ev),'',S.stars<10],['十连抽（100 星尘）',()=>pull(10,ev),'alt',S.stars<100],['召唤记录',()=>{ GHF.p=ev?(ev===2?'ev2':'ev1'):'std'; GHF.hi=0; gHist(); },'alt']]});
   gCine(lastPull.filter(p=>SP[p.id][10]>=2||(p.sh&&p.snw))); }
@@ -23175,6 +23181,11 @@ html body .hmnav .ni img.navimg,html body .hmtop .hmnav .ni img.navimg{width:28p
 .dri{display:flex}.dri img{width:36px;height:36px;image-rendering:pixelated;object-fit:contain;margin-left:-6px}.dri img:first-child{margin-left:0}
 .drt{display:flex;flex-direction:column;min-width:0}.drt b{font-size:13px}.drt small{color:var(--ink2);font-size:11px}
 @media(max-width:600px){.drr{grid-template-columns:40px 1fr;row-gap:2px}.drd{grid-column:2}.dri{grid-column:1}.drt{grid-column:2}}
+.gpick{margin:8px 0 4px;padding:10px;border:1px dashed var(--line);border-radius:10px}.gpickh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.gpickh small{color:var(--ink2)}
+.gpickl{display:flex;gap:6px;flex-wrap:wrap}.gpk{position:relative;display:flex;flex-direction:column;align-items:center;width:78px;padding:4px 2px 6px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.gpk img{width:52px;height:52px;image-rendering:pixelated;object-fit:contain}.gpk span{font-size:11px;font-weight:700;text-align:center;line-height:1.2}.gpk:hover{border-color:#e0a82a}
+.gpk.on{border-color:#d8473a;background:color-mix(in srgb,#d8473a 10%,var(--card))}.gpk i{position:absolute;top:2px;right:4px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#d8473a;border-radius:50%;width:16px;height:16px;display:grid;place-items:center}
+.gpickn{font-size:11px;margin-top:6px}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
 html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
 html.dark body .emptyst{background:#1f241b}
