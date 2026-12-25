@@ -1827,7 +1827,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v876';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v877';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3300,9 +3300,9 @@ const gIIc=(k,sz)=>k==='$c'?coinIcon(sz):k==='$s'?starIcon(sz):k==='$tm'?iImg('t
 /* ---------- 召唤记录 ---------- */
 const GH_MAX=100, GHP={ev1:'活动 · 神兽',ev2:'活动 · 幻兽',std:'常驻 · 宝可梦',item:'常驻 · 道具',gem:'常驻 · 道具（宝石）',mint:'常驻 · 道具（薄荷）',pl:'活动 · 道具（石板）'};
 function gLog(p,sub,n,r){ S.ghist=S.ghist||[]; S.ghist.unshift({t:Date.now(),p,s:sub||'',n,r}); if(S.ghist.length>GH_MAX) S.ghist.length=GH_MAX; }
-/* 珍宝阁第一次抽到神兽 / 幻兽，送它的超级石（原始回归送宝珠；超梦两颗都送；烈空坐不用石头，没有）（Kris 2026-12-24）。
+/* 珍宝阁第一次抽到神兽 / 幻兽，送它的超级石和专属道具（原始回归送宝珠；超梦两颗都送；烈空坐不用石头，没有）（Kris 2026-12-24）。
    这些神兽 / 幻兽不在超级进化挑战里，石头改从这里拿。S.lgMg 记已经送过的，不会重复送 */
-function lgMegaGift(id){ S.lgMg=S.lgMg||{}; if(S.lgMg[id]) return null; const st=[...new Set((MEGA[id]||[]).map(f=>FORM_STONE[f]).filter(k=>k&&ITEMS[k]))]; if(!st.length) return null; S.lgMg[id]=1; const items={}; st.forEach(k=>items[k]=1); give({items}); return st; }
+function lgMegaGift(id){ S.lgMg=S.lgMg||{}; if(S.lgMg[id]) return null; const st=[...new Set([...(MEGA[id]||[]).map(f=>FORM_STONE[f]),...Object.keys(SIGN).filter(k=>SIGN[k].sp.includes(id)&&!(typeof MASKS!=='undefined'&&MASKS[k])&&!sgOwned(k))].filter(k=>k&&ITEMS[k]))]; if(!st.length) return null;   /* 也送它的专属道具（金刚玉、白玉、心之水滴……，Kris 2026-12-26） */ S.lgMg[id]=1; const items={}; st.forEach(k=>items[k]=1); give({items}); return st; }
 const gLogMon=p=>{ const o={m:p.id,q:SP[p.id][10]>=2?'L':Math.min(3,p.bb?3:SP[p.id][3])}; if(p.sh) o.s=1; if(p.snw) o.w=2; else if(p.nw) o.w=1; if(p.pv) o.v=1; if(p.ft) o.u=1; if(p.cv) o.c=p.cv; return o; };
 const gLogItem=(d,sp)=>{ const k=Object.keys(d.r.items||{})[0], o={x:rtext(d.r)||'什么也没有',q:d.tier}; if(k) o.k=k; if(sp) o.sp=sp; if(d.pv) o.v=1; return o; };
 let GHF={p:'',hi:0};
@@ -3348,7 +3348,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-gprob]');
 
 /* ---------- 抽卡结果 ---------- */
 function gMonCard(p,ix){ const id=p.id, lg=SP[id][10]>=2, q=lg?'L':Math.min(3,p.bb?3:SP[id][3]), lab=lg?(SP[id][10]===3?'幻兽':'神兽'):GQN[q];
-  const st=(p.mgs?`<span class="tag gnew" title="首次获得送的超级石：${p.mgs.map(k=>ITEMS[k][0]).join('、')}">+${[...new Set(p.mgs.map(k=>ITEMS[k][0].replace(/\s*[XYＸＹ]$/,'')))].join('、')}</span>`:'')+(p.cv?`<span class="tag gdup">重复 → 星尘 +${p.cv}</span>`:p.snw?'<span class="tag gnew sh">异色 NEW</span>':p.nw?'<span class="tag gnew">NEW</span>':'<span class="tag gdup">重复</span>');
+  const st=(p.mgs?`<span class="tag gnew" title="首次获得送的道具：${p.mgs.map(k=>ITEMS[k][0]).join('、')}">+${[...new Set(p.mgs.map(k=>ITEMS[k][0].replace(/\s*[XYＸＹ]$/,'')))].join('、')}</span>`:'')+(p.cv?`<span class="tag gdup">重复 → 星尘 +${p.cv}</span>`:p.snw?'<span class="tag gnew sh">异色 NEW</span>':p.nw?'<span class="tag gnew">NEW</span>':'<span class="tag gdup">重复</span>');
   return `<div class="pull dc rv tf gcd q${q}${p.sh?' sh':''}" style="--i:${ix};${tyFrame(id)}"><span class="gcq">${lab}${p.pv?' · 保底':''}</span>${p.sh?'<span class="gcs" title="异色">✦</span>':''}<img src="${spf(id,p.sh)}" alt=""><div class="nm"><b>${SP[id][0]}</b>${gSym(p.g)}</div><div class="muted">Lv${p.lv} · ${typeStr(id)}</div><div class="tg">${st}${p.ft?'<span class="tag r4">本期 UP</span>':''}${p.bb?'<span class="tag r4">牵绊变身</span>':''}</div></div>`; }
 /* 道具卡片：稀有度标签放左上角；sp(d,ik) 返回特别标签（宝石、薄荷……） */
 function gItemCards(ds,sp){ return `<div class="burst r${Math.max(...ds.map(d=>d.tier))+1}"></div><div class="pulls fixed">${ds.map((d,ix)=>{ const ik=Object.keys(d.r.items||{})[0], ic=ik?iImg(ik,56):(d.r.tm||d.r.tm===0)?iImg('tm_'+MV[TMS[d.r.tm]][1],56):d.r.stars?starIcon(56):coinIcon(56), s=sp?sp(d,ik):'';
@@ -9996,6 +9996,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
 const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
+ ['2026-12-26','adv','珍宝阁第一次抽到神兽 / 幻兽，除了超级石也送它的专属道具（金刚玉、白玉、白金玉……）'],
  ['2026-12-26','start','各页面上方的说明文字精简成一句，详细规则看指南'],
  ['2026-12-26','rank','道馆、讨伐战、四天王、传奇训练家的横幅一样高'],
  ['2026-12-26','rank','组织讨伐加入君莎警官的讨伐协查中心：今日通缉公告（首领、王牌、弱点）、每个通缉组织一个协查任务和额外奖励'],
