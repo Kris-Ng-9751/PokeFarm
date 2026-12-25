@@ -1827,7 +1827,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v873';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v874';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -20404,6 +20404,11 @@ function rCenter(){
 .pcarea.busy .pctalk p{border-color:#4a9a5a;box-shadow:inset 0 0 0 2px #cdebd2}
 .pcprog{display:grid;gap:4px}.pcprb{height:10px;border-radius:6px;background:#e4e7da;overflow:hidden}.pcprb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9fb0,#e8505a)}.pcprog small{font-size:12.5px;color:var(--ink2)}
 .pcwhy{font-size:12.5px;margin-top:6px}
+/* 治疗台右边：对话框、按钮 / 治疗进度条、提示各占固定的一格，切换时框架不会跳（Kris 2026-12-26） */
+.pctalk{display:grid;grid-template-areas:"msg" "act" "why";grid-template-rows:auto 42px 22px}
+.pctalk>p{grid-area:msg}.pctalk>.pcprog,.pctalk>.pcbtns{grid-area:act;align-self:center}.pctalk>.pcwhy{grid-area:why;margin-top:4px}
+.pcprog[hidden]{display:none}
+#main .rov.sbar .rovi{min-height:65px;box-sizing:border-box}   /* 上方分页卡片固定高度：多一行「N 项待处理」时整排不会跳 */
 
 .pcchan.joy{width:auto;height:96px;object-fit:contain;image-rendering:pixelated}
 .pz-seg .pcdot{display:inline-block;margin-left:6px;background:#e8505a;color:#fff;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:700;line-height:1.6}
