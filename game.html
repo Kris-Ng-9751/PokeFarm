@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v838';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v839';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3136,11 +3136,11 @@ const autoStarDup=c=>{ const g=c.g||'N', n=natOf(c); return S.mons.some(x=>!x.te
 const LEGEND_PULLS=300;   /* 抽宝可梦：第 300 抽必出神兽或幻兽，抽到后累计清 0 重新开始；平时抽不到神兽（Kris 2026-10-26） */
 /* 珍宝阁每周活动卡池（Kris 2026-10-26）：每周一 0 点（SGT）换一只活动神兽，轮换表写在这里。
    活动卡池和常驻卡池分开：各有各的保底，互不影响；活动卡池里累计 EVENT_PITY 抽必出本周神兽（每周重置） */
-const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[[144,145,146],150,[243,244,245],249,250,[377,378,379,894,895],[380,381],382,383,384,[480,481,482],483,484,485,486,487,488,[638,639,640],[641,642,645,905],643,644,646,716,717,718,772,[785,786,787,788],789,800,888,889,890,891,[898,896,897],[1001,1002,1003,1004],1007,1008,[1014,1015,1016],1017,1024],
+const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[150,[144,145,146],[243,244,245],249,250,[377,378,379,894,895],[380,381],382,383,384,[480,481,482],483,484,485,486,487,488,[638,639,640],[641,642,645,905],643,644,646,716,717,718,772,[785,786,787,788],789,800,888,889,890,891,[898,896,897],[1001,1002,1003,1004],1007,1008,[1014,1015,1016],1017,1024],
   EVENT_MYTH=[151,251,385,386,489,491,492,493,494,647,648,649,719,720,721,801,802,807,808,893,1025];
 /* 2026-12-25（Kris）：活动神兽补齐全部神兽，同一组的（三圣鸟、三神兽、卡璞……）一起一期，保底随机给组里的一只；
    有进化的只放第一形态（科斯莫古、熊徒弟、属性：空、霏欧纳、美录坦），进化后的形态不单独出现。
-   2026-12-25 晚：两个表都按地区（图鉴编号）排，从 12/25 这一期起两边都从关都重新开始（神兽三圣鸟、幻兽梦幻）；EV_OFF 就是 12/25 那一期的期数 */
+   2026-12-25 晚：两个表都按地区（图鉴编号）排，从 12/25 这一期起两边都从关都重新开始（神兽超梦、幻兽梦幻；关都里超梦排在三圣鸟前面，Kris 要的）；EV_OFF 就是 12/25 那一期的期数 */
 const EV_OFF={1:20,2:20}, EV_GNAME={144:'三圣鸟',243:'三神兽',377:'雷吉家族',380:'拉帝兄妹',480:'湖之三神',638:'正义三剑士',641:'云之化身',785:'守护神卡璞',898:'蕾冠王与爱马',1001:'灾祸四宝',1014:'宝伴三兽'};
 const evGrp=eid=>{ for(const x of [...EVENT_LIST,...EVENT_MYTH]) if(Array.isArray(x)&&x.includes(eid)) return x; return [eid]; };
 const evGNm=eid=>{ const g=evGrp(eid); return g.length>1?(EV_GNAME[g[0]]||g.map(i=>SP[i][0]).join('、')):SP[eid][0]; };
@@ -19039,7 +19039,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
     /* 传说宝可梦挑战（2026-12-25 修：以前写「赢了有机会收服」、点了去传奇训练家）：成为任一地区冠军后显示，只拿奖励不能捕获，点了去「冒险 → 传说宝可梦挑战」 */
     if(E.length<3){ const lg=(()=>{ try{ const op=[0,1,2,3,4,5,6,7,8].filter(lgcOpen); if(!op.length) return null; const L=op.flatMap(ri=>[...lgcList(ri),LGC_BOSS[ri]].filter(Boolean)); return {n:L.length,w:L.filter(id=>((S.lgc||{})[id]||{}).c).length}; }catch(e){ return null; } })();
       if(lg) E.push(`<button class="hmev leg" data-hgo="lgc"><span class="hmwarn" style="background:#347447">★</span><span><b>传说宝可梦挑战</b><small>已打赢 ${lg.w} / ${lg.n} · 首次打赢有丰厚奖励（不能捕获）</small></span><span class="ar">→</span></button>`); }
-    return `<div class="card"><h3 class="hmh">活动与挑战 <button class="hmmore2" data-hev="1">全部活动 →</button></h3>${E.length?`<div class="hmevs hmevs3">${E.slice(0,3).join('')}</div>`:'<div class="muted hmempty">现在没有进行中的活动。</div>'}</div>`; }
+    return `<div class="card"><h3 class="hmh">活动与挑战</h3>${E.length?`<div class="hmevs hmevs3">${E.slice(0,3).join('')}</div>`:'<div class="muted hmempty">现在没有进行中的活动。</div>'}</div>`; }
   function hmTasks(){ const P=pendingOf(), ck=!(S.checkin&&S.checkin.last===today()), QGO={won:'wild',caught:'wild',fed:'team',harvest:'farm',mine:'mine',explore:'explore',fish:'fish',boss:'boss'};
     const R=[]; if(ck) R.push({go:'daily',ic:'📅',t:'每日签到',sub:'连续签到有宝箱',ready:1});
     (S.quests||[]).forEach(q=>{ if(q.c) return; const ok=q.h>=q.n; R.push({go:ok?'daily':(QGO[q.k]||'daily'),ic:'✔',t:q.t,sub:'每日任务',ready:ok,h:Math.min(q.h,q.n),n:q.n}); });
