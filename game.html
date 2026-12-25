@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v831';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v832';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2145,7 +2145,7 @@ function polish(){
   if(tab==='map'&&cards[0]){ const t=cards[0].querySelector(':scope>.muted'); if(t&&/紫色是各个地区/.test(t.textContent)){ const lv=(t.textContent.match(/你是训练家 Lv\d+/)||[''])[0];
       t.innerHTML=`点一个地点会弹出介绍窗口，再点「前往」。${lv?lv+'。':''}<span class="pz-legend"><span><i style="background:#8a63d2"></i>地区（道馆、四天王）</span><span><i style="background:#3f8a6b"></i>地图探索</span><span><i style="background:#7fb857"></i>牧场、农场、矿洞等</span><span><i style="background:#5ba0d8"></i>对战场</span><span><i style="background:#7a6a55"></i>野外区域（写着这一批有几只）</span><span><i style="background:#e0a84a"></i>城镇（商场等）</span><span><i style="background:#d8473a"></i>世界 Boss</span><span><i style="background:#9aa4ae"></i>等级还不够</span></span>`; } }
 }
-function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(NODIGI&&tab==='digi') tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,chest:rChest,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
+function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(NODIGI&&tab==='digi') tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; document.querySelectorAll('.hmtop .hmnav').forEach(x=>x.innerHTML='');   /* 还没选初始宝可梦：上面的大类按钮也不显示（关掉详情会 render，原来会冒出来） */ rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,chest:rChest,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
 /* 某一页出错时不要卡在上一页的内容上：显示提示，其他页面还能照常点（Kris 2026-10-27） */
 { const _render=render; render=function(){ try{ return _render.apply(this,arguments); }catch(e){ console.error(e); try{ $('#main').innerHTML=`<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">${String(e&&e.message||e)}。换一页再回来试试；如果一直这样，把这行字告诉我。</div></div></section>`; }catch(x){} } }; }
 /* 上面的大分类按钮每次都回到固定的第一页（Kris 2026-12-23）：主页→主页、宝可梦→队伍、每日→签到 / 任务、珍宝阁→活动·神兽、冒险→野外、对战→对战、牧场→地图探索、培养→培育中心、排行榜→段位、背包→背包、商场→商场、指南→新手入门（2026-12-24 加牧场、培养） */
@@ -2440,7 +2440,7 @@ function monChange(e){
 function navMon(d){ const n=monCtx.length, i=monCtx.indexOf(sel); if(n<2||i<0) return; showMon(monCtx[(i+d+n)%n]); }
 function ctxFor(){ return tab==='box'?boxList().map(x=>x.uid):tab==='team'?S.team.slice():S.mons.map(x=>x.uid); }
 document.addEventListener('keydown',e=>{ const tg=(e.target||{}).tagName; if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA') return; if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; const d=e.key==='ArrowRight'?1:-1;
-  if(dexOpen&&!$('#modal').hidden&&!B){ navDex(d); e.preventDefault(); } else if(monOpen&&!$('#modal').hidden&&!B){ navMon(d); e.preventDefault(); } });
+  if((dexOpen||starterMode)&&!$('#modal').hidden&&!B){ navDex(d); e.preventDefault(); } else if(monOpen&&!$('#modal').hidden&&!B){ navMon(d); e.preventDefault(); } });
 function monClick(e){
   { const dp=e.target.closest('[data-dsp]'); if(dp){ const m=sel&&mon(sel); if(m){ monDispatch(m,dp.dataset.dsp); showMon(m.uid); } return; } }
   const mn=e.target.closest('[data-mn]'); if(mn){ navMon(mn.dataset.mn==='next'?1:-1); return; }
@@ -2981,25 +2981,50 @@ const OAK_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAA/CAYAAACSLYp
 const REGIONS=['关都','城都','丰缘','神奥','合众','卡洛斯','阿罗拉','伽勒尔','帕底亚'];
 const STARTER_ALL=[...STARTERS,25,133];
 let stId=null;
+let stGen=0;   /* 选初始宝可梦页：现在看的是哪个世代（0–8，9 = 特别的搭档） */
+const stGenIds=g=>g===9?[25,133]:STARTERS.slice(g*3,g*3+3);
+const stTys=(id,big)=>[SP[id][2],SP[id][8]].filter(Boolean).map(t=>`<span class="stty${big?' big':''}" style="--c:${TYC[t]||'#888'}">${tyIcon(t,big?16:14)}${t}</span>`).join('');
+/* 选初始宝可梦页（Kris 2026-12-25 改版）：博士介绍 + 世代切换 + 三只宝可梦；点一只直接弹精简的详情面板，在面板里确认 */
 function rStarter(){
-  const card=id=>`<div class="pull" data-st="${id}" style="cursor:pointer"><img src="${SPR[id]}" alt=""><div><b>${SP[id][0]}</b></div><div class="muted">${typeStr(id)}</div></div>`;
-  $('#main').innerHTML=`<section class="panel"><div class="card stoak"><img class="stoak-img" src="${OAK_IMG}" alt="大木博士"><div class="stoak-say"><div class="stoak-nm">大木博士</div><h2>选择你的第一只宝可梦</h2><div class="muted">欢迎来到宝可梦的世界！这里有每个世代的草、火、水三只御三家，加上皮卡丘和伊布，一共 29 只。选定的宝可梦从 Lv5 开始。点一只会弹出详情，里面有种族值、进化路线和培养方法，满意再选。只能选一只开始培养，其他的以后可以抽宝可梦、野外捕捉或在培育中心孵化得到。</div></div></div>
-  ${REGIONS.map((r,g)=>`<div class="card"><h2>第 ${g+1} 代 · ${r}</h2><div class="pulls">${STARTERS.slice(g*3,g*3+3).map(card).join('')}</div></div>`).join('')}
-  <div class="card"><h2>特别的搭档</h2><div class="pulls">${[25,133].map(card).join('')}</div></div></section>`;
+  if(stId&&STARTER_ALL.includes(stId)) stGen=[25,133].includes(stId)?9:Math.floor(STARTERS.indexOf(stId)/3);
+  const gens=[...REGIONS.map((r,g)=>[g,`第${g+1}世代`,r,3]),[9,'特别','搭档',2]];
+  const card=id=>{ const on=id===stId; return `<button class="stc${on?' on':''}" data-st="${id}" style="--c1:${TYC[SP[id][2]]||'#7ac74c'};--c2:${TYC[SP[id][8]||SP[id][2]]||'#7ac74c'}"><span class="stno">#${String(id).padStart(3,'0')}</span>${on?'<span class="stok">✓ 上次查看</span>':''}<span class="stimg"><img src="${SPR[id]}" alt=""></span><b>${SP[id][0]}</b><span class="sttys">${stTys(id)}</span><small>点击查看详情</small></button>`; };
+  const g=stGen, gn=g===9?'特别的搭档':`第${g+1}世代 · ${REGIONS[g]}`;
+  $('#main').innerHTML=`<section class="panel stpage"><div class="card stoak"><img class="stoak-img" src="${OAK_IMG}" alt="大木博士"><div class="stoak-say"><div class="stoak-nm">大木博士</div><h2>选择你的第一只宝可梦</h2><div class="muted">欢迎来到宝可梦的世界！从九个世代中选择你喜欢的初始伙伴，选定的宝可梦从 Lv5 开始。</div>
+    <div class="ststeps"><span class="on"><i>01</i>选择宝可梦</span><b>→</b><span><i>02</i>查看详情</span><b>→</b><span><i>03</i>确认出发</span></div></div></div>
+  <div class="card"><h2>选择世代</h2><div class="stgens" role="tablist">${gens.map(([k,a,r,n])=>`<button role="tab" data-stg="${k}" aria-selected="${k===g}"><b>${a}</b><span>${r}</span><small>${n} 只</small></button>`).join('')}</div></div>
+  <div class="card"><h2>选择初始宝可梦 <span class="muted">· ${gn}</span></h2><div class="stcards">${stGenIds(g).map(card).join('')}</div>
+    <div class="muted stnote">只能选一只开始培养，其他的以后可以抽宝可梦、野外捕捉或在培育中心孵化得到。</div></div></section>`;
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>starterDetail(+b.dataset.st));
+  document.querySelectorAll('[data-stg]').forEach(b=>b.onclick=()=>{ stGen=+b.dataset.stg; stId=null; rStarter(); });
 }
 function chooseStarter(id){ starterMode=false; S.mons=[{uid:1,id,lv:5,exp:0,g:gRoll(id)}]; S.team=[1]; S.lead=1; S.nuid=2; S.chosen=true; stId=null; tab='ranch'; $('#modal').hidden=true; toast(`${SP[id][0]} 成为了你的搭档！`); render(); }
-/* 初始宝可梦的详情直接用图鉴的详情（Kris 2026-10-28）：左右切换在 29 只初始宝可梦里，底下是「选择」按钮 */
+/* 推荐培养：看最终进化的种族值（伊布看自己） */
+function stAdvice(id){ const ch=chainOf(id), fin=ch.filter(([i])=>!(EVO[i]||[]).length), f=id===133||fin.length!==1?id:fin[0][0], b=BASE6[f]||[0,0,0,0,0,0], [hp,at,df,sa,sd,sp]=b, fast=sp>=80;
+  const role=at-sa>=15?'物理攻击手':sa-at>=15?'特殊攻击手':'双刀（物理、特殊都能打）', main=at-sa>=15?'攻击':sa-at>=15?'特攻':(at>=sa?'攻击':'特攻');
+  const nat=at-sa>=15?(fast?'爽朗（+速度 −特攻）':'固执（+攻击 −特攻）'):sa-at>=15?(fast?'胆小（+速度 −攻击）':'内敛（+特攻 −攻击）'):(fast?'天真（+速度 −特防）':'马虎（+特攻 −特防）');
+  const tank=df+sd>=200?'，耐久也不错':'';
+  return `<ul class="stadv"><li><b>参考形态</b>${f===id?SP[id][0]+(id===133?'（有 8 种进化，看你想走哪个属性）':''):`最终进化 ${SP[f][0]}`} · 种族值合计 ${b.reduce((x,y)=>x+y,0)}</li><li><b>定位</b>${role}${fast?'，速度快':''}${tank}</li><li><b>推荐性格</b>${nat}</li><li><b>努力值优先</b>${main} + ${fast?'速度':'HP'}</li></ul>`; }
+/* 初始宝可梦的详情（Kris 2026-12-25 改成精简面板）：名称编号、属性、特性、Lv5、种族值、进化、推荐培养；左右切换在 29 只里，底下「返回选择 / 确认选择」 */
 let starterMode=false;
-function starterDetail(id){ stId=id; starterMode=true; dexForm=0; dexDetail(id); }
-function starterSkin(id){ const b=$('#battle'), i=STARTER_ALL.indexOf(id), n=STARTER_ALL.length;
-  b.querySelectorAll('[data-m="dn:prev"]').forEach(x=>x.dataset.m='sn:prev'); b.querySelectorAll('[data-m="dn:next"]').forEach(x=>x.dataset.m='sn:next');
-  const nav=b.querySelector('.md-nav'); if(nav){ const c=nav.querySelector('.muted'); if(c) c.textContent=`${i+1}/${n}`; else nav.insertAdjacentHTML('beforeend',`<span class="muted">${i+1}/${n}</span>`); }
-  const h=b.querySelector('.md-head>.muted'); if(h) h.textContent='选择你的第一只宝可梦';
-  b.querySelectorAll('.pd-en[data-m^="dg:"]').forEach(x=>{ if(!STARTER_ALL.includes(+x.dataset.m.slice(3))){ x.removeAttribute('data-m'); x.style.cursor='default'; } });   /* 进化后的形态不是初始宝可梦，不能点进去 */
-  const ct=b.querySelector('.pd-cnt'); if(ct) ct.remove(); const d=b.querySelector('#dlv'); if(d) d.closest('.row').remove();
-  const ha=b.querySelector('.md-hact'); if(ha) ha.innerHTML='<button class="btn alt" data-m="monclose">关闭</button>';
-  b.insertAdjacentHTML('beforeend',`<div class="row" style="padding:10px 16px 12px;border-top:1px solid var(--line)"><button class="btn red" data-m="stgo:${id}">选择 ${SP[id][0]} 作为我的搭档</button><button class="btn alt" data-m="monclose">再看看别的</button></div>`); }
+function starterDetail(id){ stId=id; starterMode=true; const L=STARTER_ALL, i=L.indexOf(id), T1=TYC[SP[id][2]]||'#7ac74c', T2=TYC[SP[id][8]||SP[id][2]]||T1, b=BASE6[id]||[];
+  const abs=abList(id).map(a=>`<div><b>${abName(a)}</b><div class="muted">${abDesc(a)}</div></div>`).join('')||'<span class="muted">—</span>';
+  $('#battle').innerHTML=`<div class="md-head"><div class="md-nav"><button class="btn alt" data-m="sn:prev" aria-label="上一只">◀</button><button class="btn alt" data-m="sn:next" aria-label="下一只">▶</button><span class="muted">${i+1}/${L.length}</span></div>
+    <div class="muted" style="text-align:center">选择你的第一只宝可梦</div><div class="md-hact"><button class="btn alt" data-m="monclose">关闭</button></div></div>
+  <div class="md-body stp">
+    <div class="stp-top"><div class="stp-art" style="--c1:${T1};--c2:${T2}"><img src="${SPR[id]}" alt=""></div>
+      <div class="stp-id"><div class="muted">#${String(id).padStart(3,'0')} · ${SP[id][1]} · 第${SP[id][9]}代</div><h2>${SP[id][0]}</h2><div class="sttys">${stTys(id,1)}</div><div class="stp-lv"><span>Lv.5</span>初始宝可梦</div></div></div>
+    <div class="stp-grid">
+      <section class="stp-s"><header>特性</header>${abs}</section>
+      <section class="stp-s"><header>种族值 <span class="muted">合计 ${b.reduce((x,y)=>x+y,0)}</span></header>${baseBars(id,false)}</section>
+      <section class="stp-s"><header>进化路线</header>${pdChain(id)}</section>
+      <section class="stp-s"><header>推荐培养</header>${stAdvice(id)}</section>
+    </div></div>
+  <div class="md-foot stp-foot"><button class="btn alt" data-m="monclose">返回选择</button><button class="btn red" data-m="stgo:${id}">确认选择 ${SP[id][0]}</button></div>`;
+  $('#battle').querySelectorAll('.pd-en[data-m]').forEach(x=>{ x.removeAttribute('data-m'); x.style.cursor='default'; });   /* 进化路线只看，不能点进图鉴 */
+  $('#modal').hidden=false; trimImgs('.stp-art>img,.pd-en img');
+  document.querySelectorAll('.stc').forEach(c=>{ const on=+c.dataset.st===id; c.classList.toggle('on',on); });
+}
 /* ---------- 委托任务（Kris 2026-10-25）：今天有新的 TO（Status = Ongoing Task / Ongoing Email）就随机生成一条；难度不超过训练家等级，等级固定混合，生成后不能改、不能重抽 ---------- */
 const CM_MAX=6, CMV={rows:null,at:0,loading:false,err:''};
 function cmFor(){ if(!S.cm||S.cm.day!==today()) S.cm={day:today(),list:[],seen:{},team:[]}; if(!S.cm.team) S.cm.team=[]; }
@@ -6035,7 +6060,7 @@ function bWin(){
 $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches('.bpop[data-dpx]')&&typeof D!=='undefined'&&D&&!D.busy){ D.menu='main'; return dRender(); } if(e.target.matches&&e.target.matches('.bpop[data-bpx]')&&B&&!B.busy){ B.menu='main'; return bRender(); }   /* 点弹窗外面关掉 */
   const x=e.target.closest('[data-m]'); if(!x) return; const m=x.dataset.m;
   
-  if(m==='monclose'){ dexOpen=false; monOpen=false; xchConfirm=''; $('#modal').hidden=true; return render(); }
+  if(m==='monclose'){ dexOpen=false; monOpen=false; starterMode=false; xchConfirm=''; $('#modal').hidden=true; return render(); }
   if(m.startsWith('dn:')){ navDex(m==='dn:next'?1:-1); return; }
   if(m==='nurok'){ $('#modal').hidden=true; B=null; render(); return; }
   if(m==='lall'){ S.mons.forEach(x=>{ x.lnew=[]; x.pf=[]; }); save(); learnDone(sel); return; }   /* 一键关闭：所有宝可梦的学习提示都不再弹，没处理的「想学会」还留在宝可梦详情里 */
@@ -6050,7 +6075,7 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
   if(m.startsWith('evoback:')){ showMon(+m.split(':')[1]); return; }
   if(m.startsWith('evoyes:')){ const [,u,to]=m.split(':'); evoAsking=null; const mm=mon(+u); if(mm) evolve(mm,+to); else { $('#modal').hidden=true; } return; }
   if(m.startsWith('evono:')){ const mm=mon(+m.split(':')[1]); evoAsking=null; if(mm){ mm.evoSkip=mm.lv; save(); } $('#modal').hidden=true; B=null; render(); return; }
-  if(m.startsWith('dg:')){ if(starterMode&&!STARTER_ALL.includes(+m.slice(3))) return; dexForm=0; dexDetail(+m.slice(3)); return; }
+  if(m.startsWith('dg:')){ dexForm=0; dexDetail(+m.slice(3)); return; }
   if(m==='evoclose'){ dexOpen=false; { const eu=evoLearnUid; evoLearnUid=null; if(eu&&mon(eu)){ render(); return learnPop(eu); } } { const g0=$('#dgrid'), dy=g0?g0.scrollTop:0; render(); const g1=$('#dgrid'); if(g1&&dy) g1.scrollTop=dy; }   /* 关掉图鉴详情：图鉴列表停在原来的位置，不跳回顶部（Kris 2026-12-23） */ if(monOpen&&mon(sel)&&!B) return showMon(sel); $('#modal').hidden=true; return; }
   if(m==='evodebug'){ const id=+x.dataset.id, ov=+(($('#dlv')||{}).value||0), lv=ov?Math.max(1,Math.min(100,ov)):rollLv(id,'pull'); S.mons.push({uid:S.nuid++,id,lv,exp:0,fr:0,shiny:!!x.dataset.shiny,g:gRoll(id)}); toast((x.dataset.shiny?'异色 ':'')+SP[id][0]+` Lv${lv} 加入了牧场`); save(); return; }
   if(m.startsWith('stgo:')){ chooseStarter(+m.slice(5)); return; }
@@ -7357,7 +7382,6 @@ function dexDetail(id){
    </div>
    <div class="pd-more">${LIVE()?'':`<div class="row"><label class="muted" for="dlv">等级</label><input id="dlv" type="number" min="1" max="100" placeholder="留空=按规则" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;width:110px"><button class="btn" data-m="evodebug" data-id="${v}">加入牧场</button><button class="btn alt" data-m="evodebug" data-id="${v}" data-shiny="1">加入异色</button><div class="muted" style="flex-basis:100%">测试用：不填等级就和抽卡一样（有进化的 Lv5，没有的 Lv10，神兽和幻兽固定 50 / 60 / 70）；填了就用你填的。</div></div>`}</div>
   </div>`;
-  if(starterMode) starterSkin(id);
   $('#modal').hidden=false;
   trimImgs('.pd-art>img,.pd-en img');
 }
@@ -23088,6 +23112,37 @@ html body .hmnav .ni img.navimg,html body .hmtop .hmnav .ni img.navimg{width:28p
 .gevgrp.n4 img,.gevgrp.n5 img{width:70px;height:70px}
 .gupg{display:flex;flex:none}.gupg img{width:52px!important;height:52px!important;margin-left:-8px;object-fit:contain;image-rendering:pixelated}.gupg img:first-child{margin-left:0}
 @media(max-width:700px){.gevgrp{display:grid;grid-template-columns:repeat(3,30px);gap:0 2px}.gevgrp img,.gevgrp.n4 img,.gevgrp.n5 img{width:30px;height:30px;margin:0}.gupg img{width:34px!important;height:34px!important;margin-left:-6px}}
+.stpage .stoak{padding:12px 14px}.ststeps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px}.ststeps span{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 3px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink2);font-weight:700}
+.ststeps span i{font-style:normal;font:11px var(--pix);background:var(--line);color:var(--ink);border-radius:999px;padding:1px 6px}.ststeps span.on{border-color:#4a7c3a;color:#2f6b34}.ststeps span.on i{background:#4a7c3a;color:#fff}.ststeps b{color:var(--ink2);font-weight:400}
+.stgens{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.stgens button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.stgens button:hover{border-color:#7fb857;transform:translateY(-1px)}.stgens button b{font-size:13px}.stgens button span{font-size:12px;color:var(--ink2)}.stgens button small{font-size:11px;color:var(--ink2);opacity:.8}
+.stgens button[aria-selected=true]{background:#2f6b34;border-color:#2f6b34;color:#fff}.stgens button[aria-selected=true] span,.stgens button[aria-selected=true] small{color:#e6f2dc}
+.stcards{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:6px 0 4px}
+.stc{position:relative;width:200px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 12px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.stc:hover{transform:translateY(-3px);border-color:var(--c1);box-shadow:0 8px 18px -10px var(--c1)}
+.stc .stimg{width:132px;height:132px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 22%,transparent) 0 60%,transparent 62%)}
+.stc .stimg img{width:120px;height:120px;image-rendering:pixelated;object-fit:contain}
+.stc>b{font-size:16px}.stc small{color:var(--ink2);font-size:12px}
+.stno{position:absolute;top:8px;right:10px;font:12px var(--pix);color:var(--ink2)}
+.stok{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;color:#fff;background:#4a7c3a;border-radius:6px;padding:1px 6px}
+.stc.on{border-color:#4a9a3a;background:color-mix(in srgb,#7fb857 12%,var(--card));box-shadow:0 0 0 2px #7fb85755}
+.sttys{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.stty{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 4px;border-radius:999px;background:var(--c);color:#fff;font-size:12px;font-weight:700}.stty.big{font-size:14px;padding:3px 10px 3px 6px}
+.stnote{text-align:center;margin-top:8px;font-size:12px}
+.stp{padding:14px 16px;overflow:auto}.stp-top{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.stp-art{width:150px;height:150px;flex:none;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 35%,#fff),color-mix(in srgb,var(--c2) 35%,#fff))}.stp-art img{width:128px;height:128px;image-rendering:pixelated;object-fit:contain}
+.stp-id h2{margin:2px 0 6px;font:400 26px var(--pix)}.stp-id .sttys{justify-content:flex-start}
+.stp-lv{margin-top:8px;display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}.stp-lv span{font:14px var(--pix);background:#2f6b34;color:#fff;border-radius:6px;padding:2px 8px}
+.stp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stp-s{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:0}.stp-s>header{font-weight:800;margin-bottom:6px}.stp-s>div+div{margin-top:6px}
+.stadv{margin:0;padding:0;list-style:none;display:grid;gap:6px}.stadv li{display:flex;gap:8px;font-size:13px}.stadv b{flex:none;width:76px;color:var(--ink2);font-weight:700}
+.stp-foot{display:flex;justify-content:flex-end;gap:10px}
+@media(max-width:900px){.stgens{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.stgens{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.stgens button{padding:6px 2px}.stgens button b{font-size:11px}.stgens button span{font-size:11px}.stgens button small{display:none}
+.stcards{gap:8px;flex-wrap:nowrap}.stc{width:auto;flex:1 1 0;min-width:0;padding:22px 4px 8px}.stc .stimg{width:84px;height:84px}.stc .stimg img{width:76px;height:76px}.stc>b{font-size:13px}.stc small{display:none}.stok{font-size:10px;padding:0 4px}
+.stp-grid{grid-template-columns:1fr}.stp-art{width:110px;height:110px}.stp-art img{width:96px;height:96px}.stp-id h2{font-size:22px}.stp-foot .btn{flex:1}}
+.battle:has(.stp){height:auto!important;max-height:calc(100% - 8px)}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
 html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
 html.dark body .emptyst{background:#1f241b}
