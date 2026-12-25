@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v849';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v850';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -9799,10 +9799,113 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
     gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。大 Boss 不受封印类招式影响（挑衅、再来一次、定身法、无理取闹、回复封锁、查封、封印、地狱突刺的封声）。称号：打赢 10 只「传说的见证者」、打赢任一地区大 Boss「地区守护神」、全部打赢（含组合）「传说征服者」、地狱全部通关「地狱行者」、梦魇全部通关「梦魇终结者」。</p>`),
     gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。称号：打赢 6 只「试炼挑战者」、12 只全部打赢「岛之霸者」。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。称号：讨伐任一组织「正义使者」、全部组织「邪恶克星」、全部组织的地狱难度「终极制裁者」。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
   ].join('')};
+/* ===== 游玩指南改版（Kris 2026-12-26）：顶部搜索 + 常用入口；左边分类导航（右边内容）；长内容做成可折叠的卡片（全部展开 / 收起）；
+   新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
+   内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
+const GNEWS=[
+ ['2026-12-26','quest','紧急任务、特别任务加「一键完成」：只交道具的任务一次完成，战斗任务不受影响'],
+ ['2026-12-26','type','对战进场：野生宝可梦滑进来后跳一下落地、扬起尘土；精灵球放出宝可梦时白光更亮、落地有能量光圈；血条框依次滑入、按钮依次亮起'],
+ ['2026-12-26','type','我方派出宝可梦时扔的是它自己的精灵球（捕获时用的球；抽到 / 孵化的按稀有度）'],
+ ['2026-12-26',null,'野外捕获成功只响一次音效（捕获弹窗那一次）'],
+ ['2026-12-25','type','被困住（紧束、火焰旋涡、潮旋……）每回合都有对应招式的特效'],
+ ['2026-12-25','type','对战经验条要等打赢、显示「获得经验」后才滑动；填满闪金光、等级翻转、宝可梦身上冒金色粒子和「LEVEL UP!」'],
+ ['2026-12-25','raise','升级时招式已满不再弹「想学会」，新招式记进详情的「想学会」，自己去换；用招式学习器还是会问'],
+ ['2026-12-25','adv','化石复原机最多 12 台（Lv40 前 2 台 + 金币买 10 台）'],
+ ['2026-12-25','quest','签到页只剩一个「一键领取全部」：签到、每日、每周、每月任务和全部完成奖励一次领完'],
+ ['2026-12-25',null,'珍宝阁：活动神兽补齐全部神兽，同一组（三圣鸟、卡璞……）一起一期、可以自选保底目标；神兽 / 幻兽只出第一形态；两边按地区轮换'],
+ ['2026-12-25','start','选初始宝可梦页改版：大木博士、世代切换、先选中再到底部确认'],
+ ['2026-12-25',null,'各页卡片里的宝可梦图大小统一（地区形态不再特别小）'],
+ ['2026-12-25','rank','主页「传说宝可梦挑战」卡片：改成显示已打赢几只，点了去「冒险 → 传说宝可梦挑战」'],
+ ['2026-12-24','start','上方大类按钮换成新图标']];
+const gNewSec=k=>GNEWS.some(([d,sec])=>sec===k&&(Date.now()-Date.parse(d+'T00:00:00+08:00'))<7*864e5);
+const GTABS2=()=>[...GTABS,['news','更新记录']];
+GSEC.news=()=>{ const by={}; GNEWS.forEach(([d,sec,t])=>{ (by[d]=by[d]||[]).push([sec,t]); }); const nm=Object.fromEntries(GTABS);
+  return `<div class="card gbox" data-nofold="1"><h3 class="gh">更新记录 <span class="muted">最近改过的规则和玩法，7 天内的标 NEW</span></h3>${Object.entries(by).map(([d,L])=>`<div class="gnd"><div class="gndd">${d.slice(5).replace('-','/')}${(Date.now()-Date.parse(d+'T00:00:00+08:00'))<7*864e5?'<span class="gnew">NEW</span>':''}</div><ul class="gndl">${L.map(([sec,t])=>`<li>${sec?`<button class="gndsec" data-gjump="${sec}">${nm[sec]}</button>`:''}${t}</li>`).join('')}</ul></div>`).join('')}</div>`; };
+/* 今日必做 / 新手成长路线 / 页面入口（新手入门最上面） */
+function gToday(){ const ok=(b,txt)=>`<span class="gtk ${b?'ok':''}">${b?'✓ ':''}${txt}</span>`, tl=S.tl||1, rows=[];
+  try{ questsFor(); }catch(e){}
+  const qd=(S.quests||[]).filter(q=>q.c).length, qn=(S.quests||[]).length;
+  rows.push(['ball','签到',ok(S.checkin&&S.checkin.last===today(),S.checkin&&S.checkin.last===today()?'已签到':'还没签到'),'daily']);
+  rows.push(['candy','每日任务',ok(qn&&qd>=qn,`已领 ${qd} / ${qn}`),'daily']);
+  if(tl>=(FEAT.urg||0)){ try{ const u=UG(), d=u.list.filter(q=>q.st==='done').length; rows.push(['m_xp1','紧急任务',ok(d>=u.list.length,`完成 ${d} / ${u.list.length}`),'urg']); }catch(e){} }
+  rows.push(['berry','喂食 / 训练宝可梦',ok(false,`每只每天 ${BRMAX} 次`),'box']);
+  if(tl>=(FEAT.explore||0)) rows.push(['b_great','派宝可梦去探索',ok(false,'时间到了回来领奖励'),'explore']);
+  rows.push(['b_ultra','打世界 Boss',ok(false,'每小时整点刷新'),'boss']);
+  return `<div class="card gbox gtoday" data-nofold="1"><h3 class="gh">今日必做 <span class="muted">按一下「前往」直接去</span></h3><div class="gtdl">${rows.map(([ic,t,st,tab])=>`<div class="gtd"><span class="gtdi">${iImg(ic,28)}</span><b>${t}</b>${st}<button class="btn alt" data-ggo="${tab}">前往</button></div>`).join('')}</div></div>`; }
+function gRoute(){ const nb=Object.keys(S.badges||{}).length, nc=Object.keys(S.champ||{}).length, leg=S.mons.some(m=>SP[m.id]&&SP[m.id][10]>=2);
+  const R=[['选好初始宝可梦',!!S.chosen,'ranch'],['捕捉第一只野生宝可梦',(S.stats&&S.stats.caught||0)>0,'wild'],[`赢下第一枚徽章（Lv${FEAT.gym||5} 开放道馆）`,nb>0,'gym'],['训练家升到 Lv10',(S.tl||1)>=10,'daily'],['打倒四天王、成为地区冠军',nc>0,'e4'],['收服第一只神兽 / 幻兽',leg,'gacha']];
+  const cur=R.findIndex(r=>!r[1]);
+  return `<div class="card gbox" data-nofold="1"><h3 class="gh">新手成长路线 <span class="muted">${cur<0?'全部完成了！':`下一步：${R[cur][0]}`}</span></h3><ol class="grt">${R.map(([t,d,tab],i)=>`<li class="${d?'done':i===cur?'cur':''}"><span class="grn">${d?'✓':i+1}</span><b>${t}</b>${!d?`<button class="btn ${i===cur?'':'alt'}" data-ggo="${tab}">前往</button>`:''}</li>`).join('')}</ol></div>`; }
+const GDESC={mons:'队伍、我的宝可梦、图鉴、研究所',daily:'签到、委托、紧急、特别任务、里程碑、日记',gacha:'抽宝可梦、开宝箱',adv:'野外捕捉、传说宝可梦挑战、霸主',battle:'对战、世界 Boss、道馆、四天王、传奇训练家',ranchg:'探索、农场、矿洞、钓鱼、化石',care:'培育中心、宝可梦中心',rank:'段位、图鉴、异色排名',items:'背包、制作',shop:'商场、拍卖、交换'};
+function gEntries(){ return `<div class="card gbox" data-nofold="1"><h3 class="gh">页面入口 <span class="muted">每个大类里有什么</span></h3><div class="gent">${GROUPS.filter(g=>GDESC[g[0]]).map(g=>`<button class="gen" data-ggo="${g[2][0]}"><span class="geni">${pxIcon(g[0])}</span><b>${g[1]}</b><small>${GDESC[g[0]]}</small></button>`).join('')}</div></div>`; }
+/* 等级开放：现在的进度 + 接下来开放什么 */
+function gLvNow(){ const tl=S.tl||1, nd=tneed(tl), x=S.tx||0, nm=Object.fromEntries(TABS), up=Object.entries(FEAT).filter(([k,v])=>v>tl).sort((a,b)=>a[1]-b[1]);
+  return `<div class="card gbox glv" data-nofold="1"><h3 class="gh">你的训练家等级</h3><div class="glvt"><b>Lv ${tl}</b>${tl>=100?'<span class="muted">已满级</span>':`<span class="muted">还差 ${(nd-x).toLocaleString()} 经验升到 Lv${tl+1}</span>`}</div><div class="bar"><i style="width:${tl>=100?100:Math.round(100*x/nd)}%"></i></div>
+    <div class="glvn">${up.length?up.slice(0,4).map(([k,v],i)=>`<div class="glvi ${i?'':'nx'}"><span>Lv ${v}</span><b>${nm[k]||k}</b>${i?'':'<em>下一个</em>'}</div>`).join(''):'<span class="muted" style="grid-column:1/-1">所有按等级开放的功能都开了！</span>'}</div></div>`; }
+/* 属性克制查询：选攻击属性、防御属性（可选两个），直接看倍率；下面列这组防御属性的弱点和抗性 */
+let gTq={a:'火',d1:'草',d2:''};
+const gMul=(a,d)=>{ const v=(CHART[a]||{})[d]; return v==null?1:v; };
+function gTypeQ(){ const {a,d1,d2}=gTq, m=gMul(a,d1)*(d2?gMul(a,d2):1), lab=m===0?'没有效果':m>=2?'效果拔群':m<1?'效果不好':'普通';
+  const chips=(k,v,none)=>`<div class="gtqc">${none?`<button class="gtqb ${!v?'on':''}" data-gtq="${k}:">无</button>`:''}${TYPES.map(t=>`<button class="gtqb ${v===t?'on':''}" data-gtq="${k}:${t}" style="--c:${TYC[t]}">${t}</button>`).join('')}</div>`;
+  const def=TYPES.map(t=>[t,gMul(t,d1)*(d2?gMul(t,d2):1)]), grp=(f,l)=>{ const L=def.filter(([t,v])=>f(v)); return L.length?`<div class="gtqg"><span>${l}</span>${L.map(([t,v])=>`${gTy(t)}<small>×${v}</small>`).join(' ')}</div>`:''; };
+  return `<div class="card gbox gtq" data-nofold="1"><h3 class="gh">属性克制查询 <span class="muted">倍率直接读游戏里的属性表</span></h3>
+    <div class="gtql">攻击属性</div>${chips('a',a)}<div class="gtql">防御属性 1</div>${chips('d1',d1)}<div class="gtql">防御属性 2</div>${chips('d2',d2,1)}
+    <div class="gtqr m${String(m).replace('.','_')}"><span>${gTy(a)} 攻击 → ${gTy(d1)}${d2?' '+gTy(d2):''}</span><b>×${m}</b><em>${lab}</em></div>
+    <div class="gtqs"><b>${d1}${d2?' / '+d2:''} 的弱点和抗性</b>${grp(v=>v>=4,'×4 弱点')}${grp(v=>v===2,'×2 弱点')}${grp(v=>v===.5,'×0.5 抵抗')}${grp(v=>v===.25,'×0.25 抵抗')}${grp(v=>v===0,'无效')}</div></div>`; }
+/* 道具百科：分类 + 搜索；点一个看详情 */
+const GIC=[['all','全部'],['ball','精灵球'],['med','药品'],['exp','经验 / 糖果'],['grow','养成'],['berry','树果'],['evo','进化道具'],['mega','超级石'],['z','Z 纯晶'],['gem','宝石'],['plate','石板'],['hold','携带道具'],['sig','专属道具'],['key','手环 / 腕带']];
+const gItCat=k=>k==='ball'||/^b_/.test(k)?'ball':k==='candy'||k==='berry'||/^m_xp/.test(k)?'exp':k==='potion'||/^m_/.test(k)?'med':/^(pp_|vit_|mc_|mt_)/.test(k)||k==='abcap'?'grow':/^br_/.test(k)?'berry':/^i\d/.test(k)||k==='link'?'evo':/^ms_/.test(k)?'mega':/^zc_/.test(k)?'z':/^gm_/.test(k)?'gem':/^pl_/.test(k)?'plate':/^hd_/.test(k)?'hold':/^sg_/.test(k)?'sig':['megaring','dynaband','teraorb','zring','zcell'].includes(k)?'key':'other';
+let gIq={c:'all',q:'',n:60};
+function gItemList(){ const q=gIq.q.trim(); return Object.keys(ITEMS).filter(k=>k!=='tm'&&(gIq.c==='all'||gItCat(k)===gIq.c)&&(!q||ITEMS[k][0].includes(q)||(ITEMS[k][1]||'').includes(q))); }
+function gItems(){ const L=gItemList();
+  return `<div class="card gbox gib" data-nofold="1"><h3 class="gh">道具百科 <span class="muted">${Object.keys(ITEMS).length - 1} 种道具 · 点一个看详情</span></h3>
+    <input class="gis" id="gis" type="search" placeholder="搜索道具名称或效果……" value="${pvlEscH?pvlEscH(gIq.q):gIq.q}"><div class="gic">${GIC.map(([k,n])=>`<button class="gtqb ${gIq.c===k?'on':''}" data-gic="${k}">${n}</button>`).join('')}</div>
+    <div class="gil">${L.slice(0,gIq.n).map(k=>`<button class="gii" data-gitem="${k}">${iImg(k,30)}<b>${ITEMS[k][0]}</b>${S.items[k]?`<small>×${S.items[k]}</small>`:''}</button>`).join('')||'<div class="muted">找不到这个道具</div>'}</div>${L.length>gIq.n?`<button class="btn alt gimore" id="gimore">再显示 ${Math.min(60,L.length-gIq.n)} 个（共 ${L.length} 个）</button>`:''}</div>`; }
+function gItemPop(k){ if(!ITEMS[k]) return; const cat=(GIC.find(c=>c[0]===gItCat(k))||['','其他'])[1];
+  showRes({title:ITEMS[k][0],body:`<div class="gip"><span class="gipi">${iImg(k,64)}</span><div><span class="gipc">${cat}</span><p>${ITEMS[k][1]||''}</p><div class="muted">持有 ${(S.items[k]||0).toLocaleString()} 个</div></div></div>`,actions:[['去背包',()=>{ $('#gpop').hidden=true; go('bag'); },''],['关闭',()=>{ $('#gpop').hidden=true; },'alt']]}); }
+/* 全局搜索：所有分类的卡片标题和内文、道具名、页面名 */
+let GIDX=null;
+function gIndex(){ if(GIDX) return GIDX; const out=[], div=document.createElement('div');
+  GTABS.forEach(([k,n])=>{ try{ div.innerHTML=GSEC[k](); div.querySelectorAll('.gbox').forEach((b,i)=>{ const h=b.querySelector('.gh'), t=(h?h.textContent:'').trim(), tx=b.textContent.replace(/\s+/g,' '); out.push({k:'sec',sec:k,secn:n,i,t,tx}); }); }catch(e){} });
+  GIDX=out; setTimeout(()=>{ GIDX=null; },60000); return out; }
+function gSearch(q){ q=q.trim(); if(!q) return []; const R=[];
+  TABS.forEach(([k,n])=>{ if(n.includes(q)&&GROUPS.some(g=>g[2].includes(k))) R.push({k:'tab',tab:k,t:n}); });
+  gIndex().forEach(e=>{ const at=e.t.includes(q), ix=e.tx.indexOf(q); if(at||ix>=0){ const sn=ix<0?'':e.tx.slice(Math.max(0,ix-18),ix+q.length+30); R.push({...e,sn,sc:at?2:1}); } });
+  Object.keys(ITEMS).forEach(k=>{ if(k!=='tm'&&ITEMS[k][0].includes(q)) R.push({k:'item',it:k,t:ITEMS[k][0]}); });
+  if(TYPES.includes(q)) R.unshift({k:'type',t:q});
+  return R.sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,14); }
+function gSearchShow(q){ const box=$('#gsr'); if(!box) return; const R=gSearch(q); if(!q.trim()){ box.hidden=true; return; }
+  const hl=t=>pvlEscH(t).split(pvlEscH(q.trim())).join(`<mark>${pvlEscH(q.trim())}</mark>`);
+  box.innerHTML=R.length?R.map((r,i)=>`<button class="gsri" data-gsr="${i}">${r.k==='tab'?`<span class="gsrk">页面</span><b>${hl(r.t)}</b>`:r.k==='item'?`<span class="gsrk">道具</span>${iImg(r.it,20)}<b>${hl(r.t)}</b>`:r.k==='type'?`<span class="gsrk">属性</span><b>查 ${r.t} 的克制</b>`:`<span class="gsrk">${r.secn}</span><b>${hl(r.t)}</b>${r.sn?`<small>…${hl(r.sn)}…</small>`:''}`}</button>`).join(''):'<div class="muted" style="padding:10px">找不到相关内容</div>';
+  box.hidden=false; box.__R=R; }
+function gGoBox(sec,i){ guideTab=sec; try{localStorage.setItem('ose.ranch.guide',sec)}catch(e){} rGuide(); const b=document.querySelectorAll('#gdc > .gbox')[i]; if(b){ b.classList.remove('fold'); b.scrollIntoView({block:'start',behavior:'smooth'}); b.classList.add('gflash'); setTimeout(()=>b.classList.remove('gflash'),1600); } }
+/* 关联跳转：内文里的「每日 → 签到 / 任务」和粗体的页面名 / 道具名可以点 */
+function gLinkify(root){ const tabBy={}; TABS.forEach(([k,n])=>{ if(GROUPS.some(g=>g[2].includes(k))) tabBy[n]=k; }); GROUPS.forEach(g=>{ if(!tabBy[g[1]]) tabBy[g[1]]=g[2][0]; });
+  const itBy={}; Object.keys(ITEMS).forEach(k=>{ if(k!=='tm') itBy[ITEMS[k][0]]=k; });
+  root.querySelectorAll('.gbox:not([data-nofold]) b').forEach(b=>{ if(b.closest('button,a,.gtb th')) return; const t=b.textContent.trim(); const m=t.match(/→\s*(.+)$/), k=m?tabBy[m[1].trim()]:tabBy[t];
+    if(k&&k!=='guide'){ b.classList.add('glink'); b.dataset.ggo=k; b.title='前往「'+(TABNAME[k]||t)+'」'; } else if(itBy[t]){ b.classList.add('glink','git'); b.dataset.gitem=itBy[t]; b.title='看道具详情'; } }); }
 function rGuide(){
   if(!GSEC[guideTab]) guideTab='start';
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh gdh"><div class="xart" style="background-image:url(${XART.guide})"></div><h2 class="xt">游玩指南</h2><div class="muted">玩法、规则和数字都在这里（数字是直接读游戏里的设定，会跟着更新）。</div><div class="pz-seg" role="tablist" style="margin-top:8px">${GTABS.map(([k,n])=>`<button role="tab" data-gt="${k}" aria-selected="${k===guideTab}">${n}</button>`).join('')}</div></div>${GSEC[guideTab]()}</section>`;
-  document.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{ guideTab=b.dataset.gt; try{localStorage.setItem('ose.ranch.guide',guideTab)}catch(e){} rGuide(); window.scrollTo(0,0); });
+  const T=GTABS2(), extra=guideTab==='start'?gToday()+gRoute()+gEntries():guideTab==='unlock'?gLvNow():guideTab==='type'?gTypeQ():guideTab==='item'?gItems():'';
+  $('#main').innerHTML=`<section class="panel gdpage"><div class="card xhero bgh gdh"><div class="xart" style="background-image:url(${XART.guide})"></div><h2 class="xt">游玩指南</h2><div class="muted">游戏百科：玩法、规则和数字都在这里（数字直接读游戏里的设定，会跟着更新）。</div>
+    <div class="gsw"><input id="gsq" type="search" placeholder="搜索规则、道具、属性、页面……" autocomplete="off"><div id="gsr" class="gsr" hidden></div></div>
+    <div class="gqk"><button data-gjump="start">新手入门</button><button data-gjump="type">属性克制查询</button><button data-gjump="item">道具百科</button><button data-gjump="unlock">等级开放</button><button data-gjump="news">更新记录</button></div></div>
+  <div class="gdl"><nav class="gdn" aria-label="指南分类">${T.map(([k,n])=>`<button data-gt="${k}" aria-current="${k===guideTab}">${n}${gNewSec(k)?'<span class="gnew">NEW</span>':''}</button>`).join('')}</nav>
+    <div class="gdc" id="gdc"><div class="gdbar"><b>${(T.find(x=>x[0]===guideTab)||['',''])[1]}</b><span class="gfa"><button class="btn alt" data-gfold="0">全部展开</button><button class="btn alt" data-gfold="1">全部收起</button></span></div>${extra}${GSEC[guideTab]()}</div></div></section>`;
+  /* 折叠：标题点一下展开 / 收起；一开始只展开前 2 张（自己加的互动卡片不折） */
+  let n=0; document.querySelectorAll('#gdc > .gbox').forEach(b=>{ if(b.dataset.nofold) return; const h=b.querySelector(':scope > .gh'); if(!h) return; const bd=document.createElement('div'); bd.className='gbd'; while(h.nextSibling) bd.appendChild(h.nextSibling); b.appendChild(bd); b.classList.add('gfd'); if(n++>=2) b.classList.add('fold'); h.setAttribute('role','button'); h.tabIndex=0; const tg=()=>b.classList.toggle('fold'); h.onclick=tg; h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } }; });
+  document.querySelectorAll('[data-gfold]').forEach(x=>x.onclick=()=>document.querySelectorAll('#gdc > .gbox.gfd').forEach(b=>b.classList.toggle('fold',x.dataset.gfold==='1')));
+  gLinkify(document.getElementById('gdc'));
+  const sw=t=>{ guideTab=t; try{localStorage.setItem('ose.ranch.guide',guideTab)}catch(e){} rGuide(); window.scrollTo(0,0); };
+  document.querySelectorAll('[data-gt],[data-gjump]').forEach(b=>b.onclick=()=>sw(b.dataset.gt||b.dataset.gjump));
+  document.querySelectorAll('#gdc [data-ggo]').forEach(b=>b.onclick=()=>go(b.dataset.ggo));
+  document.querySelectorAll('#gdc [data-gitem]').forEach(b=>b.onclick=()=>gItemPop(b.dataset.gitem));
+  document.querySelectorAll('[data-gtq]').forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.gtq.split(':'); gTq[k]=v; if(k==='d1'&&gTq.d2===v) gTq.d2=''; if(k==='d2'&&v===gTq.d1) gTq.d2=''; const y=window.scrollY; rGuide(); window.scrollTo(0,y); });
+  document.querySelectorAll('[data-gic]').forEach(b=>b.onclick=()=>{ gIq.c=b.dataset.gic; gIq.n=60; const y=window.scrollY; rGuide(); window.scrollTo(0,y); });
+  { const gm=$('#gimore'); if(gm) gm.onclick=()=>{ gIq.n+=60; const y=window.scrollY; rGuide(); window.scrollTo(0,y); }; const gi=$('#gis'); if(gi){ let tm; gi.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ gIq.q=gi.value; gIq.n=60; const y=window.scrollY; rGuide(); window.scrollTo(0,y); const g2=$('#gis'); if(g2){ g2.focus(); g2.setSelectionRange(g2.value.length,g2.value.length); } },250); }; } }
+  { const q=$('#gsq'), box=$('#gsr'); let tm; q.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>gSearchShow(q.value),150); }; q.onkeydown=e=>{ if(e.key==='Escape'){ q.value=''; box.hidden=true; } if(e.key==='Enter'){ const f=box.querySelector('.gsri'); if(f) f.click(); } };
+    box.onclick=e=>{ const b=e.target.closest('[data-gsr]'); if(!b) return; const r=box.__R[+b.dataset.gsr]; box.hidden=true; if(r.k==='tab') go(r.tab); else if(r.k==='item') gItemPop(r.it); else if(r.k==='type'){ gTq.a=r.t; sw('type'); } else gGoBox(r.sec,r.i); };
+    document.addEventListener('click',function off(e){ if(!document.contains(box)) return document.removeEventListener('click',off); if(!e.target.closest('.gsw')) box.hidden=true; }); }
 }
 
 /* ---------- NPC 人物图（Kris 2026-10-25）---------- */
@@ -23344,6 +23447,42 @@ canvas.fxov{background:none!important;border:0!important;border-radius:0!importa
 .gppf{position:absolute;pointer-events:none;z-index:6;border-radius:50%}.gppf.nrg{border-radius:1px;box-shadow:0 0 6px #fff}
 .pbg{position:absolute;pointer-events:none;z-index:4;border-radius:50%;background:radial-gradient(circle,#ffffffee 0,#fff6c099 30%,#ffffff00 65%)}
 .ugall{margin-left:auto}.sqh2 .sqall{margin-left:auto;font-size:13px;padding:6px 14px}.sqh2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gdpage .gsw{position:relative;margin-top:10px;max-width:560px}.gsw input{width:100%;box-sizing:border-box;padding:10px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:var(--card)}.gsw input:focus{outline:none;border-color:#4a7c3a}
+.gsr{position:relative;z-index:2;margin-top:6px;max-height:340px;overflow:auto;background:var(--paper,#fffdf6);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px -10px #0005}
+.gsri{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.gsri:hover{background:color-mix(in srgb,#7fb857 12%,transparent)}.gsri small{flex-basis:100%;color:var(--ink2);font-size:12px}.gsri mark{background:#ffe48a;color:inherit;border-radius:3px}
+.gsrk{font-size:11px;font-weight:800;color:#fff;background:#4a7c3a;border-radius:6px;padding:1px 6px}
+.gqk{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.gqk button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.gqk button:hover{border-color:#4a7c3a;color:#2f6b34}
+.gdl{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:start}
+.gdn{position:sticky;top:70px;display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.gdn button{display:flex;align-items:center;gap:6px;text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.gdn button:hover{background:color-mix(in srgb,#7fb857 12%,transparent)}
+.gdn button[aria-current=true]{background:#2f6b34;color:#fff}
+.gnew{margin-left:auto;font-size:10px;font-weight:900;color:#fff;background:#e0a020;border-radius:6px;padding:1px 5px;letter-spacing:.03em}
+.gdbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.gdbar b{font-size:18px}.gfa{display:flex;gap:6px}.gfa .btn{padding:5px 10px;font-size:12px}
+.gdc .gbox{font-size:14.5px;line-height:1.75}.gdc .gbox p,.gdc .gbox li{font-size:14.5px}.gdc .gh{font-size:16px}
+.gdc .gtb{font-size:13.5px}.gdc .gtb tbody tr:nth-child(even){background:color-mix(in srgb,var(--line) 35%,transparent)}.gdc .gtb th{position:sticky;top:0;background:var(--card)}
+.gbox.gfd>.gh{cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}.gbox.gfd>.gh:after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);transition:transform .2s;flex:none}
+.gbox.gfd.fold>.gh:after{transform:rotate(-45deg)}.gbox.fold>.gbd{display:none}.gbox.gfd.fold{padding-bottom:10px}.gbox.gfd.fold>.gh{margin-bottom:0}
+.gbox.gflash{animation:gflash 1.6s}@keyframes gflash{0%,40%{box-shadow:0 0 0 3px #e0a020}100%{box-shadow:none}}
+.glink{color:#2f6b34;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.glink:hover{color:#1f4d24;text-decoration-style:solid}.glink.git{color:#a06a00}
+.gtdl{display:grid;gap:6px}.gtd{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.gtdi{display:grid;place-items:center}
+.gtk{font-size:12px;color:var(--ink2);padding:2px 8px;border-radius:999px;background:var(--line)}.gtk.ok{background:#e2f1d8;color:#2f6b34;font-weight:800}.gtd .btn{padding:5px 12px;font-size:12px}
+.grt{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:none}.grt li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}.grt li .btn{margin-left:auto;padding:5px 12px;font-size:12px}
+.grn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);color:var(--ink2)}.grt li.done{opacity:.7}.grt li.done .grn{background:#7fb857;color:#fff}.grt li.cur{border-color:#e0a020;background:color-mix(in srgb,#ffe48a 22%,var(--card))}.grt li.cur .grn{background:#e0a020;color:#fff}
+.gent{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.gen{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.gen:hover{border-color:#4a7c3a;transform:translateY(-1px)}
+.geni{grid-row:1/3;display:grid;place-items:center}.geni img{width:36px;height:36px;object-fit:contain}.gen b{font-size:14px}.gen small{font-size:11px;color:var(--ink2);line-height:1.4}
+.glvt{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.glvt b{font:400 26px var(--pix);color:#2f6b34}.glv .bar{height:10px}
+.glvn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.glvi{display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.glvi span{font:13px var(--pix);color:var(--ink2)}.glvi.nx{border-color:#e0a020;background:color-mix(in srgb,#ffe48a 22%,var(--card))}.glvi em{font-style:normal;font-size:11px;color:#a06a00;font-weight:800}
+.gtql{font-size:12px;font-weight:800;color:var(--ink2);margin:8px 0 4px}.gtqc,.gic{display:flex;gap:4px;flex-wrap:wrap}
+.gtqb{padding:3px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.gtqb[style]:hover{border-color:var(--c)}.gtqb.on{background:var(--c,#2f6b34);border-color:var(--c,#2f6b34);color:#fff}
+.gtqr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line)}.gtqr b{font:400 30px var(--pix)}.gtqr em{font-style:normal;font-weight:800}
+.gtqr.m2,.gtqr.m4{border-color:#d8473a}.gtqr.m2 b,.gtqr.m4 b,.gtqr.m2 em,.gtqr.m4 em{color:#d8473a}.gtqr.m0_5,.gtqr.m0_25{border-color:#3b82c4}.gtqr.m0_5 b,.gtqr.m0_25 b,.gtqr.m0_5 em,.gtqr.m0_25 em{color:#3b82c4}.gtqr.m0 b,.gtqr.m0 em{color:#777}
+.gtqs{margin-top:10px;display:grid;gap:6px}.gtqg{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.gtqg span{width:84px;font-size:12px;font-weight:800;color:var(--ink2)}.gtqg small{font-size:11px;color:var(--ink2);margin-right:4px}
+.gis{width:100%;box-sizing:border-box;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px;background:var(--card)}
+.gil{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}.gii{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;text-align:left;cursor:pointer;min-width:0}.gii b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:700;line-height:1.3}.gii small{margin-left:auto;color:var(--ink2);font-size:11px}.gii:hover{border-color:#e0a020}
+.gimore{margin-top:8px;width:100%}.gip{display:flex;gap:14px;align-items:flex-start;text-align:left}.gipi{flex:none;width:72px;height:72px;display:grid;place-items:center;border-radius:12px;background:var(--line)}.gipc{font-size:11px;font-weight:800;color:#fff;background:#a06a00;border-radius:6px;padding:1px 7px}.gip p{margin:6px 0}
+.gnd{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.gndd{font:14px var(--pix);color:#2f6b34;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.gndl{margin:0;padding-left:18px;display:grid;gap:4px}.gndsec{margin-right:6px;font-size:11px;font-weight:800;color:#2f6b34;background:#e2f1d8;border:0;border-radius:6px;padding:1px 6px;cursor:pointer}
+@media(max-width:900px){.gdl{grid-template-columns:1fr}.gdn{position:static;flex-direction:row;overflow-x:auto;padding:6px}.gdn button{flex:none;white-space:nowrap;padding:7px 11px}.gnew{margin-left:4px}}
+@media(max-width:600px){.gtd{grid-template-columns:30px 1fr auto;}.gtd .gtk{grid-column:2;grid-row:2;justify-self:start}.gtd .btn{grid-row:1/3;grid-column:3}.gdbar b{font-size:16px}.gnd{grid-template-columns:1fr}}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
 html body .emptyst::before{content:"";width:38px;height:38px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='none' stroke='%2351604b' stroke-width='3'/%3E%3Cpath d='M3 24h42' stroke='%2351604b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23fff' stroke='%2351604b' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
 html.dark body .emptyst{background:#1f241b}
