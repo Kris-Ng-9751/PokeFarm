@@ -1758,7 +1758,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v841';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v842';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3820,7 +3820,7 @@ function bRender(){
   const menu=b.menu||'main';
   const has=k=>(S.items[k]||0)>0;
   const pct=(h,x)=>Math.max(0,Math.round(100*h/x)), hc=p=>p>50?'g':p>20?'y':'r';
-  const fp=pct(FH,fxV(b)), mp=pct(MH,mxV(b)), real=b.mon, xp=real.lv>=100?100:Math.round(100*real.exp/need(real.lv));
+  const fp=pct(FH,fxV(b)), mp=pct(MH,mxV(b)), real=b.mon, xH=b.__xp0&&!b.__xpAnim&&b.__xp0.nm===SP[real.id][0]?b.__xp0:null, xp=xH?xH.pct:real.lv>=100?100:Math.round(100*real.exp/need(real.lv));
   const foeLeft=b.foes.length-b.fcur-(FH<=0?1:0), foeCnt=b.foes.length>1?`<span class="gfc" title="对方还剩 ${foeLeft} 只（共 ${b.foes.length} 只）">${iImg('ball',14)}×${Math.max(0,foeLeft)}</span>`:'';   /* 对方还剩几只（Kris 2026-12-19：原本的红点改成 ×数字，放在等级旁边）；单只对手（野外）不显示 */
   const myBack=spbM(b.me,b.me.shiny);
   const tags=`${b.me.tera&&!ogIsT(b.me)?`<span class="tag r3">${teraIc(b.me.tera,14)}太晶 ${b.me.tera}</span>`:''}${dynV(b)?`<span class="tag r4">${GMX[b.me.id]?'超极巨化':'极巨化'} ${b.dyn}</span>`:''}${b.me.id!==b.mon.id?`<span class="tag r4">${fcTag(b.me.id)||(b.me.id===10117?'羁绊变身':b.me.id===10182?'群聚变形':(b.me.id===10022||b.me.id===10023||b.me.id===10155||b.me.id===10156)?'合体':b.me.id===10157?'究极爆发':b.me.id===10190?'无极巨化':b.me.id===10276?'太晶形态':b.me.id===10277?teraIc('星晶',14)+'星晶形态':b.me.id===10077||b.me.id===10078?'原始回归':'Mega')}</span>`:''}`;
@@ -3836,7 +3836,7 @@ function bRender(){
    <div class="gsp foe ${b.__fntShow===b.fcur+':'+b.foe.id?'fntd':''} ${fdynV(b)?'dyn':''} ${b.foe.tera?'tera':''}"><i class="gshd" aria-hidden="true"></i><img class="gs" data-k="${bt?1.9:1.62}" ${bt?'data-th=".36"':''} id="bfoe" src="${spfM(b.foe,b.foe.shiny)}" alt=""></div>
    <div class="gsp me ${b.me&&b.mh<=0&&b.__mfntShow===b.cur+':'+b.me.id?'fntd':''} ${dynV(b)||(b.__koDyn===b.cur&&b.mh<=0)?'dyn':''} ${b.me.tera?'tera':''}"><i class="gshd" aria-hidden="true"></i><img class="gs ${myBack?'':'flip'}" data-k="${bt?1.7:2.32}" ${bt?'data-th=".27"':''} id="bme" src="${myBack||spfM(b.me,b.me.shiny)}" alt=""></div>${bt?btAllies(b):''}${bgk==='forest'?'<div class="gfg" aria-hidden="true"></div>':''}
    <div class="ginfo f ${b.__fntShow===b.fcur+':'+b.foe.id?'fntinfo':''}"><div class="gn"><b class="gnm">${SP[(b.__evoNm&&b.stg&&b.stg.n<b.__evoNm.n)?b.__evoNm.id:fcNameId(b,b.foe,"#bfoe")][0]}${gSym(b.foe.g)}${S.dex&&S.dex[b.foe.id]?`<span class="cmark" title="已经捕获过">${iImg('ball',14)}</span>`:''}</b>${foeCnt}<span>Lv${b.foe.lv}</span></div><div class="gmi"><span class="tag" title="打倒它后，出场的宝可梦在这一项上加努力值（Lv50 以上 +4，Lv25 以上 +2，其它 +1）">打倒后：${evHint(b.foe.id,b.foe.lv)}</span>${b.foe.shiny?'<span class="tag r4">异色</span>':''}${b.foe.tera?`<span class="tag r3">${teraIc(b.foe.tera,14)}太晶 ${b.foe.tera}</span>`:''}${b.foe.dyn>0?`<span class="tag r4">${GMX[b.foe.id]?'超极巨化':'极巨化'}${b.foe.dyn>100?'':' '+b.foe.dyn}</span>`:''}${b.foe.gm&&b.foe.gm.used&&b.foe.gm.k==='mega'?'<span class="tag r3">Mega</span>':''}${(b.foe.id===10077||b.foe.id===10078)&&!(b.foe.gm&&b.foe.gm.k==='mega')?'<span class="tag r3">原始回归</span>':''}${b.foe.id===10117?'<span class="tag r3">羁绊变身</span>':''}${b.foe.id===10277?`<span class="tag r4">${teraIc('星晶',14)}星晶形态</span>`:''}${b.foe.gm&&!b.foe.gm.used?`<span class="tag" title="这只会用 ${GMN[b.foe.gm.k]}">王牌：${GMN[b.foe.gm.k]}</span>`:''}${stTags(b.foe)}</div><div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${hc(fp)}" style="width:${fp}%"></i></div><span class="ghpv">${fp}%</span></div></div>
-   <div class="ginfo m ${b.me&&b.mh<=0&&b.__mfntShow===b.cur+':'+b.me.id?'fntinfo':''}"><div class="gn"><b class="gnm">${SP[b.me.id][0]}${gSym(b.me.g)}${b.me.id===493?`<button class="pltag" data-m="plpop" ${b.over||b.pick||b.shift||!PL_ORDER.some(plOwned)?'disabled':''} title="点一下换石板（用掉 1 回合）">${b.me.plate?iImg(b.me.plate,16)+ITEMS[b.me.plate][0]:'无石板 · 一般'}</button>`:''}</b><span>Lv${b.me.lv}</span></div><div class="gmi">${tags}${stTags(b.me)}</div><div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${hc(mp)}" style="width:${mp}%"></i></div><span class="gn small"><span></span><span>${MH} / ${mxV(b)}</span></span></div><div class="gxp"><i style="width:${xp}%"></i></div></div></div>`;
+   <div class="ginfo m ${b.me&&b.mh<=0&&b.__mfntShow===b.cur+':'+b.me.id?'fntinfo':''}"><div class="gn"><b class="gnm">${SP[b.me.id][0]}${gSym(b.me.g)}${b.me.id===493?`<button class="pltag" data-m="plpop" ${b.over||b.pick||b.shift||!PL_ORDER.some(plOwned)?'disabled':''} title="点一下换石板（用掉 1 回合）">${b.me.plate?iImg(b.me.plate,16)+ITEMS[b.me.plate][0]:'无石板 · 一般'}</button>`:''}</b><span class="gmlv">Lv${xH?xH.lv:b.me.lv}</span></div><div class="gmi">${tags}${stTags(b.me)}</div><div class="ghr"><span class="hpl">HP</span><div class="ghp"><i class="${hc(mp)}" style="width:${mp}%"></i></div><span class="gn small"><span></span><span>${MH} / ${mxV(b)}</span></span></div><div class="gxp"><i style="width:${xp}%"></i></div></div></div>`;
   const textbox=`<div class="gtext" id="blog"><div class="gsc">${LOG.map(l=>`<div>${colorLog(l)}</div>`).join('')}</div></div>`;
   /* 对战框架（Kris 2026-10-30）：右边一直是 战斗 / 背包 / 宝可梦 / 逃跑 四个按钮；点「战斗」左边的信息栏换成招式；「背包」「宝可梦」弹窗选 */
   let right='', left=textbox, pop='';
@@ -6064,9 +6064,20 @@ function battleBg0(b){ const c=b.cfg||{}; if(c.bg) return c.bg; if(c.tag==='传�
     drops.forEach(d=>{ d.y+=d.v*dt; d.x-=d.v*dt*wind; if(d.y-d.l>H||d.x<-20){ d.y=-Math.random()*40; d.x=Math.random()*W*1.2; d.z=Math.random(); d.l=6+d.z*(heavy?20:14); d.v=.55+d.z*(heavy?1.1:.8); d.w=d.z>.6?2.2:1.4; }
       c.strokeStyle=`rgba(${225+d.z*30|0},${238+d.z*17|0},255,${.55+d.z*.4})`; c.lineWidth=d.w; c.beginPath(); c.moveTo(d.x,d.y); c.lineTo(d.x+d.l*wind,d.y-d.l); c.stroke(); }); };
   requestAnimationFrame(tick); })();
+/* 经验条滑动：战斗记录显示出「X 获得 N 经验」后才动（见 bWin 的 __xp0） */
+setInterval(()=>{ try{ const b=typeof B!=='undefined'?B:null; if(!b||!b.__xp0||b.__xpAnim) return; const x0=b.__xp0, lg=document.querySelector('#blog .gsc'); if(!lg) return;
+  const row=[...lg.children].find(d=>!d.classList.contains('gfxwait')&&!d.classList.contains('wxpend')&&d.textContent.startsWith(x0.nm+' 获得 ')&&/ 经验/.test(d.textContent)); if(!row) return;
+  b.__xpAnim=1; const r=b.mon, to=r.lv>=100?100:Math.round(100*r.exp/need(r.lv)), ups=r.lv-x0.lv, bar=document.querySelector('#battle .ginfo .gxp i'), lvEl=document.querySelector('#battle .gmlv');
+  const fin=()=>{ if(b.__xp0===x0){ b.__xp0=null; b.__xpAnim=0; } if(lvEl&&lvEl.isConnected) lvEl.textContent='Lv'+r.lv; };
+  if(!bar){ fin(); return; }
+  const seg=(a,z,ms)=>new Promise(res=>{ const k=bar.animate([{width:a+'%'},{width:z+'%'}],{duration:ms,easing:'linear',fill:'forwards'}); k.onfinish=res; k.oncancel=res; });
+  (async()=>{ let cur=x0.pct, lv=x0.lv; for(let i=0;i<ups&&i<5;i++){ await seg(cur,100,Math.max(250,(100-cur)*9)); lv++; if(lvEl&&lvEl.isConnected) lvEl.textContent='Lv'+lv; cur=0; }
+    if(ups>5&&lvEl&&lvEl.isConnected) lvEl.textContent='Lv'+r.lv; await seg(cur,to,Math.max(200,(to-cur)*9)); bar.style.width=to+'%'; fin(); })(); }catch(e){} },120);
 function bWin(){
   const b=B, c=b.cfg; saveActive(); b.log.push('胜利！');
   const parts=[...b.part].map(mon).filter(Boolean), each=Math.max(1,Math.floor(b.xp/Math.max(1,parts.length)));
+  /* 经验条（Kris 2026-12-25）：先停在打之前的位置，等战斗记录显示「获得 N 经验」那句才滑过去（升级的话先滑满、再从 0 滑到新位置） */
+  { const r=b.mon; if(r&&parts.includes(r)) b.__xp0={lv:r.lv,pct:r.lv>=100?100:Math.round(100*r.exp/need(r.lv)),nm:SP[r.id][0]}; }
   parts.forEach(m=>{ const lv0=m.lv, s0=lvStats(m), up=addExp(m,each); bond(m,3); b.log.push(`${SP[m.id][0]} 获得 ${each} 经验`+(up?`，升到 Lv${m.lv}！`:'')); if(up&&c.kind==='wild'&&typeof lvUpPop==='function') lvUpPop(m,lv0,s0); });
   /* 升级后，对战画面里那只（对战用的复制品）也跟着换成新等级、新最大 HP（多出来的 HP 直接加上）——以前要等这场打完才更新（Kris 2026-12-24） */
   (b.party||[]).forEach((p,i)=>{ const r=p&&p.real; if(!r||!p.me||p.me.lv===r.lv) return; const ox=p.mx; p.me.lv=r.lv; p.me.exp=r.exp; const nx=maxhp(p.me); if(!(nx>0)) return; p.mx=nx; if(p.mh>0) p.mh=Math.max(1,Math.min(nx,p.mh+(nx-ox))); if(i===b.cur){ b.me=p.me; b.mx=p.mx; b.mh=p.mh; } });
