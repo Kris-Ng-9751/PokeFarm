@@ -1853,7 +1853,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v885';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v886';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2141,7 +2141,7 @@ const TABS=[['diary','日记'],['ranch','主页'],['team','队伍'],['box','我�
 let tab='ranch';
 /* 14 个分页分成 5 组：上面一排是大类，有子页的再显示第二排（Kris 2026-10-24） */
 /* 2026-12-24 按 Kris 给的结构重新分组：主页只放综合控制台；牧场 = 探索 / 农场 / 矿洞 / 钓鱼 / 化石；培养 = 培育中心 / 宝可梦中心；世界 Boss 放进对战；宝箱放进珍宝阁 */
-const GROUPS=[['home','主页',['ranch']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['gacha','珍宝阁',['gacha','chest']],['adv','冒险',['wild','boss','lgc','ttm']],['battle','对战',['arena','gym','evil','e4','legend']],['ranchg','牧场',['explore','farm','mine','fish','fossil']],['care','培养',['nursery','pcenter']],['rank','排行榜',['rank']],['items','背包',['bag','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
+const GROUPS=[['home','主页',['ranch']],['mons','宝可梦',['team','box','dex','lab']],['daily','每日',['daily','cm','urg','sq','ms','diary']],['care','培养',['nursery','pcenter']],['adv','冒险',['wild','boss','lgc','ttm']],['battle','对战',['arena','gym','evil','e4','legend']],['ranchg','牧场',['explore','farm','mine','fish','fossil']],['rank','排行榜',['rank']],['gacha','珍宝阁',['gacha','chest']],['items','背包',['bag','craft']],['shop','商场',['shop','auction','trade']],['guide','指南',['guide']],['dev','开发者',['devtools','devfx','digi']]];
 /* GitHub 版没有数码宝贝（Kris 2026-12-24）：gh_build.py 会在网页最前面放 window.__POKEFARM_NODIGI=1，并把数码宝贝的资料清空；Artifacts / 下载版照旧 */
 const NODIGI=!!window.__POKEFARM_NODIGI;
 if(NODIGI){ const g=GROUPS.find(x=>x[0]==='dev'); if(g) g[2]=g[2].filter(t=>t!=='digi'); }
@@ -10088,6 +10088,7 @@ const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
  ['2026-12-26','raise','背包的增强剂可以一次用多个（选数量）'],
+ ['2026-12-26','start','上面的大类顺序重新排：主页、宝可梦、每日、培养、冒险、对战、牧场、排行榜、珍宝阁、背包、商场、指南'],
  ['2026-12-26','adv','打赢训练家时，要等经验条和升级特效播完，才收回宝可梦、训练家出来'],
  ['2026-12-26','start','牧场上面的矿洞 / 钓鱼池卡片：遇到野生宝可梦没处理时又会亮红点'],
  ['2026-12-26','adv','讨伐战进入对战的转场，中间的精灵球换成该组织的标志'],
