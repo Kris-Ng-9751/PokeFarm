@@ -1760,7 +1760,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v854';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v855';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -11930,12 +11930,14 @@ function abPendSync(st){ const host=document.querySelector('#battle .garena'); i
    战斗记录里每有一行「xx 的特性：日照！」这类天气特性，还没轮到它（宝可梦还没完全出来）就先把天气画面藏起来（body.wxhold） */
 const WXABN=new Set(Object.values(WXN).map(x=>x[1]));
 const isWxLine=t=>{ const m=/的特性：([^！!]+)[！!]/.exec(t); return !!(m&&WXABN.has(m[1])); };
+/* 招式 / 场上特性改的天气（冰雹、求雨、冷笑话、沙暴…）：那一句还没显示（对方先出手时）就先不换天气画面（Kris 2026-12-26） */
+const WXSTART=Object.values(WXN).map(x=>x[2].split('！')[0]).concat(['天空下起了雪','让阳光变得强烈']), isWxMove=t=>WXSTART.some(k=>t.includes(k));
 const WXNM0=new Set(Object.values(WXN).map(x=>x[0])), isWxCall=t=>{ const m=/召来了([^！!]+)[！!]/.exec(t); return !!(m&&WXNM0.has(m[1])); };   /* 传说宝可梦「召来了大晴天！」：那一句显示出来才换天气画面（Kris 2026-11-29） */
 /* 开场流程结束、开场的天气等待解除时，马上重新判断要不要藏天气画面（Kris 2026-12-05：野外天气开场后一直被藏着，大晴天特效没出来） */
 function wxResync(){ try{ const st=(typeof D!=='undefined'&&D&&D.my)?D:(typeof B!=='undefined'?B:null); if(st&&document.querySelector('#battle .garena')) wxHoldSync(st); else document.body.classList.remove('wxhold'); }catch(e){} }
 function wxHoldSync(st){ const L=(st&&st.log)||[], r=ABFX.wxr.get(st)||0, idx=[]; L.forEach((t,i)=>{ if(isWxLine(t)) idx.push(i); });
   /* 原始回归、Mega 进化（场上变身）带来的天气不用等出场，马上换，不中断原本的天气画面（Kris 2026-11-19） */
-  const sh=(typeof gfxShown==='function'?gfxShown(st):-1), inPlace=i=>/回归成了|Mega 进化成了/.test(L[i+1]||'')&&(sh<0||sh>i+1),   /* 对方回合中途 Mega 进化：等那一句显示了才换天气 */ hold=idx.some((li,k)=>k>=r&&!inPlace(li))||(sh>=0&&L.some((t,i)=>i>=sh&&isWxCall(t)))||!!window.__wxOpenHold;   /* __wxOpenHold：开场「召来了…」的特效放完才换天气画面（Kris 2026-11-30） */
+  const sh=(typeof gfxShown==='function'?gfxShown(st):-1), inPlace=i=>/回归成了|Mega 进化成了/.test(L[i+1]||'')&&(sh<0||sh>i+1),   /* 对方回合中途 Mega 进化：等那一句显示了才换天气 */ hold=idx.some((li,k)=>k>=r&&!inPlace(li))||(sh>=0&&L.some((t,i)=>i>=sh&&(isWxCall(t)||isWxMove(t))))||!!window.__wxOpenHold;   /* __wxOpenHold：开场「召来了…」的特效放完才换天气画面（Kris 2026-11-30） */
   document.body.classList.toggle('wxhold',hold);
   /* 战斗记录里的天气特性那一行也等发动了才显示（Kris 2026-11-19） */
   const host=document.querySelector('#battle .garena'), dbl=host&&host.classList.contains('dbl'); let k=0;
