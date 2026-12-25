@@ -636,6 +636,23 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 /* 图鉴研究所（Kris 2026-12-19 改版）：总览、分类导航、奖励节点、奖励弹窗、研究详情 */
 .lbeng{display:block;font:400 12px var(--pix);letter-spacing:.12em;color:#5a7a3a}
 .lbov2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.lbleft{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lboak{display:flex;align-items:flex-end;gap:12px}
+.lboakb{flex:none;border:0;background:none;padding:0;cursor:pointer;line-height:0}
+.lboakb img{height:104px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #0002)}
+.lboakq{position:relative;flex:1;min-width:0;background:#fff;border:2px solid #4b5a7a;border-radius:12px;padding:8px 14px;margin-bottom:14px;box-shadow:0 2px 0 #4b5a7a22;cursor:default}
+.lboakq:before{content:'';position:absolute;left:-10px;bottom:16px;border:9px solid transparent;border-right-color:#4b5a7a;border-left:0}
+.lboakq:after{content:'';position:absolute;left:-6px;bottom:18px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.lboakq small{display:block;font-size:11px;font-weight:700;color:#4b5a7a}
+.lboakt{margin:2px 0 0;font-size:14px;line-height:1.6;min-height:1.6em}
+.lboakt.typing:after{content:'▼';font-size:9px;margin-left:3px;color:#d8473a;animation:lbblink .6s steps(2) infinite}
+@keyframes lbblink{50%{opacity:0}}
+.lboak.cel .lboakb img{animation:lbcel .45s ease-out 2}
+@keyframes lbcel{40%{transform:translateY(-14px) rotate(-4deg)}}
+.lboak.cel .lboakq{border-color:#e0a020;box-shadow:0 0 0 3px #f2b63255}
+.lboak.sm{margin:8px 0 2px}.lboak.sm .lboakb img{height:64px}.lboak.sm .lboakq{margin-bottom:6px;padding:6px 12px}.lboak.sm .lboakt{font-size:13px}
+@media (prefers-reduced-motion: reduce){.lboak.cel .lboakb img{animation:none}}
+
 .lbst{display:flex;flex-wrap:wrap;gap:8px}.lbst>div:not(.lbpct){display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:110px;background:#fffc}.lbst b{font:400 24px var(--pix);color:var(--ink)}.lbst b small{font-size:13px;color:var(--muted)}.lbst span{font-size:12px;color:var(--muted)}.lbst .hot{border-color:#e0a020;background:#fff5d6}.lbst .hot b{color:#b07800}
 .lbpct{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}.lbpct b{font:400 16px var(--pix);color:var(--ink)}.lbpct .chbar i{background:linear-gradient(90deg,#5aa64a,#a8d65a)}
 .lbnext{display:flex;align-items:center;gap:10px;border-radius:14px;border:2px solid #ecd9a0;background:#fffaea;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}.lbnext:hover{border-color:#d8b04a}.lbnext>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.lbnext small{font-size:11.5px;color:var(--muted)}.lbnext b{font-size:15px}.lbnext em{font-style:normal;font-size:12.5px}.lbar{font-size:24px;color:var(--muted)}
@@ -1763,7 +1780,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v860';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v861';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2771,10 +2788,10 @@ let tmPopFor=null;
 const mvCard=id=>`<div class="md-mv" style="min-height:0"><div class="t"><b>${MV[id][0]}</b><span class="ty" style="background:${TYC[MV[id][1]]||'#aaa'}">${MV[id][1]}</span>${SIG[id]?'<span class="tag r4">专属</span>':''}</div><span class="muted">${mvLine(id).replace(/^[^·]+·\s*/,'').replace(' · 专属','')}${mvDescTg(id)}</span>${mvDescBox(id)}</div>`;
 function learnPop(uid){ const m=mon(uid); if(!m) return; ['lnew','pend','pf'].forEach(k=>{ if(m[k]) m[k]=m[k].filter(x=>MV[x]); });   /* 存档里不存在的招式先拿掉，免得弹窗画到一半出错、只剩一个空框（Kris 2026-11-18） */
   const nw=m.lnew||[], pd=(m.pend||[]).find(x=>(m.pf||[]).includes(x)); getMoves(m);   /* 弹窗只问刚刚想学的（pf）；以前攒下来的「想学会」只留在宝可梦详情里，不会一只一只自动弹出来 */
-  if(!nw.length&&pd==null){ return learnDone(uid); }
+  if(nw.length){ toast(`${nameOf(m)} 学会了 ${nw.map(x=>MV[x][0]).join('、')}！`); m.lnew=[]; save(); }   /* 「学会了新技能」不再弹窗，只在下面提示一下（Kris 2026-12-26） */
+  if(pd==null){ return learnDone(uid); }
   $('#modal').hidden=false;
-  if(nw.length) $('#battle').innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center" role="dialog" aria-label="学会新技能"><div style="font:18px var(--pix)">${nameOf(m)} 学会了新技能！</div><img src="${spm(m)}" alt="" style="width:96px;height:96px;image-rendering:pixelated"><div style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;text-align:left">${nw.map(mvCard).join('')}</div><div class="row" style="justify-content:center"><button class="btn" data-m="lok:${uid}">好的</button><button class="btn alt" data-m="lall" title="关闭所有宝可梦的学习提示，想学会的招式还在宝可梦详情里">一键关闭</button></div></div>`;
-  else $('#battle').innerHTML=`<div style="display:flex;flex-direction:column;gap:12px;align-items:center" role="dialog" aria-label="想学新技能"><div style="font:18px var(--pix);text-align:center">${nameOf(m)} 想学会 ${MV[pd][0]}</div><img src="${spm(m)}" alt="" style="width:96px;height:96px;image-rendering:pixelated"><div style="width:100%;max-width:420px;text-align:left">${mvCard(pd)}</div><div class="muted" style="text-align:center">已经会 4 个技能了，要忘记哪一个？</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:420px">${m.mv.map((x,i)=>`<button class="btn alt" data-m="lrep:${uid}:${i}:${pd}" style="text-align:left"><b>${MV[x][0]}</b><div class="muted" style="font-size:12px">${MV[x][1]} · ${MV[x][2]?'威力'+MV[x][2]:'变化'}</div></button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn alt" data-m="lskip:${uid}:${pd}">不学习 ${MV[pd][0]}</button><button class="btn alt" data-m="lall" title="关闭所有宝可梦的学习提示，想学会的招式还在宝可梦详情里">一键关闭</button></div></div>`; }
+  $('#battle').innerHTML=`<div style="display:flex;flex-direction:column;gap:12px;align-items:center" role="dialog" aria-label="想学新技能"><div style="font:18px var(--pix);text-align:center">${nameOf(m)} 想学会 ${MV[pd][0]}</div><img src="${spm(m)}" alt="" style="width:96px;height:96px;image-rendering:pixelated"><div style="width:100%;max-width:420px;text-align:left">${mvCard(pd)}</div><div class="muted" style="text-align:center">已经会 4 个技能了，要忘记哪一个？</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:420px">${m.mv.map((x,i)=>`<button class="btn alt" data-m="lrep:${uid}:${i}:${pd}" style="text-align:left"><b>${MV[x][0]}</b><div class="muted" style="font-size:12px">${MV[x][1]} · ${MV[x][2]?'威力'+MV[x][2]:'变化'}</div></button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn alt" data-m="lskip:${uid}:${pd}">不学习 ${MV[pd][0]}</button><button class="btn alt" data-m="lall" title="关闭所有宝可梦的学习提示，想学会的招式还在宝可梦详情里">一键关闭</button></div></div>`; }
 function learnDone(uid){ if(tmPopFor===uid&&mon(uid)){ tmPop(uid); return; } if(sigPopFor===uid&&mon(uid)){ sigPop(uid); return; } if(monOpen&&mon(sel)&&!B){ showMon(sel); return; } $('#modal').hidden=true; render(); }
 function tmPop(uid){ const m=mon(uid); if(!m) return; tmPopFor=uid; sigPopFor=null; monOpen=true; sel=uid; $('#modal').hidden=false;
   $('#battle').innerHTML=`<div class="row" style="justify-content:space-between"><b style="font:16px var(--pix)">${nameOf(m)} 可学习的 TM</b><button class="btn alt" data-m="tmback:${uid}">返回</button></div><div class="md-sec" style="margin-top:8px">${tmLearnList(m)}</div>`;
@@ -6127,7 +6144,6 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
   if(m.startsWith('dn:')){ navDex(m==='dn:next'?1:-1); return; }
   if(m==='nurok'){ $('#modal').hidden=true; B=null; render(); return; }
   if(m==='lall'){ S.mons.forEach(x=>{ x.lnew=[]; x.pf=[]; }); save(); learnDone(sel); return; }   /* 一键关闭：所有宝可梦的学习提示都不再弹，没处理的「想学会」还留在宝可梦详情里 */
-  if(m.startsWith('lok:')){ const uid=+m.split(':')[1], mm=mon(uid); if(mm) mm.lnew=[]; save(); learnPop(uid); return; }
   if(m.startsWith('lrep:')){ const [,u,i,id]=m.split(':').map(Number), mm=mon(u); if(mm){ toast(`${SP[mm.id][0]} 忘记了 ${MV[mm.mv[i]][0]}，学会了 ${MV[id][0]}`); mm.mv[i]=id; mm.pend=(mm.pend||[]).filter(x=>x!==id); mm.pf=(mm.pf||[]).filter(x=>x!==id); save(); } learnPop(u); return; }
   if(m.startsWith('lskip:')){ const [,u,id]=m.split(':').map(Number), mm=mon(u); if(mm){ mm.pend=(mm.pend||[]).filter(x=>x!==id); mm.pf=(mm.pf||[]).filter(x=>x!==id); save(); } learnPop(u); return; }
   if(m.startsWith('sigpop:')){ sigPop(+m.split(':')[1]); return; }
@@ -8189,6 +8205,29 @@ function labNodes(e){ return `<div class="lrnodes">${e.tiers.map((t,i)=>{ const 
   return `<div class="lrnd ${st}"><div class="lrndh"><b>${labTierNm(e,t)}</b><span class="lrnds">${st==='done'?'✓ 已领取':st==='ready'?'可领取':'未达成'}</span></div><div class="lrndr">${labRwH(t.r)}</div>${st==='ready'?`<button class="btn" data-lab="${e.key}:${i}">领取</button>`:st==='open'?`<small>需要 ${t.need} ${e.absolute?'只':'种'} · 还差 ${left}</small>`:''}</div>`; }).join('')}</div>`; }
 let labDet=null, labDetF='all';
 function rLab(){ labMemo(rLab0); }
+/* ---------- 图鉴研究所的大木博士（Kris 2026-12-26）：站在统计区左边，对话气泡跟着研究进度说话；点博士换一句小知识；领到奖励时跳一下庆祝；字一个一个打出来 ---------- */
+const LBOAK={last:'',claimed:null,tip:-1,tipKey:'',cel:0,typing:0,st:null};
+const LBOAK_TIPS=['研究分成地区、属性、进化、异色、样子五种，每达成一档，累计研究进度就 +1。','达成就算进度，不用先领奖励；奖励会一直留着等你来领。','地区研究收集到一半、全部集齐各领一次，先挑快完成的地区吧！','进化研究要把整条进化线都登记进图鉴才算完成。','异色宝可梦也算研究！遇到闪闪发光的宝可梦可别错过。','样子研究要见过各种不同的样子，Mega 进化要在战斗里变过才算。','奖励里的稀有道具，是我特别从研究所仓库拿出来的哦。'];
+function lbOakLine(){ const pg=labProg(), prs=LAB_RW.map(([m],i)=>labPRow(m,i,pg)), pnext=prs.find(x=>!x.ready), rdy=labReadyCount0();
+  let claimed=prs.filter(x=>x.done).length; try{ LAB_SECS.forEach(([k])=>labEntries(k).forEach(e=>e.tiers.forEach((t,i)=>{ if(labDone(e,i)) claimed++; }))); }catch(e){}
+  const key=[pg.cur,rdy,claimed].join(':'), cel=LBOAK.claimed!=null&&claimed>LBOAK.claimed; LBOAK.claimed=claimed; if(cel) LBOAK.cel=Date.now();
+  if(LBOAK.tip>=0&&LBOAK.tipKey===key) return LBOAK_TIPS[LBOAK.tip%LBOAK_TIPS.length]; LBOAK.tip=-1;
+  if(LBOAK.st&&LBOAK.st.key===key) return LBOAK.st.line;   /* 同一个状态下说过的话（欢迎、又完成了……）先留着，不会一刷新就换掉 */
+  const S0=S.labOak||(S.labOak={}), seen=S0.seen, prevCur=S0.cur==null?pg.cur:S0.cur; S0.seen=1; S0.cur=pg.cur;
+  const line=cel?(rdy?`太好了！研究奖励领到了！研究所里还有 ${rdy} 个奖励可以领，一起领了吧！`:'太好了！研究奖励领到了！你的研究对宝可梦学的贡献很大啊！')
+    :!seen?`欢迎来到图鉴研究所！我是大木。把宝可梦登记进图鉴，就能一项一项完成研究、领取奖励。${rdy?`现在已经有 ${rdy} 个奖励可以领了！`:''}`
+    :pg.cur>prevCur?`太好了！又完成了 ${pg.cur-prevCur} 项研究！累计已经 ${pg.cur} 档了。${rdy?`有 ${rdy} 个奖励可以领！`:''}`
+    :rdy?`恭喜！你的研究奖励已经可以领取了，一共 ${rdy} 个！点右边的研究奖励，或下面的「一键领取」吧！`
+    :!pnext?'干得不错！全部研究奖励都达成了。继续探索宝可梦的世界吧！'
+    :pnext.need-pg.cur<=2?`再努力一点！还差 ${pnext.need-pg.cur} 档，累计研究 ${pnext.need} 档就能领下一份奖励了！`
+    :pg.cur?`干得不错！你的研究已经累计完成 ${pg.cur} 档了。继续努力，达到 ${pnext.need} 档就能领取下一份研究奖励！`:`先去收集宝可梦、登记图鉴吧！累计研究 ${pnext.need} 档就能领第一份研究奖励。`;
+  LBOAK.st={key,line}; return line; }
+const lbOakHtml=(line,sm)=>`<div class="lboak${sm?' sm':''}${Date.now()-LBOAK.cel<1500?' cel':''}"><button class="lboakb" data-lboak aria-label="和大木博士说话（换一句）"><img src="${OAK_IMG}" alt="大木博士"></button><div class="lboakq"><small>大木博士</small><p class="lboakt" data-t="${line.replace(/"/g,'&quot;')}">${sm?line:''}</p></div></div>`;
+function lbOakType(){ const el=document.querySelector('#main .lboakt'); if(!el) return; const t=el.dataset.t||''; clearInterval(LBOAK.typing);
+  if(t===LBOAK.last||(typeof fxOn==='function'&&!fxOn())||matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent=t; LBOAK.last=t; return; }
+  LBOAK.last=t; let n=0; el.textContent=''; el.classList.add('typing'); LBOAK.typing=setInterval(()=>{ n+=1; if(!el.isConnected||el.dataset.t!==t){ clearInterval(LBOAK.typing); return; } el.textContent=t.slice(0,n); if(n>=t.length){ clearInterval(LBOAK.typing); el.classList.remove('typing'); } },28);
+  el.closest('.lboakq').onclick=()=>{ if(el.textContent!==t){ clearInterval(LBOAK.typing); el.textContent=t; el.classList.remove('typing'); } }; }   /* 点气泡直接显示全文 */
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-lboak]'); if(!b) return; const pg=labProg(); LBOAK.tip=(LBOAK.tip+1)%LBOAK_TIPS.length; LBOAK.tipKey=[pg.cur,labReadyCount0(),LBOAK.claimed].join(':'); const im=b.querySelector('img'); im&&im.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'}); render(); });
 function rLab0(){
   const E=labEntries(labSec), ready=[]; E.forEach(e=>e.tiers.forEach((t,i)=>{ if(labState(e,i)==='ready') ready.push([e,i]); }));
   const cl=e=>e.tiers.every((t,i)=>labDone(e,i)), started=e=>e.have>0||e.tiers.some((t,i)=>labState(e,i)!=='open');
@@ -8205,19 +8244,22 @@ function rLab0(){
   const note={reg:'地区收集到一半、全部集齐，各领一次。',ty:'一个属性收集到一半、全部集齐，各领一次。',evo:'一整套进化都收集到，领一次。',sh:'每个地区的异色收集到 1 / 5 / 10 / 20 只各领一次。',fm:'一只宝可梦的全部样子都见到，领一次（地区样子要拥有，Mega / 原始要在战斗里变过）。'}[labSec];
   const hid=(labSec==='evo'||labSec==='fm')?E.length-list.length:0;
   const dnl=dexNums(), pg=labProg(), prs=LAB_RW.map(([m],i)=>labPRow(m,i,pg)), prdy=prs.filter(x=>x.ready&&!x.done).length, pnext=prs.find(x=>!x.ready), allRdy=labReadyCount0(), pdn=prs.filter(x=>x.done).length;
+  const oakLine=lbOakLine();
   const pcard=`<div class="mpc lbpop" role="dialog" aria-label="研究奖励"><div class="lbph"><div class="row" style="justify-content:space-between;gap:8px"><h2 style="margin:0;font:400 18px var(--pix)">研究奖励 <small class="muted" style="font:13px var(--sans)">${prdy} 档可领取</small></h2><button class="btn alt" id="labpx">关闭</button></div>
+    ${lbOakHtml(oakLine,1)}
     <div class="lbpst"><span>累计研究进度 <b>${pg.cur}</b> / ${pg.total} 档</span><span>已领取 <b>${pdn}</b></span><span>待领取 <b>${prdy}</b></span></div><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,Math.round(100*pg.cur/pg.total))}%"></i></div>
     ${pnext?`<div class="lbpnx"><i class="gchest" style="width:30px;height:30px" aria-hidden="true"></i><span><small>下一个目标</small><b>累计研究 ${pnext.need} 档</b><em>${labRwH(pnext.r)}</em></span><span class="lbpnl">还差 <b>${pnext.need-pg.cur}</b> 档</span></div>`:'<div class="lbpnx done">全部研究奖励都已经达成了 🎉</div>'}
     <div class="muted" style="font-size:12px;margin-top:4px">五种研究里每达成一档（达成就算，不用先领），累计进度 +1。</div></div>
     <div class="lbpl">${prs.map(x=>{ const big=x.r.rare>=4||x.i===LAB_RW.length-1, st=x.done?'done':x.ready?'ready':'open'; return `<div class="lbpi ${st}${big?' big':''}"><span class="lbpn">${x.need}</span><div class="lbpm"><b>${big?'🏆 ':''}累计研究 ${x.need} 档${x.need===pg.total?'（全部）':''}</b><small>${labRwH(x.r)}</small>${st==='open'?`<small class="lbpg">进度 ${Math.min(pg.cur,x.need)}/${x.need} · 还差 ${x.need-pg.cur} 档</small>`:''}</div>${st==='ready'?`<button class="btn" data-labp="${x.i}">领取</button>`:`<span class="lbps">${st==='done'?'✓ 已领取':'未达成'}</span>`}</div>`; }).join('')}</div>
     <div class="lbpf"><button class="btn" id="labpall" ${prdy?'':'disabled'}>${prdy?`一键领取（${prdy} 个）`:'目前没有可以领的'}</button></div></div>`;
   $('#main').innerHTML=`<section class="panel"><div class="card xhero lbh"><div class="xart" style="background-image:url(${XART.lab})"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>图鉴研究所</h2><div class="muted">把图鉴当成一项项研究来做：每一项都有进度和奖励，每一档只能领一次。</div><small class="lbeng">POKÉDEX RESEARCH CENTER</small></div></div>
-  <div class="card lbov2"><div class="lbst"><div><b>${dnl.own}<small> / 1025</small></b><span>已研究图鉴</span></div><div><b>${pg.cur}<small> / ${pg.total}</small></b><span>研究档位</span></div><div class="${allRdy?'hot':''}"><b>${allRdy}</b><span>待领取奖励</span></div>
-      <div class="lbpct"><span>总体研究进度 · 图鉴完成率</span><span class="chbar"><i style="width:${dnl.pc}%"></i></span><b>${dnl.pc}%</b></div></div>
+  <div class="card lbov2"><div class="lbleft">${lbOakHtml(oakLine)}<div class="lbst"><div><b>${dnl.own}<small> / 1025</small></b><span>已研究图鉴</span></div><div><b>${pg.cur}<small> / ${pg.total}</small></b><span>研究档位</span></div><div class="${allRdy?'hot':''}"><b>${allRdy}</b><span>待领取奖励</span></div>
+      <div class="lbpct"><span>总体研究进度 · 图鉴完成率</span><span class="chbar"><i style="width:${dnl.pc}%"></i></span><b>${dnl.pc}%</b></div></div></div>
     <button class="lbnext" id="lbrwb" aria-haspopup="dialog"><i class="gchest" style="width:36px;height:36px" aria-hidden="true"></i><span><small>${prdy?`研究奖励 · ${prdy} 个可以领`:'下一个研究奖励'}</small><b>${pnext?`累计研究 ${pnext.need} 档`:'全部研究奖励已达成'}</b>${pnext?`<em>${labRwH(pnext.r)}</em><small>还差 ${pnext.need-pg.cur} 档</small>`:''}</span>${prdy?`<span class="nbadge">${prdy}</span>`:''}<span class="lbar">›</span></button></div>
   <div class="lbcats" role="tablist" aria-label="研究分类">${LAB_SECS.map(([k,n])=>{ const L=labEntries(k), c=L.reduce((a,e)=>a+e.tiers.filter((t,i)=>labState(e,i)==='ready').length,0), dn=L.filter(e=>e.tiers.every((t,i)=>labState(e,i)!=='open')).length; return `<button role="tab" class="lbcat${k===labSec?' on':''}" data-labsec="${k}" aria-selected="${k===labSec}"><b>${n}</b><small>${dn} / ${L.length} 完成</small>${c?`<span class="nbadge">${c}</span>`:''}</button>`; }).join('')}</div>
   <div class="card"><div class="lbhd"><span class="lbht">${lbTitle?`<b style="font-size:17px">${lbTitle}</b>`:''}<span class="muted">${note}</span></span><button class="btn" id="laball" ${ready.length?'':'disabled'}>一键领取（${ready.length} 个可领）</button></div>
   <div class="list${gridSec?' lgrid':''}" id="lablist">${open.slice(0,LAB_CH).map(row).join('')||'<div class="muted">这里还没有可以做的研究。</div>'}</div>${hid?`<div class="muted" style="margin-top:8px">还有 ${hid} 项没有开始，开始收集后会出现在这里。</div>`:''}${done.length?`<details class="pz-fold"><summary>已完成 ${done.length} 项</summary><div class="list${gridSec?' lgrid':''}" id="labdonel"></div></details>`:''}</div></section>`;
+  setTimeout(lbOakType,0);
   /* 研究奖励改成弹窗（Kris 2026-11-17）：点「研究奖励」打开，领完还停在弹窗里，关掉回到研究所 */
   { let el=$('#labpop'); if(!el){ el=document.createElement('div'); el.id='labpop'; el.className='modal'; el.style.zIndex=45; document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('#labpx')){ labRw=false; el.hidden=true; } }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!el.hidden){ labRw=false; el.hidden=true; } }); }
     const sc=el.hidden?0:(el.querySelector('.lbpop')||{}).scrollTop||0; if(labRw&&tab==='lab'){ el.innerHTML=pcard; el.hidden=false; const p2=el.querySelector('.lbpop'); if(p2&&sc) p2.scrollTop=sc; } else el.hidden=true; }
@@ -9864,6 +9906,8 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
+ ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
+ ['2026-12-26','quest','图鉴研究所加入大木博士：跟着研究进度说话，点他换一句小知识，领奖励时会庆祝'],
  ['2026-12-26','start','页面右边一直留着滑动栏的位置，换页时版面不会左右跳；滑动栏颜色跟主题一样（浅色 / 深色）'],
  ['2026-12-26','raise','宝可梦中心的吉利蛋换成乔伊小姐（火红叶绿人物图），治疗完会鞠躬；治疗台一直显示，不再缩成一条'],
  ['2026-12-26','type','异色宝可梦在对战里出场时会闪光（星星绕一圈 + 原作闪光音），野外、训练家、双打、换人都有'],
