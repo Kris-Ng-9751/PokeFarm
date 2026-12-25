@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v840';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v841';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8873,7 +8873,7 @@ function rFish(){
 }
 setInterval(()=>{ if(tab!=='fish') return; const now=Date.now(); let re=false; document.querySelectorAll('[data-fl]').forEach(e=>{ const l=+e.dataset.fl-now; if(l<=0) re=true; else e.textContent='还要 '+fmtT(l); }); const en=$('#fen'); if(en){ const v=fishEn(); en.textContent=v; const bb=$('#fenbar'); if(bb) bb.style.width=Math.round(100*v/FISH_MAX)+'%'; } encTime(); if(re) rFish(); },1000);
 /* ---------- 化石复原（Kris 2026-10-27）：矿洞越深越容易挖到化石，放进复原机等 60 分钟，复原出古代宝可梦 ---------- */
-const FOS_LIST=[138,140,142,345,347,408,410,564,566,696,698], FOS_MIN=60, FOS_COST=300, FOS_BUY=[5000,12000,25000,40000,60000,85000,115000,150000];   /* 复原机最多 10 台（Kris 2026-12-25）：Lv40 前 2 台 + 金币买 8 台 */
+const FOS_LIST=[138,140,142,345,347,408,410,564,566,696,698], FOS_MIN=60, FOS_COST=300, FOS_BUY=[5000,12000,25000,40000,60000,85000,115000,150000,190000,240000];   /* 复原机最多 12 台（Kris 2026-12-25）：Lv40 前 2 台 + 金币买 10 台 */
 const FOS=()=>(S.fos=S.fos||{stock:{},mach:[],bought:0,log:[]});
 const fosLvSlots=()=>(S.tl||1)>=40?2:1;
 const fosSlots=()=>fosLvSlots()+Math.min(FOS_BUY.length,FOS().bought||0);
