@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v851';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v852';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8976,8 +8976,34 @@ function ranchOv(cur){ const now=Date.now(), tl=S.tl||1, C=[];
   try{ const n=mineSlots(), L=S.mine.miners.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; C.push(['mine','⛏️','矿洞',lk('mine')||(rd?`${rd} 队可以领`:go?`${go} 队挖矿中`:'矿工空闲'),`第 ${mineDepth()} 层 · 体力 ${mineEn()}`,rd]); }catch(e){}
   try{ const F=FS(), n=fishSlots(), L=F.crews.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length; C.push(['fish','🎣','钓鱼池',lk('fish')||(rd?`${rd} 队可以领`:go?`${go} 队钓鱼中`:'钓鱼队空闲'),`水深 ${fishDepth()} 层 · 体力 ${fishEn()}`,rd]); }catch(e){}
   try{ const F=FOS(), n=fosSlots(), L=F.mach.slice(0,n), rd=L.filter(x=>x&&x.ready<=now).length, go=L.filter(x=>x&&x.ready>now).length, st=Object.values(F.stock).reduce((a,v)=>a+v,0); C.push(['fossil','🦴','化石复原',lk('fossil')||(rd?`${rd} 台复原好了`:go?`${go} / ${n} 台复原中`:`${n} 台空闲`),`化石库存 ${st} 块`,rd]); }catch(e){}
-  return `<nav class="rov" aria-label="牧场总览"><span class="rovt">牧场总览</span>${C.map(([k,ic,t,a,b,rd])=>`<button class="rovi ${k===cur?'on':''} ${rd?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${ic}</span><span class="rovx"><b>${t}</b><em>${a}</em><small>${b}</small></span>${rd?'<i class="rovdot"></i>':''}</button>`).join('')}</nav>`; }
-function ranchOvAdd(cur){ const sec=document.querySelector('#main > section.panel'); if(!sec) return; const old=sec.querySelector(':scope > .rov'); if(old) old.remove(); sec.insertAdjacentHTML('afterbegin',ranchOv(cur)); sec.querySelectorAll('[data-rov]').forEach(b=>b.onclick=()=>{ if(b.dataset.rov!==cur) go(b.dataset.rov); }); }
+  return `<nav class="rov" aria-label="牧场总览">${C.map(([k,ic,t,a,b,rd])=>`<button class="rovi ${k===cur?'on':''} ${rd?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${ic}</span><span class="rovx"><b>${t}</b><em>${a}</em><small>${b}</small></span>${rd?'<i class="rovdot"></i>':''}</button>`).join('')}</nav>`; }
+{ const _rs=renderShell; renderShell=function(){ const r=_rs.apply(this,arguments); try{ const sn=document.getElementById('subnav'); if(sn) sn.hidden=true; }catch(e){} return r; }; }   /* 上面的分页（队伍｜我的宝可梦｜…）全部不要了，换成每页顶部的卡片式分页（subBar；牧场是 ranchOv），Kris 2026-12-26 */
+/* 卡片式分页（Kris 2026-12-26）：每个大类有 2 页以上时，页面最上面一排卡片：图标、名字、现在的状况，有待处理的金色加小点；牧场用 ranchOv（更详细） */
+const SBI={team:'👥',box:'📦',dex:'📖',lab:'🔬',daily:'📅',cm:'📋',urg:'🚨',sq:'🎯',ms:'🏆',diary:'📔',gacha:'💎',chest:'🎁',wild:'🌿',lgc:'⭐',ttm:'👑',arena:'⚔️',boss:'🐉',gym:'🏅',evil:'🦹',e4:'🏛️',legend:'🌟',nursery:'🥚',pcenter:'🏥',bag:'🎒',craft:'🔨',shop:'🏪',auction:'🔨',trade:'🔁',devtools:'🛠️',devfx:'✨',digi:'📟'};
+function sbInfo(k){ const tl=S.tl||1; try{ switch(k){
+  case 'team': return `队伍 ${(S.team||[]).length} / 6 只`;
+  case 'box': return `${monCnt().toLocaleString()} 只宝可梦`;
+  case 'dex': return `已登记 ${Object.keys(S.dex||{}).length} / 1025`;
+  case 'lab': return '收集研究和奖励';
+  case 'daily': { questsFor(); const q=S.quests||[]; return `${S.checkin&&S.checkin.last===today()?'已签到':'还没签到'} · 每日 ${q.filter(x=>x.c).length}/${q.length}`; }
+  case 'urg': { const u=UG(); return `今天完成 ${u.list.filter(q=>q.st==='done').length} / ${u.list.length}`; }
+  case 'cm': return '每天的委托'; case 'sq': return '每周悬赏'; case 'ms': return '只能领一次的成就'; case 'diary': return '冒险的记录';
+  case 'gacha': return `星尘 ${(S.stars||0).toLocaleString()}`; case 'chest': return `宝箱 ${Object.values(S.chests||{}).reduce((a,v)=>a+(v||0),0)} 个`;
+  case 'wild': return '捕捉野生宝可梦'; case 'lgc': return '挑战传说宝可梦'; case 'ttm': return '挑战霸主宝可梦';
+  case 'arena': return '每天和训练家对战'; case 'boss': return `${(S.bosses||[]).length} 只 Boss 出现中`; case 'gym': return `徽章 ${Object.keys(S.badges||{}).length} 枚`; case 'evil': return '组织的讨伐战'; case 'e4': return `冠军 ${Object.keys(S.champ||{}).length} 个地区`; case 'legend': return '各地的传奇训练家';
+  case 'nursery': return '孵蛋、培育'; case 'pcenter': return '治疗宝可梦'; case 'bag': return '道具、精灵球、TM'; case 'craft': return '用材料做道具';
+  case 'shop': return `金币 ${(S.coins||0).toLocaleString()}`; case 'auction': return '出价买道具'; case 'trade': return '和别人交换';
+  } }catch(e){} return ''; }
+function subBar(g,cur){ let P={}; try{ P=pendingOf(); }catch(e){} const tl=S.tl||1;
+  return `<nav class="rov sbar" style="--n:${g[2].length}" aria-label="${g[1]}">${g[2].map(k=>{ const lk=tl<(FEAT[k]||0), n=(k==='boss'?(S.bosses||[]).length:0)||P[k]||0;
+    return `<button class="rovi ${k===cur?'on':''} ${n&&!lk?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${SBI[k]||'•'}</span><span class="rovx"><b>${TABNAME[k]||k}</b><em>${lk?`Lv${FEAT[k]} 开放`:n?`${n} 项待处理`:''}</em><small>${lk?'':sbInfo(k)}</small></span>${n&&!lk?'<i class="rovdot"></i>':''}</button>`; }).join('')}</nav>`; }
+function subBarAdd(){ if(!S.chosen) return; const g=groupOf(tab); if(!g||g[2].length<2||!g[2].includes(tab)) return; const sec=document.querySelector('#main > section'); if(!sec) return;
+  const old=sec.querySelector(':scope > .rov'); const html=g[0]==='ranchg'?ranchOv(tab):subBar(g,tab);
+  if(old&&old.outerHTML===html) return; if(old) old.remove(); sec.insertAdjacentHTML('afterbegin',html);
+  sec.querySelectorAll(':scope > .rov [data-rov]').forEach(b=>b.onclick=()=>{ if(b.dataset.rov!==tab) go(b.dataset.rov); }); }
+{ let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; try{ const sec=document.querySelector('#main > section'); if(sec&&!sec.querySelector(':scope > .rov')) subBarAdd(); }catch(e){} }); });
+  const arm=()=>{ const m=document.getElementById('main'); if(m) mo.observe(m,{childList:true,subtree:true}); }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arm); else arm(); }
+setInterval(()=>{ try{ if(!document.hidden) subBarAdd(); }catch(e){} },5000);   /* 状况数字定时更新 */
 /* 农场：土地分四种状态（空地、生长中、成熟、未开放）看得出来；上面加「全部 / 成熟 / 生长中 / 空地 / 未开放」筛选 */
 let farmFilt='all';
 function farmDecor(){ const box=document.querySelector('#main .fps'); if(!box) return; const cs=[...box.querySelectorAll(':scope > .fp')], cnt={all:cs.length,ready:0,grow:0,empty:0,lock:0};
@@ -8988,7 +9014,7 @@ function farmDecor(){ const box=document.querySelector('#main .fps'); if(!box) r
   box.insertAdjacentHTML('beforebegin',`<div class="ffilt" role="tablist">${L.map(([k,n])=>`<button class="gtqb ${farmFilt===k?'on':''}" data-ff="${k}" role="tab" aria-selected="${farmFilt===k}">${n} <small>${cnt[k]}</small></button>`).join('')}</div>`);
   const apply=()=>cs.forEach(c=>{ c.hidden=farmFilt!=='all'&&c.dataset.st!==farmFilt; });
   apply(); document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{ farmFilt=b.dataset.ff; document.querySelectorAll('[data-ff]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-selected',x===b); }); apply(); }); }
-{ const W=(name,k,extra)=>{ const f=window[name]||eval(name); const g=function(){ const r=f.apply(this,arguments); try{ if(extra) extra(); ranchOvAdd(k); }catch(e){ console.warn(e); } return r; }; return g; };
+{ const W=(name,k,extra)=>{ const f=window[name]||eval(name); const g=function(){ const r=f.apply(this,arguments); try{ if(extra) extra(); subBarAdd(); }catch(e){ console.warn(e); } return r; }; return g; };
   rExplore=W('rExplore','explore'); rFarm=W('rFarm','farm',farmDecor); rMine=W('rMine','mine'); rFish=W('rFish','fish'); rFossil=W('rFossil','fossil'); }
 setInterval(()=>{ if(tab!=='fossil') return; const now=Date.now(); let re=false; document.querySelectorAll('[data-xl]').forEach(e=>{ const l=+e.dataset.xl-now; if(l<=0) re=true; else e.textContent='剩余 '+hms(l); }); document.querySelectorAll('[data-fpct]').forEach(e=>{ e.textContent=Math.max(0,Math.min(100,Math.round(100*(1-(+e.dataset.fpct-now)/+e.dataset.fdur))))+'%'; }); if(re) rFossil(); },1000);
 
@@ -9830,6 +9856,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
+ ['2026-12-26','start','每个大类上面的分页（队伍｜我的宝可梦｜…）换成卡片式分页：图标、名字、现在的状况，有待处理的金色加小点'],
  ['2026-12-26','adv','牧场 5 页（探索、农场、矿洞、钓鱼池、化石复原）顶部加「牧场总览」；农场土地分空地 / 生长中 / 成熟 / 未开放，成熟会发光摇晃，可以筛选；复原机显示正在复原什么，化石商店卡片可以点开看详情'],
  ['2026-12-26','quest','紧急任务、特别任务加「一键完成」：只交道具的任务一次完成，战斗任务不受影响'],
  ['2026-12-26','type','对战进场：野生宝可梦滑进来后跳一下落地、扬起尘土；精灵球放出宝可梦时白光更亮、落地有能量光圈；血条框依次滑入、按钮依次亮起'],
@@ -23511,11 +23538,11 @@ canvas.fxov{background:none!important;border:0!important;border-radius:0!importa
 .gnd{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.gndd{font:14px var(--pix);color:#2f6b34;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.gndl{margin:0;padding-left:18px;display:grid;gap:4px}.gndsec{margin-right:6px;font-size:11px;font-weight:800;color:#2f6b34;background:#e2f1d8;border:0;border-radius:6px;padding:1px 6px;cursor:pointer}
 @media(max-width:900px){.gdl{grid-template-columns:1fr}.gdn{position:static;flex-direction:row;overflow-x:auto;padding:6px}.gdn button{flex:none;white-space:nowrap;padding:7px 11px}.gnew{margin-left:4px}}
 @media(max-width:600px){.gtd{grid-template-columns:30px 1fr auto;}.gtd .gtk{grid-column:2;grid-row:2;justify-self:start}.gtd .btn{grid-row:1/3;grid-column:3}.gdbar b{font-size:16px}.gnd{grid-template-columns:1fr}}
-.rov{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:12px}.rovt{display:flex;align-items:center;font-weight:800;color:#2f6b34;font-size:14px;padding:0 4px}
+.rov{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:12px}
 .rovi{position:relative;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:transform .15s,border-color .15s}.rovi:hover{transform:translateY(-1px);border-color:#7fb857}
 .rovi.on{border-color:#2f6b34;background:color-mix(in srgb,#7fb857 14%,var(--card));box-shadow:0 0 0 2px #7fb85744}.rovic{font-size:22px;flex:none}.rovx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.rovx b{font-size:13px}.rovx em{font-style:normal;font-size:12px;font-weight:700;color:#4a7c3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rovx small{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rovi.rdy em{color:#c88a00}.rovdot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#e0a020;box-shadow:0 0 0 3px #e0a02033;animation:rovp 1.4s infinite}@keyframes rovp{50%{box-shadow:0 0 0 6px #e0a02000}}
-@media(max-width:900px){.rov{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:4px}.rovt{display:none}}
+@media(max-width:900px){.rov{grid-template-columns:repeat(var(--n,5),minmax(150px,1fr));overflow-x:auto;padding-bottom:4px}}
 .ffilt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.ffilt small{opacity:.75;font-weight:800}
 .fp{position:relative}.fpst{position:absolute;top:6px;right:8px;z-index:2;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff8;color:#5a3d1e}
 .fp.st-empty{filter:saturate(.75) brightness(1.05)}.fp.st-empty .fpst{background:#f2ead8;color:#7a6040}
@@ -23523,11 +23550,12 @@ canvas.fxov{background:none!important;border:0!important;border-radius:0!importa
 .fp.st-ready{box-shadow:inset 0 -3px 0 #5f9a3a,0 0 0 3px #f2b632,0 0 18px #f2b63288;animation:fprd 2.2s ease-in-out infinite}.fp.st-ready .fpst{background:#f2b632;color:#fff}
 .fp.st-ready svg,.fp.st-ready .fpd>svg{animation:fpsway 1.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes fprd{50%{box-shadow:inset 0 -3px 0 #5f9a3a,0 0 0 3px #ffd56a,0 0 26px #f2b632aa}}@keyframes fpsway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
-.fp.st-lock{filter:grayscale(1);opacity:.6}.fp.st-lock .fpst{background:#888;color:#fff}
+.fp.st-lock{filter:none!important;opacity:1!important}.fp.st-lock:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#9a9a9a;mix-blend-mode:saturation;pointer-events:none;z-index:1}.fp.st-lock .fpst{background:#888;color:#fff}
+.fp.st-lock .fpb{position:relative;z-index:3}.fp.st-lock .fpb:not(:disabled){background:linear-gradient(180deg,#f6c445,#e0a020);color:#fff;border-color:#c88a00;box-shadow:0 3px 0 #b07800;opacity:1}   /* 未开放的地变灰，但能买的那块的「购买」按钮保留颜色（Kris 2026-12-26） */
 .fmto{font-size:12.5px;color:var(--ink2)}.fmto b{color:var(--ink)}
 .fm.fmrd{border-color:#e0a020;box-shadow:0 0 0 2px #f2b63255,0 0 16px #f2b63266;animation:fprd 2.2s ease-in-out infinite}.fm.fmrd .fbox img{animation:fmhop 1.1s ease-in-out infinite}@keyframes fmhop{50%{transform:translateY(-4px)}}
 .fm.fmidle{border-style:dashed}
-.fsi{position:relative;cursor:pointer;transition:transform .15s,border-color .15s}.fsi:hover{transform:translateY(-2px);border-color:#e0a020}.fsir{position:absolute;top:6px;left:6px;font-size:10px}
+.fsi{position:relative;cursor:pointer;transition:transform .15s,border-color .15s}.fsi:hover{transform:translateY(-2px);border-color:#e0a020}.fsir{align-self:flex-start;margin:0 0 2px 4px;font-size:10px}
 .fsim{display:flex;align-items:center;gap:2px}.fsim i{font-style:normal;color:var(--ink2);font-size:12px}.fsim img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}.fsio{color:#4a7c3a!important;font-weight:700}
 .fsd{text-align:left;display:grid;gap:8px}.fsdi{display:flex;align-items:center;justify-content:center;gap:10px}.fsdi img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}.fsdi i{font-style:normal;font-size:20px;color:var(--ink2)}.fsdn{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
 html body .emptyst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 16px;margin:4px 0;border:1.5px dashed var(--line);border-radius:12px;background:#fbf9f0;color:var(--ink2);line-height:1.5}
