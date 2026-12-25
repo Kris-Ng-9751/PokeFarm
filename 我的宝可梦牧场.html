@@ -635,7 +635,8 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .evsep{width:1px;height:22px;background:var(--line);margin:0 4px}
 /* 图鉴研究所（Kris 2026-12-19 改版）：总览、分类导航、奖励节点、奖励弹窗、研究详情 */
 .lbeng{display:block;font:400 12px var(--pix);letter-spacing:.12em;color:#5a7a3a}
-.lbov2{display:flex;flex-direction:column;gap:10px}.lbrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.lbov2{display:flex;flex-direction:column;gap:10px}.xhero.lbh{min-height:124px;box-sizing:border-box}   /* 跟同一组的「我的宝可梦」「图鉴」横幅一样高（Kris 2026-12-26） */
+.lbrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .lbst>div.lbrank.lbrank{display:flex;flex-direction:row;align-items:center;gap:10px;flex:1 1 260px;min-width:0;max-width:440px;background:#fffc;border:1px solid var(--line);border-radius:12px;padding:6px 14px 6px 8px}.lbst .lbrank b{font:700 14px var(--sans)}.lbst .lbrank .lbbadge b{font:400 18px var(--pix)}
 .lbrank>span{display:flex;flex-direction:column;flex:1;min-width:0}.lbrank b{font-size:14px}.lbrank small{font-size:12px;color:var(--muted)}
 .lbbadge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--c),0 2px 4px #0003;font-style:normal}
@@ -1800,7 +1801,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v863';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v864';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8284,7 +8285,7 @@ function rLab0(){
     <div class="lbpl">${prs.map(x=>{ const big=x.r.rare>=4||x.i===LAB_RW.length-1, st=x.done?'done':x.ready?'ready':'open', nw=st==='ready'&&!unl.includes(x.i); return `<div class="lbpi ${st}${big?' big':''}${nw?' unlk':''}${pnext&&x.i===pnext.i?' next':''}" data-lbrow="${x.i}"><span class="lbpn">${x.need}</span><div class="lbpm"><b>${big?'🏆 ':''}累计研究 ${x.need} 档${x.need===pg.total?'（全部）':''}</b><small>${labRwH(x.r)}${st==='open'?` <span class="lbpg">· 还差 ${x.need-pg.cur} 档</span>`:''}</small></div>${st==='ready'?`<button class="btn" data-labp="${x.i}">领取</button>`:`<span class="lbps">${st==='done'?'✓ 已领取':'未达成'}</span>`}</div>`; }).join('')}</div>
     <div class="lbpf"><button class="btn" id="labpall" ${prdy?'':'disabled'}>${prdy?`一键领取（${prdy} 个）`:'目前没有可以领的'}</button></div></div>`;
   const rk=labRank(pg.cur);
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero xhs lbh"><div class="xart" style="background-image:url(${XART.lab})"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>图鉴研究所</h2><div class="muted">把图鉴当成一项项研究来做：每一项都有进度和奖励，每一档只能领一次。</div></div></div>
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero lbh"><div class="xart" style="background-image:url(${XART.lab})"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>图鉴研究所</h2><div class="muted">把图鉴当成一项项研究来做：每一项都有进度和奖励，每一档只能领一次。</div></div></div>
   <div class="card lbov2">${lbOakHtml(oakLine)}<div class="lbrow"><div class="lbst"><div><b>${dnl.own}<small> / 1025</small></b><span>已登记图鉴</span></div><div><b>${pg.cur}<small> / ${pg.total}</small></b><span>研究档位</span></div><div class="${allRdy?'hot':''}"><b>${allRdy}</b><span>待领取奖励</span></div><div class="lbrank"><i class="lbbadge" style="--c:${rk.c}" aria-hidden="true"><b>${rk.lv}</b></i><span><b>研究等级 Lv${rk.lv} · ${rk.nm}</b><small>${rk.next?`再研究 ${rk.next[0]-pg.cur} 档，升为「${rk.next[1]}」`:'已经是最高等级了！'}</small><span class="lbrkb"><i style="width:${rk.pct}%"></i></span></span></div>
       <div class="lbpct"><span>总体研究进度 · 图鉴完成率</span><span class="chbar"><i style="width:${dnl.pc}%"></i></span><b>${dnl.pc}%</b></div></div>
     <button class="lbnext" id="lbrwb" aria-haspopup="dialog"><i class="gchest" style="width:36px;height:36px" aria-hidden="true"></i><span><small>${prdy?`研究奖励 · ${prdy} 个可以领`:'下一个研究目标'}</small><b>${pnext?`累计研究 ${pnext.need} 档`:'全部研究奖励已达成'}</b>${pnext?`<em>${labRwH(pnext.r)}</em><span class="lbgmb"><i style="width:${gpct}%"></i></span><small>还差 ${pnext.need-pg.cur} 档 · 查看奖励 →</small>`:''}</span>${prdy?`<span class="nbadge">${prdy}</span>`:''}</button></div></div>
