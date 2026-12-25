@@ -636,15 +636,12 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 /* 图鉴研究所（Kris 2026-12-19 改版）：总览、分类导航、奖励节点、奖励弹窗、研究详情 */
 .lbeng{display:block;font:400 12px var(--pix);letter-spacing:.12em;color:#5a7a3a}
 .lbov2{display:flex;flex-direction:column;gap:10px}.lbrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
-.lbrank{display:flex;align-items:center;gap:10px;margin-top:12px;background:#fffc;border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;max-width:420px}
+.lbst>div.lbrank.lbrank{display:flex;flex-direction:row;align-items:center;gap:10px;flex:1 1 260px;min-width:0;max-width:440px;background:#fffc;border:1px solid var(--line);border-radius:12px;padding:6px 14px 6px 8px}.lbst .lbrank b{font:700 14px var(--sans)}.lbst .lbrank .lbbadge b{font:400 18px var(--pix)}
 .lbrank>span{display:flex;flex-direction:column;flex:1;min-width:0}.lbrank b{font-size:14px}.lbrank small{font-size:12px;color:var(--muted)}
 .lbbadge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--c),0 2px 4px #0003;font-style:normal}
 .lbbadge b{font:400 18px var(--pix);color:#fff;text-shadow:0 1px 0 #0005}
-.lbrkb,.lbgmb,.lbcb{display:block;height:6px;border-radius:9px;background:#e8e3cf;overflow:hidden;margin-top:4px}.lbrkb i,.lbgmb i,.lbcb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5aa64a,#a8d65a)}
+.lbrkb,.lbgmb{display:block;height:6px;border-radius:9px;background:#e8e3cf;overflow:hidden;margin-top:4px}.lbrkb i,.lbgmb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5aa64a,#a8d65a)}
 .lbgmb i{background:linear-gradient(90deg,#e0a020,#f6d36a)}
-.lbcats .lbcat{flex-direction:row;align-items:center;gap:8px;padding:8px 10px;text-align:left}
-.lbci{flex:none;width:32px;height:32px;display:grid;place-items:center}.lbci img{max-width:32px;max-height:32px;image-rendering:pixelated}
-.lbcx{flex:1;display:flex;flex-direction:column;min-width:0}.lbcx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbgoal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;margin-top:8px}
 .lbgp{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fffc}
 .lbgp>small{font-size:11.5px;color:var(--muted)}.lbgp>b{font:400 26px var(--pix)}.lbgp>b small{font-size:13px;color:var(--muted)}
@@ -700,7 +697,7 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .lbdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding-top:10px}
 .lbdm{display:flex;flex-direction:column;align-items:center;border-radius:10px;border:1px solid var(--line);background:#f1efe8;padding:4px;text-align:center}.lbdm img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;filter:brightness(0) opacity(.35)}.lbdm b{font-size:12px;line-height:1.2}.lbdm small{font-size:10.5px;color:var(--muted)}
 .lbdm.on{background:var(--card,#fff);border-color:#9fcf92}.lbdm.on img{filter:none}
-@media(max-width:820px){.lbrow,.lbgoal{grid-template-columns:1fr}.lboakb img{height:80px}.lbcats{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto}.lbcat small{font-size:10.5px}}
+@media(max-width:820px){.lbrow,.lbgoal{grid-template-columns:1fr}.lboakb img{height:80px}.lbcats{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}.lbcat small{font-size:10.5px}}
 /* ===== 对战画面改版（Kris 2026-12-19）：GBA 像素风 + 现代 RPG 战斗 UI ===== */
 /* 状态栏：双方同一种悬浮卡片——第一行名字 + 等级，第二行形态 / 太晶 / 异常 / 能力变化，第三行 HP 条，右边是数值 */
 #battle .garena:not(.dbl) .ginfo.f,#battle .garena:not(.dbl) .ginfo.m{width:min(38%,520px)!important;border:3px solid #23232b!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #9aa6bd,0 4px 0 #0003!important;background:#fbfbf6!important;padding:6px 12px 8px!important;gap:3px!important;z-index:4}
@@ -1802,7 +1799,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v862';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v863';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7268,15 +7265,14 @@ const EVORG=[
   {k:'star',ri:8,nm:'天星队',col:'#6c3483',f:[['天星队恶组老大 皮拿',[332,430,943,553,983],'a','Star_Giacomo'],['天星队炎组老大 梅洛可',[324,839,229,59,936],'a','Star_Mela'],['天星队毒组老大 秋明',[435,89,691,748,966],'a','Star_Atticus'],['天星队仙组老大 奥尔迪加',[707,184,40,858,927],'a','Star_Ortega'],['天星队斗组老大 枇琶',[57,454,766,448,979],'a','Star_Eri'],['天星队老大 牡丹',[197,134,135,136,470,700],'b','Star_Penny','tera','妖精']]}];
 const EV_NEED=4, evOpen=o=>DEVALL()||regGyms(o.ri)>=EV_NEED;
 const evLv=ri=>{ const G=TR.regions[ri].gyms, g=G[Math.min(4,G.length-1)]; return Math.max(...g.team.map(x=>x[1])); };
-/* 难度（Kris 2026-11-28）：普通 / 困难 / 地狱，等级 +0 / +10 / +20（最高 Lv100），首次和每日奖励 ×1 / ×2 / ×3；打赢普通才开困难，打赢困难才开地狱，每个难度各自有首次和每日奖励 */
-const EV_DF=[{n:'普通',lv:0,m:1},{n:'困难',lv:10,m:2},{n:'地狱',lv:20,m:3}];
-let evDf=0;
+/* 讨伐等级（Kris 2026-12-26，取代原本的普通 / 困难 / 地狱难度）：同一个组织每讨伐成功一次，下次对手等级 +10，最高 Lv100；奖励照旧（首次 + 每日） */
 const evMul=(r,m)=>({coins:r.coins*m,...(r.stars?{stars:r.stars*m}:{}),...(r.items?{items:Object.fromEntries(Object.entries(r.items).map(([k,v])=>[k,v*m]))}:{})});
-const evRW=(o,df=0)=>{ const m=EV_DF[df].m; return {first:evMul({coins:3000+o.f.length*500,stars:60+o.f.length*10,items:{candy:2}},m),daily:evMul({coins:400+o.f.length*100},m)}; };
-const evKey=df=>df?['c'+df,'d'+df]:['c','d'];
-const evDone=(o,df)=>{ const r=(S.evil||{})[o.k]||{}; return !!r[evKey(df)[0]]; };
-const evDfOK=(o,df)=>DEVALL()||!df||evDone(o,df-1);
-const evLvA=(lv,df)=>Math.min(100,lv+EV_DF[df].lv);
+const evRW=o=>{ const m=1; return {first:evMul({coins:3000+o.f.length*500,stars:60+o.f.length*10,items:{candy:2}},m),daily:evMul({coins:400+o.f.length*100},m)}; };
+const evKey=()=>['c','d'];
+const evDone=o=>!!((S.evil||{})[o.k]||{}).c;
+const evWins=o=>{ const r=(S.evil||{})[o.k]||{}; return r.w!=null?r.w:['c','c1','c2'].filter(k=>r[k]).length; };   /* 以前打过的：按以前打赢过几个难度算 */
+const evBon=o=>10*evWins(o);
+const evLvA=(lv,o)=>Math.max(lv,Math.min(100,lv+evBon(o)));
 /* 讨伐战的变身跟着地区（Kris 2026-11-28；2026-12-02 定死：只看组织所在地区，地区没有的就不变身）：丰缘、卡洛斯 Mega，阿罗拉 Z 招式，伽勒尔 极巨化，帕底亚 太晶化；首领和干部都会用，手下不用 */
 const EV_GIM={2:'mega',5:'mega',6:'z',7:'dyn',8:'tera'};
 const EV_TT={'天星队恶组老大 皮拿':'恶','天星队炎组老大 梅洛可':'火','天星队毒组老大 秋明':'毒','天星队仙组老大 奥尔迪加':'妖精','天星队斗组老大 枇琶':'格斗'};
@@ -7302,52 +7298,50 @@ const EVF={g:'F'}, EVM={g:'M'}, EV_SET={   /* 照原作的队伍（Kris 2026-11-
   '天星队斗组老大 枇琶':[[57,65,72,[441,707,238,157],EVF],[454,65,107,[398,280,389,8],EVM],[766,65,222,[370,441,402,89],EVM],[448,65,80,[406,396,399,245],EVM],[979,66,72,[889,370,8,441],EVM]],
   '天星队老大 牡丹':[[197,62,28,[399,98,608,94],EVM],[134,62,11,[56,98,608,62],EVM],[135,62,95,[87,98,608,42],EVM],[136,62,18,[394,98,608,83],EVM],[470,62,102,[348,98,608,404],EVF],[700,63,56,[585,98,608,247],EVF]],
   '马洲集团总裁 洛兹':[[589,55,75,[529,442,224,14],EVM],[601,56,57,[544,508,528,372]],[598,55,160,[360,438,776,174],EVM],[863,55,181,[442,103,421,675],EVF],[879,57,125,[484,442,667,428],EVF]]};
-function evRange(o,df=0){ const L=evLv(o.ri), v=o.f.flatMap(([n,t,r])=>EV_SET[n]?EV_SET[n].map(x=>x[1]):[L+(r==='g'?-5:r==='a'?-2:3)]).map(x=>evLvA(x,df)), a=Math.min(...v), b=Math.max(...v); return a===b?a:`${a}–${b}`; }
-function evFin(o,df=0){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o,df), [ck,dk]=evKey(df), dn=df?`（${EV_DF[df].n}）`:''; let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
-function evFight(k,df=0){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); if(!evDfOK(o,df)) return toast(`要先打赢${EV_DF[df-1].n}难度`); const L=evLv(o.ri), A=lv=>evLvA(lv,df), dn=df?`（${EV_DF[df].n}）`:'';
+function evRange(o){ const L=evLv(o.ri), v=o.f.flatMap(([n,t,r])=>EV_SET[n]?EV_SET[n].map(x=>x[1]):[L+(r==='g'?-5:r==='a'?-2:3)]).map(x=>evLvA(x,o)), a=Math.min(...v), b=Math.max(...v); return a===b?a:`${a}–${b}`; }
+function evFin(o){ const k=o.k; S.evil=S.evil||{}; const r=S.evil[k]=S.evil[k]||{}, RW=evRW(o), [ck,dk]=evKey(), dn=''; r.w=Math.min(99,evWins(o)+1); let t; if(!r[ck]){ r[ck]=1; r[dk]=today(); give(RW.first); t=`成功讨伐了${o.nm}${dn}！奖励：${rtext(RW.first)}`; } else if(r[dk]!==today()){ r[dk]=today(); give(RW.daily); t=`今天第一次讨伐${o.nm}${dn}成功：${rtext(RW.daily)}`; } else t=`又一次讨伐了${o.nm}${dn}（今天的奖励已经领过了）`; save(); return t; }
+function evFight(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; if(!DEVALL()&&!evToday().includes(o)) return toast('这个组织今天没有出现'); if(!evOpen(o)) return toast(`要先拿到${TR.regions[o.ri].region_zh} ${EV_NEED} 个徽章`); const L=evLv(o.ri), A=lv=>evLvA(lv,o), dn=evWins(o)?`（第 ${evWins(o)+1} 次）`:'';
   /* 火箭队三人组（Kris 2026-11-28）：双打，武藏和小次郎一起上，喵喵最后出来 */
-  if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o,df),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
+  if(o.dbl){ const [nm,team]=o.f[0]; return startDouble(`讨伐战 · ${o.nm}${dn}`,team.map(id=>({id,lv:A(L+3)})),null,undefined,()=>evFin(o),undefined,undefined,{av:evAv(o.f[0][3],team[team.length-1],122),init:d=>{ d.log[0]=`${o.nm}登场了！「既然你诚心诚意地发问了，我们就大发慈悲地告诉你！」`; }}); }
   const G=EV_GIM[o.ri]||null;
   const fights=o.f.map(([name,team,r,av,gk,tt,shy])=>{ const lv=A(L+(r==='g'?-5:r==='a'?-2:3)); const set=EV_SET[name];
     const g=r==='g'?null:G, t=tt||(g==='tera'?(EV_TT[name]||SP[team[team.length-1]][2]):null);   /* 干部也用地区的变身 */
     if(set) return {name,team,lv:A(Math.max(...set.map(x=>x[1]))),gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:set.map(([id,l,ab,mv,x])=>({id,lv:A(l),...(ab?{abO:ab}:{}),...(mv?{mv}:{}),...(x||{})}))};
     return {name,team,lv,gk:g,tt:t,av:evAv(av,team[team.length-1],122),foes:team.map(id=>({id,lv,...(shy&&shy.includes(id)?{shiny:true}:{})}))}; });   /* 弗拉达利的暴鲤龙是异色的（Kris 2026-11-28）；都给 foes，Mega 会挑队伍里能 Mega 的那只 */
-  chnStart({tag:'讨伐战',label:`讨伐战 · ${o.nm}${dn}`,fights,finish:()=>evFin(o,df)}); }
-/* 讨伐战页（Kris 2026-12-18 改版）：上面讨伐大厅（进度、今日组织、难度、看今日 / 全部组织 + 地区）；组织卡片用组织的颜色；点「讨伐」先弹讨伐准备（连战路线、规则、奖励、队伍） */
+  chnStart({tag:'讨伐战',label:`讨伐战 · ${o.nm}${dn}`,fights,finish:()=>evFin(o)}); }
+/* 讨伐战页（Kris 2026-12-18 改版）：上面讨伐大厅（进度、今日组织、累计讨伐次数、看今日 / 全部组织 + 地区）；组织卡片用组织的颜色；点「讨伐」先弹讨伐准备（连战路线、规则、奖励、队伍） */
 let evView='today', evReg=-1;
 const evShort=n=>n.replace(/^.*? /,'');
 const evRole=(r,isLast)=>isLast?'首领':r==='a'?'干部':r==='g'?'手下':'成员';
-function evSteps(o,df){ const L=evLv(o.ri), A=lv=>evLvA(lv,df);
+function evSteps(o){ const L=evLv(o.ri), A=lv=>evLvA(lv,o);
   if(o.dbl){ const [nm,team,,av]=o.f[0]; return [{k:'双打',boss:1,av:evAv(av,team[team.length-1],72),name:nm,sub:`${team.length} 只 · Lv${A(L+3)} · 两人一起上`,mons:team.map(id=>[id,A(L+3)])}]; }
   return o.f.map(([name,team,r,av],i,a)=>{ const set=EV_SET[name], lv=set?A(Math.max(...set.map(x=>x[1]))):A(L+(r==='g'?-5:r==='a'?-2:3)), last=i===a.length-1;
     return {k:last?'最终战':`第 ${i+1} 战`,boss:last,av:evAv(av,team[team.length-1],72),name:`${evRole(r,last)} · ${evShort(name)}`,sub:`${(set||team).length} 只 · Lv${lv}`,mons:set?set.map(x=>[x[0],A(x[1])]):team.map(id=>[id,lv])}; }); }
-function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const df=evDf, r=(S.evil||{})[o.k]||{}, [ck,dk]=evKey(df), RW=evRW(o,df), first=!r[ck], dd=r[ck]&&r[dk]===today(), steps=evSteps(o,df), G=EV_GIM[o.ri], last=o.f[o.f.length-1]; B=null; D=null;
-  $('#battle').innerHTML=`<div class="grpv chpv chpv-ev" style="--ac:${o.col}"><div class="chpvh"><div><small class="chk">${TR.regions[o.ri].region_zh} · 讨伐准备${df?` · ${EV_DF[df].n}`:''}</small><h2 style="color:${o.col}">${o.nm}</h2><div class="muted">${o.dbl?'双打讨伐：两人一起上场。':`连续击败组织成员，最终挑战首领${evShort(last[0])}。`}</div></div><button class="btn alt" data-evx>关闭</button></div>
+function evPrep(k){ const o=EVORG.find(x=>x.k===k); if(!o) return; const r=(S.evil||{})[o.k]||{}, [ck,dk]=evKey(), RW=evRW(o), first=!r[ck], dd=r[ck]&&r[dk]===today(), steps=evSteps(o), wn=evWins(o), G=EV_GIM[o.ri], last=o.f[o.f.length-1]; B=null; D=null;
+  $('#battle').innerHTML=`<div class="grpv chpv chpv-ev" style="--ac:${o.col}"><div class="chpvh"><div><small class="chk">${TR.regions[o.ri].region_zh} · 讨伐准备${wn?` · 第 ${wn+1} 次`:''}</small><h2 style="color:${o.col}">${o.nm}</h2><div class="muted">${o.dbl?'双打讨伐：两人一起上场。':`连续击败组织成员，最终挑战首领${evShort(last[0])}。`}</div></div><button class="btn alt" data-evx>关闭</button></div>
     ${chRoute(steps)}
-    <div class="chpvg">${chRules([o.dbl?'双打：场上两边各 2 只，队伍至少要 2 只':`依次击败 ${steps.length-1} 位成员，最后挑战首领`,'战斗之间 HP 不恢复，倒下的宝可梦不能再上场',G?`干部和首领会${GMN[G]}；手下不变身`:'这个地区的组织不变身',df?`${EV_DF[df].n}难度：等级 +${EV_DF[df].lv}（最高 Lv100），奖励 ×${EV_DF[df].m}`:'困难、地狱难度要先打赢前一个难度'])}
+    <div class="chpvg">${chRules([o.dbl?'双打：场上两边各 2 只，队伍至少要 2 只':`依次击败 ${steps.length-1} 位成员，最后挑战首领`,'战斗之间 HP 不恢复，倒下的宝可梦不能再上场',G?`干部和首领会${GMN[G]}；手下不变身`:'这个地区的组织不变身',wn?(evRange(o)===100?`第 ${wn+1} 次讨伐：对手已经是最高 Lv100`:`第 ${wn+1} 次讨伐：对手等级 +${evBon(o)}（最高 Lv100）`):'每讨伐成功一次，下次对手等级 +10（最高 Lv100）'])}
       <div class="chrwbox"><b>奖励</b><div class="chrwl">${coinIcon(18)}<span>${first?`第一次讨伐成功：${rtext(RW.first)}`:`每天第一次讨伐成功：${rtext(RW.daily)}${dd?'（今天已领）':''}`}</span></div>${first?'':'<div class="muted">首次奖励已领取</div>'}</div></div>
     ${chTeamEd(!!o.dbl)}
     <div class="chgo"><button class="btn big red" data-evgo="${o.k}" data-chgo="开始${o.dbl?'':'连续'}讨伐" ${chTeOK(!!o.dbl).usable?'':'disabled'}>开始${o.dbl?'':'连续'}讨伐</button></div></div>`;
   $('#modal').hidden=false; }
-document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; chTeSel=null; if(x.dataset.evgo){ window.__tpOnce=1; evFight(x.dataset.evgo,evDf); window.__tpOnce=0; } else render(); });
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-evx],[data-evgo]'); if(!x) return; $('#modal').hidden=true; chTeSel=null; if(x.dataset.evgo){ window.__tpOnce=1; evFight(x.dataset.evgo); window.__tpOnce=0; } else render(); });
 function rEvil(){ const T=evToday(), all=evView==='all', L=all?EVORG.filter(o=>evReg<0||o.ri===evReg):T, R=TR.regions[(L[0]||T[0]).ri], rec=k=>(S.evil||{})[k]||{}, done=EVORG.filter(o=>rec(o.k).c).length;
   $('#main').innerHTML=`<section class="panel"><div class="card xhero bgh evhall"><div class="xart" style="background-image:url(${XART['rg'+(R?TR.regions.indexOf(R)+1:0)]||XART.wild})"></div><h2 class="xt">组织讨伐</h2><div class="muted">挑战各地区的邪恶组织：手下 → 干部 → 首领连战，击败首领领取奖励。每天随机刷新两组组织，拿到组织所在地区 ${EV_NEED} 个徽章才能讨伐。</div>
-    <div class="lgov"><div><b>${done}<small> / ${EVORG.length}</small></b><span>已讨伐组织</span></div><div><b>${T.length}</b><span>今日组织</span></div><div><b>${EV_DF.length}</b><span>挑战难度</span></div></div>
-    <div class="row" style="margin:10px 0 0;gap:6px;align-items:center"><b>难度</b>${EV_DF.map((d,i)=>`<button class="btn fchip ${evDf===i?'on':'alt'}" data-evd="${i}" aria-pressed="${evDf===i}">${d.n}</button>`).join('')}<span class="muted">${evDf?`等级 +${EV_DF[evDf].lv}（最高 Lv100），奖励 ×${EV_DF[evDf].m}；要先打赢${EV_DF[evDf-1].n}难度`:'困难：等级 +10、奖励 ×2；地狱：等级 +20、奖励 ×3'}</span></div>
+    <div class="lgov"><div><b>${done}<small> / ${EVORG.length}</small></b><span>已讨伐组织</span></div><div><b>${T.length}</b><span>今日组织</span></div><div><b>${EVORG.reduce((a,o)=>a+evWins(o),0)}</b><span>累计讨伐次数</span></div></div>
     <div class="row" style="margin:8px 0 0;gap:6px;align-items:center;flex-wrap:wrap"><b>查看</b><button class="btn fchip ${all?'alt':'on'}" data-evv="today">今日组织</button><button class="btn fchip ${all?'on':'alt'}" data-evv="all">全部组织</button>${all?`<span class="evsep"></span><button class="btn fchip ${evReg<0?'on':'alt'}" data-evr="-1">全部地区</button>${TR.regions.map((r,i)=>EVORG.some(o=>o.ri===i)?`<button class="btn fchip ${evReg===i?'on':'alt'}" data-evr="${i}">${r.region_zh}</button>`:'').join('')}`:''}</div></div>
-  <div class="chlist">${L.map(o=>{ const r=rec(o.k), [ck,dk]=evKey(evDf), dfok=evDfOK(o,evDf), td=T.includes(o), ok=evOpen(o)&&dfok&&(td||DEVALL()), RW=evRW(o,evDf), dd=r[ck]&&r[dk]===today(), last=o.f[o.f.length-1], ace=last[1][last[1].length-1];
+  <div class="chlist">${L.map(o=>{ const r=rec(o.k), [ck,dk]=evKey(), td=T.includes(o), ok=evOpen(o)&&(td||DEVALL()), RW=evRW(o), wn=evWins(o), dd=r[ck]&&r[dk]===today(), last=o.f[o.f.length-1], ace=last[1][last[1].length-1];
     const st=!td&&!DEVALL()?'off':!ok?'lock':r[ck]?'done':'open';
-    const mem=o.dbl?last[1].map(id=>chMon(id,evLvA(evLv(o.ri)+3,evDf))).join(''):o.f.map(([n,t,rr,a],i,A)=>`<span class="chmem${i===A.length-1?' boss':''}" title="${n}">${evAv(a,t[t.length-1],56)}<b>${evShort(n).replace(/^(.*)(手下|成员|职员|员工)$/,'$2')}</b><small>${evRole(rr,i===A.length-1)} · ${(EV_SET[n]||t).length} 只</small></span>`).join('');
+    const mem=o.dbl?last[1].map(id=>chMon(id,evLvA(evLv(o.ri)+3,o))).join(''):o.f.map(([n,t,rr,a],i,A)=>`<span class="chmem${i===A.length-1?' boss':''}" title="${n}">${evAv(a,t[t.length-1],56)}<b>${evShort(n).replace(/^(.*)(手下|成员|职员|员工)$/,'$2')}</b><small>${evRole(rr,i===A.length-1)} · ${(EV_SET[n]||t).length} 只</small></span>`).join('');
     return chCard({tier:'ev',ac:o.col,st,stTxt:st==='done'?'已讨伐':st==='open'?'未讨伐':undefined,k:TR.regions[o.ri].region_zh,k2:o.dbl?'三人组':'组织首领',av:evAv(last[3],ace,118),name:o.nm,
-      tags:(td?'<span class="chtag td">今日出现</span>':'')+EV_DF.map((d,i)=>r[evKey(i)[0]]?`<span class="chtag ok">${d.n} ✓</span>`:'').join(''),
-      sub:o.dbl?`首领：${evShort(last[0])} · 双打 · ${last[1].length} 只 · Lv${evLvA(evLv(o.ri)+3,evDf)}`:`首领：${evShort(last[0])} · <b>${o.f.length} 连战</b> · Lv${evRange(o,evDf)} · 组织成员 ${o.f.length} 人`,
-      cond:!evOpen(o)?chCond([[`${TR.regions[o.ri].region_zh}徽章 ${EV_NEED} 个`,false,`${regGyms(o.ri)}/${EV_NEED}`]]):!dfok?chCond([[`先打赢${EV_DF[evDf-1].n}难度`,false,'']]):'',
+      tags:(td?'<span class="chtag td">今日出现</span>':'')+(wn?`<span class="chtag ok">已讨伐 ${wn} 次${evRange(o)===100?' · 已到 Lv100':` · 等级 +${evBon(o)}`}</span>`:''),
+      sub:o.dbl?`首领：${evShort(last[0])} · 双打 · ${last[1].length} 只 · Lv${evLvA(evLv(o.ri)+3,o)}`:`首领：${evShort(last[0])} · <b>${o.f.length} 连战</b> · Lv${evRange(o)} · 组织成员 ${o.f.length} 人`,
+      cond:!evOpen(o)?chCond([[`${TR.regions[o.ri].region_zh}徽章 ${EV_NEED} 个`,false,`${regGyms(o.ri)}/${EV_NEED}`]]):'',
       team:mem,teamH:o.dbl?'对手阵容':'组织成员',teamN:o.dbl?'':`${o.f.length} / ${o.f.length}`,
       side:`<div class="chrw"><b>${r[ck]?'每天第一次':'首次讨伐奖励'}</b><span>${rtext(r[ck]?RW.daily:RW.first)}</span>${r[ck]?`<small>${dd?'今天已领取':'首次奖励已领取'}</small>`:''}</div>`,
       btn:`<button class="btn red" data-evp="${o.k}" ${ok?'':'disabled'}>${st==='off'?'今天没出现':!ok?'未开放':r[ck]?'再次讨伐':'开始讨伐'}</button>`}); }).join('')||'<div class="card muted">这个地区没有组织。</div>'}</div></section>`;
   document.querySelectorAll('[data-evv]').forEach(b=>b.onclick=()=>{ evView=b.dataset.evv; rEvil(); });
   document.querySelectorAll('[data-evr]').forEach(b=>b.onclick=()=>{ evReg=+b.dataset.evr; rEvil(); });
-  document.querySelectorAll('[data-evd]').forEach(b=>b.onclick=()=>{ evDf=+b.dataset.evd; rEvil(); });
   document.querySelectorAll('[data-evp]').forEach(b=>b.onclick=()=>evPrep(b.dataset.evp)); }
 
 /* ---------- dex ---------- */
@@ -8235,7 +8229,6 @@ function lbOakLine(){ const pg=labProg(), prs=LAB_RW.map(([m],i)=>labPRow(m,i,pg
     :pnext.need-pg.cur<=2?`再努力一点！还差 ${pnext.need-pg.cur} 档，累计研究 ${pnext.need} 档就能领下一份奖励了！`
     :pg.cur?`干得不错！你的研究已经累计完成 ${pg.cur} 档了。继续努力，达到 ${pnext.need} 档就能领取下一份研究奖励！`:`先去收集宝可梦、登记图鉴吧！累计研究 ${pnext.need} 档就能领第一份研究奖励。`;
   LBOAK.st={key,line}; return line; }
-const LBCI={get reg(){ return SBIMG.explore; },get ty(){ return SBIMG.gym; },get evo(){ return IMG.candy; },get sh(){ return SBIMG.devfx; },get fm(){ return SBIMG.lab; }};
 const LBRANK=[[0,'见习研究员','#9aa39a'],[5,'初级研究员','#6aa548'],[25,'研究员','#3b82c4'],[75,'资深研究员','#8a5cc8'],[150,'研究主任','#d8473a'],[300,'副博士','#e0a020'],[500,'宝可梦博士','#d4a012']];
 function labRank(cur){ let k=0; LBRANK.forEach((r,i)=>{ if(cur>=r[0]) k=i; }); const nx=LBRANK[k+1]||null, a=LBRANK[k][0]; return {lv:k+1,nm:LBRANK[k][1],c:LBRANK[k][2],next:nx,pct:nx?Math.round(100*(cur-a)/(nx[0]-a)):100}; }
 /* 研究奖励弹窗里博士只讲「眼前的目标」，跟研究所主页面说的不一样 */
@@ -8281,12 +8274,11 @@ function rLab0(){
     <div class="lbpl">${prs.map(x=>{ const big=x.r.rare>=4||x.i===LAB_RW.length-1, st=x.done?'done':x.ready?'ready':'open', nw=st==='ready'&&!unl.includes(x.i); return `<div class="lbpi ${st}${big?' big':''}${nw?' unlk':''}${pnext&&x.i===pnext.i?' next':''}" data-lbrow="${x.i}"><span class="lbpn">${x.need}</span><div class="lbpm"><b>${big?'🏆 ':''}累计研究 ${x.need} 档${x.need===pg.total?'（全部）':''}</b><small>${labRwH(x.r)}${st==='open'?` <span class="lbpg">· 还差 ${x.need-pg.cur} 档</span>`:''}</small></div>${st==='ready'?`<button class="btn" data-labp="${x.i}">领取</button>`:`<span class="lbps">${st==='done'?'✓ 已领取':'未达成'}</span>`}</div>`; }).join('')}</div>
     <div class="lbpf"><button class="btn" id="labpall" ${prdy?'':'disabled'}>${prdy?`一键领取（${prdy} 个）`:'目前没有可以领的'}</button></div></div>`;
   const rk=labRank(pg.cur);
-  $('#main').innerHTML=`<section class="panel"><div class="card xhero xhs lbh"><div class="xart" style="background-image:url(${XART.lab})"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>图鉴研究所</h2><div class="muted">把图鉴当成一项项研究来做：每一项都有进度和奖励，每一档只能领一次。</div>
-    <div class="lbrank"><i class="lbbadge" style="--c:${rk.c}" aria-hidden="true"><b>${rk.lv}</b></i><span><b>研究等级 Lv${rk.lv} · ${rk.nm}</b><small>${rk.next?`再研究 ${rk.next[0]-pg.cur} 档，升为「${rk.next[1]}」`:'已经是最高等级了！'}</small><span class="lbrkb"><i style="width:${rk.pct}%"></i></span></span></div></div></div>
-  <div class="card lbov2">${lbOakHtml(oakLine)}<div class="lbrow"><div class="lbst"><div><b>${dnl.own}<small> / 1025</small></b><span>已登记图鉴</span></div><div><b>${pg.cur}<small> / ${pg.total}</small></b><span>研究档位</span></div><div class="${allRdy?'hot':''}"><b>${allRdy}</b><span>待领取奖励</span></div>
+  $('#main').innerHTML=`<section class="panel"><div class="card xhero xhs lbh"><div class="xart" style="background-image:url(${XART.lab})"></div><div class="xin"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>图鉴研究所</h2><div class="muted">把图鉴当成一项项研究来做：每一项都有进度和奖励，每一档只能领一次。</div></div></div>
+  <div class="card lbov2">${lbOakHtml(oakLine)}<div class="lbrow"><div class="lbst"><div><b>${dnl.own}<small> / 1025</small></b><span>已登记图鉴</span></div><div><b>${pg.cur}<small> / ${pg.total}</small></b><span>研究档位</span></div><div class="${allRdy?'hot':''}"><b>${allRdy}</b><span>待领取奖励</span></div><div class="lbrank"><i class="lbbadge" style="--c:${rk.c}" aria-hidden="true"><b>${rk.lv}</b></i><span><b>研究等级 Lv${rk.lv} · ${rk.nm}</b><small>${rk.next?`再研究 ${rk.next[0]-pg.cur} 档，升为「${rk.next[1]}」`:'已经是最高等级了！'}</small><span class="lbrkb"><i style="width:${rk.pct}%"></i></span></span></div>
       <div class="lbpct"><span>总体研究进度 · 图鉴完成率</span><span class="chbar"><i style="width:${dnl.pc}%"></i></span><b>${dnl.pc}%</b></div></div>
     <button class="lbnext" id="lbrwb" aria-haspopup="dialog"><i class="gchest" style="width:36px;height:36px" aria-hidden="true"></i><span><small>${prdy?`研究奖励 · ${prdy} 个可以领`:'下一个研究目标'}</small><b>${pnext?`累计研究 ${pnext.need} 档`:'全部研究奖励已达成'}</b>${pnext?`<em>${labRwH(pnext.r)}</em><span class="lbgmb"><i style="width:${gpct}%"></i></span><small>还差 ${pnext.need-pg.cur} 档 · 查看奖励 →</small>`:''}</span>${prdy?`<span class="nbadge">${prdy}</span>`:''}</button></div></div>
-  <div class="lbcats" role="tablist" aria-label="研究分类">${LAB_SECS.map(([k,n])=>{ const L=labEntries(k), c=L.reduce((a,e)=>a+e.tiers.filter((t,i)=>labState(e,i)==='ready').length,0), dn=L.filter(e=>e.tiers.every((t,i)=>labState(e,i)!=='open')).length, tt=L.reduce((a,e)=>a+e.tiers.length,0), rc=L.reduce((a,e)=>a+e.tiers.filter((t,i)=>labState(e,i)!=='open').length,0), pc=tt?Math.round(100*rc/tt):0; return `<button role="tab" class="lbcat${k===labSec?' on':''}" data-labsec="${k}" aria-selected="${k===labSec}"><span class="lbci">${LBCI[k]?`<img src="data:image/png;base64,${LBCI[k]}" alt="">`:''}</span><span class="lbcx"><b>${n}研究</b><small>完成 ${dn} / ${L.length} 项 · 档位 ${rc}/${tt}</small><span class="lbcb"><i style="width:${pc}%"></i></span></span>${c?`<span class="nbadge">${c}</span>`:''}</button>`; }).join('')}</div>
+  <div class="lbcats" role="tablist" aria-label="研究分类">${LAB_SECS.map(([k,n])=>{ const L=labEntries(k), c=L.reduce((a,e)=>a+e.tiers.filter((t,i)=>labState(e,i)==='ready').length,0), dn=L.filter(e=>e.tiers.every((t,i)=>labState(e,i)!=='open')).length; return `<button role="tab" class="lbcat${k===labSec?' on':''}" data-labsec="${k}" aria-selected="${k===labSec}"><b>${n}</b><small>${dn} / ${L.length} 完成</small>${c?`<span class="nbadge">${c}</span>`:''}</button>`; }).join('')}</div>
   <div class="card"><div class="lbhd"><span class="lbht">${lbTitle?`<b style="font-size:17px">${lbTitle}</b>`:''}<span class="muted">${note}</span></span><button class="btn" id="laball" ${ready.length?'':'disabled'}>一键领取（${ready.length} 个可领）</button></div>
   <div class="list${gridSec?' lgrid':''}" id="lablist">${open.slice(0,LAB_CH).map(row).join('')||'<div class="muted">这里还没有可以做的研究。</div>'}</div>${hid?`<div class="muted" style="margin-top:8px">还有 ${hid} 项没有开始，开始收集后会出现在这里。</div>`:''}${done.length?`<details class="pz-fold"><summary>已完成 ${done.length} 项</summary><div class="list${gridSec?' lgrid':''}" id="labdonel"></div></details>`:''}</div></section>`;
   setTimeout(lbOakType,0);
@@ -9928,14 +9920,15 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('道馆、四天王、传奇训练家'),`<ul class="gul"><li><b>道馆</b>：每个地区有自己的一组馆主，第一次打赢得徽章、TM、金币和星尘，之后只给少量金币。集齐一个地区的徽章去挑战<b>四天王</b>，打赢冠军就成为那个地区的冠军。</li><li><b>道馆重赛</b>：集齐一个地区的徽章后，在「道馆」标题旁边点「重赛」，每位馆主都有普通（Lv60）、困难（Lv80）、地狱（Lv100）三个难度，先连战馆员再打馆主；通关前一个难度才开放下一个。</li><li><b>传奇训练家重赛</b>：打赢过的传奇训练家，在「传奇训练家」标题旁边点「重赛」。三个难度全员 Lv100：普通 努力值每项 25% + 粘糕 +10，困难 50% + 粘糕 +20，地狱 100% + 粘糕 +30，每只都带宝石；通关前一个难度才开放下一个。</li><li><b>四天王重赛</b>：成为该地区冠军后，在「四天王」标题旁边点「重赛」，普通 / 困难 / 地狱，连续打四天王和冠军。</li><li>重赛中间 HP 不回复；对手每位都带 6 只，王牌会 Mega / 太晶 / 极巨化（地狱难度的王牌一出场就变身），还会用回复道具；每场开场有天气。</li><li><b>星级评价</b>（每场最多 3 星）：① 打完还剩 3 只以上没倒下 ② 最后一击用效果拔群的招式 ③ 队伍里有 3 只以上克制对手属性的宝可梦。同一位馆主三个难度合计 9 星送 1 个粘糕。</li><li><b>传奇训练家</b>：游戏里最强的几位，队伍固定、等级很高，每位有特定条件。</li></ul>`),
     gBox(gH('超级进化挑战'),`<p>「对战 → 超级进化挑战」：每一种超级进化（含原始回归）一关，对手是游戏或动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。关卡按训练家所在的地区分，成为那个地区的冠军后开放；全部 Lv75。神兽 / 幻兽不算在这里，它们的超级石（原始回归是宝珠）在珍宝阁第一次抽到时直接送。第一次打赢送那只宝可梦的超级石；全部打赢再送大奖励和称号「超级进化大师」。</p>`),
     gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。大 Boss 不受封印类招式影响（挑衅、再来一次、定身法、无理取闹、回复封锁、查封、封印、地狱突刺的封声）。称号：打赢 10 只「传说的见证者」、打赢任一地区大 Boss「地区守护神」、全部打赢（含组合）「传说征服者」、地狱全部通关「地狱行者」、梦魇全部通关「梦魇终结者」。</p>`),
-    gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。称号：打赢 6 只「试炼挑战者」、12 只全部打赢「岛之霸者」。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。称号：讨伐任一组织「正义使者」、全部组织「邪恶克星」、全部组织的地狱难度「终极制裁者」。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
+    gBox(gH('霸主宝可梦挑战'),`<p>「冒险 → 霸主宝可梦挑战」：阿罗拉的 12 只霸主宝可梦，成为阿罗拉冠军后开放。双打，霸主开场带霸主气场（能力提升）、呼叫同伴，第一招就用 Z 招式。第一次打赢送对应属性的 Z 纯晶，之后每天第一次打赢有金币。<b>只拿奖励、不能捕获</b>。称号：打赢 6 只「试炼挑战者」、12 只全部打赢「岛之霸者」。</p>`),     gBox(gH('讨伐战'),`<p>「对战 → 讨伐战」：各地区的邪恶组织（火箭队、火箭队三人组（双打）、熔岩队、海洋队、银河队、等离子队、闪焰队、骷髅队、以太基金会、呐喊队、马洲集团、天星队）。拿到该地区 4 个徽章开放，手下 → 干部 → 首领连战，中间 HP 不回复；首领会用那个时代的特殊能力。第一次讨伐成功奖励丰厚，之后每天第一次讨伐成功有金币。同一个组织每讨伐成功一次，下次对手等级 +10（最高 Lv100）。称号：讨伐任一组织「正义使者」、全部组织「邪恶克星」、全部组织都讨伐 3 次以上「终极制裁者」。</p>`),     gBox(gH('世界 Boss'),`<ul class="gul">${LIVE()?`<li>监控有<b>告警</b>：出一只超稀有的非神兽 Boss；有 <b>P0 工单</b>：出一只神兽 Boss（要卡片 1 星），<b>P0 Boss 全服每天只会刷新一只</b>（0 点重置）：当天第一条 P0 工单变成 Boss，所有训练家看到的是同一只，当天后面再有 P0 工单也不会再出。每只 Boss 存在 1 小时，告警提前恢复了也不会走；同一个告警只出一只，要等它恢复后再次告警才会再出。</li>`:'<li>每小时整点刷新一只<b>超稀有以上</b>的 Boss（超稀有、传说、幻兽都有可能）；传说和幻兽的 Boss 要卡片 1 星。停留到下一个整点，没打完就换新的。</li>'}<li>Boss 的 HP 很高（告警 Boss ×5、神兽 Boss ×8），攻击、防御、特攻、特防、速度也强化（告警 ×${BOSS_STAT}、神兽 ×${P0_STAT}，组队每多 1 位队友再 +10%），还可能带 Mega、极巨化或太晶化的形态上场。可以个人挑战，也可以带最多 2 位队友组队。</li><li>打败后有 <b>10 次</b>捕捉机会，每次都用掉 1 次；打败的 Boss 会留在「已击败 · 等你捕捉」里，直到捉到或机会用完，没参与的人领全员奖励后也一样。</li></ul><div class="row" style="gap:4px">${[150,384,10169,10170,10171].map(id=>gSp(id,48)).join('')}</div>`),
   ].join('')};
 /* ===== 游玩指南改版（Kris 2026-12-26）：顶部搜索 + 常用入口；左边分类导航（右边内容）；长内容做成可折叠的卡片（全部展开 / 收起）；
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
- ['2026-12-26','quest','图鉴研究所：横幅加研究等级徽章；分类卡加进度条；研究奖励弹窗突出下一个目标、列表更紧凑、数字滚动和新达成奖励由灰变金'],
+ ['2026-12-26','rank','组织讨伐取消难度选项：同一个组织每讨伐成功一次，下次对手等级 +10（最高 Lv100）'],
+ ['2026-12-26','quest','图鉴研究所：加研究等级徽章；研究奖励弹窗突出下一个目标、列表更紧凑、数字滚动和新达成奖励由灰变金'],
  ['2026-12-26','quest','图鉴研究所加入大木博士：跟着研究进度说话，点他换一句小知识，领奖励时会庆祝'],
  ['2026-12-26','start','页面右边一直留着滑动栏的位置，换页时版面不会左右跳；滑动栏颜色跟主题一样（浅色 / 深色）'],
  ['2026-12-26','raise','宝可梦中心的吉利蛋换成乔伊小姐（火红叶绿人物图），治疗完会鞠躬；治疗台一直显示，不再缩成一条'],
@@ -19456,9 +19449,9 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
     ['lgcm','梦魇终结者','传说宝可梦挑战的梦魇难度全部通关',()=>ttlLg().filter(id=>LGC_BOSS.includes(id)||LGC_NM.has(id)||LGC_NMS.has(id)).every(id=>(lgxRec('m'+id).m||{}).c)&&ttlGrp().every(k=>(lgxRec('g'+k).m||{}).c),4],
     ['ttm6','试炼挑战者','打赢 6 只霸主宝可梦',()=>TTM.filter(t=>((S.ttm||{})[t[0]]||{}).c).length>=6,2],
     ['ttmall','岛之霸者','霸主宝可梦挑战 12 只全部打赢',()=>TTM.every(t=>((S.ttm||{})[t[0]]||{}).c),3],
-    ['ev1','正义使者','讨伐战打赢任何一个组织',()=>EVORG.some(o=>evDone(o,0)),1],
-    ['evall','邪恶克星','讨伐战全部组织都讨伐成功',()=>EVORG.every(o=>evDone(o,0)),3],
-    ['evx','终极制裁者','讨伐战全部组织的地狱难度都讨伐成功',()=>EVORG.every(o=>evDone(o,2)),4],
+    ['ev1','正义使者','讨伐战打赢任何一个组织',()=>EVORG.some(o=>evDone(o)),1],
+    ['evall','邪恶克星','讨伐战全部组织都讨伐成功',()=>EVORG.every(o=>evDone(o)),3],
+    ['evx','终极制裁者','讨伐战全部组织都讨伐成功 3 次以上',()=>EVORG.every(o=>evWins(o)>=3),4],
     /* 更多玩法的称号（Kris 2026-12-10）。以前没有记录的次数（收成、抽卡、签到、闪光孵化、委托、变身）从 v696 开始记 */
     ['boss10','Boss 讨伐队','累计参加 10 次世界 Boss',()=>ttlL('boss')>=10,2],
     ['boss50','Boss 杀手','累计打赢 50 次世界 Boss',()=>ttlL('bossW')>=50,3],
