@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v844';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v845';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -11564,11 +11564,16 @@ function entDg(host,gsp,key,t0){ const hr=host.getBoundingClientRect(), r=gsp.ge
 { const st=document.createElement('style'); st.textContent=`.dgec{position:absolute;width:3px;pointer-events:none;z-index:6;background:repeating-linear-gradient(180deg,#e8fff4 0 4px,transparent 4px 7px,#1ab88a 7px 11px,transparent 11px 14px);opacity:0;filter:drop-shadow(0 0 3px #3affb0)}
 .dgsc{position:absolute;height:3px;pointer-events:none;z-index:7;background:linear-gradient(90deg,transparent,#7affc8 20%,#ffffff 50%,#7affc8 80%,transparent);box-shadow:0 0 10px 3px rgba(58,255,176,.6);opacity:0}
 .dgrg{position:absolute;pointer-events:none;z-index:5;border-radius:50%;border:2px solid #7affc8;box-shadow:0 0 12px #3affb0,inset 0 0 8px #3affb0;opacity:0}`; document.head.appendChild(st); }
+/* 我方派出时扔的球：那只宝可梦捕获 / 抽到时的球（monBall）；对方还是普通精灵球 */
+function entBallKey(gsp,side){ try{ if(side!=='m') return 'ball'; let m=null;
+    if(typeof D!=='undefined'&&D&&D.party&&gsp.closest('.garena.dbl')){ const sl=/\bdm(\d)\b/.exec(gsp.className); const pi=sl&&D.my[+sl[1]]; m=pi!=null&&pi>=0&&D.party[pi]?D.party[pi].real:null; }
+    else if(typeof B!=='undefined'&&B) m=B.mon||(B.party&&B.party[B.cur]&&B.party[B.cur].real);
+    const k=m&&monBall(m); return k&&ITEMS[k]?k:'ball'; }catch(e){ return 'ball'; } }
 function entPlay(host,gsp,side,key,t0,dg){ if(dg) return entDg(host,gsp,key,t0); const hr=host.getBoundingClientRect(), r=gsp.getBoundingClientRect(); if(!hr.width) return;
   const W=hr.width, H=hr.height, s=Math.max(14,Math.min(34,W*.028)), cx=r.left+r.width/2-hr.left, h=Math.max(r.height,H*.18), cy=r.bottom-h*.5-hr.top;
   const sx=side==='m'?cx-W*.28:cx+W*.22, sy=side==='m'?H+s:-s, px=(sx+cx)/2, py=Math.min(sy,cy)-H*.16, A=[];
   const el=(cls,css)=>{ const d=document.createElement('div'); d.className=cls; if(css) d.style.cssText=css; host.appendChild(d); return d; };
-  const ball=el('pbe',`width:${s}px;height:${s}px`); ball.innerHTML=iImg('ball',s);   /* 用精灵球的道具图（Kris 2026-11-18） */
+  const ball=el('pbe',`width:${s}px;height:${s}px`); ball.innerHTML=iImg(entBallKey(gsp,side),s);   /* 用精灵球的道具图（Kris 2026-11-18）；我方用那只宝可梦自己的球（2026-12-25） */
   const T=(x,y,rot,sc)=>`translate(${x-s/2}px,${y-s/2}px) rotate(${rot}deg) scale(${sc||1})`;
   A.push(ball.animate([{transform:T(sx,sy,0),opacity:1},{transform:T(px,py,-360),offset:.5},{transform:T(cx,cy,-700),offset:.82},{transform:T(cx,cy-s*.55,-720),offset:.9},{transform:T(cx,cy,-720),offset:1}],{duration:430,easing:'linear',fill:'both'}));   /* ① 弧线飞过来，落下轻轻一弹 */
   A.push(ball.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:260,delay:430,fill:'forwards'}));
