@@ -1854,7 +1854,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v884';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v885';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6244,7 +6244,7 @@ function goldBurst(el,n,big){ const r=el.getBoundingClientRect(); if(!r.width) r
       g.fillStyle=q<.3?'#fff6c0':'#ffd23a'; g.fillRect(x-p.s,y-p.s*tw,p.s*2,p.s*2*tw); g.fillStyle='#fff'; if(p.s>2) g.fillRect(x-.5,y-p.s*1.8,1,p.s*3.6); }); g.globalAlpha=1; requestAnimationFrame(f); }; requestAnimationFrame(f); }
 /* 对战画面里我方那只升级：金光 + 粒子 + 头上「LEVEL UP!」 */
 function lvUpFx(img){ goldBurst(img,40,1); try{ img.animate([{filter:'none'},{filter:'drop-shadow(0 0 10px #ffd84a) brightness(1.35)',offset:.3},{filter:'none'}],{duration:1000}); }catch(e){}
-  const r=img.getBoundingClientRect(), t=document.createElement('div'); t.className='lvupx'; t.textContent='LEVEL UP!'; t.style.left=(r.left+r.width/2)+'px'; t.style.top=(r.top+r.height*.1)+'px'; document.body.appendChild(t); setTimeout(()=>t.remove(),1500); }
+  const r=img.getBoundingClientRect(), t=document.createElement('div'); t.className='lvupx'; t.textContent='LEVEL UP!'; t.style.left=(r.left+r.width/2)+'px'; t.style.top=(r.top+r.height*.1)+'px'; document.body.appendChild(t); setTimeout(()=>t.remove(),1500); window.__lvFxEnd=performance.now()+1550; }   /* __lvFxEnd：升级特效播到什么时候，打赢后收回宝可梦要等它播完 */
 function bWin(){
   const b=B, c=b.cfg; saveActive(); b.log.push('胜利！');
   const parts=[...b.part].map(mon).filter(Boolean), each=Math.max(1,Math.floor(b.xp/Math.max(1,parts.length)));
@@ -10100,6 +10100,7 @@ const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
  ['2026-12-26','raise','背包的增强剂可以一次用多个（选数量）'],
+ ['2026-12-26','adv','打赢训练家时，要等经验条和升级特效播完，才收回宝可梦、训练家出来'],
  ['2026-12-26','start','牧场上面的矿洞 / 钓鱼池卡片：遇到野生宝可梦没处理时又会亮红点'],
  ['2026-12-26','adv','讨伐战进入对战的转场，中间的精灵球换成该组织的标志'],
  ['2026-12-26','raise','「我的宝可梦」排序改成和筛选一样的下拉菜单，旁边的 ▼▲ 可以切换顺序 / 逆序'],
@@ -20206,11 +20207,13 @@ const TRBK={red:{st:0,rel:3,w:64,h:49,sh:48},leaf:{st:0,rel:3,w:64,h:50,sh:49},b
     else { tw.style.left=L+'px'; tw.style.width=(R-L)+'px'; tw.style.top=T+'px'; tw.style.height=(Bm-T)+'px'; }
     sps.forEach(sp=>{ if(first&&!sp.classList.contains('fnt')&&!sp.classList.contains('dn')){ sp.classList.add('trcall'); setTimeout(()=>sp.classList.add('trgone'),480); } else sp.classList.add('trgone'); });
     host.appendChild(tw); host.querySelectorAll(k==='foe'?'.ginfo.df0,.ginfo.df1':'.ginfo.dm0,.ginfo.dm1').forEach(fi=>fi.classList.add(first?'trhide':'trgone')); }
-  function applyD(){ if(!dWon()) return; const d=D, host=document.querySelector('#battle .garena'); if(!host||host.querySelector('.trwin:not(.thr)')) return;
+  function applyD(){ if(!dWon()) return; const d=D, host=document.querySelector('#battle .garena'); if(!host||host.querySelector('.trwin:not(.thr)')) return; if(!d.__trWin&&xpHold(null)) return;
     const first=!d.__trWin; d.__trWin=1; const hero=heroNow();
     sideD(host,'foe',d.av,first);
     sideD(host,'me',hero&&TRBACK[hero]?`<img class="bk" src="data:image/png;base64,${TRBACK[hero][TRBK[hero].st]}" alt="">`:hero&&TCIMG[hero]?`<img src="data:image/png;base64,${TCIMG[hero]}" alt="">`:'',first); }
-  function apply(){ applyD(); if(!won()) return; const b=B, host=document.querySelector('#battle .garena'); if(!host||host.querySelector('.trwin:not(.thr)')) return;
+  /* 打赢后要等经验条滑完、升级特效（LEVEL UP!、金色粒子）播完，才收回宝可梦、训练家出来（Kris 2026-12-26：以前升级特效还在，宝可梦就被收回了）；最多等 8 秒 */
+  let holdT=0, holdTm=0; const xpHold=b=>{ const busy=(b&&b.__xp0)||performance.now()<(window.__lvFxEnd||0); if(!busy){ holdT=0; return false; } if(!holdT) holdT=performance.now(); if(performance.now()-holdT>8000) return false; if(!holdTm) holdTm=setTimeout(()=>{ holdTm=0; try{ apply(); }catch(e){} },150); return true; };
+  function apply(){ applyD(); if(!won()) return; const b=B, host=document.querySelector('#battle .garena'); if(!host||host.querySelector('.trwin:not(.thr)')) return; if(!b.__trWin&&xpHold(b)) return;
     const first=!b.__trWin; b.__trWin=1; let hero=null; try{ hero=myCard().hero; }catch(e){}
     side(host,'foe',b.cfg.av,first);
     side(host,'me',hero&&TRBACK[hero]?`<img class="bk" src="data:image/png;base64,${TRBACK[hero][TRBK[hero].st]}" alt="">`:hero&&TCIMG[hero]?`<img src="data:image/png;base64,${TCIMG[hero]}" alt="">`:'',first); }   /* 我方：有背面图用背面图（面朝对方），没有背面图的才用正面图左右翻转 */
