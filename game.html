@@ -1826,7 +1826,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v881';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v882';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8795,6 +8795,8 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .grh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin-bottom:6px}
 .mpc.gbig{width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 .mpc.gbig>.gbtop{flex:none}.mpc.gbig>.gbmid{flex:1;min-height:0;overflow:auto;margin:10px -4px!important;padding:0 4px}
+.mpc.gbig>.gbmid{scrollbar-width:none}.mpc.gbig>.gbmid::-webkit-scrollbar{display:none}   /* 不显示滑动栏（Kris 2026-12-26）；屏幕太矮时卡片先缩小，真的放不下（手机）才用手指滑 */
+@media(min-width:701px){.mpc.gbig .pull.dc.gcd{height:clamp(150px,calc((90vh - 290px) / 2),206px)}.mpc.gbig .pull.dc.gcd img{width:clamp(52px,calc((90vh - 290px) / 2 - 122px),84px);height:clamp(52px,calc((90vh - 290px) / 2 - 122px),84px)}.mpc.gbig .pull.dc.gci{height:clamp(130px,calc((90vh - 290px) / 2),176px)}}
 .mpc.gbig>.gbfoot{flex:none;border-top:1px solid var(--line);padding-top:10px;align-items:center}
 .grh2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:10px}
 .grp2{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;background:#fffc;padding:6px 10px}
