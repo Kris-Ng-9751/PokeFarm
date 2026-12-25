@@ -1759,7 +1759,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v845';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v846';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -19506,7 +19506,7 @@ const BGMA={"fish":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
         cry(cid,Math.max(0,(at-now)/1000)); }); },80); }
   /* 捕捉：丢球、吸进去、摇晃、成功 / 挣脱 */
   { const _ca=catchAnim; catchAnim=function(key,ok,done){   /* 丢球、摇晃、挣脱不再放合成的音效；捕捉成功放 GBA 原版小曲 */
-      return _ca.call(this,key,ok,function(){ if(ok){ HOLD=true; bgmStop(); if(SND.sfx&&typeof BGMA!=='undefined'&&BGMA.caught){ filePlay('caught'); if(window.__sndDebug) (window.__sndLog=window.__sndLog||[]).push('caught'); } }   /* 捕捉成功后不再叫（Kris 2026-11-18） */ return done.apply(this,arguments); }); }; }
+      return _ca.call(this,key,ok,function(){ if(ok){ HOLD=true; bgmStop(); const wpop=typeof B!=='undefined'&&B&&B.cfg&&B.cfg.kind==='wild'&&typeof wildCatchPop==='function';   /* 野外：捕获弹窗会放这首，这里不放（不然响两次，Kris 2026-12-26） */ if(!wpop&&SND.sfx&&typeof BGMA!=='undefined'&&BGMA.caught){ filePlay('caught'); if(window.__sndDebug) (window.__sndLog=window.__sndLog||[]).push('caught'); } }   /* 捕捉成功后不再叫（Kris 2026-11-18） */ return done.apply(this,arguments); }); }; }
   /* 升级、领奖励、进化 */
   let RWING=false, LVPEND=false;   /* 领奖励的同时升级（探索、矿洞……给经验）：先放「得到道具」，放完再放升级小曲 */
   { const _ae=addExp; addExp=function(m){ const o=m&&m.lv, r=_ae.apply(this,arguments); if(m&&m.lv>o&&!inBattle()){ if(RWING) LVPEND=true; else jingle('levelup',4500); }   /* 升级：用 GBA 原版升级小曲；对战中的升级等战斗记录显示「升到 Lv」那一行才放（下面） */ return r; }; }
