@@ -136,7 +136,7 @@
 
 .pknote.gfoot{margin:0 0 0 auto;height:auto;flex-wrap:wrap;justify-content:flex-end;overflow:visible}.pknote.gfoot .pkn{white-space:normal}.pknote{display:flex;gap:6px;justify-content:center;align-items:center;height:30px;margin-bottom:6px;overflow:hidden}.pkn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff4d6;border:1px solid #e8b84a;color:#7a5200;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}.pkn.sd{background:#eaf6ff;border-color:#6aa9d8;color:#1d4f7a}
 
-html{scrollbar-gutter:stable;background:var(--paper);scrollbar-color:#c8c0a0 var(--paper)}   /* 滑动栏的底色跟页面一样，不要黑色（Kris 2026-12-26） */
+#main{overflow-anchor:none}   html{scrollbar-gutter:stable;background:var(--paper);scrollbar-color:#c8c0a0 var(--paper)}   /* 滑动栏的底色跟页面一样，不要黑色（Kris 2026-12-26） */
 @supports not (scrollbar-color:auto){html::-webkit-scrollbar{width:12px;background:var(--paper)}html::-webkit-scrollbar-thumb{background:#c8c0a0;border-radius:6px;border:3px solid var(--paper)}}   /* 右边一直留着滑动栏的位置：有滑动、没滑动的页面切换时版面不会左右跳（Kris 2026-12-26） */
 </style>
 <title>我的宝可梦牧场</title>
@@ -1854,7 +1854,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v889';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v890';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -9235,8 +9235,22 @@ function subBarAdd(){ if(!S.chosen) return; const g=groupOf(tab); if(!g||g[2].le
 { let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; try{ const sec=document.querySelector('#main > section'); if(sec&&!sec.querySelector(':scope > .rov')) subBarAdd(); }catch(e){} }); });
   const arm=()=>{ const m=document.getElementById('main'); if(m) mo.observe(m,{childList:true,subtree:true}); }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arm); else arm(); }
 setInterval(()=>{ try{ if(!document.hidden) subBarAdd(); }catch(e){} },5000);   /* 状况数字定时更新 */
+/* 点了页面里的按钮后重画：你点的那个按钮留在画面上原来的位置，页面不跳（Kris 2026-12-26）。
+   以前靠浏览器自己对齐（scroll anchoring），重画整个页面时常常对错，筛选、展开、购买后页面会跳几百 px */
+const CLKA={}; const clkBy=window.scrollBy.bind(window);
+{ const w=(o,n)=>{ const f=o[n]; o[n]=function(){ CLKA.stop=true; return f.apply(this,arguments); }; }; w(window,'scrollTo'); w(window,'scroll'); w(window,'scrollBy'); w(Element.prototype,'scrollIntoView'); }   /* 页面自己要滚动（回到顶部、滚到我的排名……）时，就不再把按钮拉回原位 */
+const clkKey=el=>{ const at=[...el.attributes].filter(a=>a.name.startsWith('data-')||a.name==='id').map(a=>a.name+'='+a.value).sort().join('&'); return el.tagName+'|'+(at||((el.textContent||'').trim().replace(/\s+/g,' ').slice(0,30)+'|'+String(el.className).replace(/\b(on|open|active|sel)\b/g,'').trim())); };
+document.addEventListener('click',e=>{ const m=document.getElementById('main'); const el=e.target.closest&&e.target.closest('button,[role=button],summary,[data-tview],a,label,[tabindex]'); if(!el||!m||!m.contains(el)){ CLKA.k=null; return; } CLKA.k=clkKey(el); CLKA.top=el.getBoundingClientRect().top; CLKA.t=performance.now(); CLKA.tab=tab; CLKA.el=el; CLKA.stop=false; },true);
+window.addEventListener('click',()=>{ try{ clkFix(); }catch(e){} if(!CLKA.k) return; const k=CLKA.k, t0=performance.now();
+  /* 之后 0.6 秒内（图片载入、动画让上面的内容变高）继续让按钮留在原位；自己滑动 / 按键就马上停 */
+  const hold=()=>{ if(CLKA.k!==k||CLKA.stop||performance.now()-t0>600) return; try{ clkFix(); if(CLKA.el&&CLKA.el.isConnected){ const d=CLKA.el.getBoundingClientRect().top-CLKA.top; if(Math.abs(d)>1) clkBy(0,d); } }catch(e){} requestAnimationFrame(hold); }; requestAnimationFrame(hold); });
+['wheel','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>{ CLKA.stop=true; },{passive:true,capture:true}));   /* 不经过 render() 的页面（自己重画 #main 的，例如宝可梦中心、委托）也照顾到 */
+const clkFix=()=>{ if(!CLKA.k||CLKA.stop||tab!==CLKA.tab||performance.now()-CLKA.t>1500) return; if(CLKA.el&&CLKA.el.isConnected) return;   /* 按钮还在（没有重画）就不用管 */
+  const L=[...document.querySelectorAll('#main *')].filter(e=>e.attributes&&clkKey(e)===CLKA.k); if(!L.length) return;
+  let best=null, bd=1e9; L.forEach(e=>{ const d=Math.abs(e.getBoundingClientRect().top-CLKA.top); if(d<bd){ bd=d; best=e; } });
+  const r=best.getBoundingClientRect(); if(!r.height) return; const dy=r.top-CLKA.top; if(Math.abs(dy)>2) clkBy(0,dy); CLKA.el=best; CLKA.top=best.getBoundingClientRect().top; };
 { const _r=render; render=function(){ const t0=tab, HS='#main .pz-seg', hx=[...document.querySelectorAll(HS)].map(e=>[e.className,e.scrollLeft]);   /* 手机上左右滑的分段按钮：同一页重画后停在原来滑到的位置，不弹回最左边（分页卡片在 subBarAdd 里记住）（Kris 2026-12-26） */
-  const r=_r.apply(this,arguments); try{ subBarAdd(); }catch(e){} if(tab===t0&&hx.some(x=>x[1])){ const nw=[...document.querySelectorAll(HS)]; hx.forEach(([c,x],i)=>{ const e=nw[i]; if(e&&x&&e.className===c) e.scrollLeft=x; }); } return r; }; }   /* 每次重画完马上补上分页卡片（Kris 2026-12-26）：原本等下一刻才插到页面最上面，浏览器为了对齐会把整页往下推约 90px，看起来页面一直移动 */
+  const y0=scrollY; const r=_r.apply(this,arguments); try{ subBarAdd(); }catch(e){} if(tab===t0&&scrollY!==y0&&!CLKA.k) scrollTo(scrollX,y0); try{ if(tab===t0) clkFix(); }catch(e){} if(tab===t0&&hx.some(x=>x[1])){ const nw=[...document.querySelectorAll(HS)]; hx.forEach(([c,x],i)=>{ const e=nw[i]; if(e&&x&&e.className===c) e.scrollLeft=x; }); } return r; }; }   /* 每次重画完马上补上分页卡片（Kris 2026-12-26）：原本等下一刻才插到页面最上面，浏览器为了对齐会把整页往下推约 90px，看起来页面一直移动 */
 /* 农场：土地分四种状态（空地、生长中、成熟、未开放）看得出来；上面加「全部 / 成熟 / 生长中 / 空地 / 未开放」筛选 */
 let farmFilt='all';
 function farmDecor(){ const box=document.querySelector('#main .fps'); if(!box) return; const cs=[...box.querySelectorAll(':scope > .fp')], cnt={all:cs.length,ready:0,grow:0,empty:0,lock:0};
@@ -10092,6 +10106,7 @@ const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
  ['2026-12-26','raise','背包的增强剂可以一次用多个（选数量）'],
+ ['2026-12-26','start','点页面里的按钮（筛选、展开、购买、出价、无视……）后，页面不会再跳，点的按钮留在原来的位置；图片稍后载入也不会把它推走'],
  ['2026-12-26','raise','选宝可梦（例如加入队伍）时，点一只只会切换它的选中状态，整个列表不会再重画闪一下；手机上左右滑的分页卡片 / 分段按钮，点了东西后也不会弹回最左边'],
  ['2026-12-26','quest','委托任务改成和紧急任务一样的卡片：彩色边、类型标签、说明、进度 / 来源 / 奖励、右边按钮；上面加「一键领取」'],
  ['2026-12-26','raise','培育里用粘糕、增强剂、树果后，弹窗不会再跳回顶部；后面的「我的宝可梦」页面也不会跟着移动'],
