@@ -1855,7 +1855,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v896';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v897';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10109,8 +10109,9 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   ].join('')};
 /* ===== 游玩指南改版（Kris 2026-12-26）：顶部搜索 + 常用入口；左边分类导航（右边内容）；长内容做成可折叠的卡片（全部展开 / 收起）；
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
-   内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
+   内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+ ['2026-12-27',null,'指南的 NEW 看过就不再显示，之后有新的更新才会再出现'],
  ['2026-12-27','rank','排行榜移除「本周紧急任务」，现在按段位、图鉴、异色排名'],
  ['2026-12-27','adv','对方变身（Mega、极巨化、太晶化）后的数值弹窗，有人开始攻击时就自动关掉，不会挡住攻击画面'],
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
@@ -10155,10 +10156,14 @@ const GNEWS=[
  ['2026-12-25',null,'各页卡片里的宝可梦图大小统一（地区形态不再特别小）'],
  ['2026-12-25','rank','主页「传说宝可梦挑战」卡片：改成显示已打赢几只，点了去「冒险 → 传说宝可梦挑战」'],
  ['2026-12-24','start','上方大类按钮换成新图标']];
-const gNewSec=k=>GNEWS.some(([d,sec])=>sec===k&&(Date.now()-Date.parse(d+'T00:00:00+08:00'))<7*864e5);
+/* NEW 看过就不显示（Kris 2026-12-27）：记住每个分类看过几条更新（S.gSeen），之后有新的更新才再标 NEW；「更新记录」记看过时一共几条 */
+const gRecent=d=>(Date.now()-Date.parse(d+'T00:00:00+08:00'))<7*864e5, gCnt=k=>k==='news'?GNEWS.length:GNEWS.filter(x=>x[1]===k).length, gSeen=k=>((S.gSeen||{})[k])||0;
+const gNewSec=k=>k==='news'?GNEWS.slice(0,Math.max(0,GNEWS.length-gSeen('news'))).some(x=>gRecent(x[0])):GNEWS.filter(x=>x[1]===k).slice(0,Math.max(0,gCnt(k)-gSeen(k))).some(x=>gRecent(x[0]));
+let gNewsUnseen=0;   /* 打开「更新记录」那一次：前面几条是还没看过的（标 NEW） */
+const gMarkSeen=k=>{ if(!GSEC[k]) return; S.gSeen=S.gSeen||{}; if(k!=='news') gNewsUnseen=0; else if(gSeen('news')<GNEWS.length) gNewsUnseen=GNEWS.length-gSeen('news');   /* 同一次打开里重画（折叠、搜索）还留着 NEW；离开再回来就没了 */ if(gSeen(k)!==gCnt(k)){ S.gSeen[k]=gCnt(k); save(); } };
 const GTABS2=()=>[...GTABS,['news','更新记录']];
 GSEC.news=()=>{ const by={}; GNEWS.forEach(([d,sec,t])=>{ (by[d]=by[d]||[]).push([sec,t]); }); const nm=Object.fromEntries(GTABS);
-  return `<div class="card gbox" data-nofold="1"><h3 class="gh">更新记录 <span class="muted">最近改过的规则和玩法，7 天内的标 NEW</span></h3>${Object.entries(by).map(([d,L])=>`<div class="gnd"><div class="gndd">${d.slice(5).replace('-','/')}${(Date.now()-Date.parse(d+'T00:00:00+08:00'))<7*864e5?'<span class="gnew">NEW</span>':''}</div><ul class="gndl">${L.map(([sec,t])=>`<li>${sec?`<button class="gndsec" data-gjump="${sec}">${nm[sec]}</button>`:''}${t}</li>`).join('')}</ul></div>`).join('')}</div>`; };
+  return `<div class="card gbox" data-nofold="1"><h3 class="gh">更新记录 <span class="muted">最近改过的规则和玩法，还没看过的标 NEW</span></h3>${Object.entries(by).map(([d,L])=>`<div class="gnd"><div class="gndd">${d.slice(5).replace('-','/')}${gRecent(d)&&GNEWS.slice(0,gNewsUnseen).some(x=>x[0]===d)?'<span class="gnew">NEW</span>':''}</div><ul class="gndl">${L.map(([sec,t])=>`<li>${sec?`<button class="gndsec" data-gjump="${sec}">${nm[sec]}</button>`:''}${t}</li>`).join('')}</ul></div>`).join('')}</div>`; };
 /* 今日必做 / 新手成长路线 / 页面入口（新手入门最上面） */
 function gToday(){ const ok=(b,txt)=>`<span class="gtk ${b?'ok':''}">${b?'✓ ':''}${txt}</span>`, tl=S.tl||1, rows=[];
   try{ questsFor(); }catch(e){}
@@ -10223,7 +10228,7 @@ function gLinkify(root){ const tabBy={}; TABS.forEach(([k,n])=>{ if(GROUPS.some(
   root.querySelectorAll('.gbox:not([data-nofold]) b').forEach(b=>{ if(b.closest('button,a,.gtb th')) return; const t=b.textContent.trim(); const m=t.match(/→\s*(.+)$/), k=m?tabBy[m[1].trim()]:tabBy[t];
     if(k&&k!=='guide'){ b.classList.add('glink'); b.dataset.ggo=k; b.title='前往「'+(TABNAME[k]||t)+'」'; } else if(itBy[t]){ b.classList.add('glink','git'); b.dataset.gitem=itBy[t]; b.title='看道具详情'; } }); }
 function rGuide(){
-  if(!GSEC[guideTab]) guideTab='start';
+  if(!GSEC[guideTab]) guideTab='start'; gMarkSeen(guideTab);   /* 打开就算看过：这个分类的 NEW 马上消失 */
   const T=GTABS2(), extra=guideTab==='start'?gToday()+gRoute()+gEntries():guideTab==='unlock'?gLvNow():guideTab==='type'?gTypeQ():guideTab==='item'?gItems():'';
   $('#main').innerHTML=`<section class="panel gdpage"><div class="card xhero bgh gdh"><div class="xart" style="background-image:url(${XART.guide})"></div><h2 class="xt">游玩指南</h2><div class="muted">玩法、规则和数字都在这里。</div>
     <div class="gsw"><input id="gsq" type="search" placeholder="搜索规则、道具、属性、页面……" autocomplete="off"><div id="gsr" class="gsr" hidden></div></div>
