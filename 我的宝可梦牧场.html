@@ -563,24 +563,45 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .crstep{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.crstep button{border:0;background:#f6f4ec;font:700 13px var(--sans);padding:0 10px;cursor:pointer;color:var(--ink)}.crstep button:disabled{opacity:.4;cursor:default}.crstep input{width:64px;border:0;text-align:center;font:inherit;padding:6px 2px;background:#fff;color:var(--ink)}.crstep.sm input{width:46px;padding:3px 0}
 #main .crstep input,#battle .crstep input{padding:4px 3px!important;border-radius:0!important}.crstep{flex:none}.crstep input{-moz-appearance:textfield;appearance:textfield;font-variant-numeric:tabular-nums;min-width:0}.crstep input::-webkit-inner-spin-button,.crstep input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}   /* 数字框不要上下小箭头（旁边已经有 −/＋），两三位数才看得到（Kris 2026-12-23） */.crstep.sm button{padding:0 7px;font-size:12px}
 @media(max-width:760px){.crx{grid-template-columns:minmax(0,1fr)}}
-/* 商场：商品卡片、确认窗、出售清单 */
-.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.shc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border-radius:14px;border:2px solid color-mix(in srgb,var(--rc) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 8%,#fff),#fff 60%);padding:12px 10px 10px;min-width:0}
-.shc.r3{background:linear-gradient(180deg,#fff4d0,#fff 65%)}.shc.dim{opacity:.6}
-.shci{height:64px;display:flex;align-items:center;justify-content:center}.shci img,.shci svg{width:56px!important;height:56px!important;object-fit:contain;image-rendering:pixelated}
-.shcn{font-size:14px}.shct{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:11.5px}
-.shcd{font-size:12px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
-.shcp{display:flex;align-items:baseline;gap:8px;margin-top:auto}.shcp s{color:var(--muted);font-size:12px}.shcp b{font:400 18px var(--pix);display:inline-flex;align-items:center;gap:3px;color:var(--ink)}
-.shcb{width:100%}.shcb .btn{width:100%;justify-content:center}.shcb .tag{display:inline-block}
-.shoff{position:absolute;top:8px;left:8px;font:800 11px var(--sans);color:#fff;background:#d8473a;border-radius:999px;padding:1px 8px}
-.shbuy{display:flex;gap:12px;align-items:center;margin-bottom:10px}.shbuy img{width:56px;height:56px;image-rendering:pixelated}.shbuy b{font-size:16px}
-.shq{display:flex;align-items:center;gap:10px;margin:8px 0}.shtot,.sltot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}.shtot b,.sltot b{font:400 24px var(--pix);display:inline-flex;align-items:center;gap:4px}.shtot small,.sltot small{flex:1 1 100%}
-.slx{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}.slcart{position:sticky;top:76px;display:flex;flex-direction:column;gap:10px}
-.sllist{display:flex;flex-direction:column;gap:5px;max-height:50vh;overflow:auto}.slr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:5px 8px}.slr .ii{image-rendering:pixelated;flex:none}.slrn{flex:1;min-width:0;display:flex;flex-direction:column}.slrn b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slrn small{font-size:11px;color:var(--muted)}
+/* 商场：左边商品列表 + 右边商品详情（手机：底部弹出面板）、确认窗、出售清单 */
+.shx{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:12px;align-items:start}.shx>.card{margin:0;min-width:0}
+.shr{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.shlist{display:flex;flex-direction:column;gap:6px}
+.shrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 10px;cursor:pointer;font:inherit;color:inherit;min-height:52px;transition:border-color .12s,background .12s}
+.shrow:hover{border-color:color-mix(in srgb,var(--rc) 60%,var(--line))}.shrow:focus-visible{outline:3px solid #3aa35b;outline-offset:2px}
+.shrow.on{border-color:#3aa35b;background:#eaf7ee}.shrow.dim{opacity:.55;filter:grayscale(.75)}.shrow.dim.on{opacity:.8}
+.shri{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}.shri img,.shri svg{width:36px!important;height:36px!important;object-fit:contain;image-rendering:pixelated}
+.shrn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.shrn b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shrn small{font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}.shrr{color:var(--rc);font-weight:800}
+.shrp{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}.shrp b{font:400 16px var(--pix);display:inline-flex;align-items:center;gap:3px}.shrp s{color:var(--muted);font-size:11px}
+.shrp em{font-style:normal;font:700 11px var(--sans);color:#6b6b6b;background:#ecebe6;border-radius:999px;padding:1px 8px}
+.shoff2{position:absolute;top:-7px;left:8px;font:800 10px var(--sans);font-style:normal;color:#fff;background:#d8473a;border-radius:999px;padding:0 6px}
+.shdemp{padding:30px 6px;text-align:center}
+.shdet{display:flex;flex-direction:column;gap:12px}.shdh{display:flex;gap:14px;align-items:center}
+.shdi{width:92px;height:92px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;border:2px solid color-mix(in srgb,var(--rc) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,#fff),#fff)}
+.shdi img,.shdi svg{width:76px!important;height:76px!important;object-fit:contain;image-rendering:pixelated}
+.shdh h3{margin:0 0 6px;font-size:18px;line-height:1.25}.shdt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.shdsec h4{margin:0 0 4px;font-size:12px;color:var(--muted);letter-spacing:.05em}.shdesc{font-size:13px;line-height:1.6;color:var(--ink2)}
+.shdeal{display:flex;flex-direction:column;gap:3px;font-size:12.5px;background:#fff4ee;border:1px solid #f1c7b8;border-radius:10px;padding:8px 10px}.shdeal b{color:#c43f2f}.shdeal [data-shcd]{font-variant-numeric:tabular-nums;font-weight:700}
+.shno{font-size:13px;color:#6b6b6b;background:#f2f1ec;border-radius:10px;padding:10px 12px;text-align:center}
+.shqty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.shql{font-size:12px;color:var(--muted);min-width:30px}
+.shqq{display:inline-flex;gap:4px}.shqq button{border:1px solid var(--line);background:#fff;border-radius:8px;font:700 12.5px var(--sans);padding:5px 10px;cursor:pointer;color:var(--ink)}.shqq button.on{background:#3aa35b;border-color:#3aa35b;color:#fff}.shqq button:disabled{opacity:.4;cursor:default}
+.shqty .crstep input{width:56px;text-align:center}
+.shsum{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-top:1px dashed var(--line);padding-top:10px}.shsum>div{display:flex;flex-direction:column;gap:1px}.shsum span{font-size:11.5px;color:var(--muted)}
+.shsum b{font:400 15px var(--pix);display:inline-flex;align-items:center;gap:3px}.shsum b.shbig{font-size:22px}.shsum b.neg{color:#b23a30}
+.shgo{width:100%;justify-content:center}.shgo:disabled{background:#c9c7bf!important;border-color:#c9c7bf!important;color:#fff;cursor:not-allowed}
+.shbtn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shbtn2 .btn{justify-content:center}
+.shcf{display:flex;gap:12px;align-items:center;margin-bottom:10px}.shcf .shdi{width:64px;height:64px}.shcf .shdi img,.shcf .shdi svg{width:52px!important;height:52px!important}.shcf b{font-size:16px;display:block}.shsum.cf{margin-bottom:4px}
+.shfade{animation:shfade .22s ease-out}@keyframes shfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#shsheet{position:fixed;inset:0;z-index:35}#shsheet[hidden]{display:none}.shbd{position:absolute;inset:0;background:rgba(20,30,15,.45);opacity:0;transition:opacity .2s}
+.shsp{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .2s ease-out;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+#shsheet.in .shbd{opacity:1}#shsheet.in .shsp{transform:none}.shx2{position:absolute;top:8px;right:10px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px}
+.sltot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}.sltot b{font:400 24px var(--pix);display:inline-flex;align-items:center;gap:4px}.sltot small{flex:1 1 100%}
+.slcart2{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--line);padding-top:12px}.slcart2 .btn.big{width:100%;justify-content:center}
+.sllist{display:flex;flex-direction:column;gap:5px;max-height:40vh;overflow:auto}.slr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:5px 8px}.slr .ii{image-rendering:pixelated;flex:none}.slrn{flex:1;min-width:0;display:flex;flex-direction:column}.slrn b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slrn small{font-size:11px;color:var(--muted)}
 .slx2{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px}.slx2:hover{color:#b23a30}.slempty{padding:18px 4px;text-align:center}
-.slp{font-size:10.5px!important}.slin{position:absolute;top:3px;left:4px;font-style:normal;font:800 9.5px var(--sans);color:#fff;background:#d8473a;border-radius:6px;padding:0 4px}
-.slcart .btn.big{width:100%;justify-content:center}
-@media(max-width:860px){.slx{grid-template-columns:minmax(0,1fr)}.slcart{position:static;order:-1}}
+.slin{position:absolute;top:-7px;right:8px;font-style:normal;font:800 9.5px var(--sans);color:#fff;background:#d8473a;border-radius:6px;padding:0 5px}
+@media(max-width:760px){.shx{grid-template-columns:minmax(0,1fr)}.shx>.shbuyp{display:none}.shr{position:static;max-height:none;order:-1}.shr #shdet{display:none}.shr .slcart2{border-top:0;padding-top:0}}
 /* 拍卖卡片 */
 .aucf{display:inline-flex;gap:3px;flex-wrap:wrap}.aucf button{font:600 12px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--ink2)}.aucf button small{opacity:.65}.aucf button.on{background:#2d6a33;color:#fff;border-color:#2d6a33}
 .aucg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
@@ -1855,7 +1876,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v899';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v900';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6765,47 +6786,107 @@ function rShop(){
   if($('#stt')) $('#stt').onchange=e=>{ shopF.t=e.target.value; shopF.n=40; rShop(); }; if($('#stmore')) $('#stmore').onclick=()=>{ shopF.n+=40; rShop(); };
 }
 
-/* ---------- 商场改版（Kris 2026-12-18）：购买改成商品卡片（图放大、稀有度颜色、特惠显示原价和折扣），点「购买」弹出确认窗选数量、看总价；
-   出售改成左边背包道具、右边出售清单，底部预计金币，一次卖掉清单里的全部。锁定的道具不会出现在出售里 ---------- */
-let sellCart={};
-const shopCard=(it,i,o)=>`<div class="shc r${o.r}${o.dim?' dim':''}" style="--rc:${RARC[o.r]}">${o.badge||''}<div class="shci">${o.img}</div><b class="shcn">${o.name}</b><div class="shct"><span class="tag" style="color:${RARC[o.r]};border-color:${RARC[o.r]}">${RAR4[o.r]}</span>${o.have!=null?`<span class="muted">持有 ${o.have.toLocaleString()}</span>`:''}</div><div class="shcd">${o.desc}</div>${o.ext||''}
-  <div class="shcp">${o.full?`<s>${o.full.toLocaleString()}</s>`:''}${o.price!=null?`<b>${coinIcon(16)}${o.price.toLocaleString()}</b>`:''}</div><div class="shcb">${o.btn}</div></div>`;
-{ const _rs=rShop; rShop=function(){ _rs(); if(shopMode!=='buy') return; const card=$('#main>section.panel>.card:not(.xhero)'); const list=card&&card.querySelector('.list'); if(!list) return;
-  const items=[...list.children].filter(e=>e.classList.contains('item')); if(!items.length) return; dealsFor();
-  const grid=document.createElement('div'); grid.className='shg'; const store=document.createElement('div'); store.className='bagstore'; store.hidden=true;
-  items.forEach((it,i)=>{ const b=it.querySelector('.l b'), raw=b?b.textContent.trim():'', name=raw.replace(/\s*×\s*\d+$/,''), K=bagCellKey(name), img=it.querySelector('.l>img, .l>svg'),   /* 交换连接线的图是画的（svg），以前没被抓进卡片（Kris 2026-12-23） */ desc=[...it.querySelectorAll('.l div.muted')].map(x=>x.innerHTML).filter(Boolean)[0]||'', act=it.querySelector(':scope>.row'), bt=act&&act.querySelector('button'), tag=act&&!bt&&act.querySelector('.tag');
-    const deal=bt&&bt.dataset.deal!=null?S.deals.list[+bt.dataset.deal]:null, dealDone=shopTab==='deal'&&!bt?S.deals.list[i]:null, D0=deal||dealDone;
-    const price=D0?D0.price:bt&&bt.dataset.pr?+bt.dataset.pr:bt&&bt.dataset.buy&&/^tm:/.test(bt.dataset.buy)?tmPrice(+bt.dataset.buy.split(':')[1]):null;
-    const have=K.k?(S.items[K.k]||0):/^TM\d+/.test(name)?null:null;
-    it.dataset.si=i; store.appendChild(it);
-    grid.insertAdjacentHTML('beforeend',shopCard(it,i,{r:K.r,img:img?img.outerHTML.replace(/width="\d+"|height="\d+"/g,''):'',name:raw.replace(/^TM(\d+)/,'TM$1 ').replace(/\s+/,' '),have,desc:desc.replace(/ · 原价.*$/,''),ext:(it.querySelector('.mvdd')||{}).outerHTML||'',   /* TM 的「说明」展开框也要带进卡片（Kris 2026-12-26：点不开） */full:D0?D0.full:null,price,dim:!bt||bt.disabled&&!!tag,
-      badge:D0?`<span class="shoff">${Math.round(100-D0.price/D0.full*100)}% OFF</span>`:'',btn:bt?`<button class="btn" data-shb="${i}">${bt.dataset.deal!=null?'特价购买':'购买'}</button>`:tag?tag.outerHTML:''})); });
-  list.replaceWith(grid); grid.after(store); } }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-shb]'); if(!b||tab!=='shop') return; const it=document.querySelector(`.bagstore .item[data-si="${b.dataset.shb}"]`); if(!it) return;
-  const ob=it.querySelector('.row button'), qi=it.querySelector('.row .qty'), name=(it.querySelector('.l b')||{}).textContent||'', img=it.querySelector('.l>img'), unit=ob.dataset.deal!=null?S.deals.list[+ob.dataset.deal].price:ob.dataset.pr?+ob.dataset.pr:/^tm:/.test(ob.dataset.buy||'')?tmPrice(+ob.dataset.buy.split(':')[1]):0;
-  const multi=!!qi, mx=multi?Math.max(1,Math.min(999,Math.floor(S.coins/Math.max(1,unit)))):1; let n=1;
-  const body=()=>`<div class="shbuy">${img?img.outerHTML:''}<div><b>${name}</b><div class="muted">单价 ${coinIcon(14)}${unit.toLocaleString()}${ob.dataset.deal!=null?'（每日特惠，只能买一次）':''}</div></div></div>
-    ${multi?`<div class="shq"><span class="muted">数量</span><span class="crstep"><button type="button" data-shq="-10">−10</button><button type="button" data-shq="-1">−</button><input type="number" min="1" max="${mx}" value="${n}" data-shqv aria-label="购买数量"><button type="button" data-shq="1">＋</button><button type="button" data-shq="10">+10</button><button type="button" data-shq="max">最多</button></span></div>`:''}
-    <div class="shtot"><span>总价</span><b>${coinIcon(18)}${(unit*n).toLocaleString()}</b><small class="muted">你有 ${S.coins.toLocaleString()} 金币 · 买完剩 ${(S.coins-unit*n).toLocaleString()}</small></div>`;
-  const go=()=>{ const y=window.scrollY; if(qi) qi.value=n; ob.disabled=false; ob.click(); $('#gpop').hidden=true; const keep=()=>{ if(Math.abs(window.scrollY-y)>1) window.scrollTo(0,y); }; keep(); requestAnimationFrame(keep); setTimeout(keep,60); setTimeout(keep,250); };   /* 买完画面停在原来的位置（Kris 2026-12-26：买完会移动） */
-  showRes({title:'确认购买',body:body(),actions:[[`确认购买`,go,'',S.coins<unit],['取消',()=>{ $('#gpop').hidden=true; },'alt']]});
-  const pop=$('#gpop'), upd=()=>{ const tot=pop.querySelector('.shtot'); if(tot) tot.outerHTML=body().match(/<div class="shtot">[\s\S]*$/)[0]; const v=pop.querySelector('[data-shqv]'); if(v) v.value=n; };
-  pop.addEventListener('click',function h(ev){ if(pop.hidden){ pop.removeEventListener('click',h); return; } const q=ev.target.closest('[data-shq]'); if(!q) return; n=q.dataset.shq==='max'?mx:Math.max(1,Math.min(mx,n+(+q.dataset.shq))); upd(); });
-  const v=pop.querySelector('[data-shqv]'); if(v) v.addEventListener('input',()=>{ n=Math.max(1,Math.min(mx,Math.floor(+v.value||1))); const t=pop.querySelector('.shtot'); if(t) t.outerHTML=body().match(/<div class="shtot">[\s\S]*$/)[0]; }); });
-/* 出售：左边道具（点一下加进清单），右边清单 */
+/* ---------- 商场改版 2（Kris 2026-12-27）：左边商品列表（紧凑卡片：图、名称、稀有度、单价、持有）+ 右边商品详情（大图、说明、持有、数量、总价、立即购买），
+   右边跟着画面固定；切换商品淡入；数量 1 / 5 / 10 / 最大、− / ＋；每次购买都弹确认窗（数量、总价、买完剩多少）；金币不够显示还差多少；
+   已买完 / 未解锁 / 非卖品是灰色；每日特惠显示限购和刷新倒计时。手机上点商品从底部弹出详情面板。
+   出售也一样：左边选道具，右边详情（收购价、数量、立即出售 / 加入清单），下面是出售清单（一次卖多种）。
+   原本每一行的购买按钮（data-buyq / data-buy / data-deal）留在看不见的地方，真正购买还是走它们，规则不变 ---------- */
+let sellCart={}, SHSEL={}, SHN=1, SLSEL=null, SLN=1, SHD=[];
+const shMob=()=>matchMedia('(max-width:760px)').matches;
+const shLeft=()=>{ const n=new Date(Date.now()+8*3600e3), ms=864e5-(n.getTime()%864e5), h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s2=Math.floor(ms%6e4/1e3); return `${h}:${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`; };
+setInterval(()=>{ document.querySelectorAll('[data-shcd]').forEach(e=>e.textContent=shLeft()); },1000);
+/* 从原本的一行（.item）读出商品资料 */
+function shRead(it,i){ const b=it.querySelector('.l b'), raw=b?b.textContent.trim():'', name=raw.replace(/\s*×\s*\d+$/,''), K=bagCellKey(name), img=it.querySelector('.l>img, .l>svg'),
+    desc=[...it.querySelectorAll('.l div.muted')].map(x=>x.innerHTML).filter(Boolean)[0]||'', act=it.querySelector(':scope>.row'), bt=act&&act.querySelector('button'), tag=act&&!bt&&act.querySelector('.tag'), qi=act&&act.querySelector('.qty');
+  const deal=shopTab==='deal'?S.deals.list[i]:null, tm=/^TM\d+/.test(raw)?parseInt(raw.slice(2),10):null;
+  const price=deal?deal.price:bt&&bt.dataset.pr?+bt.dataset.pr:tm!=null?tmPrice(tm):null;
+  const tt=tag?tag.textContent.trim():'', st=bt?'ok':tt==='已买'?'sold':tt==='已拥有'?'own':tt==='非卖品'?'nosale':'lock';
+  return {i,it,bt,qi,raw:raw.replace(/^TM(\d+)/,'TM$1 ').replace(/\s+/,' '),k:K.k,r:K.r,tm,deal,price,st,why:tt,multi:!!qi,img:img?img.outerHTML.replace(/width="\d+"|height="\d+"/g,''):'',
+    desc:desc.replace(/ · 原价.*$/,''),ext:(it.querySelector('.mvdd')||{}).outerHTML||'',have:K.k?(S.items[K.k]||0):null}; }
+const shRow=(x,on,attr)=>`<button type="button" class="shrow r${x.r}${on?' on':''}${x.st==='ok'?'':' dim'}" ${attr}="${x.i!=null?x.i:x.k}" style="--rc:${RARC[x.r]}" aria-pressed="${on}"><span class="shri">${x.img}</span><span class="shrn"><b>${x.raw}</b><small><span class="shrr">${RAR4[x.r]}</span>${x.have!=null?`持有 ${x.have.toLocaleString()}`:x.tm!=null?(x.st==='own'?'已拥有':'未拥有'):''}</small></span><span class="shrp">${x.deal?`<s>${x.deal.full.toLocaleString()}</s>`:''}${x.price!=null?`<b>${coinIcon(13)}${x.price.toLocaleString()}</b>`:''}${x.st!=='ok'?`<em>${x.st==='sold'?'已买':x.st==='own'?'已拥有':x.st==='nosale'?'非卖品':'未解锁'}</em>`:''}</span>${x.deal&&x.st==='ok'?`<i class="shoff2">-${Math.round(100-x.deal.price/x.deal.full*100)}%</i>`:''}</button>`;
+const shMax=x=>x.multi?Math.max(1,Math.min(999,Math.floor(S.coins/Math.max(1,x.price)))):1;
+function shDetHtml(x){ if(!x) return '<div class="muted shdemp">点左边的商品看详情。</div>';
+  const n=x.multi?Math.max(1,Math.min(999,SHN)):1, tot=(x.price||0)*n, left=S.coins-tot, short=tot-S.coins;
+  const info=x.tm!=null?`<div class="shdesc">${x.desc}</div>${x.ext}`:`<div class="shdesc">${x.desc||'—'}</div>`;
+  const dealH=x.deal?`<div class="shdeal"><span>原价 <s>${x.deal.full.toLocaleString()}</s> · 特价 <b>${x.deal.price.toLocaleString()}</b>（${Math.round(100-x.deal.price/x.deal.full*100)}% OFF）</span><span>限购 1 次${x.st==='sold'?' · 今天已买':''} · <span data-shcd>${shLeft()}</span> 后刷新</span></div>`:'';
+  const buy=x.st!=='ok'?`<div class="shno">${x.st==='sold'?'今天的特惠已经买过了，明天会换一批。':x.st==='own'?'已经拥有这个 TM，买一次就能反复使用。':x.st==='nosale'?'非卖品，只能在别处得到。':(x.why||'还没解锁')}</div>`
+    :`${x.multi?`<div class="shqty"><span class="shql">数量</span><span class="shqq">${[1,5,10].map(v=>`<button type="button" data-shn="${v}" class="${n===v?'on':''}">${v}</button>`).join('')}<button type="button" data-shn="max" class="${n===shMax(x)&&n>10?'on':''}">最大</button></span><span class="crstep"><button type="button" data-shn="-1" ${n<=1?'disabled':''}>−</button><input type="text" inputmode="numeric" value="${n}" data-shnv aria-label="购买数量"><button type="button" data-shn="+1" ${n>=999?'disabled':''}>＋</button></span></div>`:''}
+      <div class="shsum"><div><span>单价</span><b>${coinIcon(13)}${x.price.toLocaleString()}</b></div><div><span>总价</span><b class="shbig">${coinIcon(18)}${tot.toLocaleString()}</b></div><div><span>你有</span><b>${S.coins.toLocaleString()}</b></div><div><span>买完剩</span><b class="${left<0?'neg':''}">${left<0?'—':left.toLocaleString()}</b></div></div>
+      <button type="button" class="btn big shgo" data-shgo ${short>0?'disabled':''}>${short>0?`金币不足，还差 ${short.toLocaleString()}`:'立即购买'}</button>`;
+  return `<div class="shdet"><div class="shdh"><span class="shdi r${x.r}" style="--rc:${RARC[x.r]}">${x.img}</span><div><h3>${x.raw}</h3><div class="shdt"><span class="tag" style="color:${RARC[x.r]};border-color:${RARC[x.r]}">${RAR4[x.r]}</span>${x.have!=null?`<span>持有 <b>${x.have.toLocaleString()}</b></span>`:x.tm!=null?`<span>${x.st==='own'?'已拥有':'未拥有'}</span>`:''}</div></div></div>${dealH}<div class="shdsec"><h4>说明</h4>${info}</div>${buy}</div>`; }
+function shDetPut(fade){ const x=SHD[SHSEL[shopTab]], h=shDetHtml(x);
+  const box=document.getElementById('shdet'); if(box){ box.innerHTML=h; if(fade){ box.classList.remove('shfade'); void box.offsetWidth; box.classList.add('shfade'); } }
+  const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden){ sh.querySelector('.shsb').innerHTML=h; } }
+function shSheet(open,html){ let sh=document.getElementById('shsheet'); if(!sh){ sh=document.createElement('div'); sh.id='shsheet'; sh.hidden=true; sh.innerHTML='<div class="shbd" data-shclose></div><div class="shsp" role="dialog" aria-label="商品详情"><button type="button" class="shx2" data-shclose aria-label="关闭">✕</button><div class="shsb"></div></div>'; document.body.appendChild(sh); }
+  if(!open){ sh.classList.remove('in'); setTimeout(()=>{ sh.hidden=true; },200); return; } sh.querySelector('.shsb').innerHTML=html; sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('in')); }
+{ const _rs=rShop; rShop=function(){ _rs(); const card=$('#main>section.panel>.card:not(.xhero)'); if(!card) return;
+  if(shopMode==='sell'){ slAfter(); return; }
+  const list=card.querySelector('.list'); if(!list) return; const items=[...list.children].filter(e=>e.classList.contains('item')); if(!items.length) return; dealsFor();
+  const store=document.createElement('div'); store.className='bagstore'; store.hidden=true;
+  SHD=items.map((it,i)=>{ it.dataset.si=i; return shRead(it,i); }); items.forEach(it=>store.appendChild(it));
+  if(SHSEL[shopTab]==null||!SHD[SHSEL[shopTab]]) SHSEL[shopTab]=Math.max(0,SHD.findIndex(x=>x.st==='ok'));
+  const L=document.createElement('div'); L.className='shlist'; L.setAttribute('role','listbox'); L.innerHTML=SHD.map(x=>shRow(x,x.i===SHSEL[shopTab],'data-shsel')).join('');
+  list.replaceWith(L); L.after(store);
+  const wrap=document.createElement('div'); wrap.className='shx'; card.replaceWith(wrap); card.classList.add('shl'); wrap.appendChild(card);
+  const R=document.createElement('aside'); R.className='card shr shbuyp'; R.innerHTML='<div id="shdet"></div>'; wrap.appendChild(R); shDetPut(false);
+  const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden&&shMob()) sh.querySelector('.shsb').innerHTML=shDetHtml(SHD[SHSEL[shopTab]]); } }
+/* 点商品、改数量、立即购买 */
+document.addEventListener('click',e=>{ if(tab!=='shop'||shopMode!=='buy') return; const t=e.target.closest&&e.target.closest('[data-shsel],[data-shn],[data-shgo],[data-shclose]'); if(!t) return;
+  if(t.dataset.shclose!=null){ shSheet(false); return; }
+  if(t.dataset.shsel!=null){ const i=+t.dataset.shsel; if(SHSEL[shopTab]!==i) SHN=1; SHSEL[shopTab]=i; document.querySelectorAll('.shlist [data-shsel]').forEach(b=>{ const on=+b.dataset.shsel===i; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    if(shMob()) shSheet(true,shDetHtml(SHD[i])); else shDetPut(true); return; }
+  const x=SHD[SHSEL[shopTab]]; if(!x) return;
+  if(t.dataset.shn!=null){ const v=t.dataset.shn; SHN=v==='max'?shMax(x):/^[+-]/.test(v)?SHN+(+v):+v; SHN=Math.max(1,Math.min(999,SHN)); shDetPut(false); return; }
+  if(t.dataset.shgo!=null){ if(x.st!=='ok') return; const n=x.multi?Math.max(1,Math.min(999,SHN)):1, tot=x.price*n; if(S.coins<tot) return;
+    showRes({title:'确认购买',body:`<div class="shcf"><span class="shdi r${x.r}" style="--rc:${RARC[x.r]}">${x.img}</span><div><b>${x.raw}</b>${x.deal?'<small class="muted">每日特惠，限购 1 次</small>':''}</div></div>
+      <div class="shsum cf"><div><span>数量</span><b>${n.toLocaleString()}</b></div><div><span>单价</span><b>${coinIcon(13)}${x.price.toLocaleString()}</b></div><div><span>总价</span><b class="shbig">${coinIcon(18)}${tot.toLocaleString()}</b></div><div><span>买完剩</span><b>${(S.coins-tot).toLocaleString()} 金币</b></div></div>`,
+      actions:[['确认购买',()=>{ $('#gpop').hidden=true; const it=document.querySelector(`.bagstore .item[data-si="${x.i}"]`), ob=it&&it.querySelector('.row button'); if(!ob) return; if(x.qi){ const q=it.querySelector('.qty'); if(q) q.value=n; } const y=window.scrollY; ob.disabled=false; ob.click(); const keep=()=>{ if(Math.abs(window.scrollY-y)>1) window.scrollTo(0,y); }; keep(); requestAnimationFrame(keep); setTimeout(keep,60); setTimeout(keep,250); }],['取消',()=>{ $('#gpop').hidden=true; },'alt']]});
+    return; } });
+document.addEventListener('input',e=>{ const v=e.target.closest&&e.target.closest('[data-shnv]'); if(!v||tab!=='shop') return; const x=SHD[SHSEL[shopTab]]; SHN=Math.max(1,Math.min(999,Math.floor(+v.value.replace(/\D/g,'')||1)));
+  const p=v.closest('.shdet'); if(!p) return; const pos=v.selectionStart; const h=shDetHtml(x), tmp=document.createElement('div'); tmp.innerHTML=h; ['.shsum','.shgo'].forEach(sel=>{ const a=p.querySelector(sel), b=tmp.querySelector(sel); if(a&&b) a.replaceWith(b); }); p.querySelectorAll('[data-shn]').forEach(b=>{ const w=b.dataset.shn; if(/^\d+$/.test(w)) b.classList.toggle('on',SHN===+w); }); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden) shSheet(false); } });
+/* ---------- 出售：左边可以卖的道具，右边选中道具的详情 + 出售清单 ---------- */
 function sellBody(){ const all=sellList(), L=all.filter(k=>sellF<0||itemRar(k)===sellF).sort((a,b)=>itemRar(b)-itemRar(a)||sellPrice(b)-sellPrice(a)), lockN=Object.keys(S.ilock||{}).filter(k=>(S.items[k]||0)>0).length;
   Object.keys(sellCart).forEach(k=>{ const h=S.items[k]||0; if(!all.includes(k)||!h) delete sellCart[k]; else sellCart[k]=Math.max(1,Math.min(h,sellCart[k])); });
-  const C=Object.keys(sellCart), tot=C.reduce((a,k)=>a+sellPrice(k)*sellCart[k],0), legN=C.filter(k=>itemRar(k)===3).length;
-  return `<div class="slx"><div class="card"><h2>背包道具</h2><div class="muted" style="margin-bottom:8px">点道具加进右边的出售清单。商场按商场价的一半收购；宝石、石板、粘糕、手环这类关键道具不收${lockN?`；你锁定的 ${lockN} 种道具也不会出现在这里（到背包解锁）`:''}。</div>
-    <div class="row" style="margin-bottom:8px">${[-1,0,1,2,3].map(r=>`<button class="btn fchip ${sellF===r?'on':'alt'}" data-sf="${r}">${r<0?'全部':RAR4[r]}（${r<0?all.length:all.filter(k=>itemRar(k)===r).length}）</button>`).join('')}${L.length?`<button class="btn alt" data-sladd="all" style="margin-left:auto">这一类全部加入</button>`:''}</div>
-    ${L.length?`<div class="baggrid">${L.map(k=>{ const r=itemRar(k), n=S.items[k]; return `<button type="button" class="bagc r${r}${sellCart[k]?' on':''}" data-sladd="${k}" title="${ITEMS[k][0]}"><span class="bagci">${iImg(k,32)}</span><b>${ITEMS[k][0]}</b><small>×${n.toLocaleString()}</small><small class="slp">${coinIcon(11)}${sellPrice(k).toLocaleString()}/个</small>${sellCart[k]?`<i class="slin">清单 ${sellCart[k]}</i>`:''}</button>`; }).join('')}</div>`:'<div class="muted">背包里没有可以卖的道具。</div>'}</div>
-  <div class="card slcart"><div class="row" style="justify-content:space-between"><h2 style="margin:0">出售清单</h2>${C.length?`<span class="row" style="gap:6px"><button class="btn alt" data-slkeep style="padding:3px 10px" title="清单里每种都改成全卖、只留 1 个（只有 1 个的会移出清单）" ${C.some(k=>sellCart[k]!==(S.items[k]||0)-1)?'':'disabled'}>留一</button><button class="btn alt" data-slclr style="padding:3px 10px">清空</button></span>`:''}</div>
-    ${C.length?`<div class="sllist">${C.map(k=>{ const h=S.items[k], n=sellCart[k]; return `<div class="slr">${iImg(k,30)}<div class="slrn"><b>${ITEMS[k][0]}</b><small>${coinIcon(11)}${sellPrice(k).toLocaleString()} × ${n} = <b>${(sellPrice(k)*n).toLocaleString()}</b></small></div><span class="crstep sm"><button type="button" data-slq="${k}:-1" ${n<=1?'disabled':''}>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" value="${n}" data-slv="${k}" aria-label="数量（最多 ${h}）" style="width:calc(${Math.max(2,String(h).length)}ch + 16px)"><button type="button" data-slq="${k}:1" ${n>=h?'disabled':''}>＋</button><button type="button" data-slq="${k}:all" ${n>=h?'disabled':''}>全部</button></span><button type="button" class="slx2" data-slrm="${k}" aria-label="移出清单">✕</button></div>`; }).join('')}</div>`:'<div class="muted slempty">清单是空的。点左边的道具加进来。</div>'}
-    <div class="sltot"><span>预计获得</span><b>${coinIcon(18)}${tot.toLocaleString()}</b><small class="muted">${C.length} 种 · ${C.reduce((a,k)=>a+sellCart[k],0).toLocaleString()} 个${legN?' · 含传说道具':''}</small></div>
-    <button class="btn big red" data-slgo ${C.length?'':'disabled'}>全部出售</button></div></div>`; }
+  if(!SLSEL||!L.includes(SLSEL)) SLSEL=L[0]||null;
+  const row=k=>{ const r=itemRar(k); return shRow({k,r,img:iImg(k,32),raw:ITEMS[k][0],have:S.items[k],price:sellPrice(k),st:'ok'},k===SLSEL,'data-slsel').replace('</button>',sellCart[k]?`<i class="slin">清单 ${sellCart[k]}</i></button>`:'</button>'); };
+  return `<div class="card"><h2>出售</h2><div class="muted" style="margin-bottom:8px">商场按商场价的一半收购；宝石、石板、粘糕、手环这类关键道具不收${lockN?`；你锁定的 ${lockN} 种道具也不会出现在这里（到背包解锁）`:''}。</div>
+    <div class="row" style="margin-bottom:8px">${[-1,0,1,2,3].map(r=>`<button class="btn fchip ${sellF===r?'on':'alt'}" data-sf="${r}">${r<0?'全部':RAR4[r]}（${r<0?all.length:all.filter(k=>itemRar(k)===r).length}）</button>`).join('')}${L.length?`<button class="btn alt" data-sladd="all" style="margin-left:auto">这一类全部加入清单</button>`:''}</div>
+    ${L.length?`<div class="shlist">${L.map(row).join('')}</div>`:'<div class="muted">背包里没有可以卖的道具。</div>'}</div>`; }
+function slDetHtml(){ const k=SLSEL; if(!k||!(S.items[k]>0)) return '<div class="muted shdemp">点左边的道具看详情。</div>';
+  const r=itemRar(k), h=S.items[k], n=Math.max(1,Math.min(h,SLN)), pr=sellPrice(k);
+  return `<div class="shdet"><div class="shdh"><span class="shdi r${r}" style="--rc:${RARC[r]}">${iImg(k,64)}</span><div><h3>${ITEMS[k][0]}</h3><div class="shdt"><span class="tag" style="color:${RARC[r]};border-color:${RARC[r]}">${RAR4[r]}</span><span>持有 <b>${h.toLocaleString()}</b></span></div></div></div>
+    <div class="shdsec"><h4>说明</h4><div class="shdesc">${ITEMS[k][1]||'—'}</div></div>${r===3?'<div class="chwarn">传说道具，卖了就没了。</div>':''}
+    <div class="shqty"><span class="shql">数量</span><span class="shqq">${[1,5,10].map(v=>`<button type="button" data-sln="${v}" class="${n===v?'on':''}" ${v>h?'disabled':''}>${v}</button>`).join('')}<button type="button" data-sln="all" class="${n===h&&h>10?'on':''}">全部</button></span><span class="crstep"><button type="button" data-sln="-1" ${n<=1?'disabled':''}>−</button><input type="text" inputmode="numeric" value="${n}" data-slnv aria-label="出售数量（最多 ${h}）"><button type="button" data-sln="+1" ${n>=h?'disabled':''}>＋</button></span></div>
+    <div class="shsum"><div><span>收购价</span><b>${coinIcon(13)}${pr.toLocaleString()}</b></div><div><span>可得</span><b class="shbig">${coinIcon(18)}${(pr*n).toLocaleString()}</b></div><div><span>卖完剩</span><b>${(h-n).toLocaleString()} 个</b></div></div>
+    <div class="shbtn2"><button type="button" class="btn big red" data-slnow>立即出售</button><button type="button" class="btn big alt" data-sltocart>加入清单</button></div></div>`; }
+function slCartHtml(){ const C=Object.keys(sellCart), tot=C.reduce((a,k)=>a+sellPrice(k)*sellCart[k],0), legN=C.filter(k=>itemRar(k)===3).length;
+  return `<div class="slcart2"><div class="row" style="justify-content:space-between"><h4 style="margin:0">出售清单</h4>${C.length?`<span class="row" style="gap:6px"><button class="btn alt" data-slkeep style="padding:3px 10px" title="清单里每种都改成全卖、只留 1 个（只有 1 个的会移出清单）" ${C.some(k=>sellCart[k]!==(S.items[k]||0)-1)?'':'disabled'}>留一</button><button class="btn alt" data-slclr style="padding:3px 10px">清空</button></span>`:''}</div>
+    ${C.length?`<div class="sllist">${C.map(k=>{ const h=S.items[k], n=sellCart[k]; return `<div class="slr">${iImg(k,30)}<div class="slrn"><b>${ITEMS[k][0]}</b><small>${coinIcon(11)}${sellPrice(k).toLocaleString()} × ${n} = <b>${(sellPrice(k)*n).toLocaleString()}</b></small></div><span class="crstep sm"><button type="button" data-slq="${k}:-1" ${n<=1?'disabled':''}>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" value="${n}" data-slv="${k}" aria-label="数量（最多 ${h}）" style="width:calc(${Math.max(2,String(h).length)}ch + 16px)"><button type="button" data-slq="${k}:1" ${n>=h?'disabled':''}>＋</button><button type="button" data-slq="${k}:all" ${n>=h?'disabled':''}>全部</button></span><button type="button" class="slx2" data-slrm="${k}" aria-label="移出清单">✕</button></div>`; }).join('')}</div>`:'<div class="muted slempty">清单是空的。可以把几种道具加进来，一次卖掉。</div>'}
+    <div class="sltot"><span>清单可得</span><b>${coinIcon(18)}${tot.toLocaleString()}</b><small class="muted">${C.length} 种 · ${C.reduce((a,k)=>a+sellCart[k],0).toLocaleString()} 个${legN?' · 含传说道具':''}</small></div>
+    <button class="btn big red" data-slgo ${C.length?'':'disabled'}>清单全部出售</button></div>`; }
+function slAfter(){ const card=$('#main>section.panel>.card:not(.xhero)'); if(!card) return; const wrap=document.createElement('div'); wrap.className='shx'; card.replaceWith(wrap); card.classList.add('shl'); wrap.appendChild(card);
+  const R=document.createElement('aside'); R.className='card shr'; R.innerHTML=`<div id="shdet">${slDetHtml()}</div>${slCartHtml()}`; wrap.appendChild(R);
+  const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden&&shMob()) sh.querySelector('.shsb').innerHTML=slDetHtml(); }
+function slDetPut(fade){ const box=document.getElementById('shdet'); if(box){ box.innerHTML=slDetHtml(); if(fade){ box.classList.remove('shfade'); void box.offsetWidth; box.classList.add('shfade'); } } const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden) sh.querySelector('.shsb').innerHTML=slDetHtml(); }
+document.addEventListener('click',e=>{ if(tab!=='shop'||shopMode!=='sell') return; const t=e.target.closest&&e.target.closest('[data-slsel],[data-sln],[data-slnow],[data-sltocart],[data-shclose]'); if(!t) return;
+  if(t.dataset.shclose!=null){ shSheet(false); return; }
+  if(t.dataset.slsel!=null){ const k=t.dataset.slsel; if(SLSEL!==k) SLN=1; SLSEL=k; document.querySelectorAll('.shlist [data-slsel]').forEach(b=>{ const on=b.dataset.slsel===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); if(shMob()) shSheet(true,slDetHtml()); else slDetPut(true); return; }
+  const k=SLSEL, h=S.items[k]||0; if(!k||!h) return;
+  if(t.dataset.sln!=null){ const v=t.dataset.sln; SLN=v==='all'?h:/^[+-]/.test(v)?SLN+(+v):+v; SLN=Math.max(1,Math.min(h,SLN)); slDetPut(false); return; }
+  const n=Math.max(1,Math.min(h,SLN));
+  if(t.dataset.sltocart!=null){ sellCart[k]=Math.min(h,(sellCart[k]||0)+n); toast(`${ITEMS[k][0]} ×${n} 加进出售清单`); shSheet(false); rShop(); return; }
+  if(t.dataset.slnow!=null){ if(ilocked(k)) return toast('这个道具锁定了，到背包解锁才能卖'); const got=sellPrice(k)*n;
+    showRes({title:'确认出售',body:`<div class="shcf"><span class="shdi r${itemRar(k)}" style="--rc:${RARC[itemRar(k)]}">${iImg(k,48)}</span><div><b>${ITEMS[k][0]}</b></div></div><div class="shsum cf"><div><span>数量</span><b>${n.toLocaleString()}</b></div><div><span>收购价</span><b>${coinIcon(13)}${sellPrice(k).toLocaleString()}</b></div><div><span>可得</span><b class="shbig">${coinIcon(18)}${got.toLocaleString()}</b></div><div><span>卖完剩</span><b>${(h-n).toLocaleString()} 个</b></div></div>${itemRar(k)===3?'<div class="chwarn">传说道具，卖了就没了。</div>':''}`,
+      actions:[[`确认出售（+${got.toLocaleString()} 金币）`,()=>{ $('#gpop').hidden=true; const m=Math.min(S.items[k]||0,n); if(!m) return; S.items[k]-=m; S.coins+=sellPrice(k)*m; if(sellCart[k]) sellCart[k]=Math.min(sellCart[k],S.items[k]); SLN=1; save(); toast(`卖出 ${ITEMS[k][0]} ×${m}，得到 ${(sellPrice(k)*m).toLocaleString()} 金币`); shSheet(false); rShop(); renderShell(); },'red'],['取消',()=>{ $('#gpop').hidden=true; },'alt']]}); return; } });
+document.addEventListener('input',e=>{ const v=e.target.closest&&e.target.closest('[data-slnv]'); if(!v||tab!=='shop') return; const h=S.items[SLSEL]||0; SLN=Math.max(1,Math.min(h,Math.floor(+v.value.replace(/\D/g,'')||1)));
+  const p=v.closest('.shdet'); if(!p) return; const tmp=document.createElement('div'); tmp.innerHTML=slDetHtml(); const a=p.querySelector('.shsum'), b=tmp.querySelector('.shsum'); if(a&&b) a.replaceWith(b); });
+/* 切换分类 / 购买出售时，手机的底部面板关掉 */
+{ const _go=go; go=function(){ const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden) shSheet(false); return _go.apply(this,arguments); }; }
+
 $('#main').addEventListener('click',e=>{ const t=e.target.closest('[data-sladd],[data-slq],[data-slrm],[data-slclr],[data-slkeep],[data-slgo],[data-sf]'); if(!t||tab!=='shop'||shopMode!=='sell') return;
   if(t.dataset.sf){ sellF=+t.dataset.sf; return rShop(); }
-  if(t.dataset.sladd){ if(t.dataset.sladd==='all'){ sellList().filter(k=>sellF<0||itemRar(k)===sellF).forEach(k=>sellCart[k]=S.items[k]); } else { const k=t.dataset.sladd; sellCart[k]=sellCart[k]?Math.min(S.items[k],sellCart[k]+1):1; } return rShop(); }
+  if(t.dataset.sladd==='all'){ sellList().filter(k=>sellF<0||itemRar(k)===sellF).forEach(k=>sellCart[k]=S.items[k]); return rShop(); }
   if(t.dataset.slq){ const [k,d]=t.dataset.slq.split(':'), h=S.items[k]||0; sellCart[k]=d==='all'?h:Math.max(1,Math.min(h,(sellCart[k]||1)+(+d))); return rShop(); }
   if(t.dataset.slrm){ delete sellCart[t.dataset.slrm]; return rShop(); } if(t.dataset.slclr!=null){ sellCart={}; return rShop(); }
   if(t.dataset.slkeep!=null){ Object.keys(sellCart).forEach(k=>{ const n=(S.items[k]||0)-1; if(n>=1) sellCart[k]=n; else delete sellCart[k]; }); return rShop(); }   /* 留一：全卖、每种留 1 个（Kris 2026-12-23） */
@@ -10080,7 +10161,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('PP 上限'),`<p>「ＰＰ提升剂」让 1 个招式的 PP 最大值提高原本的 20%，每个招式最多用 3 次；「ＰＰ极限提升剂」直接提到最高（+60%）。战斗中回复 PP：ＰＰ单项小补剂（1 个招式 +10）、ＰＰ多项小补剂（全部招式各 +10）、ＰＰ单项全补剂（1 个招式回满）、ＰＰ多项全补剂（全部招式回满）。商场「药品」可以买，背包「药品」里按「使用」→ 选宝可梦 → 选招式。增加的 PP 会马上补上；真人对战不受影响。</p>`),
   gBox(gH('道具一览'),gTable(['分类','例子','哪里来 / 怎么用'],[['精灵球',['ball','b_great','b_ultra','b_master','b_quick'],'商场买（大师球等不卖）；打赢野生宝可梦后用'],['药品',['potion','m_super','m_max','m_revive','m_ether'],'只在战斗里用，要通关条件'],['强化',['m_xatk','m_xdef','m_xspd'],'战斗里用，整场有效'],['经验糖果',['m_xp1','m_xp2','m_xp3','m_xp4'],'对一只宝可梦加经验'],['树果',['br_oran','br_sitrus','br_lum','br_cheri','br_starf'],'喂食、战斗、种植；在农场长出来'],['进化道具',['i80','i82','i83','i84','i85'],'背包「进化道具」分页：先点道具再选宝可梦'],['超级石',['ms_venusaurite','ms_charizardite-x','ms_mewtwonite-y'],'让宝可梦携带，战斗里变身（蓝色 / 红色宝珠现在是盖欧卡 / 固拉多的专属道具）'],['Z 纯晶',['zc_firium-z','zc_electrium-z','zc_pikanium-z'],'让宝可梦携带；有属性型和专属型'],['携带道具（超稀有）',['hd_flame','hd_toxic','hd_rstring','hd_life'],'抽道具的超稀有档出；让宝可梦携带（和超级石 / Z 纯晶占同一个位置）：火焰宝珠每回合结束时让自己灼伤，剧毒宝珠让自己中剧毒（配合毅力等特性用），红线在自己着迷时让对手也着迷，生命宝珠让招式威力 ×1.3 但每次打中扣自己 1/10 HP'],['TM（技能机器）',['tm_火','tm_水','tm_电','tm_草','tm_超能力'],'可以反复使用；图的颜色是招式的属性'],['宝石',Object.keys(GEMS).slice(0,5),'放进宝石栏：每场战斗第一次使出那个属性的攻击招式 ×1.3，宝石不会用掉'],['石板',Object.keys(PLATES).slice(0,5),'阿尔宙斯专用：收集到的都能用，不用携带'],['粘糕',Object.keys(MOCHI).slice(0,5),'提高基础点数，每种最多吃 3 个'],['特性胶囊',['abcap'],'随机换特性（有几率出隐藏特性）']].map(([c,ks,d])=>[c,ks.map(k=>gIt(k,30)).join(' '),d]))),
   gBox(gH('树果的作用'),gTable(['类型','树果','效果'],[['喂经验',['br_oran','br_sitrus','br_lum','br_rawst'],'喂给宝可梦加经验'],['亲密度',['br_cheri','br_chesto','br_pecha'],'帮亲密度进化'],['全队经验',['br_figy','br_wiki','br_mago','br_aguav','br_iapapa'],'队伍每只都加'],['战斗用',['br_leppa','br_liechi','br_ganlon','br_salac'],'回 PP、攻击、防御、先出手'],['努力值',['br_pomeg','br_kelpsy','br_qualot','br_hondew','br_grepa','br_tamato'],'给宝可梦用：亲密度 +10，并把 HP / 攻击 / 防御 / 特攻 / 特防 / 速度 其中一项的努力值降低 10 点（刷错了可以洗掉）'],['野外',['br_persim','br_aspear','br_lansat','br_starf'],'引来野生宝可梦、捕捉率 ×1.5、星尘']].map(([c,ks,d])=>[c,ks.map(k=>`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`).join(' '),d]))),
-  gBox(gH('商场价格','购买 / 出售'),`<p>「商场 → 购买」填好数量再按购买；「商场 → 出售」把背包里的道具卖回给商场，<b>收购价是商场价的一半</b>。宝石、石板、粘糕和手环 / 腕带不能卖。</p>`+gTable(['道具','商场价','出售价'],[['potion','m_super','m_full'],['br_oran','br_sitrus'],['i83','link'],['ball','b_great','b_ultra'],['zc_firium-z','zc_pikanium-z'],['ms_venusaurite','abcap']].flat().filter(k=>ITEMS[k]).map(k=>[`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`,priceOf(k).toLocaleString(),sellPrice(k)?sellPrice(k).toLocaleString():'不能卖']))+`<p class="muted">药品、树果、进化道具、TM 都是原价的 10 倍；普通精灵球 1500，其他球按比例加价；属性 Z 纯晶 15000、专属 Z 纯晶 25000；传说道具 25000，特性胶囊 30000。TM 价格 = 3000 + 威力 × 50（变化招式 5000），买一次可以反复用。</p>`),
+  gBox(gH('商场价格','购买 / 出售'),`<p>「商场 → 购买」：左边点商品，右边看说明、持有数量，选数量（1 / 5 / 10 / 最大，或 − / ＋ 自己填），看总价和买完剩多少，按「立即购买」后再确认一次。金币不够时按钮会写还差多少；灰色的是已买过的特惠、未解锁或非卖品。手机上点商品会从底部弹出详情。<br>「商场 → 出售」：左边点道具，右边选数量「立即出售」，或「加入清单」一次卖掉好几种。<b>收购价是商场价的一半</b>。宝石、石板、粘糕和手环 / 腕带不能卖。</p>`+gTable(['道具','商场价','出售价'],[['potion','m_super','m_full'],['br_oran','br_sitrus'],['i83','link'],['ball','b_great','b_ultra'],['zc_firium-z','zc_pikanium-z'],['ms_venusaurite','abcap']].flat().filter(k=>ITEMS[k]).map(k=>[`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`,priceOf(k).toLocaleString(),sellPrice(k)?sellPrice(k).toLocaleString():'不能卖']))+`<p class="muted">药品、树果、进化道具、TM 都是原价的 10 倍；普通精灵球 1500，其他球按比例加价；属性 Z 纯晶 15000、专属 Z 纯晶 25000；传说道具 25000，特性胶囊 30000。TM 价格 = 3000 + 威力 × 50（变化招式 5000），买一次可以反复用。</p>`),
   gBox(gH('传说道具'),`<p>超级石、宝珠、大师球等特殊的球、神奇糖果、经验糖果 XL、特性胶囊、宝石、石板、粘糕都是<b>传说道具</b>，宝箱和抽道具里是最稀有的一档。</p><ul class="gul"><li><b>特性胶囊、宝石、石板、粘糕</b>：不能拍卖、不能交换。</li><li><b>宝石、石板、粘糕</b>：不能卖给商场。</li></ul>`),
   gBox(gH('制作','背包 → 制作'),`<p>用背包里的材料合成道具，材料够了就能做，填好数量再按「制作」。现在的配方：</p>`+gTable(['做出','材料'],RECIPES.map(r=>[`<span class="chip">${gIt(r.out,22)} ${ITEMS[r.out][0]}</span>`,Object.entries(r.mat).map(([k,n])=>`<span class="chip">${gIt(k,20)} ${ITEMS[k][0]} ×${n}</span>`).join(' ')]))),
   gBox(gH('哪里能得到'),`<ul class="gul"><li><b>商场 → 购买</b>：药品、树果、球、进化道具、超级石、Z 纯晶、TM，还有<b>每日特惠</b>。</li><li><b>珍宝阁</b>：抽宝可梦（常驻、每 3 天轮换的活动神兽 / 幻兽——活动卡池里是那只神兽 / 幻兽两种属性的宝可梦）、宝箱、抽道具（单抽 2000 金币，十连 18000 金币；每累计 300 抽送自选道具券）；常驻的<b>宝石卡池</b>和<b>薄荷卡池</b>（种类随机，单抽 2000 金币，十连 18000 金币）；阿尔宙斯活动周还有<b>石板卡池</b>。</li><li><b>制作</b>：在「背包 → 制作」用树果做粘糕。</li><li><b>任务</b>：每周、每月任务全部完成有大奖（每月的送 1 个粘糕）；特别任务能拿稀有道具；道馆重赛拿星送粘糕。</li><li><b>探索、矿洞、钓鱼池、农场</b>：各有奖励。</li><li><b>拍卖、交换</b>：和别的训练家买卖、交换（不能拍卖 / 交换的传说道具除外）。</li><li>还没通关开放的战斗道具，哪里都拿不到。</li></ul>`)].join(''),
@@ -10111,6 +10192,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-27','item','商场改版：左边是商品列表（图、名称、稀有度、单价、持有），右边是商品详情和购买区（大图、说明、数量 1 / 5 / 10 / 最大、总价、买完剩多少），每次购买都会弹确认窗；金币不够会显示还差多少，已买完 / 未解锁 / 非卖品是灰色；每日特惠显示限购和刷新倒计时。手机上点商品从底部弹出详情。出售也改成左边选道具、右边详情和出售清单'],
  ['2026-12-27','raise','宝可梦中心的卡片：属性移到状态标签旁边，名字不会再被截成「急…」'],
  ['2026-12-27','adv','世界 Boss（包括组队）不受灭亡之歌、一击必杀（地裂、绝对零度、断头钳、角钻）、同命、愤怒门牙、自然之怒、蛮干影响'],
  ['2026-12-27',null,'指南的 NEW 看过就不再显示，之后有新的更新才会再出现'],
