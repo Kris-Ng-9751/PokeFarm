@@ -1855,7 +1855,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v895';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v896';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10101,7 +10101,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
 
   ].join(''),
  rank:()=>[
-  gBox(gH('对战和段位'),`<p>「对战 → 对战」打 NPC、2v2 双打（训练家 Lv${DUO_LV}）。每种每天最多 ${ARN_DAY} 次，0 点重置；手动刷新对手第一次免费，之后每次 ${REF_COST} 金币。</p>`+gTable(['结果','段位分'],[['赢 NPC','+3 到 +8（对手越强越多）']])+gTable(['段位','需要的段位分'],RANKS.map(([n,v])=>[n,v]))+`<p class="muted">「排行榜」可以按段位、图鉴、异色、本周紧急任务排名，点一位训练家能看他的卡片。</p>`),
+  gBox(gH('对战和段位'),`<p>「对战 → 对战」打 NPC、2v2 双打（训练家 Lv${DUO_LV}）。每种每天最多 ${ARN_DAY} 次，0 点重置；手动刷新对手第一次免费，之后每次 ${REF_COST} 金币。</p>`+gTable(['结果','段位分'],[['赢 NPC','+3 到 +8（对手越强越多）']])+gTable(['段位','需要的段位分'],RANKS.map(([n,v])=>[n,v]))+`<p class="muted">「排行榜」可以按段位、图鉴、异色排名，点一位训练家能看他的卡片。</p>`),
   gBox(gH('道馆、四天王、传奇训练家'),`<ul class="gul"><li><b>道馆</b>：每个地区有自己的一组馆主，第一次打赢得徽章、TM、金币和星尘，之后只给少量金币。集齐一个地区的徽章去挑战<b>四天王</b>，打赢冠军就成为那个地区的冠军。</li><li><b>道馆重赛</b>：集齐一个地区的徽章后，在「道馆」标题旁边点「重赛」，每位馆主都有普通（Lv60）、困难（Lv80）、地狱（Lv100）三个难度，先连战馆员再打馆主；通关前一个难度才开放下一个。</li><li><b>传奇训练家重赛</b>：打赢过的传奇训练家，在「传奇训练家」标题旁边点「重赛」。三个难度全员 Lv100：普通 努力值每项 25% + 粘糕 +10，困难 50% + 粘糕 +20，地狱 100% + 粘糕 +30，每只都带宝石；通关前一个难度才开放下一个。</li><li><b>四天王重赛</b>：成为该地区冠军后，在「四天王」标题旁边点「重赛」，普通 / 困难 / 地狱，连续打四天王和冠军。</li><li>重赛中间 HP 不回复；对手每位都带 6 只，王牌会 Mega / 太晶 / 极巨化（地狱难度的王牌一出场就变身），还会用回复道具；每场开场有天气。</li><li><b>星级评价</b>（每场最多 3 星）：① 打完还剩 3 只以上没倒下 ② 最后一击用效果拔群的招式 ③ 队伍里有 3 只以上克制对手属性的宝可梦。同一位馆主三个难度合计 9 星送 1 个粘糕。</li><li><b>传奇训练家</b>：游戏里最强的几位，队伍固定、等级很高，每位有特定条件。</li></ul>`),
     gBox(gH('超级进化挑战'),`<p>「对战 → 超级进化挑战」：每一种超级进化（含原始回归）一关，对手是游戏或动画里用那只 Mega 的训练家，只带那一只，开场就超级进化。关卡按训练家所在的地区分，成为那个地区的冠军后开放；全部 Lv75。神兽 / 幻兽不算在这里，它们的超级石（原始回归是宝珠）在珍宝阁第一次抽到时直接送。第一次打赢送那只宝可梦的超级石；全部打赢再送大奖励和称号「超级进化大师」。</p>`),
     gBox(gH('传说宝可梦挑战'),`<p>「冒险 → 传说宝可梦挑战」：每个地区的神兽和幻兽都能挑战，每个地区还有一只大 Boss，要先打赢这个地区其他全部神兽和幻兽才能挑战（关都盔甲超梦、城都凤王、丰缘烈空坐、神奥阿尔宙斯、合众酋雷姆、卡洛斯基格尔德、阿罗拉奈克洛兹玛、伽勒尔无极汰那、帕底亚太乐巴戈斯）。每只都有自己的变身（Mega / 原始回归 / 极巨化 / 太晶化），开场就变。有分类的传说宝可梦（传说的鸟、凤王卫队……）还能<b>组合挑战</b>：组合里每一只都单独打赢过才开放，一只接一只连战。<b>只拿奖励、不能捕获</b>；成为该地区冠军后开放。第一次打赢奖励丰厚，<b>奖励只能领一次</b>（之后再打赢没有奖励）。地狱难度第一次通关另送随机能力粘糕 ×1、对应属性的宝石 ×1，梦魇各 ×2；组合挑战按组合里的宝可梦数量乘上去。难度越高越难陷入异常状态：普通 20%、困难 40%、地狱 60%、梦魇 80% 的机率抵挡（麻痹、睡眠、中毒、灼伤、冰冻、混乱）。地狱的对手每两回合、梦魇的对手从第 2 回合起每回合，会在双方都出完招的回合结束时自动强化一次（冥想、健美、龙之舞……不占回合）。传说宝可梦的招式也有 PP，每个招式都是最大上限（原本的 1.6 倍）；某个招式用完就不会再用，全部用完只能「挣扎」。大 Boss 不受封印类招式影响（挑衅、再来一次、定身法、无理取闹、回复封锁、查封、封印、地狱突刺的封声）。称号：打赢 10 只「传说的见证者」、打赢任一地区大 Boss「地区守护神」、全部打赢（含组合）「传说征服者」、地狱全部通关「地狱行者」、梦魇全部通关「梦魇终结者」。</p>`),
@@ -10111,6 +10111,8 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过的分类标 NEW ===== */
 const GNEWS=[
+ ['2026-12-27','rank','排行榜移除「本周紧急任务」，现在按段位、图鉴、异色排名'],
+ ['2026-12-27','adv','对方变身（Mega、极巨化、太晶化）后的数值弹窗，有人开始攻击时就自动关掉，不会挡住攻击画面'],
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
  ['2026-12-26','raise','背包的增强剂可以一次用多个（选数量）'],
@@ -19625,8 +19627,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
   TABNAME.rank='排行榜';
 
   /* ---------- 存档里的新资料 ---------- */
-  const urgWeek=()=>{ const u=(S.urg=S.urg||{}), k=weekInfo().key; if(!u.wk||u.wk.k!==k) u.wk={k,n:0}; return u.wk; };
-  { const _ud=urgDone; urgDone=function(){ const r=_ud.apply(this,arguments); try{ urgWeek().n++; }catch(e){} return r; }; }
+  try{ if(S.urg&&S.urg.wk) delete S.urg.wk; }catch(e){}   /* 排行榜移除「本周紧急任务」（Kris 2026-12-27）：不再记每周完成数 */
 
   /* ---------- 称号 ---------- */
   const caughtN=()=>Object.keys(S.dex||{}).filter(i=>+i<=1025).length, shinyN=()=>Object.keys(S.dexS||{}).filter(i=>+i<=1025).length, badgeN=()=>Object.keys(S.badges||{}).length;
@@ -19691,17 +19692,16 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
   function titleCheck(){ const got=TITLES.filter(t=>titleOK(t[0])).map(t=>t[0]); S.titleGot=S.titleGot||null; if(!S.titleGot){ S.titleGot=got; return; } const nw=got.filter(k=>!S.titleGot.includes(k)); if(nw.length){ S.titleGot=got; const ta=S.titleAt=S.titleAt||{}; nw.forEach(k=>{ if(!ta[k]) ta[k]=Date.now(); }); toast('获得新称号：'+nw.map(k=>'「'+TT[k][1]+'」').join('、')+'，到训练家卡片里佩戴'); dlog('reward','获得称号 '+nw.map(k=>TT[k][1]).join('、')); } }
 
   /* ---------- 公开资料：别人在排行榜、训练家卡片里看到的（存档时一起更新） ---------- */
-  function pubSnap(){ const uw=urgWeek();
-    const id=myTitle(); return {v:1,title:id,titleN:TT[id][1],urgW:{k:uw.k,n:uw.n},urgT:(S.urg&&S.urg.total)||0,dex:caughtN(),shiny:shinyN(),farm:cardInfo().farm,card:cardX()}; }
+  function pubSnap(){ const id=myTitle(); return {v:1,title:id,titleN:TT[id][1],urgT:(S.urg&&S.urg.total)||0,dex:caughtN(),shiny:shinyN(),farm:cardInfo().farm,card:cardX()}; }
   window.__pubSnap=pubSnap;   /* save() 每次存档时调用 */
   const pubOf=o=>o&&o.pub&&typeof o.pub==='object'?o.pub:null;
-  const wkNow=()=>weekInfo().key;
-  const urgOf=o=>{ const p=pubOf(o); return p?(p.urgW&&p.urgW.k===wkNow()?p.urgW.n:0):null; };
+
+
 
   /* 不在 Console 里（单机预览）：示例训练家补上一份假的公开资料，页面才看得出样子 */
   function fakePub(o,i){ const r=grRng(grHash('pub'+o.n)), tl=o.tl||10;
     const tlist=TITLES.filter(t=>t[4]<=(tl>60?4:tl>40?3:tl>20?2:1)); const tt=tlist[Math.floor(r()*tlist.length)];
-    return {v:1,title:tt[0],titleN:tt[1],urgW:{k:wkNow(),n:Math.floor(r()*36)},dex:o.caught,shiny:o.shiny||0,card:fakeCard(o,r)}; }
+    return {v:1,title:tt[0],titleN:tt[1],dex:o.caught,shiny:o.shiny||0,card:fakeCard(o,r)}; }
   /* 示例训练家的卡片背面：按等级、图鉴数编一份看起来合理的统计 */
   function fakeCard(o,r){ const tl=o.tl||10, cg=o.caught||0, w=Math.round(tl*tl*1.6+r()*400), bt=Math.round(w*(1.05+r()*.15)), cat=Math.round(cg*(1.6+r()*1.4)), boss=Math.round(tl*(.8+r()));
     let left=cg; const rdex=REGDEX.map(([a,b])=>{ const n=Math.min(b-a+1,Math.round(left*(.55+r()*.25))); left-=n; return n; }); rdex[0]+=Math.min(151-rdex[0],left);
@@ -19714,8 +19714,8 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
   const people=()=>{ const L=SYNC()?OTHERS:RANKERS; return L.map(o=>({...otherCard(o),uid:o.u||o.n})); };
 
   /* 训练家卡片：称号（卡片本体在 cardHtml 里读 d.ttl） */
-  window.__cardX=()=>({ttl:myTitle(),urgW:urgWeek().n});   /* myCard() / otherCard() 会把这些并进去 */
-  window.__ocX=o=>{ const p=pubOf(o); return {ttl:p?p.title:null,ttlN:p?p.titleN:null,urgW:urgOf(o),card:p&&p.card?p.card:null}; };
+  window.__cardX=()=>({ttl:myTitle()});   /* myCard() / otherCard() 会把这些并进去 */
+  window.__ocX=o=>{ const p=pubOf(o); return {ttl:p?p.title:null,ttlN:p?p.titleN:null,card:p&&p.card?p.card:null}; };
   window.myTitleTag=()=>titleTag(myTitle());
   /* 训练家卡片页：称号收藏（Kris 2026-12-18 改版）：上面是正在佩戴的称号；下面可以按状态 / 分类 / 稀有度筛选、搜索；点一个称号弹出详情再佩戴 */
   const TCAT=[['collect','收集',['dex200','dex500','dex1025','sh10','sh50','sh100','fos','tmall']],['battle','战斗',['rk','mlv100','team100','ev510','gim4','boss10','boss50']],
@@ -19754,21 +19754,21 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
       el.querySelector('.ttq').addEventListener('input',e=>{ ttF.q=e.target.value; ttDraw(el); });
       el.querySelector('.ttr').addEventListener('change',e=>{ ttF.r=+e.target.value; ttDraw(el); }); }; }
 
-  /* ---------- 排行榜：段位 / 图鉴 / 异色 / 本周紧急任务 ---------- */
-  const RKT=[['rating','段位',d=>d.rating||0,d=>rankText(d.rating||0)],['dex','图鉴',d=>d.caught||0,d=>`${d.caught||0} 种`],['shiny','异色',d=>d.shiny||0,d=>`${d.shiny||0} 种`],['urg','本周紧急任务',d=>d.urgW||0,d=>d.urgW==null?'—':`${d.urgW} 个`]];
-  let rkTab=(()=>{ try{ return localStorage.getItem('ose.ranch.rk')||'rating'; }catch(e){ return 'rating'; } })(), rkQ='';
+  /* ---------- 排行榜：段位 / 图鉴 / 异色 ---------- */
+  const RKT=[['rating','段位',d=>d.rating||0,d=>rankText(d.rating||0)],['dex','图鉴',d=>d.caught||0,d=>`${d.caught||0} 种`],['shiny','异色',d=>d.shiny||0,d=>`${d.shiny||0} 种`]];
+  let rkTab=(()=>{ try{ const k=localStorage.getItem('ose.ranch.rk'); return RKT.some(t=>t[0]===k)?k:'rating'; }catch(e){ return 'rating'; } })(), rkQ='';   /* 以前选的分类被移除了（本周紧急任务，Kris 2026-12-27）就回到段位 */
   window.__rkReset=()=>{ rkTab='rating'; rkQ=''; };   /* 上面「排行榜」按钮回到段位 */
   /* 排行榜改版（Kris 2026-12-19）：上面概览（跟分类变）、前三名领奖台、第 4 名起双列卡片、底部固定「我的排名」；
      排名变化：每个分类记一份「昨天」的名次（过了 0 点那次打开时把今天的当成新的基准），↑ / ↓ / NEW 都是跟昨天比 */
-  const RKU={rating:'分',dex:'种',shiny:'种',urg:'个'};
+  const RKU={rating:'分',dex:'种',shiny:'种'};
   const rkMove=(tk,all)=>{ let o={}; try{ o=JSON.parse(localStorage.getItem('ose.ranch.rkMv')||'{}')||{}; }catch(e){} const t=o[tk]||{}, now={}; all.forEach((d,i)=>now[d.mine?'@me':d.uid]=i+1);
     if(t.d!==today()){ t.base=t.cur||null; t.d=today(); } t.cur=now; o[tk]=t; try{ localStorage.setItem('ose.ranch.rkMv',JSON.stringify(o)); }catch(e){}
     const B=t.base; return d=>{ if(!B) return ''; const k=d.mine?'@me':d.uid, was=B[k], n=now[k]; if(was==null) return '<span class="rkmv new">NEW</span>'; return was>n?`<span class="rkmv up">↑${was-n}</span>`:was<n?`<span class="rkmv dn">↓${n-was}</span>`:'<span class="rkmv eq">–</span>'; }; };
   const rkTier=d=>{ const r=rankInfo(d.rating||0); return `<span class="rktier" style="--rc:${RANKC[r.n]||'#888'}">${r.n}${r.d?' '+r.d:''}</span>`; };
   const rkAux=(tk,d)=>{ const L=(d.card&&d.card.life)||{}; if(tk==='rating'){ const bt=L.bt||0, w=L.win||0; return bt?`胜 ${w} 场 · 胜率 ${Math.round(100*Math.min(w,bt)/bt)}%`:'还没有对战纪录'; }
-    if(tk==='dex') return `完成率 ${((d.caught||0)/10.25).toFixed(1)}%`; if(tk==='shiny') return `异色完成率 ${((d.shiny||0)/10.25).toFixed(1)}%`; return d.urgW==null?'—':`本周完成 ${d.urgW} 个`; };
-  const rkVal=(T,d)=>T[0]==='rating'?`${rkTier(d)}<b>${Math.max(0,d.rating||0)}</b><small>分</small>`:T[0]==='urg'&&d.urgW==null?'<b>—</b>':`<b>${T[2](d)}</b><small>${RKU[T[0]]}</small>`;
-  window.rRank=function(){ plLoad(); const T=RKT.find(x=>x[0]===rkTab)||RKT[0], me={...myCard(),mine:1}, all=[...people().map(d=>({...d,mine:0})),me].sort((a,b)=>T[2](b)-T[2](a)), my=all.indexOf(me)+1, miss=all.some(d=>!d.mine&&T[0]==='urg'&&T[2](d)===0&&d.urgW==null);
+    if(tk==='dex') return `完成率 ${((d.caught||0)/10.25).toFixed(1)}%`; return `异色完成率 ${((d.shiny||0)/10.25).toFixed(1)}%`; };
+  const rkVal=(T,d)=>T[0]==='rating'?`${rkTier(d)}<b>${Math.max(0,d.rating||0)}</b><small>分</small>`:`<b>${T[2](d)}</b><small>${RKU[T[0]]}</small>`;
+  window.rRank=function(){ plLoad(); const T=RKT.find(x=>x[0]===rkTab)||RKT[0], me={...myCard(),mine:1}, all=[...people().map(d=>({...d,mine:0})),me].sort((a,b)=>T[2](b)-T[2](a)), my=all.indexOf(me)+1;
     const mv=rkMove(T[0],all), q=rkQ.trim().toLowerCase(), hit=d=>!q||String(d.n).toLowerCase().includes(q)||(d.ttlN&&String(d.ttlN).toLowerCase().includes(q));
     const gap=i=>i>0?Math.max(0,T[2](all[i-1])-T[2](all[i])):0, img=d=>`data:image/png;base64,${TCIMG[d.hero]}`;
     const pod=(i,cls,medal,lab)=>{ const d=all[i]; if(!d) return '<div class="rkpd empty"></div>'; return `<button class="rkpd ${cls}${d.mine?' me':''}" data-rk="${i}"><span class="rkmd">${medal}</span><img src="${img(d)}" alt=""><b class="rkpn">${esc(d.n)}${d.mine?' <span class="tag r4">我</span>':''}</b>${d.ttl?`<span class="rkpt">${titleTag(d.ttl,d.ttlN,1)}</span>`:''}<div class="rkpv">${rkVal(T,d)}</div><small>${lab} · ${rkAux(T[0],d)}</small>${mv(d)}<span class="rkstep">${i+1}</span></button>`; };
@@ -19776,8 +19776,8 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
     const list=all.map((d,i)=>[d,i]).filter(([d,i])=>q?hit(d):i>=3);
     $('#main').innerHTML=`<section class="panel rkpage"><div class="card xhero bgh"><div class="xart" style="background-image:url(${XART.rank})"></div><small class="rkeng">TRAINER LEADERBOARD</small><h2 class="xt">排行榜</h2><div class="muted">点训练家看卡片；↑ / ↓ 是跟昨天比。${SYNC()?(PL.rows===null&&!PL.err?'正在读取…':'只列 Console 里已经开始玩的账号。'+(PL.err?' '+PL.err:'')):''}</div>
       <div class="rktabs" role="tablist">${RKT.map(x=>`<button role="tab" aria-selected="${x[0]===T[0]}" data-rkt="${x[0]}">${x[1]}</button>`).join('')}</div>
-      <div class="lgov"><div><b>${all.length}</b><span>参与排名人数</span></div><div><b>${my}<small> / ${all.length}</small></b><span>我的当前名次</span></div><div><b>${T[0]==='rating'?Math.max(0,me.rating||0):T[0]==='urg'&&me.urgW==null?'—':T[2](me)}${T[0]==='rating'?`<small> ${rankInfo(me.rating||0).n}</small>`:''}</b><span>我的${T[0]==='rating'?'积分 · 段位':T[1]}</span></div><div><b class="rkauxb">${rkAux(T[0],me)}</b><span>${T[0]==='rating'?'胜场 / 胜率':T[0]==='urg'?'本周完成':'完成率'}</span></div></div></div>
-      ${miss?'<div class="muted" style="margin:0 0 6px">显示「—」的训练家还没更新到新版本。</div>':''}
+      <div class="lgov"><div><b>${all.length}</b><span>参与排名人数</span></div><div><b>${my}<small> / ${all.length}</small></b><span>我的当前名次</span></div><div><b>${T[0]==='rating'?Math.max(0,me.rating||0):T[2](me)}${T[0]==='rating'?`<small> ${rankInfo(me.rating||0).n}</small>`:''}</b><span>我的${T[0]==='rating'?'积分 · 段位':T[1]}</span></div><div><b class="rkauxb">${rkAux(T[0],me)}</b><span>${T[0]==='rating'?'胜场 / 胜率':'完成率'}</span></div></div></div>
+      
       <div class="rksearch"><input type="search" id="rkq" placeholder="搜索训练家名字或称号" value="${esc(rkQ)}" aria-label="搜索训练家">${q?`<span class="muted">找到 ${list.length} 位</span>`:''}</div>
       ${q?'':`<div class="card rkpodc"><div class="rksh">🏆 顶尖训练家 <small class="muted">${T[1]}</small></div><div class="rkpod">${pod(1,'s2','🥈','第 2 名')}${pod(0,'s1','👑','冠军')}${pod(2,'s3','🥉','第 3 名')}</div></div>`}
       ${list.length?`${q?'':'<div class="rksh" style="margin:12px 0 6px">其他训练家</div>'}<div class="rkgrid">${list.map(([d,i])=>card(d,i)).join('')}</div>`:(q?'<div class="card muted">没有找到符合的训练家。</div>':'')}
@@ -19792,7 +19792,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
 
   { const _g=GSEC.rank; GSEC.rank=()=>_g()+[
     gBox(gH('称号'),`<p>达成条件就会得到称号（图鉴、异色、徽章、冠军、段位、紧急任务……一共 ${TITLES.length} 个）。到<b>训练家卡片</b>里点一个佩戴，会显示在训练家卡片、主页，别人在排行榜里也看得到。</p>`),
-    gBox(gH('排行榜','排行榜'),`<p>可以按<b>段位、图鉴、异色、本周紧急任务</b>排名。本周紧急任务每周一重新算。</p>`)].join(''); }   /* 原本的章节是字串，接在后面（Kris 2026-11-18：之前用 ... 展开把字拆成一个一个，指南变乱码） */
+    gBox(gH('排行榜','排行榜'),`<p>可以按<b>段位、图鉴、异色</b>排名。</p>`)].join(''); }   /* 原本的章节是字串，接在后面（Kris 2026-11-18：之前用 ... 展开把字拆成一个一个，指南变乱码） */
   const st=document.createElement('style'); st.textContent=`
 .ttl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font:700 12.5px var(--sans);color:#fff;background:var(--tc);box-shadow:inset 0 -2px 0 #0002;white-space:nowrap;vertical-align:middle}.ttl::before{content:"★";font-size:11px;opacity:.85}.ttl.s{padding:1px 8px;font-size:11.5px}
 .hmttl{margin:2px 0 3px}
@@ -22281,8 +22281,11 @@ function tfpNext(){ if(TFP.busy||!TFP.q.length) return; if(!tfpReady()&&!(TFP.t0
   else if(x.tera) h=`<div class="tfp-h">${x.who}${SP[x.id][0]} <b>太晶化了！</b></div><img class="tfp-img" src="${spf(x.id,false)}" alt=""><div class="tfp-t"><div><span>属性</span><em>${typeStr(x.id)}</em><i>→</i><b>${x.tera}</b></div></div><div class="muted" style="margin-top:4px">种族值不变；${x.tera}属性招式威力提高</div>`;
   let el=document.getElementById('tfpop'); if(!el){ el=document.createElement('div'); el.id='tfpop'; el.setAttribute('role','status'); document.body.appendChild(el); }
   el.innerHTML=`<div class="tfp-c">${h}<div class="tfp-bar"><i></i></div></div>`; el.hidden=false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
-  let done=0; const close=()=>{ if(done) return; done=1; el.classList.remove('in'); el.classList.add('out'); setTimeout(()=>{ el.hidden=true; TFP.busy=0; tfpNext(); },250); };
-  el.onclick=close; TFP.close=close; setTimeout(close,3200); }
+  let done=0, mo=null; const close=()=>{ if(done) return; done=1; if(mo) mo.disconnect(); el.classList.remove('in'); el.classList.add('out'); setTimeout(()=>{ el.hidden=true; TFP.busy=0; tfpNext(); },250); };
+  el.onclick=close; TFP.close=close; setTimeout(close,3200);
+  /* 有人开始攻击（战斗文字多了一句「使用了」）就马上关（Kris 2026-12-27：对方变身后的数值弹窗挡着对方的攻击） */
+  try{ const bt=document.getElementById('battle'), useN=()=>[...document.querySelectorAll('#battle .gtext div')].filter(d=>!d.querySelector('div')&&/使用了/.test(d.textContent)).length, n0=useN();
+    if(bt){ mo=new MutationObserver(()=>{ if(useN()>n0) close(); }); mo.observe(bt,{childList:true,subtree:true}); } }catch(e){} }
 /* 按战斗里的按钮（「战斗」、招式、目标、背包、宝可梦、Mega / 太晶等）就把变身数值弹窗关掉（Kris 2026-12-23）：单打、双打、组队、真人对战都一样 */
 document.addEventListener('pointerdown',e=>{ const el=document.getElementById('tfpop'); if(!el||el.hidden||!TFP.close) return; const t=e.target; if(!t||!t.closest||t.closest('#tfpop')) return;
   if(t.closest('#battle button,#battle [data-d],#battle [data-b],#battle [data-mv],#battle [role="button"]')) TFP.close(); },true);
