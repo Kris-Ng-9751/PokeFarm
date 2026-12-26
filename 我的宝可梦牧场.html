@@ -399,7 +399,7 @@ nav#subnav button[aria-selected=true]{color:var(--leaf);border-bottom-color:var(
 @container (max-width:420px){.tc-pgs{padding:10px}.tc-top{grid-template-columns:minmax(0,1fr)}.tc-por{display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center}.tc-stage{height:136px}.tc-stage[data-front=mon] .tc-pt{height:80%}.tc-ptn{justify-content:flex-start;text-align:left}.tc-team{gap:5px}.tc-hd{padding:8px 10px}.tc-t{font-size:16px}.tcstars{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.tc-pgs.flip{animation:none}.tc-pt,.tc-hero{transition:none}}
 /* 训练家卡片改版（Kris 2026-12-18） */
-.tc-ptn small{color:var(--mu);font-size:11.5px;margin-left:2px}.tc-ptn .tcpa{margin-left:6px;font:600 11px var(--sans);color:var(--tc2);background:none;border:1px dashed var(--ln);border-radius:999px;padding:1px 8px;cursor:pointer}.tc-ptn .tcpa:hover{background:var(--tcl)}
+.tc-ptn small{color:var(--mu);font-size:11.5px;margin-left:2px}
 .tc-pbtn{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.tc-pbtn button{font:600 12px var(--sans);color:var(--tc2);background:#fff;border:1px solid var(--ln);border-radius:999px;padding:3px 7px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 0 #0001}.tc-pbtn button:hover{background:var(--tcl)}.tc-pbtn button:focus-visible{outline:2px solid var(--tc2);outline-offset:1px}
 .tc-idr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-4px}
 .tc-hr{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mu);background:#fff;border:1px solid var(--ln);border-radius:999px;padding:1px 9px}.tc-hr i{font-style:normal;font-weight:800}.tc-hr i.m{color:#2f73c9}.tc-hr i.f{color:#d0457a}
@@ -1855,7 +1855,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v893';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v894';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3153,7 +3153,7 @@ function rStarter(){
   const go=$('#stgo'); if(go) go.onclick=()=>chooseStarter(stSel);
 }
 function rStarterSteps(){ const el=document.querySelector('.ststeps'); if(!el) return; const step=stStep(); [...el.querySelectorAll('span')].forEach((x,i)=>{ const n=i+1; x.className=n<step?'done':n===step?'on':''; x.querySelector('i').textContent=n<step?'✓':'0'+n; }); }
-function chooseStarter(id){ starterMode=false; S.mons=[{uid:1,id,lv:5,exp:0,g:gRoll(id)}]; S.team=[1]; S.lead=1; S.nuid=2; S.chosen=true; stId=null; tab='ranch'; $('#modal').hidden=true; toast(`${SP[id][0]} 成为了你的搭档！`); render(); }
+function chooseStarter(id){ starterMode=false; S.mons=[{uid:1,id,lv:5,exp:0,g:gRoll(id)}]; S.team=[1]; S.lead=1; S.partner=1; S.nuid=2; S.chosen=true; stId=null; tab='ranch'; $('#modal').hidden=true; toast(`${SP[id][0]} 成为了你的搭档！`); render(); }
 /* 推荐培养：看最终进化的种族值（伊布看自己） */
 function stAdvice(id){ const ch=chainOf(id), fin=ch.filter(([i])=>!(EVO[i]||[]).length), f=id===133||fin.length!==1?id:fin[0][0], b=BASE6[f]||[0,0,0,0,0,0], [hp,at,df,sa,sd,sp]=b, fast=sp>=80;
   const role=at-sa>=15?'物理攻击手':sa-at>=15?'特殊攻击手':'双刀（物理、特殊都能打）', main=at-sa>=15?'攻击':sa-at>=15?'特攻':(at>=sa?'攻击':'特攻');
@@ -9549,7 +9549,7 @@ let tcSide='f';   /* 自己的卡片记住看到哪一面；别人的卡片每�
 /* 训练家卡片改版（Kris 2026-12-18）：正面＝身份（形象、称号、等级、图鉴、队伍、徽章），背面＝成就（地区图鉴、战斗、收藏、牧场）；正反面切换照以前（Kris 2026-12-18 要求改回）：卡片翻一下，高度跟着那一面 */
 let tcBdOpen=true;   /* 正面的徽章：默认全部展开；可以收起成只看各地区进度 */
 const tcNB=v=>{ if(v==null) return '—'; v=Number(v)||0; const a=Math.abs(v), f=(x,u)=>(x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2))+u; return a>=999.5e6?f(v/1e9,'B'):a>=999.5e3?f(v/1e6,'M'):a>=1e5?f(v/1e3,'K'):v.toLocaleString(); };   /* 999,999,999 要显示 1.00B，不是 1000M */   /* 大数字缩写：1,023,881,072 → 1.02B */
-function tcBase(d){ const h=HEROES.find(x=>x[0]===d.hero)||HEROES[0], c=d.card||{}, a=[d.ace,c.team&&c.team[0]].find(x=>x&&SP[x.id])||null;
+function tcBase(d){ const h=HEROES.find(x=>x[0]===d.hero)||HEROES[0], c=d.card||{}, a=(d.me?[d.ace]:[d.ace,c.team&&c.team[0]]).find(x=>x&&SP[x.id])||null;   /* 自己的卡片只用自己选的伙伴，不自动补（Kris 2026-12-26） */
   const E=t=>String(t==null?'':t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
   return {h,c,a,E,st:starsOf(d),pct:Math.floor(100*Math.min(1025,d.caught||0)/1025),ttl:d.ttl&&typeof titleTag==='function'?titleTag(d.ttl,d.ttlN,1):'',gyms:TR.regions.reduce((s,r)=>s+r.gyms.length,0),
     hr:`<span class="tc-hr" title="${h[2]}${h[1]}主角"><i class="${h[1]==='男'?'m':'f'}">${h[1]==='男'?'♂':'♀'}</i>${h[2]}${h[1]}主角</span>`,
@@ -9574,7 +9574,7 @@ function cardHtml(d){
   const old=!d.me&&!d.card, rem=1025-Math.min(1025,d.caught||0);
   const front=`<div class="tc-top">
       <div class="tc-por">${B.stage()}
-        <div class="tc-ptn">${a?`${iImg('ball',16)}伙伴：<b>${a.shiny?'✦':''}${E(SP[a.id][0])}</b><small>Lv ${a.lv}</small>${d.me?(S.partner&&mon(S.partner)?'<button type="button" class="tcpa" data-tcpta title="改回自动：用队伍最后一只">改回自动</button>':'<small class="tcpa0" title="没有自己选，用的是队伍最后一只">· 自动</small>'):''}`:'<span>还没有伙伴宝可梦</span>'}</div>
+        <div class="tc-ptn">${a?`${iImg('ball',16)}伙伴：<b>${a.shiny?'✦':''}${E(SP[a.id][0])}</b><small>Lv ${a.lv}</small>`:'<span>还没有伙伴宝可梦</span>'}</div>
         ${d.me?`<div class="tc-pbtn">${a?'<button type="button" data-tcfront title="主角和伙伴谁站前面">⇄ 换站位</button>':''}<button type="button" data-tcpt title="更换伙伴宝可梦">换伙伴</button><button type="button" data-tchero title="更换主角形象">换形象</button></div>`:''}</div>
       <div class="tc-info"><div class="tc-nm"><b>${E(d.n)}</b>${d.me?'<button type="button" class="tc-rn" data-tcrename title="改训练家名字">✏ 改名</button>':''}</div>
         <div class="tc-idr">${ttl||''}${B.hr}</div>
@@ -9609,9 +9609,8 @@ function cardMini(d){ const B=tcBase(d), {c,a,E,st,pct,ttl,gyms}=B, tm=(c.team||
     <div class="tcm-i"><div class="tc-nm"><b>${E(d.n)}</b></div><div class="tc-idr">${ttl||''}${B.hr}</div>
       <div class="tcm-g"><span><small>训练家</small><b>Lv ${d.tl}</b></span><span><small>全国图鉴</small><b>${pct}%</b></span><span><small>对战段位</small><b>${r.n}${r.d?' '+r.d:''}</b></span><span><small>徽章</small><b>${d.badgeN} / ${gyms}</b></span></div>
       <div class="tcm-t">${tm.length?tm.slice(0,6).map((m,i)=>`<span class="${i===0?'lead':''}" title="${E(SP[m.id][0])} Lv${m.lv}">${m.shiny?'<i>✦</i>':''}<img src="${spf(m.id,m.shiny)}" alt="${E(SP[m.id][0])}"></span>`).join(''):'<small class="muted">还没有队伍资料</small>'}</div></div></div></div>`; }
-/* 更换伙伴（Kris 2026-12-26）：从所有宝可梦里选一只；「改回自动」就回到用队伍最后一只 */
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tcpt],[data-tcpta]'); if(!b) return;
-  if(b.dataset.tcpta!=null){ delete S.partner; save(); toast('伙伴改回自动：用队伍最后一只'); render(); return; }
+/* 更换伙伴（Kris 2026-12-26）：从所有宝可梦里选一只 */
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tcpt]'); if(!b) return;
   const cur=(S.partner&&mon(S.partner))?S.partner:null, L=S.mons.slice().sort((a,b)=>(a.uid===cur?-1:b.uid===cur?1:0)||(b.fav?1:0)-(a.fav?1:0)||b.lv-a.lv);
   monPop(L,'选择训练家卡片上的伙伴',u=>{ const m=mon(u); if(!m) return; S.partner=u; save(); toast(`${nameOf(m)} 成为了你的伙伴！`); render(); },m=>m.uid===cur?'当前伙伴':''); });
 /* 主角 / 伙伴谁站前面（只有自己的卡片能换；存进存档，别人看你的卡片也是这样） */
@@ -9631,7 +9630,9 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   showRes({title:`${TR.regions[i].region_zh} 图鉴`,body:`<div class="tcrg-h"><span>已捕获 <b>${n}</b> / ${ids.length}</span><span><i class="tc-sx">✦</i> 异色 <b>${ns}</b> 种</span><span class="muted">灰色剪影是还没捉到的</span></div>
     <div class="tcrg">${ids.map(k=>{ const on=!!dx[k], kn=on||sn[k]; return `<span class="tcrg-c${on?' on':''}${dS[k]?' sh':''}" title="#${k} ${kn?SP[k][0]:'？？？'}${on?'':kn?'（见过，还没捉到）':'（还没见过）'}"><img loading="lazy" src="${spf(k,!!dS[k])}" alt=""><small>${kn?SP[k][0]:'#'+k}</small></span>`; }).join('')}</div>`,actions:[['关闭',()=>{ $('#gpop').hidden=true; },'alt']]}); });
 const myCard=()=>({me:1,n:CONSOLE_USER.name,hero:S.hero,tl:S.tl||1,tx:S.tx||0,coins:S.coins,stars:S.stars,seen:new Set([...Object.keys(S.seen||{}),...Object.keys(S.dex||{})].filter(i=>+i<=1025)).size,caught:Object.keys(S.dex||{}).filter(i=>+i<=1025).length,play:S.play,start:S.start,rating:(S.pvp&&S.pvp.rating)||0,has:k=>!!S.badges[k],badgeN:Object.keys(S.badges||{}).length,champ:champCount(),legend:Object.keys(S.legendBeat||{}).length,shiny:Object.keys(S.dexS||{}).filter(i=>+i<=1025).length,dbg:S.dbgStar||0,ci:cardInfo(),ace:myAce(),card:cardX(),...(window.__cardX?__cardX():{})});
-const myAce=()=>{ const p=S.partner&&mon(S.partner), ms=(S.team||[]).map(mon).filter(Boolean), m=p||ms[ms.length-1]; return m?{id:m.id,lv:m.lv,shiny:m.shiny}:null; };   /* 卡片上的伙伴：自己选的（S.partner，Kris 2026-12-26）；没选、或选的那只已经不在了，就用队伍最后一只 */
+/* 卡片上的伙伴：只用自己选的那只（S.partner，Kris 2026-12-26：完全不要自动）；选的那只不在了就是「还没有伙伴」，等玩家自己再选 */
+try{ if(S&&S.partner===undefined){ const ms=(S.team||[]).map(mon).filter(Boolean); S.partner=ms.length?ms[ms.length-1].uid:null; } }catch(e){}   /* 旧存档第一次：把原本卡片上那只（队伍最后一只）设成伙伴，只做这一次 */
+const myAce=()=>{ const m=S.partner&&mon(S.partner); return m?{id:m.id,lv:m.lv,shiny:m.shiny}:null; };
 const otherCard=o=>({...o,ace:o.ace||(o.team&&o.team.length?o.team[o.team.length-1]:null),has:k=>{ const [ri,gi]=k.split('-').map(Number); return gi<o.reg[ri]; },badgeN:o.reg.reduce((a,b)=>a+b,0),...(window.__ocX?__ocX(o):{})});
 /* 训练家卡片上的农场 / 矿洞 / 探索资料：自己的卡片现算；存档里也存一份（S.ci），别人看你的卡片时读这份 */
 function cardInfo(){ const L=S.tl||1, n=nPlots(), soil=Array.from({length:n},(_,i)=>plv(i)).reduce((a,b)=>a+b,0);
@@ -10113,7 +10114,7 @@ const GNEWS=[
  ['2026-12-26','raise','「学会了新技能」不再弹窗，改成下方提示'],
  ['2026-12-26','adv','世界 Boss 移到「冒险」'],
  ['2026-12-26','raise','背包的增强剂可以一次用多个（选数量）'],
- ['2026-12-26','start','训练家卡片可以自己选伙伴（「更换伙伴」，从所有宝可梦里选）；不选就跟以前一样用队伍最后一只'],
+ ['2026-12-26','start','训练家卡片的伙伴改成自己选（「换伙伴」，从所有宝可梦里选），不再自动用队伍最后一只'],
  ['2026-12-26','start','点页面里的按钮（筛选、展开、购买、出价、无视……）后，页面不会再跳，点的按钮留在原来的位置；图片稍后载入也不会把它推走'],
  ['2026-12-26','raise','选宝可梦（例如加入队伍）时，点一只只会切换它的选中状态，整个列表不会再重画闪一下；手机上左右滑的分页卡片 / 分段按钮，点了东西后也不会弹回最左边'],
  ['2026-12-26','quest','委托任务改成和紧急任务一样的卡片：彩色边、类型标签、说明、进度 / 来源 / 奖励、右边按钮；上面加「一键领取」'],
