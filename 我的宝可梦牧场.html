@@ -1876,7 +1876,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v908';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v909';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -3315,12 +3315,12 @@ const autoStarDup=c=>{ const g=c.g||'N', n=natOf(c); return S.mons.some(x=>!x.te
 const LEGEND_PULLS=300;   /* 抽宝可梦：第 300 抽必出神兽或幻兽，抽到后累计清 0 重新开始；平时抽不到神兽（Kris 2026-10-26） */
 /* 珍宝阁每周活动卡池（Kris 2026-10-26）：每周一 0 点（SGT）换一只活动神兽，轮换表写在这里。
    活动卡池和常驻卡池分开：各有各的保底，互不影响；活动卡池里累计 EVENT_PITY 抽必出本周神兽（每周重置） */
-const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[150,[144,145,146],[243,244,245],249,250,[377,378,379,894,895],[380,381],382,383,384,[480,481,482],483,484,485,486,487,488,[638,639,640],[641,642,645,905],643,644,646,716,717,718,772,[785,786,787,788],789,800,888,889,890,891,[898,896,897],[1001,1002,1003,1004],1007,1008,[1014,1015,1016],1017,1024],
+const EVENT_PITY=150, EVENT_START='2026-10-26', EVENT_LIST=[150,[144,145,146],[243,244,245],249,250,[377,378,379,894,895],[380,381],382,383,384,[480,481,482],483,484,485,486,487,488,[638,639,640],[641,642,645,905],643,644,646,716,717,718,772,[785,786,787,788],789,800,888,889,890,891,[10169,10170,10171],[898,896,897],[1001,1002,1003,1004],1007,1008,[1014,1015,1016],1017,1024],
   EVENT_MYTH=[151,251,385,386,489,491,492,493,494,647,648,649,719,720,721,801,802,807,808,893,1025];
 /* 2026-12-25（Kris）：活动神兽补齐全部神兽，同一组的（三圣鸟、三神兽、卡璞……）一起一期，保底随机给组里的一只；
    有进化的只放第一形态（科斯莫古、熊徒弟、属性：空、霏欧纳、美录坦），进化后的形态不单独出现。
    2026-12-25 晚：两个表都按地区（图鉴编号）排，从 12/25 这一期起两边都从关都重新开始（神兽超梦、幻兽梦幻；关都里超梦排在三圣鸟前面，Kris 要的）；EV_OFF 就是 12/25 那一期的期数 */
-const EV_OFF={1:20,2:20}, EV_GNAME={144:'三圣鸟',243:'三神兽',377:'雷吉家族',380:'拉帝兄妹',480:'湖之三神',638:'正义三剑士',641:'云之化身',785:'守护神卡璞',898:'蕾冠王与爱马',1001:'灾祸四宝',1014:'宝伴三兽'};
+const EV_OFF={1:20,2:20}, EV_GNAME={144:'三圣鸟',243:'三神兽',377:'雷吉家族',380:'拉帝兄妹',480:'湖之三神',638:'正义三剑士',641:'云之化身',785:'守护神卡璞',898:'蕾冠王与爱马',1001:'灾祸四宝',1014:'宝伴三兽',10169:'伽勒尔三圣鸟'};   /* 伽勒尔三圣鸟自己一期，排在伽勒尔地区（Kris 2026-12-28） */
 const evGrp=eid=>{ for(const x of [...EVENT_LIST,...EVENT_MYTH]) if(Array.isArray(x)&&x.includes(eid)) return x; return [eid]; };
 const evGNm=eid=>{ const g=evGrp(eid); return g.length>1?(EV_GNAME[g[0]]||g.map(i=>SP[i][0]).join('、')):SP[eid][0]; };
 /* 一组一期：玩家可以自己选保底给哪一只（Kris 2026-12-25），记在 S.evPick[卡池] = {key:这一期, id}；换期就失效；没选就随机 */
@@ -3337,7 +3337,10 @@ function evPeriod(){ const t=Date.parse(today()+'T00:00:00Z'), d=Math.floor((t-D
 function eventNow(k){ k=k||1; const L=EVP[k].list, w=evPeriod(), n=L.length, wk=w.p-(EV_OFF[k]||0), i=((wk%n)+n)%n, g=[].concat(L[i]); return {id:g[0],ids:g,nm:evGNm(g[0]),next:[].concat(L[(i+1)%n])[0],left:w.left,key:w.key}; }
 /* 活动卡池只出本周神兽 / 幻兽的属性（第一属性）的宝可梦：超梦周全是超能力系，烈空坐周全是龙系（Kris 2026-10-28）。出的是第一形态，所以按第一形态的属性挑 */
 const evType=eid=>SP[eid][2], evTypes=eid=>[...new Set(evGrp(eid).flatMap(i=>[SP[i][2],SP[i][8]]).filter(Boolean))];   /* 一组一期：组里全部的属性 */   /* 双属性的神兽 / 幻兽：卡池里两种属性的宝可梦都有（Kris 2026-10-30） */
-const evRoots=Ts=>{ Ts=[].concat(Ts); const k='_evr'+Ts.join('/'); if(!evRoots[k]){ const m={}; Object.keys(SP).forEach(i=>{ i=+i; if(SP[i][10]>=2) return; const r=rootOf(i); if(!m[r]&&[SP[r][2],SP[r][8]].some(x=>x&&Ts.includes(x))&&SP[r][10]<2&&SP[r][3]<4&&!UB.includes(r)) m[r]=1;   /* 稀有度 4 是传说档，超级进化（超级超梦 X、超级烈空坐……）也在里面，都不要 */ }); evRoots[k]=Object.keys(m).map(Number); } return evRoots[k]; };
+/* 战斗中 / 带专属道具才会变的形态（Kris 2026-12-28）：不会单独出现在卡池，抽到过的变回原本的样子。值 = 原本的样子 */
+const BTLF={10013:351,10014:351,10015:351,10017:555,10178:10177,10026:681,10127:746,10136:774,10137:774,10138:774,10139:774,10140:774,10141:774,10142:774,10143:778,10185:875,10187:877,10256:964,10402:845,10403:845,10408:421};
+const poolForm=i=>i<=1025||(typeof REGFORM!=='undefined'?!!REGFORM[i]:/（(阿罗拉|伽勒尔|洗翠|帕底亚|白条纹)的样子/.test(SP[i][0]));   /* 卡池只放一般的样子和地区的样子（阿罗拉等）；洛托姆的家电、小陨星的核心、刀剑形态等都不放 */
+const evRoots=Ts=>{ Ts=[].concat(Ts); const k='_evr'+Ts.join('/'); if(!evRoots[k]){ const m={}; Object.keys(SP).forEach(i=>{ i=+i; if(SP[i][10]>=2||!poolForm(i)) return; const r=rootOf(i); if(!m[r]&&[SP[r][2],SP[r][8]].some(x=>x&&Ts.includes(x))&&SP[r][10]<2&&SP[r][3]<4&&!UB.includes(r)) m[r]=1;   /* 稀有度 4 是传说档，超级进化（超级超梦 X、超级烈空坐……）也在里面，都不要 */ }); evRoots[k]=Object.keys(m).map(Number); } return evRoots[k]; };
 function evRoll(eid,forceHigh){ const T=evTypes(eid); let r=Math.random()*100, rar=r<8?3:r<30?2:1; if(forceHigh&&rar<3) rar=3;
   const all=evRoots(T); for(let q=rar;q>=1;q--){ const c=all.filter(i=>Math.min(3,SP[i][3])===q); if(c.length) return c[Math.floor(Math.random()*c.length)]; } return all.length?all[Math.floor(Math.random()*all.length)]:rollMon(forceHigh); }
 function rollMon(forceHigh){
@@ -3353,7 +3356,7 @@ function pull(n,ev){
   const seen=new Set();   /* NEW：抽之前图鉴里没有、这一次召唤里第一次出现（Kris 2026-12-18） */
   for(let i=0;i<n;i++){ let id, ft=0, pv=0;
     if(ev){ S[P.pity]=(S[P.pity]||0)+1; S[P.cnt]=(S[P.cnt]||0)+1;
-      if(S[P.cnt]>=EVENT_PITY){ const g=evPick(ev,E)||E.ids[Math.floor(Math.random()*E.ids.length)]; id=okSp(g,S.tl||1)?formRoll(g,S.tl||1):g; ft=1; pv=1; S[P.cnt]=0; } else { if(S[P.pity]>=30) pv=1; id=evRoll(E.id,S[P.pity]>=30); if(E.ids.some(x=>rootOf(x)===rootOf(id))){ ft=1; S[P.cnt]=0; } }
+      if(S[P.cnt]>=EVENT_PITY){ const g=evPick(ev,E)||E.ids[Math.floor(Math.random()*E.ids.length)]; id=g; ft=1;   /* 活动保底就给这一期的那只，不再随机变成伽勒尔的样子（伽勒尔三圣鸟另外一期，Kris 2026-12-28） */ pv=1; S[P.cnt]=0; } else { if(S[P.pity]>=30) pv=1; id=evRoll(E.id,S[P.pity]>=30); if(E.ids.some(x=>rootOf(x)===rootOf(id))){ ft=1; S[P.cnt]=0; } }
       if(SP[id][3]>=3) S[P.pity]=0; }
     else { S.pity++; S.pulls=(S.pulls||0)+1; S.pkc=(S.pkc||0)+1; if(S.pkc>=300){ S.pkc=0; pkTrig(); }   /* 自选券改成每累计 300 抽送一次，和传说保底无关（Kris 2026-11-17） */   /* 只有传说保底（第 300 抽）才送自选券（Kris 2026-11-04） */   /* 常驻卡池每次触发保底（超稀有 30 抽 / 传说 300 抽）送自选券，5 次一轮（Kris 2026-11-04） */
       if(S.pulls>=LEGEND_PULLS||Math.random()<0.01){ if(S.pulls>=LEGEND_PULLS) pv=1; const q=gStdList().L; id=formRoll(q[Math.floor(Math.random()*q.length)],100); S.pulls=0; }   /* 第 300 抽必出神兽 / 幻兽，不看训练家等级（Kris 2026-10-28） */ else { if(S.pity>=30) pv=1; id=rollMon(S.pity>=30); }
@@ -10226,6 +10229,8 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28','adv','活动·神兽：三圣鸟卡池的保底只出关都的急冻鸟 / 闪电鸟 / 火焰鸟，不会再变成伽勒尔的样子；伽勒尔三圣鸟（格斗 / 超能力 / 恶 + 飞行）另外一期，排在伽勒尔地区的神兽里'],
+  ['2026-12-28','adv','活动卡池不再出现只有带专属道具或在战斗中才会变的形态（洛托姆的家电形态、小陨星的核心、坚盾剑怪刀剑形态、达摩模式、弱丁鱼鱼群、飘浮泡泡天气样子、古月鸟等）；地区的样子（阿罗拉、伽勒尔等）照常会出。以前抽到的会变回原本的样子；本地真人对战的选宝可梦列表也拿掉了这些形态'],
   ['2026-12-28',null,'对战里变身后的图不再跑位：原始固拉多 / 盖欧卡、Mega、阿尔宙斯换石板等变身后的图，四周多余的透明边都会裁掉，大小和位置跟变身前对得上（之前对战里的图都没裁边，有 89 种形态会变大、偏位）'],
   ['2026-12-28',null,'我的宝可梦：稀有度筛选的五个按钮排成一行'],
   ['2026-12-27',null,'我的宝可梦：稀有度筛选的「传说」= 神兽 + 幻兽（原本是 0），不再另外分神兽 / 幻兽；上方分页卡片的「N 项待处理」变了（例如紧急任务交出道具后）只改那一格，不再整排重画；属性筛选的框放大一点，「超能力」不会再折成两行'],
@@ -22773,6 +22778,7 @@ function hd4Check(C,list,end){ list.forEach(o=>{ if(!o||C.hp(o)<=0) return;
 /* ---------- 地区的样子：名字不再带「（阿罗拉的样子）」这类后缀，太长了（Kris 2026-12-05）；是哪个地区记在 REGFORM，图鉴的形态按钮、研究所还照样显示 ---------- */
 const REGFORM={}, REGSUB={};   /* REGSUB：同一个地区有几种的（帕底亚肯泰罗的斗战种 / 火炽种 / 水澜种） */
 Object.keys(SP).forEach(k=>{ const m=/^(.+)（(阿罗拉|伽勒尔|洗翠|帕底亚|白条纹)的样子(?:·(.+))?）$/.exec(SP[k][0]); if(m){ REGFORM[k]=m[2]; if(m[3]) REGSUB[k]=m[3]; SP[k][0]=m[1]; } });
+{ let n=0; (S.mons||[]).forEach(m=>{ if(BTLF[m.id]){ m.id=BTLF[m.id]; n++; } }); if(n) save(); }   /* 以前活动卡池抽到的战斗形态，变回原本的样子（Kris 2026-12-28） */
 const rgLabel=x=>REGFORM[x]+'的样子'+(REGSUB[x]?'·'+REGSUB[x]:''), rgShort=x=>REGSUB[x]?REGFORM[x]+'·'+REGSUB[x]:REGFORM[x]+'的样子';
 /* ---------- 野外卡片的宝可梦图大小一致（Kris 2026-12-05）：样子这些图是 96×96 四周留很多空白，普通的图刚好裁到边，放在一起看起来特别小。
    用对战画面原本的 spTrim（裁透明边）把卡片上的图也裁一下 ---------- */
@@ -23533,7 +23539,7 @@ const pvlAv=(o,sz)=>o&&o.hero&&TCIMG[o.hero]?`<img src="data:image/png;base64,${
 const pvlEscH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pvlName=()=>{ let v=''; try{ v=sessionStorage.getItem(KEY+'-pvlnm')||localStorage.getItem(KEY+'-pvlnm')||''; }catch(e){} return v||'玩家'; };   /* 名字先看这个分页自己的（同一个浏览器开两个分页测试时，两边可以不同名） */
 /* 能上场的宝可梦：非传说、非幻（SP[10]≥2），不是数码宝贝；1～1025 加上地区的样子 */
-const pvlOK=id=>!!(SP[id]&&SP[id][10]<2&&!isDgId(+id)&&(+id<=1025||REGFORM[id]||/的样子/.test(SP[id][0])));
+const pvlOK=id=>!!(SP[id]&&SP[id][10]<2&&!isDgId(+id)&&(+id<=1025||REGFORM[id]));   /* 「…的样子」以前也放进来，会混进飘浮泡泡（太阳的样子）、弱丁鱼（鱼群的样子）这些战斗中才有的形态（Kris 2026-12-28） */
 let PVL_SPL=null; const pvlSpList=()=>PVL_SPL||(PVL_SPL=Object.keys(SP).map(Number).filter(pvlOK).sort((a,b)=>a-b));
 const PVL_LRN=new Map();
 function pvlLearn(id){ if(PVL_LRN.has(id)) return PVL_LRN.get(id); const s=new Set(); try{ lsOf(id).forEach(x=>s.add(x[1])); }catch(e){} Object.values(TMS).forEach(mv=>{ try{ if(MV[mv]&&tmOK({id},mv)) s.add(mv); }catch(e){} }); (SIGBY[id]||[]).forEach(m=>s.add(m)); initMoves(id,PVL_LV).forEach(m=>s.add(m));
