@@ -1378,7 +1378,7 @@ body{padding-inline:clamp(12px,2vw,36px)}
 button.tv-mv{font:inherit;color:inherit;cursor:pointer;text-align:left;transition:transform .12s,box-shadow .12s}button.tv-mv:hover{transform:translateY(-1px);box-shadow:0 4px 10px -6px rgba(0,0,0,.4)}button.tv-mv.on{box-shadow:0 0 0 2px var(--tc)}
 .tv-mvd{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 8%,#fff);font-size:13px}.tv-mvd>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tv-mvd>div:first-child b{font-size:15px}
 .tv-mvn{display:flex;gap:16px;flex-wrap:wrap}.tv-mvn span{color:var(--ink2)}.tv-mvn b{color:var(--ink)}.tv-mvx{line-height:1.5}
-.tvana{display:grid;gap:10px}.tvana-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.tvana-h b{font-size:16px}.tvana-h .muted{font-size:12.5px}
+.tvana{display:grid;gap:10px}
 .tvwarn{padding:8px 12px;border-radius:10px;background:#fff0ec;border:1px solid #f2c2b4;color:#9a3a22;font-size:13.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tvwarn span{margin-right:6px}
 .tvok{padding:8px 12px;border-radius:10px;background:#eef8e8;border:1px solid #cfe3c7;color:#2d6a31;font-size:13.5px}
 .tvana-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
@@ -1876,7 +1876,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v918';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v919';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2662,13 +2662,13 @@ const brrOK=(m,r)=>{ const f=SP[m.id][10]||0, k=SP[m.id][3]; return r==='r4'?(f>
 const boxActive=()=>(boxF.ty.length?1:0)+(boxF.rr?1:0)+(boxF.ct?1:0)+(boxF.tag?1:0)+(boxF.g?1:0)+(boxF.q.trim()?1:0);
 const BOXSORT={lv:(a,b)=>b.lv-a.lv||b.exp-a.exp,id:(a,b)=>a.id-b.id,rar:(a,b)=>SP[b.id][3]-SP[a.id][3]||b.lv-a.lv,new:(a,b)=>b.uid-a.uid};
 function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.ty.length||boxF.ty.includes(SP[m.id][2])||boxF.ty.includes(SP[m.id][8]))&&(!boxF.rr||brrOK(m,boxF.rr))&&(!boxF.ct||(m.tags||[]).includes(boxF.ct))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort((a,b)=>(BOXSORT[boxF.sort]||BOXSORT.lv)(a,b)*(boxF.dir||1)); }   /* 也能搜特性、性格（2026-12-18） */
-/* 卡片：左上角「队伍」/ 异色 ★，右上角 ♥ 最爱；中间图；名字、Lv · 编号；属性；稀有度；底下派遣中 / 可进化等标签。异色卡片金色边框 */
-const BXT=[['派遣中','p'],['合体中','p'],['可进化','b']];
+/* 卡片：左上角「队伍」/ 派遣中 / 异色 ★，右上角 ♥ 最爱；中间图；名字、Lv · 编号；属性；稀有度；底下可进化标签。异色卡片金色边框 */
+const BXT=[['可进化','b']];   /* 派遣中 / 合体中移到左上角，和「队伍」一样（Kris 2026-12-28） */
 const boxTags=m=>{ const t=tagsOf(m); return BXT.filter(([k])=>t.includes(k)).slice(0,2).map(([k,c])=>`<span class="bt ${c}">${k}</span>`).join(''); };
 const rarTag=m=>{ const f=SP[m.id][10], r=Math.min(4,SP[m.id][3]||1); return f>=2?`<span class="brr l">${f===3?'幻兽':'神兽'}</span>`:`<span class="brr r${r}">${['','普通','稀有','超稀有','传说'][r]}</span>`; };
 function boxGrid(){ const L=boxList(), sh=L.slice(0,boxF.n);
   $('#bgrid').className='bgrid2';
-  $('#bgrid').innerHTML=sh.map(m=>{ const tm=inAnyTeam(m.uid); return `<div class="bc ${m.shiny?'shy':''}" data-pick="${m.uid}"><span class="bcl">${tm?'<i class="bctm">队伍</i>':''}${m.shiny?'<i class="bcs" title="异色">★</i>':''}</span><button class="bch ${m.fav?'on':''}" data-bfav="${m.uid}" aria-label="最爱" title="${m.fav?'取消最爱':'设为最爱'}">${heartSvg(m.fav)}</button><img src="${spm(m)}" alt=""><b>${nameOf(m)} ${gSym(gOf(m))}</b><small>Lv${m.lv} · #${String(dynBase(m.id)).padStart(3,'0')}</small><span class="btys">${[SP[m.id][2],SP[m.id][8]].filter(Boolean).map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')}</span><span class="bpw">${rarTag(m)}</span><div class="bts">${boxTags(m)}</div></div>`; }).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
+  $('#bgrid').innerHTML=sh.map(m=>{ const tm=inAnyTeam(m.uid); return `<div class="bc ${m.shiny?'shy':''}" data-pick="${m.uid}"><span class="bcl">${m.shiny?'<i class="bcs" title="异色">★</i>':''}${tm?'<i class="bctm">队伍</i>':''}${isBusy(m)?`<i class="bctm bz">${typeof reinHeld==='function'&&reinHeld(m)?'合体中':'派遣中'}</i>`:''}</span><button class="bch ${m.fav?'on':''}" data-bfav="${m.uid}" aria-label="最爱" title="${m.fav?'取消最爱':'设为最爱'}">${heartSvg(m.fav)}</button><img src="${spm(m)}" alt=""><b>${nameOf(m)} ${gSym(gOf(m))}</b><small>Lv${m.lv} · #${String(dynBase(m.id)).padStart(3,'0')}</small><span class="btys">${[SP[m.id][2],SP[m.id][8]].filter(Boolean).map(t=>`<i style="background:${TYC[t]||'#aaa'}">${t}</i>`).join('')}</span><span class="bpw">${rarTag(m)}</span><div class="bts">${boxTags(m)}</div></div>`; }).join('')||'<div class="muted">没有符合条件的宝可梦</div>';
   $('#bgrid').querySelectorAll('[data-bfav]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const m=mon(+b.dataset.bfav); if(!m) return; m.fav=!m.fav; save(); boxGrid(); });
   $('#bmore').hidden=L.length<=boxF.n; $('#bcount').textContent=`显示 ${Math.min(L.length,boxF.n)} / ${L.length} 只`; }
 /* 筛选的弹出面板（Kris 2026-12-23）：属性用卡片同色的按钮排成格子、可以多选；稀有度、自定义标签单选。点外面或 Esc 关掉 */
@@ -2689,12 +2689,12 @@ function rBox(){
   const c=dupCandsX(), nDup=S.mons.filter(isDup).length, nTeam=S.mons.filter(m=>inAnyTeam(m.uid)).length, nShy=S.mons.filter(m=>m.shiny).length;
   const st=(n,l,t,cl)=>`<button class="bst ${cl||''} ${t&&boxF.tag===t?'on':''}" ${t?`data-ft="${boxF.tag===t?'':t}"`:'data-ft=""'}><b>${n.toLocaleString()}</b><span>${l}</span></button>`;
   const nAct=boxActive();
-  const bddBtn=(k,l,v)=>`<button type="button" class="bddb ${BDD===k?'open':''} ${v?'set':''}" data-bdd="${k}" aria-expanded="${BDD===k}"><span>${l}</span>${v?`<em>${v}</em>`:''}<i aria-hidden="true">▾</i></button>`;
+  const bddBtn=(k,l,v)=>`<button type="button" class="bddb ${BDD===k?'open':''} ${v?'set':''}" data-bdd="${k}" aria-expanded="${BDD===k}"><span>${l}</span>${k==='ty'?`<em class="n2">${v}</em>`:v?`<em>${v}</em>`:''}<i aria-hidden="true">▾</i></button>`;   /* 属性可多选：只显示选了几个，数字固定留两位的宽度（Kris 2026-12-28） */
   $('#main').innerHTML=`<section class="panel">${monBar()}<div class="card xhero bxh"><div class="xin" style="max-width:100%;position:relative"><div class="bxart" style="background-image:url(${XART.box})"></div>
     <div class="bttl"><h2 class="xt"><span class="xi">${iImg('ball',28)}</span>我的宝可梦 <span class="bcap">${monCnt().toLocaleString()} / ${MON_CAP.toLocaleString()} 只</span></h2>
     <div class="bstats">${st(S.mons.length,'拥有','')}${st(nTeam,'队伍中','队伍','g')}${st(nShy,'异色','异色','y')}${st(nDup,'重复','重复','o')}</div></div>
     <div class="bchips"><span class="blab">收藏</span>${chip('','全部')}${['队伍','最爱','异色','可进化'].map(t=>chip(t)).join('')}<span class="bdiv"></span><span class="blab">特殊</span>${['重复','神兽','幻兽'].map(t=>chip(t)).join('')}${[['M','♂ 雄性'],['F','♀ 雌性'],['N','无性别']].map(([k,l])=>`<button class="bchip ${boxF.g===k?'on':''}" data-fg="${k}">${l}</button>`).join('')}</div></div></div>
-  <div class="card bxlist"><div class="bfil bfil3">${bddBtn('ty','属性',boxF.ty.length?boxF.ty.map(t=>`<i style="background:${TYC[t]}">${t}</i>`).join(''):'')}${bddBtn('rr','稀有度',boxF.rr?(BRR.find(x=>x[0]===boxF.rr)||['',''])[1]:'')}${custom.length?bddBtn('ct','自定义标签',boxF.ct):''}
+  <div class="card bxlist"><div class="bfil bfil3">${bddBtn('ty','属性',boxF.ty.length||'')}${bddBtn('rr','稀有度',boxF.rr?(BRR.find(x=>x[0]===boxF.rr)||['',''])[1]:'')}${custom.length?bddBtn('ct','自定义标签',boxF.ct):''}
   <span class="bsrch">🔍<input id="bq" placeholder="搜索名字 / 编号 / 特性 / 性格" value="${boxF.q}"></span>${(()=>{ const so=BSORTS.find(x=>x[0]===boxF.sort)||BSORTS[0], up=boxF.dir===-1; return `<span class="bsog"><button type="button" class="bddb bsob ${BDD==='so'?'open':''}" data-bdd="so" aria-expanded="${BDD==='so'}" aria-label="排序方式"><span>${so[1]}</span><i aria-hidden="true">▾</i></button><button type="button" class="bsod" data-bsdir aria-label="切换顺序：现在${up?so[3]:so[2]}" title="${up?so[3]:so[2]}（点一下反过来）"><b class="${up?'':'on'}">▼</b><b class="${up?'on':''}">▲</b></button>${BDD==='so'?`<div class="bddp bddso" role="dialog" aria-label="排序"><div class="bsol">${BSORTS.map(([k,n,a,d])=>{ const on=boxF.sort===k; return `<button type="button" class="bsoi ${on?'on':''}" data-bso="${k}"><span>${n}</span><small>${on?(up?d:a):a}</small></button>`; }).join('')}</div></div>`:''}</span>`; })()}
   ${nAct?`<span class="bnact">已选 <b>${nAct}</b> 个条件</span><button class="btn alt" id="breset">✕ 清除筛选</button>`:''}<span class="bcount" id="bcount"></span>
   <button class="btn alt" id="bmgr">♻ 回收中心${c.length?` <b class="bmn">${c.length}</b>`:''}</button>${BDD?bddPanel(BDD,custom):''}</div>
@@ -2767,7 +2767,7 @@ window.addEventListener('pointerup',()=>{ const d=TPD; if(!d) return; d.x0=null;
 function rTeam(){
   fixTeam();
   /* 队伍页（Kris 2026-11-19 参考他给的图改版；2026-12-18 再改成「队伍管理中心」）：
-     上面：队伍位（已创建 n / 30）、这个队伍的名字 / 成员数，复制到别的队伍、清空（都可以撤销）、队伍属性分析（可展开）；
+     上面：队伍位（已创建 n / 30）、这个队伍的名字 / 成员数，复制到别的队伍、清空（都可以撤销）、队伍属性分析（弹窗）；
      左边：6 只卡片（属性、HP、状态），点 ⇄ 或拖动换位；中间：按属性变的展示舞台（粒子背景、待机动作，点一下会叫、会跳）；
      右边：基础信息、特性与性格（点 ? 看说明）、能力值（总和 + 可展开的详细能力）、招式（点开看威力 / 命中 / 说明） */
   if(!(tview>=0&&tview<6)) tview=0; if(!mon(S.team[tview])) tview=Math.max(0,Math.min(tview,S.team.length-1));
@@ -2810,12 +2810,11 @@ function rTeam(){
   const tavg=tms.length?Math.round(tms.reduce((a,m)=>a+m.lv,0)/tms.length):0, tbusy=tms.filter(m=>isBusy(m)).length;
   const others=S.teams.map((t,i)=>[t,i]).filter(([,i])=>i!==S.ti), TA=window.__tvAct||{};
   const bar=`<div class="card tmbar"><div class="tbn"><b class="tbname">${S.teams[S.ti].n}</b><button class="tbtn tedit" id="tren" title="改队伍名字" aria-label="改名字">✎</button></div><span class="tchip g">当前队伍成员 ${S.team.length}/6</span><span class="tchip">平均 Lv${tavg}</span><span class="tchip">最高 Lv${tms.length?Math.max(...tms.map(m=>m.lv)):0}</span>${tbusy?`<span class="tchip warn">${tbusy} 只派遣中，不能出战</span>`:''}<span class="tsep"></span><span class="tbd">队伍属性：</span><span class="tys">${Object.keys(tty).map(t=>chip(t)).join('')||'<span class="muted">—</span>'}</span>
-    <div class="tvtools"><button class="btn ${window.__tvAna?'':'alt'}" data-tvana="1">📊 队伍属性分析 ${window.__tvAna?'▴':'▾'}</button><button class="btn alt" data-tvcp="1" ${!S.team.length||!others.length?'disabled':''}>复制到其他队伍</button><button class="btn alt" data-tvclr="1" ${!S.team.length?'disabled':''}>${TA.clr?'确定清空？':'清空队伍'}</button></div>
+    <div class="tvtools"><button class="btn alt" data-tvana="1">📊 队伍属性分析</button><button class="btn alt" data-tvcp="1" ${!S.team.length||!others.length?'disabled':''}>复制到其他队伍</button><button class="btn alt" data-tvclr="1" ${!S.team.length?'disabled':''}>${TA.clr?'确定清空？':'清空队伍'}</button></div>
     ${TA.cp?`<div class="tvcopy"><b>把「${S.teams[S.ti].n}」的 ${S.team.length} 只复制到：</b>${others.map(([t,i])=>`<button class="btn ${TA.cpAsk===i?'':'alt'}" data-tvcpto="${i}">${t.n}${TA.cpAsk===i?`（会换掉里面的 ${t.u.length} 只，再点一次确定）`:t.u.length?`（现在 ${t.u.length} 只）`:'（空）'}</button>`).join('')}<button class="btn alt" data-tvcpx="1">取消</button></div>`:''}
     ${window.__tvUndo?`<div class="tvundo">${window.__tvUndo.msg}<button class="btn alt" data-tvundo="1">撤销</button><button class="btn alt" data-tvundox="1" aria-label="收起">✕</button></div>`:''}</div>`;
-  const ana=window.__tvAna?tvAnalysis(tms):'';
   const fresh=window.__tvTi!==S.ti; window.__tvTi=S.ti;
-    $('#main').innerHTML=`<section class="panel">${picker}${bar}${ana}${pcHint()}<div class="tv ${fresh?'tvin':''}"><div class="card tv-list">${[0,1,2,3,4,5].map(row).join('')}</div>${mon(S.team[tview])?view(mon(S.team[tview])):'<div class="card tv-none muted">队伍是空的，点左边的「加入队伍」。</div>'}</div><div class="muted thint">对战、探索、道馆用的是「使用中」的队伍 · 最多 6 只，第一只（👑）首发，经验由出过场的宝可梦平分 · 点左边的宝可梦看它的资料 · 拖动换位（空位也可以），拖到上面的队伍按钮上就加进那个队伍；手机上点 ⇄ 再点目标位置</div></section>`;
+    $('#main').innerHTML=`<section class="panel">${picker}${bar}${pcHint()}<div class="tv ${fresh?'tvin':''}"><div class="card tv-list">${[0,1,2,3,4,5].map(row).join('')}</div>${mon(S.team[tview])?view(mon(S.team[tview])):'<div class="card tv-none muted">队伍是空的，点左边的「加入队伍」。</div>'}</div><div class="muted thint">对战、探索、道馆用的是「使用中」的队伍 · 最多 6 只，第一只（👑）首发，经验由出过场的宝可梦平分 · 点左边的宝可梦看它的资料 · 拖动换位（空位也可以），拖到上面的队伍按钮上就加进那个队伍；手机上点 ⇄ 再点目标位置</div></section>`;
   tvFxStart();
   document.querySelectorAll('[data-tview]').forEach(el=>{ const go=e=>{ if(tsel!==null||e.target.closest('button')) return; tview=+el.dataset.tview; render(); }; el.addEventListener('click',go); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(e); } }); });
   const tr=$('#tren'); if(tr) tr.onclick=()=>{ const nm=document.querySelector('.tbname'); const old=S.teams[S.ti].n; nm.innerHTML=`<input id="tbin" maxlength="12" value="${old.replace(/"/g,'&quot;')}" style="font:inherit;font-weight:700;width:9em;padding:2px 6px;border:1px solid var(--line);border-radius:6px">`; const inp=$('#tbin'); inp.focus(); inp.select(); let done=false; const fin=ok=>{ if(done) return; done=true; const v=(inp.value||'').trim().slice(0,12); if(ok&&v&&v!==old){ S.teams[S.ti].n=v; save(); } render(); }; inp.onkeydown=e=>{ if(e.key==='Enter') fin(true); else if(e.key==='Escape') fin(false); }; inp.onblur=()=>fin(true); };
@@ -2847,7 +2846,7 @@ function rTeam(){
   document.querySelectorAll('[data-tvpoke]').forEach(im=>im.onclick=()=>{ im.classList.remove('hop','in'); void im.offsetWidth; im.classList.add('hop'); try{ if(window.cry) cry(+im.dataset.tvpoke); }catch(e){} });
   /* 队伍工具：属性分析、复制到其他队伍、清空（可以撤销） */
   const A=()=>window.__tvAct=window.__tvAct||{};
-  document.querySelectorAll('[data-tvana]').forEach(b=>b.onclick=()=>{ window.__tvAna=!window.__tvAna; try{ localStorage.setItem(KEY+'-tvana',window.__tvAna?'1':''); }catch(e){} render(); });
+  document.querySelectorAll('[data-tvana]').forEach(b=>b.onclick=()=>showRes({title:'📊 队伍属性分析 · '+S.teams[S.ti].n,sub:'只按属性计算（不算特性、太晶化）',body:tvAnalysis(S.team.map(mon).filter(Boolean)),actions:[]}));   /* 弹窗显示（Kris 2026-12-28） */
   document.querySelectorAll('[data-tvcp]').forEach(b=>b.onclick=()=>{ const a=A(); a.cp=!a.cp; a.cpAsk=null; a.clr=0; render(); });
   document.querySelectorAll('[data-tvcpx]').forEach(b=>b.onclick=()=>{ window.__tvAct=null; render(); });
   document.querySelectorAll('[data-tvcpto]').forEach(b=>b.onclick=()=>{ const a=A(), ti=+b.dataset.tvcpto, T=S.teams[ti]; if(!T) return; if(T.u.length&&a.cpAsk!==ti){ a.cpAsk=ti; return render(); }
@@ -2856,16 +2855,16 @@ function rTeam(){
   document.querySelectorAll('[data-tvundo]').forEach(b=>b.onclick=()=>{ const u=window.__tvUndo; window.__tvUndo=null; if(!u||!S.teams[u.ti]) return render(); const T=S.teams[u.ti]; T.u.splice(0,T.u.length,...u.u.filter(x=>mon(x))); if(u.ti===S.ti) S.team=T.u; fixTeam(); save(); toast('已撤销'); render(); });
   document.querySelectorAll('[data-tvundox]').forEach(b=>b.onclick=()=>{ window.__tvUndo=null; render(); });
 }
-window.__tvAna=(()=>{ try{ return !!localStorage.getItem(KEY+'-tvana'); }catch(e){ return false; } })();
+try{ localStorage.removeItem(KEY+'-tvana'); }catch(e){}   /* 以前记「展开 / 收起」用的，改成弹窗后不需要 */
 /* 队伍属性分析：每种属性的招式打过来，队里几只会被克（弱点）、几只抵抗、几只免疫；还有队伍招式能克制哪些属性。只按属性算，不算特性、太晶化 */
 const tvMul=(a,ds)=>ds.reduce((x,d)=>x*((CHART[a]||{})[d]??1),1);
-function tvAnalysis(tms){ if(!tms.length) return `<div class="card tvana"><div class="tv-h">队伍属性分析</div><div class="muted">队伍里还没有宝可梦</div></div>`;
+function tvAnalysis(tms){ if(!tms.length) return `<div class="muted">队伍里还没有宝可梦</div>`;
   const R=TYPES.map(a=>{ const ms=tms.map(m=>tvMul(a,[SP[m.id][2],SP[m.id][8]].filter(Boolean))); return {a,w:ms.filter(x=>x>1).length,w4:ms.filter(x=>x>=4).length,r:ms.filter(x=>x>0&&x<1).length,z:ms.filter(x=>x===0).length}; });
   const mt=[...new Set(tms.flatMap(m=>getMoves(m).filter(id=>MV[id]&&MV[id][2]>0).map(id=>MV[id][1])))], best=d=>Math.max(0,...mt.map(a=>tvMul(a,[d])));
   const se=TYPES.filter(d=>best(d)>1), bad=TYPES.filter(d=>mt.length&&best(d)<1), warn=R.filter(x=>x.w>=2&&x.w>x.r+x.z).sort((a,b)=>b.w-a.w);
   const dots=(n,c)=>Array.from({length:n},()=>`<i class="${c}"></i>`).join('');
   const chip=t=>`<i class="tvty" style="background:${TYC[t]||'#aaa'}">${t}</i>`;
-  return `<div class="card tvana"><div class="tvana-h"><b>📊 队伍属性分析</b><span class="muted">只按属性计算（不算特性、太晶化）</span></div>
+  return `<div class="tvana">
     ${warn.length?`<div class="tvwarn">⚠ 要小心：${warn.map(x=>`${chip(x.a)} <span>${x.w} 只怕</span>`).join(' ')}</div>`:`<div class="tvok">✓ 没有明显的共同弱点</div>`}
     <div class="tvana-g"><div class="tvana-t"><div class="tvana-r tvana-hd"><span>招式属性</span><span>弱点（被克）</span><span>抵抗</span><span>免疫</span></div>
       ${R.map(x=>`<div class="tvana-r ${x.w>=2&&x.w>x.r+x.z?'bad':''}"><span>${chip(x.a)}</span><span class="w">${dots(x.w,'w')}${x.w4?`<small>×4 有 ${x.w4} 只</small>`:''}</span><span class="r">${dots(x.r,'r')}</span><span class="z">${dots(x.z,'z')}</span></div>`).join('')}</div>
@@ -3311,11 +3310,11 @@ function rDaily(){
 
 /* ---------- gacha ---------- */
 let lastPull=[], lastEv=false;
-/* 自动转换星尘（Kris 2026-11-05）：抽宝可梦时，抽到的这只和我已经有的宝可梦「种类、性别、性格」都一样，就不放进箱子，直接换成星尘；数量按稀有度（和兑换一样：普通 2 / 稀有 6 / 超稀有 20 / 传说·神兽·幻兽 80）。
-   异色、牵绊变身不转换。抽卡页可以关掉（S.autoStar=0），默认开。活动卡池也一样 */
-const autoStarOn=()=>true;   /* 默认开、不能关（Kris 2026-11-05）；神兽 / 幻兽不转换 */
+/* 回收重复宝可梦（Kris 2026-12-28，取代 2026-11-05 那套不能关的「种类、性别、性格都一样才转」）：卡池标题旁的开关 S.gaDup，默认关。
+   打开后，抽到的种类在「我的宝可梦」里已经有了，就不放进箱子，直接换成星尘；数量按稀有度（和兑换一样：普通 2 / 稀有 6 / 超稀有 20）。神兽 / 幻兽、异色、牵绊变身不回收 */
+const autoStarOn=()=>!!S.gaDup;
 const autoStarVal=id=>XCH[Math.min(4,SP[id][3]||1)].stars;
-const autoStarDup=c=>{ const g=c.g||'N', n=natOf(c); return S.mons.some(x=>!x.test&&x.id===c.id&&(x.g||gOf(x))===g&&natOf(x)===n); };
+const autoStarDup=c=>S.mons.some(x=>!x.test&&x.id===c.id);
 
 const LEGEND_PULLS=300;   /* 抽宝可梦：第 300 抽必出神兽或幻兽，抽到后累计清 0 重新开始；平时抽不到神兽（Kris 2026-10-26） */
 /* 珍宝阁每周活动卡池（Kris 2026-10-26）：每周一 0 点（SGT）换一只活动神兽，轮换表写在这里。
@@ -3448,6 +3447,7 @@ function gProb(T){ const sec=(h,b)=>`<div class="gpsec"><h4>${h}</h4>${b}</div>`
       +sec('薄荷卡池',ul([`每抽 ${MINT_P}% 出性格薄荷（25 种随机一种），其余是普通 75% / 稀有 25% 的道具。`,`薄荷保底：${MINT_PITY} 抽没出必出一种，出了清 0。和其他卡池的保底各算各的，不送自选券。`]));
   }
   showRes({title,body:`<div class="gprob">${body}</div>`,actions:[]}); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-gdup]'); if(!b) return; S.gaDup=S.gaDup?0:1; save(); b.setAttribute('aria-checked',!!S.gaDup); toast(S.gaDup?'已打开：抽到重复的宝可梦直接换成星尘（神兽、幻兽、异色不回收）':'已关闭：抽到重复的宝可梦照常放进箱子'); });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-gprob]'); if(b) gProb(b.dataset.gprob); });
 
 /* ---------- 抽卡结果 ---------- */
@@ -3486,7 +3486,7 @@ function rGacha(){
   const TABS=[['ev1','活动 · 神兽'],['ev2','活动 · 幻兽'],['std','常驻 · 宝可梦'],['item','常驻 · 道具'],['pk','自选']];
   const tyPill=t=>`<span class="gty" style="background:${TYC[t]||'#888'}"><span style="display:inline-flex">${tyIcon(t,16)}</span>${t}</span>`;
   const clk=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
-  const head=(n,p)=>`<div class="gsh2"><h2>${n}</h2><div class="glinks">${p?`<button class="btn alt" data-gprob="${p}">概率详情</button>`:''}<button class="btn alt" data-ghist="${p||''}">召唤记录</button></div></div>`;
+  const head=(n,p)=>`<div class="gsh2"><h2>${n}</h2><div class="glinks">${p==='std'||p==='ev1'||p==='ev2'?`<button type="button" class="gdupsw" role="switch" aria-checked="${!!S.gaDup}" data-gdup title="打开后，抽到「我的宝可梦」里已经有的种类，直接换成星尘（普通 2 / 稀有 6 / 超稀有 20）；神兽、幻兽、异色不回收"><span>回收重复宝可梦</span><i></i></button>`:''}${p?`<button class="btn alt" data-gprob="${p}">概率详情</button>`:''}<button class="btn alt" data-ghist="${p||''}">召唤记录</button></div></div>`;
   const sumCard=(n,p,cur,pit,btns,info)=>`<div class="card gsum">${head(n,p)}<div class="gsg"><div class="gsgl">${gBal(cur)}${pit}</div>${btns}</div>${info?`<div class="muted gsinfo">${info}</div>`:''}</div>`;
   const qrow=(q,ids,note,max)=>`<div class="gqr"><div class="gqh"><span class="gpd"><i style="background:${GQC[q]}"></i>${GQN[q]}</span><small>${note}</small></div>${gSpr(ids,max||8)}</div>`;
   let art='', tag='', title='', types='', sub='', cards='', side='';
@@ -8842,7 +8842,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 /* 我的宝可梦筛选栏（2026-12-23）：排版照原本（分类按钮在上面、筛选一行），属性 / 稀有度 / 标签改成弹出面板 */
 .bchips{display:flex;flex-wrap:wrap;gap:8px;max-width:82%}.bxh .bchips{max-width:76%}@media(max-width:820px){.bchips{max-width:none}}.bfil3{position:relative}
 .bddb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer;max-width:340px}.bddb>i{font-style:normal;font-size:11px;transition:transform .15s}.bddb.open>i{transform:rotate(180deg)}
-.bddb.set{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf) inset}.bddb em{font-style:normal;display:inline-flex;flex-wrap:wrap;gap:3px;color:var(--leaf);font-weight:800;overflow:hidden}.bddb em i{font-style:normal;color:#fff;font-size:11.5px;padding:0 6px;border-radius:999px}
+.bddb.set{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf) inset}.bddb em{font-style:normal;display:inline-flex;flex-wrap:wrap;gap:3px;color:var(--leaf);font-weight:800;overflow:hidden}.bddb em.n2{display:inline-block;width:2ch;text-align:center;font-variant-numeric:tabular-nums}.bddb>span{white-space:nowrap}
 .bnact{font-size:13px;color:var(--ink2)}.bnact b{color:var(--leaf)}
 .bddp{position:absolute;left:0;top:46px;z-index:30;width:min(560px,100%);background:var(--card,#fffdf6);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003;padding:12px}
 .bddh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bddh b{font:400 16px var(--pix)}.bddh small{color:var(--ink2);flex:1}.bddh .btn{padding:4px 12px;margin-left:auto}
@@ -8853,7 +8853,7 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .bddrr{width:max-content;max-width:100%}@media(max-width:700px){.bddrr{width:100%}.brrl{flex-wrap:nowrap;gap:5px}.brr2{flex:1;min-width:0;flex-direction:column;gap:1px;padding:6px 2px;border-radius:12px;line-height:1.15}}.bddct{width:min(420px,100%)}
 @media(max-width:700px){.bddp{top:44px}.btyg{grid-template-columns:repeat(3,1fr)}}#bmgr{margin-left:auto}
 .bc.shy{border-color:#e8c25a;background:linear-gradient(180deg,#fffbea,#fff 60%);box-shadow:0 0 0 1px #f3d77a,0 4px 12px -6px #c8960088}
-.bcl{position:absolute;left:8px;top:7px;display:flex;align-items:center;gap:3px}.bcl .bcs{position:static}.bctm{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#3d8a3a;border-radius:6px;padding:1px 6px}
+.bcl{position:absolute;left:8px;top:7px;z-index:1;display:flex;align-items:center;gap:3px}.bcl .bcs{position:static}.bctm{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#3d8a3a;border-radius:6px;padding:1px 6px}.bctm.bz{background:#7a55c0}
 .btys{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}.btys i{font-style:normal;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;text-shadow:0 1px 1px #0004}
 .bpw{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px}
 .brr{font-size:11px;font-weight:700;border-radius:6px;padding:0 6px}.brr.r1{background:#eeebe2;color:#6a6658}.brr.r2{background:#e2eefc;color:#2f6ab0}.brr.r3{background:#efe4fb;color:#7a44c0}.brr.r4,.brr.l{background:#fff0c4;color:#9a6a00}
@@ -8982,7 +8982,7 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .card.gh.gth-std{--gth:#2d6a33;background:linear-gradient(120deg,#effae5,#d2ecbf 55%,#b5dc9b)!important}
 .card.gh.gth-item{--gth:#1f5e9e;background:linear-gradient(120deg,#eaf4ff,#cfe3fa 55%,#acccf2)!important}
 .card.gh.gth-pk{--gth:#8a4fb8;background:linear-gradient(120deg,#fff4d0,#f5dcc0 45%,#dccbf2)!important}
-.gsh2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.gsh2>h2{margin:0!important}.glinks{display:flex;gap:6px}.gsh2 .btn{padding:5px 12px;font-size:13px;border-radius:999px}
+.gsh2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.gsh2>h2{margin:0!important}.glinks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.gdupsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 6px;font:600 13px var(--sans);color:var(--ink);cursor:pointer}.gdupsw i{position:relative;width:38px;height:22px;border-radius:999px;background:#c9c4b4;transition:background .2s;flex:none}.gdupsw i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}.gdupsw[aria-checked="true"] i{background:var(--leaf)}.gdupsw[aria-checked="true"] i::after{transform:translateX(16px)}.gdupsw:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:8px}@media(max-width:400px){.gdupsw{flex:1 0 100%;justify-content:space-between;padding:4px 0}}.gsh2 .btn{padding:5px 12px;font-size:13px;border-radius:999px}
 .gsg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:stretch}.gsgl{display:flex;flex-direction:column;gap:10px}
 .gsum .ghbt{align-items:stretch}.gsinfo{margin-top:10px}
 .gbal{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--ink2)}.gbal b{margin-left:auto;font:400 18px var(--pix);color:var(--ink)}
@@ -10234,6 +10234,8 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28','adv','珍宝阁抽宝可梦的卡池多了「回收重复宝可梦」开关（默认关）：打开后，抽到「我的宝可梦」里已经有的种类，直接换成星尘；神兽、幻兽、异色不回收。原本「种类、性别、性格都一样会自动换星尘」的规则取消，改由这个开关决定'],
+  ['2026-12-28','raise','我的宝可梦：「派遣中」标签移到卡片左上角，和「队伍」一样；队伍页的「队伍属性分析」改成弹窗；属性筛选按钮只显示选了几个（例如「属性 3」），不再把选的属性全部列出来'],
   ['2026-12-28','item','商场不再直接卖超级石和专属 Z 纯晶（属性 Z 纯晶照常卖）：超级石从超级进化挑战、珍宝阁首次抽到神兽 / 幻兽、宝箱、矿洞、探索等拿，专属 Z 纯晶从抽道具、超稀有自选券、宝箱等拿；每日特惠和拍卖偶尔还会出现。已经有的不受影响'],
   ['2026-12-28','raise','重复宝可梦回收中心：「每种保留」下面多了「形态」选单：只保留最终（默认）/ 各形态都保留；选「只保留最终」时还能进化的（第一、第二形态）全部回收，最终形态照「每种保留」留着；队伍、最爱、派遣 / 培育中、带道具的照样不会被换掉。回收中心改选项时不再整个弹窗重画'],
   ['2026-12-28','adv','野外对战升级的数值面板，等「升到 LvN」那句出来、经验条滑满、LEVEL UP! 特效放完才弹出（以前一打赢就先跳出来）；特性标签和能力提升箭头等变身特效放完才出现'],
