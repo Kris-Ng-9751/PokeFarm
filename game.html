@@ -1875,7 +1875,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v914';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v915';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2316,7 +2316,7 @@ const MON_WARN=2000, SAVE_GUARD=6*1024*1024, MON_CAP=2000;   /* 箱子上限 200
 const monCnt=()=>S.mons.filter(m=>!m.test).length, capMsg=()=>`箱子满了（${monCnt()} / ${MON_CAP} 只），先到「箱子」兑换一些重复的宝可梦`;
 const monBar=()=>{ const n=monCnt(); return n<MON_CAP*.9?'':`<div class="card" style="border-color:#d8473a"><b>${n>=MON_CAP?'箱子满了':'箱子快满了'}（${n} / ${MON_CAP} 只）</b><div class="muted">${n>=MON_CAP?'满了就不能抽卡、不能抓宝可梦。':`还能放 ${MON_CAP-n} 只，满了就不能抽卡、不能抓宝可梦。`}请到「箱子」里用「兑换重复宝可梦」清理。</div></div>`; };
 function monGuard(){ if(S.mons.length<MON_WARN) return ''; const sz=JSON.stringify(S).length; return sz>=SAVE_GUARD?`存档快满了（${(sz/1048576).toFixed(1)} MB），先到「箱子」兑换一些重复的宝可梦再抽 / 孵蛋`:''; }
-const xCfg={n:1,rar:0,g:'',fin:false}, SAVE_XKEEP=m=>!!(m.fav||m.test||inAnyTeam(m.uid)||isBusy(m)||m.held||m.ms||m.sig||S.lead===m.uid);
+const xCfg={n:1,rar:0,g:'',fin:true},   /* fin：只保留最终形态，默认开（Kris 2026-12-28 建议） */ SAVE_XKEEP=m=>!!(m.fav||m.test||inAnyTeam(m.uid)||isBusy(m)||m.held||m.ms||m.sig||S.lead===m.uid);
 /* 批量兑换重复宝可梦（Kris 2026-11-05）：每种（异色和普通分开）保留等级最高的 N 只，其余的重复宝可梦按稀有度换奖励；可以只选某个稀有度，默认全部稀有度。
    队伍、最爱、派遣 / 培育中、带着道具的不会被换掉 */
 function dupCandsX(){ const keep=Math.max(1,Math.min(99,Math.floor(+xCfg.n)||1)), g={}, L=[]; S.mons.forEach(m=>{ const k=m.id+(m.shiny?'s':''); (g[k]=g[k]||[]).push(m); });
@@ -2717,12 +2717,12 @@ function xchRender(){ let pop=document.getElementById('xpop'); if(!pop){ pop=doc
   const rw=[['exp','换经验','队伍每只都有'],['item','换道具','树果、糖果、进化道具'],['coins','换金币',''],['stars','换星尘','']];
   const y=(pop.querySelector('#bxch')||{}).scrollTop||0, H=`  <div class="xcen" id="bxch" role="dialog" aria-modal="true" aria-label="重复宝可梦回收中心"><div class="xch-h"><h2>♻ 重复宝可梦回收中心</h2><span class="xtag ${c.length?'on':''}">可兑换 ${c.length} 只</span><button class="btn alt xclose" data-xpx="1">关闭</button></div>
     <div class="xstats"><div><b>${nDup}</b><span>重复数量</span></div><div><b>${c.length}</b><span>这次可兑换</span></div><div><b>${prev.big}</b><span>${prev.lab}</span></div></div>
-    <div class="xgrid"><div class="xbox"><div class="xbh">兑换条件</div><p>同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励。${xCfg.fin?'<b>勾了「只保留最终形态」：还能进化的（第一、第二形态）一只也不留，全部回收。</b>':''}稀有度越高奖励越好，异色奖励 ×3。</p>
+    <div class="xgrid"><div class="xbox"><div class="xbh">兑换条件</div><p>同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励。稀有度越高奖励越好，异色奖励 ×3。</p>
         <div class="xbh" style="margin-top:6px">不会被换掉</div><div class="xprot">${['队伍里的','最爱','派遣 / 培育中','带着道具的','首发 / 搭档'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div></div>
       <div class="xbox"><div class="xbh">兑换筛选</div><div class="xform"><label>每种保留<span><input id="xn" class="qty" type="number" min="1" max="99" value="${xCfg.n}" inputmode="numeric"> 只</span></label>
+        <div class="xfin ${xCfg.fin?'on':''}"><span class="xft"><b>只保留最终形态<em>推荐</em></b><small>${xCfg.fin?'第一、第二形态均可回收':'已关闭：各形态都按「每种保留」'}</small></span><button type="button" id="xfin" class="xsw" role="switch" aria-checked="${xCfg.fin}" aria-label="只保留最终形态"><i></i></button></div>
         <label>稀有度<select id="xrar">${[[0,'全部稀有度'],[1,'只换普通'],[2,'只换稀有'],[3,'只换超稀有'],[4,'只换传说 / 神兽 / 幻兽']].map(([k,n])=>`<option value="${k}" ${xCfg.rar===k?'selected':''}>${n}</option>`).join('')}</select></label>
         <label>性别<select id="xgen">${[['','全部性别'],['M','只换 ♂'],['F','只换 ♀'],['N','只换无性别']].map(([k,n])=>`<option value="${k}" ${xCfg.g===k?'selected':''}>${n}</option>`).join('')}</select></label>
-        <label class="xfin"><input type="checkbox" id="xfin" ${xCfg.fin?'checked':''}><span>只保留最终形态<small>第一、第二形态都回收</small></span></label>
         <label>兑换奖励<select id="xk">${rw.map(([k,n,d])=>`<option value="${k}" ${xk===k?'selected':''}>${n}${d?'（'+d+'）':''}</option>`).join('')}</select></label></div></div>
       <div class="xbox xprev"><div class="xbh">奖励预览</div><div class="xpv">${prev.html}</div>
         <button class="btn alt" id="xlist" ${c.length?'':'disabled'}>${XL?'收起兑换清单 ▴':`查看兑换清单（${c.length} 只）▾`}</button>
@@ -2736,7 +2736,7 @@ function xchRender(){ let pop=document.getElementById('xpop'); if(!pop){ pop=doc
   pop.querySelector('#xn').onchange=e=>{ xCfg.n=Math.max(1,Math.min(99,Math.floor(+e.target.value)||1)); xchConfirm=''; rBoxKeep(); };
   pop.querySelector('#xrar').onchange=e=>{ xCfg.rar=+e.target.value; xchConfirm=''; rBoxKeep(); };
   pop.querySelector('#xgen').onchange=e=>{ xCfg.g=e.target.value; xchConfirm=''; rBoxKeep(); };
-  pop.querySelector('#xfin').onchange=e=>{ xCfg.fin=e.target.checked; xchConfirm=''; rBoxKeep(); };
+  pop.querySelector('#xfin').onclick=()=>{ xCfg.fin=!xCfg.fin; xchConfirm=''; rBoxKeep(); };
 }
 /* 兑换全部（两次确认） */
 function xchAll(){ const cs=dupCandsX(); const kind=window.__xk||'exp'; if(!cs.length) return toast('没有可兑换的重复宝可梦'); if(xchConfirm!=='ALL'+kind){ xchConfirm='ALL'+kind; return render(); }
@@ -8853,7 +8853,8 @@ button.md-mv{font:inherit;color:inherit;text-align:center}.mm-sw{display:block;m
 .xgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
 .xbox{display:grid;gap:8px;align-content:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}.xbh{font-weight:800;font-size:14px}.xbox p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
 .xprot{display:flex;flex-wrap:wrap;gap:5px}.xprot span{font-size:12.5px;padding:2px 9px;border-radius:999px;background:#f1ede0}
-.xform{display:grid;gap:8px}.xform label{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}.xform select{padding:7px 8px;border-radius:9px;border:1px solid var(--line);font:inherit;font-size:14px;background:#fff;color:var(--ink);min-width:0}.xform .qty{width:70px}.xform label.xfin{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-weight:600}.xform .xfin input{width:18px;height:18px;margin:0;accent-color:var(--leaf);flex:none}.xform .xfin span{display:flex;flex-direction:column;line-height:1.25}.xform .xfin small{font-weight:400;color:var(--ink2);font-size:12px}
+.xform{display:grid;gap:8px}.xform label{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}.xform select{padding:7px 8px;border-radius:9px;border:1px solid var(--line);font:inherit;font-size:14px;background:#fff;color:var(--ink);min-width:0}.xform .qty{width:70px}.xform .xfin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)}.xform .xfin.on{border-color:color-mix(in srgb,var(--leaf) 55%,transparent);background:color-mix(in srgb,var(--leaf) 8%,var(--card,#fff))}.xform .xft{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.3}.xform .xft b{font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px}.xform .xft em{font-style:normal;font-size:11px;font-weight:600;color:var(--leaf);border:1px solid currentColor;border-radius:999px;padding:0 6px}.xform .xft small{font-size:12px;color:var(--ink2)}
+.xsw{flex:none;position:relative;width:46px;height:26px;border-radius:999px;border:0;padding:0;background:#c9c4b4;cursor:pointer;transition:background .2s}.xsw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}.xsw[aria-checked="true"]{background:var(--leaf)}.xsw[aria-checked="true"] i{transform:translateX(20px)}.xsw:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
 .xprev{background:linear-gradient(180deg,#f4f9ee,#fff)}.xpv{min-height:44px;display:grid;gap:4px;align-content:center}.xbig{display:flex;align-items:center;gap:6px;font-size:15px}.xbig b{font-size:20px;color:#2d6a31}
 .xitems{display:flex;flex-wrap:wrap;gap:6px}.xitems span{display:inline-flex;align-items:center;gap:3px;font-size:13px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid var(--line)}
 .xgo{font-size:15px;font-weight:800;padding:10px}.xwarn{font-size:12.5px;color:#c0392b;text-align:center}
@@ -10222,7 +10223,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
-  ['2026-12-28','raise','重复宝可梦回收中心：多了「只保留最终形态」勾选，勾了以后还能进化的（第一、第二形态）全部回收，最终形态照「每种保留」留着；队伍、最爱、派遣 / 培育中、带道具的照样不会被换掉。回收中心改选项时不再整个弹窗重画'],
+  ['2026-12-28','raise','重复宝可梦回收中心：「每种保留」下面多了「只保留最终形态」开关（默认开启），开着时还能进化的（第一、第二形态）全部回收，最终形态照「每种保留」留着；队伍、最爱、派遣 / 培育中、带道具的照样不会被换掉。回收中心改选项时不再整个弹窗重画'],
   ['2026-12-28','adv','野外对战升级的数值面板，等「升到 LvN」那句出来、经验条滑满、LEVEL UP! 特效放完才弹出（以前一打赢就先跳出来）；特性标签和能力提升箭头等变身特效放完才出现'],
   ['2026-12-28',null,'厄诡椪戴面具太晶化：只放一次变身特效（面影辉映），不再先放一般的太晶特效、弹「太晶化了！」；在招式画面按太晶后，招式画面照样留着，变身特效放完接着放「特性 面影辉映」和能力提升的箭头；信息栏的「攻击▲1」等箭头出来才显示'],
   ['2026-12-28',null,'捕捉成功后，对战画面右下角不再显示「关闭」，用弹窗的「继续」（或点外面 / Esc）离开；宝可梦中心拿掉最下面重复的「已选 · 治疗选中的 · 全部治疗」那一排'],
