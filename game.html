@@ -1875,7 +1875,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v903';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v904';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10208,6 +10208,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-27','start','指南「新手成长路线」左边圆圈里的 ✓ 和数字置中了（原本靠左、看起来压到文字）；「今日必做」「页面入口」的图标也一起置中'],
   ['2026-12-27',null,'农场：选要种的树果改成弹窗（图、数量、生长时间一目了然），选好只改有变化的地方，不整页重画；孵蛋结果和重复宝可梦回收中心里，地区样子（阿罗拉、伽勒尔等）的精灵图也会裁掉多余留白，大小和其他宝可梦一致'],
   ['2026-12-27',null,'页面不再整页重画：筛选、排序、切换分页、最爱、自动开关、背包分类、指南章节、商场分页、对战页分页等按钮，现在只改有变化的部分，没变的标题、按钮、图片、格子都留着（不闪、不跳、滚动位置和输入框焦点也留着）；指南同一章节里你展开 / 收起的卡片会维持原样；珍宝阁切换卡池时标题框高度固定，下面的分页按钮不再上下跳'],
   ['2026-12-27','item','商场：TM 的招式说明直接显示在右边详情里，不用再点开；购买、出售、加入清单、改清单数量后只更新变动的那几处，页面不再整个重画'],
@@ -23979,7 +23980,9 @@ canvas.fxov{background:none!important;border:0!important;border-radius:0!importa
 .gtdl{display:grid;gap:6px}.gtd{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.gtdi{display:grid;place-items:center}
 .gtk{font-size:12px;color:var(--ink2);padding:2px 8px;border-radius:999px;background:var(--line)}.gtk.ok{background:#e2f1d8;color:#2f6b34;font-weight:800}.gtd .btn{padding:5px 12px;font-size:12px}
 .grt{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:none}.grt li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}.grt li .btn{margin-left:auto;padding:5px 12px;font-size:12px}
-.grn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);color:var(--ink2)}.grt li.done{opacity:.7}.grt li.done .grn{background:#7fb857;color:#fff}.grt li.cur{border-color:#e0a020;background:color-mix(in srgb,#ffe48a 22%,var(--card))}.grt li.cur .grn{background:#e0a020;color:#fff}
+.grn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);color:var(--ink2)}/* 指南的版面框也叫 .gdl，和分布图图例的「.gdl span{display:inline-flex}」撞名，圆圈、图标被改成 flex、内容没置中；这几个要置中的改回 grid（Kris 2026-12-27） */
+.gdl .grn,.gdl .gtdi,.gdl .geni{display:grid;place-items:center}
+.grt li.done{opacity:.7}.grt li.done .grn{background:#7fb857;color:#fff}.grt li.cur{border-color:#e0a020;background:color-mix(in srgb,#ffe48a 22%,var(--card))}.grt li.cur .grn{background:#e0a020;color:#fff}
 .gent{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.gen{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.gen:hover{border-color:#4a7c3a;transform:translateY(-1px)}
 .geni{grid-row:1/3;display:grid;place-items:center}.geni img{width:36px;height:36px;object-fit:contain}.gen b{font-size:14px}.gen small{font-size:11px;color:var(--ink2);line-height:1.4}
 .glvt{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.glvt b{font:400 26px var(--pix);color:#2f6b34}.glv .bar{height:10px}
