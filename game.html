@@ -1875,7 +1875,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v901';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v902';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2231,9 +2231,12 @@ function capLists(){
   list.classList.add('capped');
 }
 /* ---- 各页版面整理（Kris 2026-10-25）：只搬动画好的元素、加摘要，不改任何资料和规则 ---- */
-function polish(){
-  const P=document.querySelector('#main>.panel'); if(!P) return;
-  const cards=[...P.children];
+/* 2026-12-27：改成在新内容上先整理（polishShape），再和画面对比着改，不整页重画；对战页的页内分页按钮改成整页统一处理 */
+function polish(){ const P=document.querySelector('#main>.panel'); if(!P||P.dataset.pz) return; polishShape(document.getElementById('main')); }
+function polishShape(root){
+  const P=[...root.children].find(e=>e.matches&&e.matches('.panel')); if(!P) return; P.dataset.pz='1';
+  if(tab==='arena'&&typeof mgcCard==='function'&&!P.querySelector('#mgccard')) P.insertAdjacentHTML('beforeend',mgcCard());   /* 超级进化挑战那块原本画完才加进来：先放进新内容，页内分页才算得到它 */
+  const cards=[...P.children].filter(c=>!c.matches('.rov,.pz-seg'));
   const two=(left,right,cls)=>{ const g=document.createElement('div'); g.className='pz-two '+(cls||''); const a=document.createElement('div'), b=document.createElement('div'); a.className=b.className='pz-col'; left.forEach(x=>a.appendChild(x)); right.forEach(x=>b.appendChild(x)); g.append(a,b); return g; };
   const fold=(list,items,label)=>{ if(!items.length) return; const d=document.createElement('details'); d.className='pz-fold'; d.innerHTML=`<summary>${label}（${items.length}）</summary>`; const l=document.createElement('div'); l.className='list'; items.forEach(x=>l.appendChild(x)); d.appendChild(l); list.after(d); };
   if(tab==='team'){
@@ -2247,20 +2250,24 @@ function polish(){
   if(tab==='arena'&&cards.length>=2){
     const names=cards.map(c=>{ const h=c.querySelector('h2'); return h?h.textContent.replace(/（.*$/,'').trim():'更多'; });
     let cur=0; try{ cur=Math.min(cards.length-1,+localStorage.getItem('ose.ranch.arenaTab2')||0); }catch(e){}
-    const bar=document.createElement('div'); bar.className='pz-seg'; bar.setAttribute('role','tablist');
+    let bar=P.querySelector(':scope > .pz-seg'); if(!bar){ bar=document.createElement('div'); bar.className='pz-seg'; bar.setAttribute('role','tablist'); }   /* 已经有分页列：沿用、对比着改 */
     bar.innerHTML=names.map((n,i)=>`<button role="tab" data-ar="${i}" aria-selected="${i===cur}">${n}</button>`).join('');
-    P.insertBefore(bar,cards[0]);
-    const show=i=>{ cards.forEach((c,j)=>c.hidden=j!==i); bar.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i)); try{localStorage.setItem('ose.ranch.arenaTab2',i)}catch(e){} };
-    show(cur); bar.onclick=e=>{ const b=e.target.closest('[data-ar]'); if(b) show(+b.dataset.ar); };
+    if(bar.nextElementSibling!==cards[0]) P.insertBefore(bar,cards[0]);
+    const show=i=>{ cards.forEach((c,j)=>c.hidden=j!==i); bar.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i)); };
+    show(cur);
     P.querySelectorAll('.card>.list').forEach(l=>l.classList.add('pz-cap'));
   }
-  if(tab==='card'&&cards.length>=2&&innerWidth>=1000){ P.replaceChildren(two([cards[0]],cards.slice(1),'tc')); }
+  if(tab==='card'&&cards.length>=2&&innerWidth>=1000){ cards.forEach(c=>c.remove()); P.appendChild(two([cards[0]],cards.slice(1),'tc')); }
   /* 特别任务：全部直接展示，不折叠、不框起来滚动（Kris 2026-10-27） */
   if(tab==='explore'){ const lists=[...P.querySelectorAll('.card>.list')], map=lists[lists.length-1]; if(map&&lists.length>1){ const locked=[...map.children].filter(it=>/训练家 Lv\d+ 开放/.test(it.textContent)); fold(map,locked,'还没开放的地点'); } }
   // 全地图：颜色说明从一长段文字改成一排图例
   if(tab==='map'&&cards[0]){ const t=cards[0].querySelector(':scope>.muted'); if(t&&/紫色是各个地区/.test(t.textContent)){ const lv=(t.textContent.match(/你是训练家 Lv\d+/)||[''])[0];
       t.innerHTML=`点一个地点会弹出介绍窗口，再点「前往」。${lv?lv+'。':''}<span class="pz-legend"><span><i style="background:#8a63d2"></i>地区（道馆、四天王）</span><span><i style="background:#3f8a6b"></i>地图探索</span><span><i style="background:#7fb857"></i>牧场、农场、矿洞等</span><span><i style="background:#5ba0d8"></i>对战场</span><span><i style="background:#7a6a55"></i>野外区域（写着这一批有几只）</span><span><i style="background:#e0a84a"></i>城镇（商场等）</span><span><i style="background:#d8473a"></i>世界 Boss</span><span><i style="background:#9aa4ae"></i>等级还不够</span></span>`; } }
 }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#main .pz-seg [data-ar]'); if(!b) return; const P=b.closest('.panel'), bar=b.closest('.pz-seg'), i=+b.dataset.ar;
+  const cards=[...P.children].filter(c=>!c.matches('.rov,.pz-seg')); cards.forEach((c,j)=>c.hidden=j!==i); bar.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-selected',j===i)); try{localStorage.setItem('ose.ranch.arenaTab2',i)}catch(x){} });
+/* 版面整理的页面：画的时候先在新内容上整理好 */
+['rTeam','rCard','rExplore','rMap'].forEach(n=>{ const f=window[n]; if(typeof f!=='function') return; window[n]=function(){ window.__mPre=polishShape; try{ return f.apply(this,arguments); } finally{ window.__mPre=null; } }; });
 function render(){ if(tab==='pr') tab='ranch';   /* PR 奖励页已移除 */ if(window.__POKEFARM_SYNC&&(tab==='devtools'||tab==='devfx'||tab==='digi')) tab='ranch'; if(NODIGI&&tab==='digi') tab='ranch'; if(tab!=='team') tsel=null; renderShell(); stopRanch(); if(!S.chosen){ $('#nav').innerHTML=''; document.querySelectorAll('.hmtop .hmnav').forEach(x=>x.innerHTML='');   /* 还没选初始宝可梦：上面的大类按钮也不显示（关掉详情会 render，原来会冒出来） */ rStarter(); save(); return; } try{ ({diary:rDiary,ranch:rRanch,team:rTeam,box:rBox,daily:rDaily,cm:rCM,urg:rUrg,nursery:rNursery,pcenter:rCenter,gacha:rGacha,wild:rWild,arena:rArena,gym:rGym,e4:rE4,legend:rLegend,lgc:rLgc,ttm:rTtm,evil:rEvil,bag:rBag,chest:rChest,craft:rCraft,shop:rShop,dex:rDex,card:rCard,locked:rLocked,farm:rFarm,explore:rExplore,sq:rSQ,ms:rMS,lab:rLab,mine:rMine,fish:rFish,fossil:rFossil,boss:rBoss,auction:rAuction,trade:rTrade,map:rMap,rank:()=>{ if(typeof window.rRank==='function') rRank(); },guide:rGuide,devtools:rDevTools,devfx:rDevFx,digi:rDigi})[(FEAT[tab]||0)>S.tl?'locked':tab](); }catch(e){ console.error(e); $('#main').innerHTML='<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">页面：'+tab+'<br>错误：'+String(e&&e.message||e)+'</div></div></section>'; } capLists(); polish(); save(); learnPrompt(); evoPrompt(); }
 /* 某一页出错时不要卡在上一页的内容上：显示提示，其他页面还能照常点（Kris 2026-10-27） */
 { const _render=render; render=function(){ try{ return _render.apply(this,arguments); }catch(e){ console.error(e); try{ $('#main').innerHTML=`<section class="panel"><div class="card"><h2>这一页出错了</h2><div class="muted">${String(e&&e.message||e)}。换一页再回来试试；如果一直这样，把这行字告诉我。</div></div></section>`; }catch(x){} } }; }
@@ -6620,35 +6627,36 @@ function bagApply(grid){ if(!grid) return; const q=bagUI.q.trim().toLowerCase(),
   const S0=cs.slice().sort((a,b)=>bagUI.sort==='n'?(+b.dataset.n)-(+a.dataset.n):bagUI.sort==='nm'?a.dataset.nm.localeCompare(b.dataset.nm,'zh'):bagUI.sort==='r'?(+b.dataset.r)-(+a.dataset.r)||(+b.dataset.n)-(+a.dataset.n):(+a.dataset.bi)-(+b.dataset.bi));
   S0.forEach(c=>grid.appendChild(c)); const v=cs.filter(c=>!c.hidden).length, cnt=grid.parentElement.querySelector('.bagcnt'); if(cnt) cnt.textContent=`共 ${v} 种`;
   const e=grid.parentElement.querySelector('.bagno'); if(e) e.hidden=v>0; }
-function bagShow(grid,i){ const det=document.querySelector('.bagdet'); if(!det||!grid) return; const store=grid.parentElement.querySelector('.bagstore'), cur=det.querySelector('.item');
+function bagShow(grid,i,root){ const det=(root||document).querySelector('.bagdet'); if(!det||!grid) return; const store=grid.parentElement.querySelector('.bagstore'), cur=det.querySelector('.item');
   if(cur&&store) store.appendChild(cur); grid.querySelectorAll('.bagc').forEach(c=>{ const on=c.dataset.bi===String(i); c.classList.toggle('on',on); c.setAttribute('aria-selected',String(on)); });
   const c=grid.querySelector(`.bagc[data-bi="${i}"]`), it=store&&store.querySelector(`.item[data-bi="${i}"]`); if(!c||!it){ det.innerHTML='<div class="bagdh muted">点一个道具看详情。</div>'; return; }
   bagUI.sel[bagTab]=c.dataset.nm; const k=c.dataset.k, r=+c.dataset.r, n=+c.dataset.n, canLock=k&&ITEMS[k]&&itemVal(k)>0;
   det.innerHTML=`<div class="bagdh r${r}"><span class="bagdi">${c.querySelector('.bagci').innerHTML}</span><div><b>${c.dataset.nm}</b><div class="bagdt"><span class="tag" style="color:${RARC[r]};border-color:${RARC[r]}">${RAR4[r]}</span>${n>=0?`<span class="muted">持有 ${n.toLocaleString()}</span>`:''}${k&&itemVal(k)>0?`<span class="muted">参考价 ${itemVal(k).toLocaleString()} 金币</span>`:''}</div></div></div>
     ${canLock?`<button type="button" class="baglock${ilocked(k)?' on':''}" data-ilock="${k}" aria-pressed="${ilocked(k)}">${ilocked(k)?'🔒 已锁定（不会被出售 / 拍卖 / 交换）· 点一下解锁':'🔓 锁定这个道具，避免误卖'}</button>`:''}`;
   det.appendChild(it); }
-{ const _rb=rBag; rBag=function(){ _rb(); const sec=$('#main>section.panel'); if(!sec) return; const head=sec.querySelector('.xhero');
+/* 背包的版面（分类、格子、搜索列、右边详情）在新内容上先整理好，再和画面对比着改：没变的格子、按钮都留着，不整页重画（Kris 2026-12-27）。
+   格子、搜索、排序、稀有度的点击改成整页统一处理，元素留着或换新都不会绑两次 */
+function bagSelInit(g,root){ bagApply(g); const want=bagUI.sel[bagTab], cs=[...g.querySelectorAll('.bagc')], pick=cs.find(c=>!c.hidden&&c.dataset.nm===want)||cs.find(c=>!c.hidden&&!c.classList.contains('dim'))||g.querySelector('.bagc:not([hidden])'); if(pick) bagShow(g,pick.dataset.bi,root); }
+function bagGridIn(L){ const g=bagGridify(L); if(!g) return null; g.insertAdjacentHTML('afterend','<div class="bagno muted" hidden>没有符合条件的道具。</div>'); return g; }
+function bagShape(root){ const sec=[...root.children].find(e=>e.matches&&e.matches('section.panel')); if(!sec) return; const head=sec.querySelector('.xhero');
   if(head){ const tl=head.querySelector('[role=tablist]'); if(tl) tl.remove(); [...head.querySelectorAll(':scope>.muted')].forEach(m=>{ if(/开发者模式|测试模式/.test(m.textContent)) m.remove(); });
     head.insertAdjacentHTML('beforeend',`<div class="bagsum"><span>${coinIcon(16)} ${S.coins.toLocaleString()} 金币</span><span>${starIcon(16)} ${(S.stars||0).toLocaleString()} 星尘</span><span>${Object.keys(S.items).filter(k=>S.items[k]>0&&ITEMS[k]).length} 种道具</span>${Object.keys(S.ilock||{}).length?`<span>🔒 锁定 ${Object.keys(S.ilock).length} 种</span>`:''}</div>`); }
   const body=[...sec.children].filter(x=>x!==head), wrap=document.createElement('div'); wrap.className='bagx';
   const cat=bagCatOf(bagTab), BN=Object.assign(Object.fromEntries(BAGTABS),{items:'糖果 / 经验'});
   wrap.innerHTML=`<nav class="bagnav" aria-label="背包分类">${BAGCAT.map(([c,n,ts])=>`<button type="button" class="bagn${cat[0]===c?' on':''}" data-bt="${cat[0]===c?bagTab:ts[0]}" aria-current="${cat[0]===c?'page':'false'}">${bagIcon(ts[0])}<span>${n}</span></button>`).join('')}</nav><div class="bagmain">${cat[2].length>1?`<div class="bagsub" role="tablist" aria-label="${cat[1]}">${cat[2].map(t=>`<button type="button" role="tab" class="bagst${bagTab===t?' on':''}" data-bt="${t}" aria-selected="${bagTab===t}">${bagIcon(t)}<span>${BN[t]}</span></button>`).join('')}</div>`:''}</div><aside class="bagdet" aria-live="polite"></aside>`;
   sec.appendChild(wrap); const main=wrap.querySelector('.bagmain'); body.forEach(x=>main.appendChild(x));
-  wrap.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{ bagTab=b.dataset.bt; rBag(); });
   const first=main.querySelector('.card'), list=bagTab==='tm'?main.querySelector('#tmblist .list'):bagTab==='evo'?null:first&&first.querySelector('.list');
   if(!list||!list.querySelector('.item')){ wrap.classList.add('nodet'); return; }
-  const bar=document.createElement('div'); bar.className='bagbar';
-  bar.innerHTML=`<input type="search" class="bagq2" placeholder="搜索道具" aria-label="搜索道具" value="${bagUI.q.replace(/"/g,'&quot;')}"><select class="bags" aria-label="排序"><option value="def">默认顺序</option><option value="n">数量多→少</option><option value="r">稀有度高→低</option><option value="nm">名称</option></select><span class="bagrs">${[-1,0,1,2,3].map(r=>`<button type="button" class="bagr${bagUI.r===r?' on':''}" data-bagr="${r}" ${r>=0?`style="--rc:${RARC[r]}"`:''}>${r<0?'全部':RAR4[r]}</button>`).join('')}</span><span class="muted bagcnt"></span>`;
-  bar.querySelector('.bags').value=bagUI.sort;
-  const setup=()=>{ const L=bagTab==='tm'?main.querySelector('#tmblist .list'):list; if(!L||!L.querySelector('.item')) return; const g=bagGridify(L); if(!g) return; g.insertAdjacentHTML('afterend','<div class="bagno muted" hidden>没有符合条件的道具。</div>');
-    bagApply(g); const want=bagUI.sel[bagTab], pick=[...g.querySelectorAll('.bagc')].find(c=>!c.hidden&&c.dataset.nm===want)||[...g.querySelectorAll('.bagc')].find(c=>!c.hidden&&!c.classList.contains('dim'))||g.querySelector('.bagc:not([hidden])'); if(pick) bagShow(g,pick.dataset.bi);
-    g.addEventListener('click',e=>{ const c=e.target.closest('.bagc'); if(!c) return; bagShow(g,c.dataset.bi); if(innerWidth<=1100){ const d=document.querySelector('.bagdet'); if(d) d.scrollIntoView({behavior:'smooth',block:'nearest'}); } }); return g; };
-  let grid; if(bagTab==='tm'){ const tb=main.querySelector('#tmblist'); grid=setup(); new MutationObserver((ms,o)=>{ if(tb.querySelector('.list')){ o.disconnect(); grid=setup(); o.observe(tb,{childList:true}); } }).observe(tb,{childList:true}); }
-  else { list.before(bar); grid=setup(); }
-  const G=()=>main.querySelector('.baggrid');
-  bar.querySelector('.bagq2').addEventListener('input',e=>{ bagUI.q=e.target.value; bagApply(G()); });
-  bar.querySelector('.bags').addEventListener('change',e=>{ bagUI.sort=e.target.value; bagApply(G()); });
-  bar.querySelectorAll('[data-bagr]').forEach(b=>b.onclick=()=>{ bagUI.r=+b.dataset.bagr; bar.querySelectorAll('[data-bagr]').forEach(x=>x.classList.toggle('on',x===b)); bagApply(G()); }); }; }
+  if(bagTab!=='tm'){ const bar=document.createElement('div'); bar.className='bagbar';
+    bar.innerHTML=`<input type="search" class="bagq2" placeholder="搜索道具" aria-label="搜索道具" value="${bagUI.q.replace(/"/g,'&quot;')}"><select class="bags" aria-label="排序">${[['def','默认顺序'],['n','数量多→少'],['r','稀有度高→低'],['nm','名称']].map(([v,t])=>`<option value="${v}" ${bagUI.sort===v?'selected':''}>${t}</option>`).join('')}</select><span class="bagrs">${[-1,0,1,2,3].map(r=>`<button type="button" class="bagr${bagUI.r===r?' on':''}" data-bagr="${r}" ${r>=0?`style="--rc:${RARC[r]}"`:''}>${r<0?'全部':RAR4[r]}</button>`).join('')}</span><span class="muted bagcnt"></span>`;
+    list.before(bar); }
+  const g=bagGridIn(list); if(g) bagSelInit(g,root); }
+{ const _rb=rBag; rBag=function(){ window.__mPre=bagShape; try{ _rb(); } finally{ window.__mPre=null; }
+  const tb=document.getElementById('tmblist'); if(tb&&bagTab==='tm') tb.__pre=f=>{ const L=f.querySelector('.list'); if(L&&L.querySelector('.item')){ const g=bagGridIn(L); if(g){ bagApply(g); queueMicrotask(()=>{ const lg=document.querySelector('#tmblist .baggrid'); if(lg) bagSelInit(lg); }); } } }; }; }   /* TM 分页的筛选会另外重写清单：一样先整理成格子再对比 */
+document.addEventListener('click',e=>{ if(tab!=='bag') return; const c=e.target.closest&&e.target.closest('.baggrid .bagc'); if(c){ bagShow(c.closest('.baggrid'),c.dataset.bi); if(innerWidth<=1100){ const d=document.querySelector('.bagdet'); if(d) d.scrollIntoView({behavior:'smooth',block:'nearest'}); } return; }
+  const r=e.target.closest&&e.target.closest('[data-bagr]'); if(r){ bagUI.r=+r.dataset.bagr; document.querySelectorAll('[data-bagr]').forEach(x=>x.classList.toggle('on',x===r)); bagApply(document.querySelector('#main .baggrid')); } });
+document.addEventListener('input',e=>{ if(tab!=='bag'||!e.target.classList||!e.target.classList.contains('bagq2')) return; bagUI.q=e.target.value; bagApply(document.querySelector('#main .baggrid')); });
+document.addEventListener('change',e=>{ if(tab!=='bag'||!e.target.classList||!e.target.classList.contains('bags')) return; bagUI.sort=e.target.value; bagApply(document.querySelector('#main .baggrid')); });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ilock]'); if(!b) return; const k=b.dataset.ilock; S.ilock=S.ilock||{}; if(S.ilock[k]) delete S.ilock[k]; else S.ilock[k]=1; save(); toast(S.ilock[k]?`已锁定 ${ITEMS[k][0]}：不会出现在出售、拍卖、交换里`:`已解锁 ${ITEMS[k][0]}`); render(); });
 
 /* 招式说明（Kris 2026-12-09）：TM 清单里按「说明」才展开，不用一直显示。文字取自原作（PokeAPI 简体中文） */
@@ -6812,16 +6820,16 @@ function shDetPut(fade){ const x=SHD[SHSEL[shopTab]], h=shDetHtml(x);
   const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden){ sh.querySelector('.shsb').innerHTML=h; } }
 function shSheet(open,html){ let sh=document.getElementById('shsheet'); if(!sh){ sh=document.createElement('div'); sh.id='shsheet'; sh.hidden=true; sh.innerHTML='<div class="shbd" data-shclose></div><div class="shsp" role="dialog" aria-label="商品详情"><button type="button" class="shx2" data-shclose aria-label="关闭">✕</button><div class="shsb"></div></div>'; document.body.appendChild(sh); }
   if(!open){ sh.classList.remove('in'); setTimeout(()=>{ sh.hidden=true; },200); return; } sh.querySelector('.shsb').innerHTML=html; sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('in')); }
-{ const _rs=rShop; rShop=function(){ _rs(); const card=$('#main>section.panel>.card:not(.xhero)'); if(!card) return;
-  if(shopMode==='sell'){ slAfter(); return; }
-  const list=card.querySelector('.list'); if(!list) return; const items=[...list.children].filter(e=>e.classList.contains('item')); if(!items.length) return; dealsFor();
-  SHD=items.map((it,i)=>shRead(it,i));
-  if(SHSEL[shopTab]==null||!SHD[SHSEL[shopTab]]) SHSEL[shopTab]=Math.max(0,SHD.findIndex(x=>x.st==='ok'));
-  const L=document.createElement('div'); L.className='shlist'; L.setAttribute('role','listbox'); L.innerHTML=SHD.map(x=>shRow(x,x.i===SHSEL[shopTab],'data-shsel')).join('');
-  list.replaceWith(L);
-  const wrap=document.createElement('div'); wrap.className='shx'; card.replaceWith(wrap); card.classList.add('shl'); wrap.appendChild(card);
-  const R=document.createElement('aside'); R.className='card shr shbuyp'; R.innerHTML='<div id="shdet"></div>'; wrap.appendChild(R); shDetPut(false);
-  const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden&&shMob()) sh.querySelector('.shsb').innerHTML=shDetHtml(SHD[SHSEL[shopTab]]); } }
+/* 商场的左右栏：在新内容上先排好（列表、右边详情 / 出售清单），再和画面对比着改，没变的行、按钮都留着（Kris 2026-12-27） */
+function shShape(root){ const sec=[...root.children].find(e=>e.matches&&e.matches('section.panel')); const card=sec&&[...sec.children].find(c=>c.matches('.card:not(.xhero)')); if(!card) return;
+  const wrap=document.createElement('div'); wrap.className='shx'; card.replaceWith(wrap); card.classList.add('shl'); wrap.appendChild(card); const R=document.createElement('aside');
+  if(shopMode==='sell'){ R.className='card shr'; R.innerHTML=`<div id="shdet">${slDetHtml()}</div>${slCartHtml()}`; wrap.appendChild(R); return; }
+  const list=card.querySelector('.list'); const items=list?[...list.children].filter(e=>e.classList.contains('item')):[]; dealsFor();
+  SHD=items.map((it,i)=>shRead(it,i)); if(SHSEL[shopTab]==null||!SHD[SHSEL[shopTab]]) SHSEL[shopTab]=Math.max(0,SHD.findIndex(x=>x.st==='ok'));
+  if(list){ const L=document.createElement('div'); L.className='shlist'; L.setAttribute('role','listbox'); L.innerHTML=SHD.map(x=>shRow(x,x.i===SHSEL[shopTab],'data-shsel')).join(''); list.replaceWith(L); }
+  R.className='card shr shbuyp'; R.innerHTML=`<div id="shdet">${shDetHtml(SHD[SHSEL[shopTab]])}</div>`; wrap.appendChild(R); }
+{ const _rs=rShop; rShop=function(){ window.__mPre=shShape; try{ _rs(); } finally{ window.__mPre=null; }
+  const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden&&shMob()) sh.querySelector('.shsb').innerHTML=shopMode==='sell'?slDetHtml():shDetHtml(SHD[SHSEL[shopTab]]); } }
 /* 点商品、改数量、立即购买 */
 document.addEventListener('click',e=>{ if(tab!=='shop'||shopMode!=='buy') return; const t=e.target.closest&&e.target.closest('[data-shsel],[data-shn],[data-shgo],[data-shclose]'); if(!t) return;
   if(t.dataset.shclose!=null){ shSheet(false); return; }
@@ -6839,14 +6847,13 @@ function shCoins(){ const b=document.querySelector('#main .xhero > .muted > b');
 function shBuy(x,n){ if(x.deal){ dealsFor(); const d=S.deals.list[x.i]; if(!d||d.bought) return; if(!pay(d.price)) return; d.bought=1; S.items[d.k]=(S.items[d.k]||0)+d.n; x.st='sold'; x.have=S.items[d.k]; toast(`买了 ${ITEMS[d.k][0]} ×${d.n}（特价）`); }
   else if(x.tm!=null){ if(S.tm[x.tm]) return; if(!pay(tmPrice(x.tm))) return; S.tm[x.tm]=1; x.st='own'; toast(`买了 TM${String(x.tm).padStart(2,'0')} ${MV[TMS[x.tm]][0]}`); }
   else { const k=x.k; if(!k) return; if(RARE[k]) return toast('神奇糖果是稀有道具，商场不卖'); const ul=unlockText(k); if(ul) return toast(ul); if(!pay(x.price*n)) return; S.items[k]=(S.items[k]||0)+n; x.have=S.items[k]; toast(`买了 ${ITEMS[k][0]} ×${n}`); }
-  save(); const r=document.querySelector(`.shlist [data-shsel="${x.i}"]`); if(r) r.outerHTML=shRow(x,SHSEL[shopTab]===x.i,'data-shsel'); shDetPut(false); shCoins(); }
+  save(); const r=document.querySelector(`.shlist [data-shsel="${x.i}"]`); if(r) __morphEl(r,shRow(x,SHSEL[shopTab]===x.i,'data-shsel')); shDetPut(false); shCoins(); }
 function slSoft(){ const card=document.querySelector('#main .shx > .shl'); if(!card) return rShop(); const tmp=document.createElement('div'); tmp.innerHTML=sellBody(); const nc=tmp.querySelector('.card');
-  const oc=card.querySelector('[data-sf]'), ncr=nc.querySelector('[data-sf]'); if(oc&&ncr) oc.parentElement.innerHTML=ncr.parentElement.innerHTML;
+  const oc=card.querySelector('[data-sf]'), ncr=nc.querySelector('[data-sf]'); if(oc&&ncr) __morph(oc.parentElement,ncr.parentElement.innerHTML);
   const ol=card.querySelector('.shlist'), nl=nc.querySelector('.shlist');
   if(!ol||!nl){ card.innerHTML=nc.innerHTML; }
-  else { const has=new Set([...ol.children].map(e=>e.dataset.slsel)); if([...nl.children].some(e=>!has.has(e.dataset.slsel))) ol.innerHTML=nl.innerHTML;   /* 换了筛选：只换列表里的内容 */
-    else [...ol.children].forEach(e=>{ const m=nl.querySelector(`[data-slsel="${e.dataset.slsel}"]`); if(!m) e.remove(); else if(m.outerHTML!==e.outerHTML) e.outerHTML=m.outerHTML; }); }
-  const cart=document.querySelector('#main .shr .slcart2'); if(cart) cart.outerHTML=slCartHtml(); slDetPut(false); shCoins(); }
+  else __morph(ol,nl.innerHTML);   /* 列表对比着改：只改有变化的行 */
+  const cart=document.querySelector('#main .shr .slcart2'); if(cart) __morphEl(cart,slCartHtml()); slDetPut(false); shCoins(); }
 document.addEventListener('input',e=>{ const v=e.target.closest&&e.target.closest('[data-shnv]'); if(!v||tab!=='shop') return; const x=SHD[SHSEL[shopTab]]; SHN=Math.max(1,Math.min(999,Math.floor(+v.value.replace(/\D/g,'')||1)));
   const p=v.closest('.shdet'); if(!p) return; const pos=v.selectionStart; const h=shDetHtml(x), tmp=document.createElement('div'); tmp.innerHTML=h; ['.shsum','.shgo'].forEach(sel=>{ const a=p.querySelector(sel), b=tmp.querySelector(sel); if(a&&b) a.replaceWith(b); }); p.querySelectorAll('[data-shn]').forEach(b=>{ const w=b.dataset.shn; if(/^\d+$/.test(w)) b.classList.toggle('on',SHN===+w); }); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden) shSheet(false); } });
@@ -6870,9 +6877,6 @@ function slCartHtml(){ const C=Object.keys(sellCart), tot=C.reduce((a,k)=>a+sell
     ${C.length?`<div class="sllist">${C.map(k=>{ const h=S.items[k], n=sellCart[k]; return `<div class="slr">${iImg(k,30)}<div class="slrn"><b>${ITEMS[k][0]}</b><small>${coinIcon(11)}${sellPrice(k).toLocaleString()} × ${n} = <b>${(sellPrice(k)*n).toLocaleString()}</b></small></div><span class="crstep sm"><button type="button" data-slq="${k}:-1" ${n<=1?'disabled':''}>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" value="${n}" data-slv="${k}" aria-label="数量（最多 ${h}）" style="width:calc(${Math.max(2,String(h).length)}ch + 16px)"><button type="button" data-slq="${k}:1" ${n>=h?'disabled':''}>＋</button><button type="button" data-slq="${k}:all" ${n>=h?'disabled':''}>全部</button></span><button type="button" class="slx2" data-slrm="${k}" aria-label="移出清单">✕</button></div>`; }).join('')}</div>`:'<div class="muted slempty">清单是空的。可以把几种道具加进来，一次卖掉。</div>'}
     <div class="sltot"><span>清单可得</span><b>${coinIcon(18)}${tot.toLocaleString()}</b><small class="muted">${C.length} 种 · ${C.reduce((a,k)=>a+sellCart[k],0).toLocaleString()} 个${legN?' · 含传说道具':''}</small></div>
     <button class="btn big red" data-slgo ${C.length?'':'disabled'}>清单全部出售</button></div>`; }
-function slAfter(){ const card=$('#main>section.panel>.card:not(.xhero)'); if(!card) return; const wrap=document.createElement('div'); wrap.className='shx'; card.replaceWith(wrap); card.classList.add('shl'); wrap.appendChild(card);
-  const R=document.createElement('aside'); R.className='card shr'; R.innerHTML=`<div id="shdet">${slDetHtml()}</div>${slCartHtml()}`; wrap.appendChild(R);
-  const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden&&shMob()) sh.querySelector('.shsb').innerHTML=slDetHtml(); }
 function slDetPut(fade){ const box=document.getElementById('shdet'); if(box){ box.innerHTML=slDetHtml(); if(fade){ box.classList.remove('shfade'); void box.offsetWidth; box.classList.add('shfade'); } } const sh=document.getElementById('shsheet'); if(sh&&!sh.hidden) sh.querySelector('.shsb').innerHTML=slDetHtml(); }
 document.addEventListener('click',e=>{ if(tab!=='shop'||shopMode!=='sell') return; const t=e.target.closest&&e.target.closest('[data-slsel],[data-sln],[data-slnow],[data-sltocart],[data-shclose]'); if(!t) return;
   if(t.dataset.shclose!=null){ shSheet(false); return; }
@@ -9044,6 +9048,8 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 @media(max-width:700px){.gsg{grid-template-columns:1fr}.pkrt ol{gap:4px}.pkrt li{padding:5px 2px}.pkrt li span{font-size:10.5px}.pkrt li::after{display:none}.pkis{grid-template-columns:1fr}.pki{flex-direction:row;justify-content:space-between}.pki .btn{width:auto}}
 @media(max-width:520px){.card.gh.gh3{grid-template-columns:auto minmax(0,1fr);gap:10px;min-height:0}.ghl3{padding:6px 10px}.ghl3 b{font-size:17px}.gh3 .gha>img{width:84px;height:84px}.gh3 .gsp6{grid-template-columns:repeat(3,30px);gap:0 2px}.gh3 .gsp6 img,.gh3 .gsp4 img{width:30px;height:30px}.gh3 .gsp4{max-width:100px}.gh3 .gsp4 .ii{width:30px!important;height:30px!important}.gh3 .ghi h3{font-size:19px;margin:4px 0}.gh3 .gclk{font-size:12px;padding:3px 10px}}
 @media(max-width:1000px){.card.gh{grid-template-columns:1fr}.gbody{grid-template-columns:1fr}}
+/* 珍宝阁标题框：切换卡池分页时高度固定（取活动卡池最高的那个），下面的分页按钮不会上下跳（Kris 2026-12-27） */
+.card.gh.gh3{min-height:158px}@media(max-width:1000px){.card.gh.gh3{min-height:242px}}@media(max-width:520px){.card.gh.gh3{min-height:223px}}
 /* 每日里各分页的标题框一样高（Kris 2026-11-18）；窄画面和手机版维持原样 */
 @media(min-width:1001px){#main .card.ckh{height:150px;min-height:0;box-sizing:border-box}#main .card.ckh{display:flex;flex-direction:column;justify-content:center}#main .card.ckh>.xin{max-width:50%}}.prs{margin-top:8px;color:#fff;font-weight:600;font-size:16px;text-shadow:0 1px 3px #0007}
 .prgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.prgrid>.card{margin:0}
@@ -9313,7 +9319,8 @@ function subBar(g,cur){ let P={}; try{ P=pendingOf(); }catch(e){} const tl=S.tl|
     return `<button class="rovi ${k===cur?'on':''} ${n&&!lk?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${sbIc(k)}</span><span class="rovx"><b>${TABNAME[k]||k}</b><em>${lk?`Lv${FEAT[k]} 开放`:n?`${n} 项待处理`:''}</em><small>${lk?'':sbInfo(k)}</small></span>${n&&!lk?'<i class="rovdot"></i>':''}</button>`; }).join('')}</nav>`; }
 function subBarAdd(){ if(!S.chosen) return; const g=groupOf(tab); if(!g||g[2].length<2||!g[2].includes(tab)) return; const sec=document.querySelector('#main > section'); if(!sec) return;
   const old=sec.querySelector(':scope > .rov'); const html=g[0]==='ranchg'?ranchOv(tab):subBar(g,tab);
-  if(old&&old.outerHTML===html) return; if(old) old.remove(); sec.insertAdjacentHTML('afterbegin',html);
+  if(old){ const t=document.createElement('template'); t.innerHTML=html; if(t.content.firstElementChild&&old.outerHTML===t.content.firstElementChild.outerHTML) return; }   /* 浏览器会把 HTML 写法整理过，要用同样整理过的比（以前每次都判定不同、整排重插，Kris 2026-12-27） */
+  if(old) old.remove(); sec.insertAdjacentHTML('afterbegin',html);
   sec.querySelectorAll(':scope > .rov [data-rov]').forEach(b=>b.onclick=()=>{ if(b.dataset.rov!==tab) go(b.dataset.rov); });
   { const bar=sec.querySelector(':scope > .rov'), X=window.__sbX=window.__sbX||{}, k=g[0]; if(bar){ if(X[k]) bar.scrollLeft=X[k]; bar.addEventListener('scroll',()=>{ X[k]=bar.scrollLeft; },{passive:true}); } } }   /* 分页卡片那排（手机左右滑）：记住每个大类滑到哪里，重画 / 定时更新后停在原位（Kris 2026-12-26） */
 { let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; try{ const sec=document.querySelector('#main > section'); if(sec&&!sec.querySelector(':scope > .rov')) subBarAdd(); }catch(e){} }); });
@@ -10192,6 +10199,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-27',null,'页面不再整页重画：筛选、排序、切换分页、最爱、自动开关、背包分类、指南章节、商场分页、对战页分页等按钮，现在只改有变化的部分，没变的标题、按钮、图片、格子都留着（不闪、不跳、滚动位置和输入框焦点也留着）；指南同一章节里你展开 / 收起的卡片会维持原样；珍宝阁切换卡池时标题框高度固定，下面的分页按钮不再上下跳'],
   ['2026-12-27','item','商场：TM 的招式说明直接显示在右边详情里，不用再点开；购买、出售、加入清单、改清单数量后只更新变动的那几处，页面不再整个重画'],
   ['2026-12-27','item','商场改版：左边是商品列表（图、名称、稀有度、单价、持有），右边是商品详情和购买区（大图、说明、数量 1 / 5 / 10 / 最大、总价、买完剩多少），每次购买都会弹确认窗；金币不够会显示还差多少，已买完 / 未解锁 / 非卖品是灰色；每日特惠显示限购和刷新倒计时。手机上点商品从底部弹出详情。出售也改成左边选道具、右边详情和出售清单'],
  ['2026-12-27','raise','宝可梦中心的卡片：属性移到状态标签旁边，名字不会再被截成「急…」'],
@@ -10312,18 +10320,24 @@ function gLinkify(root){ const tabBy={}; TABS.forEach(([k,n])=>{ if(GROUPS.some(
   const itBy={}; Object.keys(ITEMS).forEach(k=>{ if(k!=='tm') itBy[ITEMS[k][0]]=k; });
   root.querySelectorAll('.gbox:not([data-nofold]) b').forEach(b=>{ if(b.closest('button,a,.gtb th')) return; const t=b.textContent.trim(); const m=t.match(/→\s*(.+)$/), k=m?tabBy[m[1].trim()]:tabBy[t];
     if(k&&k!=='guide'){ b.classList.add('glink'); b.dataset.ggo=k; b.title='前往「'+(TABNAME[k]||t)+'」'; } else if(itBy[t]){ b.classList.add('glink','git'); b.dataset.gitem=itBy[t]; b.title='看道具详情'; } }); }
+/* 指南折叠：标题点一下展开 / 收起；一开始只展开前 2 张（自己加的互动卡片不折）。在新内容上先包好、加连结，再和画面对比；
+   同一个分类重画时，每张卡片维持你展开 / 收起的样子（Kris 2026-12-27） */
+function gShape(root){ const gdc=root.querySelector('#gdc'); if(!gdc) return; const live=document.getElementById('gdc'), prev=new Map();
+  if(live&&live.dataset.gsec===gdc.dataset.gsec) live.querySelectorAll(':scope > .gbox.gfd').forEach(b=>{ const h=b.querySelector(':scope > .gh'); if(h) prev.set(h.textContent.trim(),b.classList.contains('fold')); });
+  let n=0; gdc.querySelectorAll(':scope > .gbox').forEach(b=>{ if(b.dataset.nofold) return; const h=b.querySelector(':scope > .gh'); if(!h) return; const bd=document.createElement('div'); bd.className='gbd'; while(h.nextSibling) bd.appendChild(h.nextSibling); b.appendChild(bd); b.classList.add('gfd');
+    const t=h.textContent.trim(), f=prev.has(t)?prev.get(t):n>=2; n++; if(f) b.classList.add('fold'); h.setAttribute('role','button'); h.setAttribute('tabindex','0'); });
+  gLinkify(gdc); }
 function rGuide(){
   if(!GSEC[guideTab]) guideTab='start'; gMarkSeen(guideTab);   /* 打开就算看过：这个分类的 NEW 马上消失 */
   const T=GTABS2(), extra=guideTab==='start'?gToday()+gRoute()+gEntries():guideTab==='unlock'?gLvNow():guideTab==='type'?gTypeQ():guideTab==='item'?gItems():'';
-  $('#main').innerHTML=`<section class="panel gdpage"><div class="card xhero bgh gdh"><div class="xart" style="background-image:url(${XART.guide})"></div><h2 class="xt">游玩指南</h2><div class="muted">玩法、规则和数字都在这里。</div>
+  window.__mPre=gShape; try{ $('#main').innerHTML=`<section class="panel gdpage"><div class="card xhero bgh gdh"><div class="xart" style="background-image:url(${XART.guide})"></div><h2 class="xt">游玩指南</h2><div class="muted">玩法、规则和数字都在这里。</div>
     <div class="gsw"><input id="gsq" type="search" placeholder="搜索规则、道具、属性、页面……" autocomplete="off"><div id="gsr" class="gsr" hidden></div></div>
     <div class="gqk"><button data-gjump="start">新手入门</button><button data-gjump="type">属性克制查询</button><button data-gjump="item">道具百科</button><button data-gjump="unlock">等级开放</button><button data-gjump="news">更新记录</button></div></div>
   <div class="gdl"><nav class="gdn" aria-label="指南分类">${T.map(([k,n])=>`<button data-gt="${k}" aria-current="${k===guideTab}">${n}${gNewSec(k)?'<span class="gnew">NEW</span>':''}</button>`).join('')}</nav>
-    <div class="gdc" id="gdc"><div class="gdbar"><b>${(T.find(x=>x[0]===guideTab)||['',''])[1]}</b><span class="gfa"><button class="btn alt" data-gfold="0">全部展开</button><button class="btn alt" data-gfold="1">全部收起</button></span></div>${extra}${GSEC[guideTab]()}</div></div></section>`;
+    <div class="gdc" id="gdc" data-gsec="${guideTab}"><div class="gdbar"><b>${(T.find(x=>x[0]===guideTab)||['',''])[1]}</b><span class="gfa"><button class="btn alt" data-gfold="0">全部展开</button><button class="btn alt" data-gfold="1">全部收起</button></span></div>${extra}${GSEC[guideTab]()}</div></div></section>`; } finally{ window.__mPre=null; }
   /* 折叠：标题点一下展开 / 收起；一开始只展开前 2 张（自己加的互动卡片不折） */
-  let n=0; document.querySelectorAll('#gdc > .gbox').forEach(b=>{ if(b.dataset.nofold) return; const h=b.querySelector(':scope > .gh'); if(!h) return; const bd=document.createElement('div'); bd.className='gbd'; while(h.nextSibling) bd.appendChild(h.nextSibling); b.appendChild(bd); b.classList.add('gfd'); if(n++>=2) b.classList.add('fold'); h.setAttribute('role','button'); h.tabIndex=0; const tg=()=>b.classList.toggle('fold'); h.onclick=tg; h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } }; });
+  document.querySelectorAll('#gdc > .gbox.gfd').forEach(b=>{ const h=b.querySelector(':scope > .gh'); if(!h) return; const tg=()=>b.classList.toggle('fold'); h.onclick=tg; h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } }; });   /* 折叠的版面在 gShape 里先整理好（画面对比着改） */
   document.querySelectorAll('[data-gfold]').forEach(x=>x.onclick=()=>document.querySelectorAll('#gdc > .gbox.gfd').forEach(b=>b.classList.toggle('fold',x.dataset.gfold==='1')));
-  gLinkify(document.getElementById('gdc'));
   const sw=t=>{ guideTab=t; try{localStorage.setItem('ose.ranch.guide',guideTab)}catch(e){} rGuide(); window.scrollTo(0,0); };
   document.querySelectorAll('[data-gt],[data-gjump]').forEach(b=>b.onclick=()=>sw(b.dataset.gt||b.dataset.gjump));
   document.querySelectorAll('#gdc [data-ggo]').forEach(b=>b.onclick=()=>go(b.dataset.ggo));
@@ -10781,29 +10795,45 @@ function rDevFx(){ const types=['火','水','草','电','冰','格斗','毒','�
 /* ---------- 页面不整块重画（Kris 2026-10-31）：各个分页点按钮后会重新生成整页的 HTML，以前是整块换掉，图片、动画、滚动框都会从头来一遍（闪一下）。
    现在 #main 改成“对比着改”：只改有变化的文字、属性和元素，没变的元素原样留着，所以动画不会跳回开头、图片不会重新载入、里面的滚动框也不会跳回顶部。 ---------- */
 (()=>{ const main=document.getElementById('main'); if(!main) return; const D0=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
-  const FRESH='select,.tslot,.tpb,#dgrid', HND=['onclick','oninput','onchange','onkeydown','onkeyup','onsubmit','onpointerdown','onpointerup','onmousedown','onmouseup','ondblclick','onscroll','onfocus','onblur','onmouseenter','onmouseleave','onwheel','ontouchstart','onload','onerror','ondragstart','ondragover','ondrop','onanimationend','ontransitionend'];
-  const foreign=x=>x.nodeType===1&&x.classList.contains('mpb');
-  const same=(o,n)=>o.nodeType===n.nodeType&&o.nodeName===n.nodeName&&(o.nodeType!==1||((o.id||'')===(n.id||'')&&!o.matches(FRESH)&&!n.matches(FRESH)&&(o.nodeName!=='INPUT'||o.type===(n.getAttribute('type')||'text'))));
-  function attrs(o,n){ for(const a of [...o.attributes]) if(!n.hasAttribute(a.name)) o.removeAttribute(a.name); for(const a of n.attributes) if(o.getAttribute(a.name)!==a.value) o.setAttribute(a.name,a.value); }
+  /* 留下来的元素：清掉上一次画面用 addEventListener 绑的事件，页面代码重画后会重新绑，不会绑两次（Kris 2026-12-27） */
+  const PEND=new Set(), LS=new WeakMap(), ROOTS=['main','wallet','nav','subnav'].map(id=>document.getElementById(id)).filter(Boolean), AE=EventTarget.prototype.addEventListener, RE=EventTarget.prototype.removeEventListener;
+  EventTarget.prototype.addEventListener=function(t,f,o){ try{ if(f&&this.nodeType===1&&!ROOTS.includes(this)&&ROOTS.some(r=>r.contains(this))){ let a=LS.get(this); if(!a) LS.set(this,a=[]); a.push([t,f,o]); } }catch(e){} return AE.call(this,t,f,o); };
+  const fresh=o=>{ const a=LS.get(o); if(a){ a.forEach(([t,f,x])=>RE.call(o,t,f,x)); LS.delete(o); } const tr=o.__tr; for(const k of Object.keys(o)) if(k!=='__m') try{ delete o[k]; }catch(e){} if(tr) o.__tr=tr; };
+  const FRESH='select', HND=['onclick','oninput','onchange','onkeydown','onkeyup','onsubmit','onpointerdown','onpointerup','onmousedown','onmouseup','ondblclick','onscroll','onfocus','onblur','onmouseenter','onmouseleave','onwheel','ontouchstart','onload','onerror','ondragstart','ondragover','ondrop','onanimationend','ontransitionend'];
+  let keepF=true; const foreign=x=>x.nodeType===1&&(x.classList.contains('mpb')||keepF&&(x.classList.contains('rov')||x.classList.contains('pz-seg')));   /* .pz-seg：对战页的页内分页（画完才加）。换到别的页面时不留（keepF） */   /* .rov：顶上那排分页卡片是另外插进去的（subBarAdd），比对时跳过，不然后面全部错开、整页换掉（Kris 2026-12-27） */
+  const key=x=>{ if(x.nodeType!==1) return ''; if(x.id) return '#'+x.id; for(const a of x.attributes) if(a.name.startsWith('data-')&&a.value) return a.name+'='+a.value; const c=x.classList[0]; return c?x.nodeName+'.'+c:''; };   /* 没有 id / data-*：用第一个 class 认，中间多一块、少一块时后面才对得上 */
+  const same=(o,n)=>o.nodeType===n.nodeType&&o.nodeName===n.nodeName&&(o.nodeType!==1||((o.id||'')===(n.id||'')&&!o.matches(FRESH)&&!n.matches(FRESH)&&(o.nodeName!=='INPUT'||o.type===(n.getAttribute('type')||'text'))&&(o.nodeName!=='IMG'||o.getAttribute('src')===n.getAttribute('src'))));
+  function attrs(o,n,ks){ for(const a of [...o.attributes]) if(!n.hasAttribute(a.name)&&!(ks&&a.name==='style')) o.removeAttribute(a.name); for(const a of n.attributes) if(o.getAttribute(a.name)!==a.value&&!(ks&&a.name==='style')) o.setAttribute(a.name,a.value); }
   function node(o,n){ if(o.nodeType!==1){ if(o.nodeValue!==n.nodeValue) o.nodeValue=n.nodeValue; return; }
-    attrs(o,n); for(const k of HND) if(o[k]&&!n.hasAttribute(k)) o[k]=null;   /* 旧的点击处理清掉，页面代码会在重画后重新绑定 */
+    fresh(o); for(const k of Object.keys(n)) o[k]=n[k];   /* 新内容在整理版面时放的资料（例如背包格子的搜索文字）搬到留下来的元素上 */
+    const ks=o.nodeName==='IMG'&&o.__tr;   /* 裁过边的图（同一张图）：裁边用的样式留着 */
+    attrs(o,n,ks); for(const k of HND) if(o[k]&&!n.hasAttribute(k)) o[k]=null;   /* 旧的点击处理清掉，页面代码会在重画后重新绑定 */
     const tg=o.nodeName;
     if(tg==='INPUT'){ if(o!==document.activeElement){ if(o.type==='checkbox'||o.type==='radio') o.checked=n.hasAttribute('checked'); else o.value=n.getAttribute('value')||''; } return; }
     if(tg==='TEXTAREA'){ if(o!==document.activeElement) o.value=n.textContent; return; }
     if(tg==='CANVAS') return;
+    if(o.id&&!n.firstChild&&o.firstChild){ PEND.add(o); if(!PEND.q){ PEND.q=1; queueMicrotask(()=>{ PEND.q=0; PEND.forEach(x=>D0.set.call(x,'')); PEND.clear(); }); } return; }   /* 先放空的格子区、再另外填（盒子、图鉴）：旧格子先留着，等等被填时对比着改；这次没被填就清空（Kris 2026-12-27） */
     kids(o,n); if(tg==='DETAILS') o.open=n.hasAttribute('open'); }
   function kids(o,n){ let oc=o.firstChild; const L=[...n.childNodes];
-    for(const nc of L){ while(oc&&foreign(oc)) oc=oc.nextSibling;
-      if(oc&&same(oc,nc)){ node(oc,nc); oc=oc.nextSibling; continue; }
+    L.forEach((nc,ix)=>{ while(oc&&foreign(oc)) oc=oc.nextSibling; const k=key(nc);
+      if(oc&&same(oc,nc)&&key(oc)===k){ node(oc,nc); oc=oc.nextSibling; return; }   /* 同一个位置、认得出是同一个：直接改 */
       let m=null; if(nc.nodeType===1&&nc.id){ m=[...o.children].find(x=>x.id===nc.id); if(m&&(m===oc||!same(m,nc))) m=null; }
-      if(m){ o.insertBefore(m,oc); node(m,nc); continue; }
-      if(oc){ const nx=oc.nextSibling; o.replaceChild(nc,oc); oc=nx; } else o.appendChild(nc); }
+      if(!m&&oc&&nc.nodeType===1&&k){ let x=oc.nextSibling; for(let j=0;x&&j<12;j++,x=x.nextSibling){ if(!foreign(x)&&same(x,nc)&&key(x)===k){ m=x; break; } } }   /* 中间少了几个：往后找对得上的（Kris 2026-12-27） */
+      if(m){ o.insertBefore(m,oc); node(m,nc); return; }
+      if(oc&&key(oc)&&L.slice(ix+1,ix+13).some(y=>key(y)===key(oc)&&same(oc,y))){ o.insertBefore(nc,oc); return; }   /* 中间多了一个：新的插进去，原来的留给后面对 */
+      if(oc&&same(oc,nc)){ node(oc,nc); oc=oc.nextSibling; return; }   /* 认不出：同类元素就照位置改 */
+      if(oc){ const nx=oc.nextSibling; o.replaceChild(nc,oc); oc=nx; } else o.appendChild(nc); });
     while(oc){ const nx=oc.nextSibling; if(!foreign(oc)) o.removeChild(oc); oc=nx; } }
-  function morph(el,html){ const t=document.createElement('template'); D0.set.call(t,html); kids(el,t.content);
+  function morph(el,html){ const t=document.createElement('template'); D0.set.call(t,html); keepF=el!==main||main.__tab===tab; if(el===main) main.__tab=tab; const pre=el===main?window.__mPre:el.__pre; if(pre){ try{ pre(t.content); }catch(e){ console.warn('mPre',e); } } kids(el,t.content);   /* __mPre：页面画完会再整理版面的（指南折叠、商场左右栏、背包格子），先在新内容上整理好再对比，才对得上（Kris 2026-12-27） */
     el.querySelectorAll('.mpb').forEach(b=>{ const p=b.previousElementSibling; if(!p||p.tagName!=='SELECT'||!p.dataset.mp) b.remove(); }); }
   ['main','wallet','nav','subnav'].forEach(id=>{ const el=document.getElementById(id); if(!el) return; let raw=true;   /* 侧边栏的训练家卡片、分页按钮也一样 */
-    Object.defineProperty(el,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(v){ if(raw||window.__noMorph||!this.firstChild){ raw=false; D0.set.call(this,v); return; } try{ morph(this,String(v)); }catch(e){ console.warn('morph',e); D0.set.call(this,v); } }});
+    Object.defineProperty(el,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(v){ if(!(this===main&&window.__mPre)&&(raw||window.__noMorph||!this.firstChild)){ raw=false; D0.set.call(this,v); return; } raw=false; try{ morph(this,String(v)); }catch(e){ console.warn('morph',e); D0.set.call(this,v); } }});
     const rc=el.replaceChildren.bind(el); el.replaceChildren=(...a)=>{ raw=true; return rc(...a); }; });
+  /* #main 里面的小区块单独改 innerHTML（盒子格子、图鉴格子、列表）也用对比着改（Kris 2026-12-27）；对战画面照旧整块换 */
+  Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(v){ PEND.delete(this);
+    if(this.firstChild&&!window.__noMorph&&this.isConnected&&!ROOTS.includes(this)&&ROOTS.some(r=>r.contains(this))&&!this.matches(FRESH)&&!this.closest('#battle,.garena,svg')){ try{ morph(this,String(v)); return; }catch(e){ console.warn('morph',e); } }
+    D0.set.call(this,v); }});
+  window.__morphEl=(el,html)=>{ const t=document.createElement('template'); D0.set.call(t,html); const n=t.content.firstElementChild; if(!n||n.nodeName!==el.nodeName){ el.outerHTML=html; return; } attrs(el,n); morph(el,D0.get.call(n)); };   /* 一个元素换成新的 HTML：对比着改，不整个换掉 */
   window.__morph=morph; })();
 window.__boot&&__boot(85,'正在整理牧场…');
 questsFor(); diaryScan(); render();
@@ -22775,9 +22805,9 @@ function mgcPreview(x){ const t=mgcTr(x.f), r=mgcRec(x.f), st=mgcStone(x.f), ri=
   $('#modal').hidden=false; try{ trimImgs('.mgpv .sptrim'); }catch(e){}
   $('#mgpx').onclick=()=>{ $('#modal').hidden=true; render(); };
   $('#mgpgo').onclick=()=>{ $('#modal').hidden=true; chTeSel=null; window.__tpOnce=1; mgcFight(x.f,true); window.__tpOnce=0; }; }
-function mgcRe(){ const c=document.getElementById('mgccard'); if(c){ c.outerHTML=mgcCard(); mgcBind(); } }
+function mgcRe(){ const c=document.getElementById('mgccard'); if(c){ __morphEl(c,mgcCard()); mgcBind(); } }   /* 对比着改，不整块换（Kris 2026-12-27） */
 function mgcBind(){ document.querySelectorAll('[data-mgct]').forEach(b=>b.onclick=()=>{ mgcTab=+b.dataset.mgct; mgcRe(); }); { const c=$('#mgcnew'); if(c) c.onchange=()=>{ mgcOnlyNew=c.checked; try{ localStorage.setItem('ose.ranch.mgcNew',mgcOnlyNew?'1':'0'); }catch(e){} mgcRe(); }; } document.querySelectorAll('[data-mgc]').forEach(b=>b.onclick=()=>mgcFight(+b.dataset.mgc)); try{ trimImgs('#mgccard .sptrim'); }catch(e){} }
-{ const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('mgccard')){ sec.insertAdjacentHTML('beforeend',mgcCard()); mgcBind(); } }catch(e){ console.warn(e); } return r; }; }
+{ const _ra=rArena; rArena=function(){ const r=_ra.apply(this,arguments); try{ const sec=document.querySelector('#main section.panel'); if(sec&&!document.getElementById('mgccard')) sec.insertAdjacentHTML('beforeend',mgcCard()); if(sec) mgcBind(); }catch(e){ console.warn(e); } return r; }; }
 /* ===== Z 变化招式（Kris 2026-12-09）：带着跟变化招式同属性的 Z 纯晶（通用的那 18 种），开启 Z 力量后用变化招式，会先得到 Z 力量的追加效果，再照常使用那个招式（照原作第七世代的表）。
    提高能力（攻击 / 防御 / 特攻 / 特防 / 速度 / 命中 / 闪避 / 全部 +1～+3）、复原被降低的能力、HP 完全回复、下一只上场的宝可梦 HP 完全回复（临别礼物、抛下狠话）、
    容易击中要害、成为注目的焦点（同命、怨恨）、叫出来的招式变成 Z 招式（挥指、自然之力、借助、仿效、鹦鹉学舌、抢先一步、梦话）、诅咒（幽灵属性回满 HP，其他攻击 +1）。
