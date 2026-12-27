@@ -1875,7 +1875,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v909';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v910';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -4041,7 +4041,7 @@ function bRender(){
         <div class="bpgrid">${L.map(({x,n,p})=>{ const q=Math.round(p*100); return `<button type="button" class="bcard ${x.k===b.ball?'on':''}" data-m="bsel:${x.k}" ${n>0?'':'disabled'} title="${x.d.replace(/"/g,'')}">${iImg(x.k,36)}<b>${x.n}</b><small>×${n}</small><em class="${q>=60?'hi':q>=25?'mid':'lo'}">${q>=100?'必定':q+'%'}</em>${x.k===b.ball?'<i class="bon">已选</i>':''}</button>`; }).join('')}</div>
         <div class="muted bdesc">${cb.n}：${cb.d}</div>`,1); }
   } else if(b.over&&!b.pick){
-    right=`<div class="gmenu"><button class="gb" data-m="done">关闭</button></div>`;
+    right=`<div class="gmenu"><button class="gb" data-m="done"${b.caughtOK?' hidden':''}>关闭</button></div>`;   /* 捉到了：用弹窗的「继续」离开，对战画面右下角不显示「关闭」（按钮藏起来，「继续」靠它结束对战，Kris 2026-12-28） */
   } else {
     right=mainMenu;
     if(menu==='fight'&&act) left=`<div class="gleft"><div class="gmoves">${out?'<button class="gb" data-m="s">挣扎<small>没有 PP 了</small></button>':b.mvs.map((id,i)=>mvBtn({...shown(b,i),__me:b.me},id,b.pp[i],`data-m="${i}"`)).join('')}</div><div class="gim">${gim}</div></div>`;
@@ -10217,6 +10217,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28',null,'捕捉成功后，对战画面右下角不再显示「关闭」，用弹窗的「继续」（或点外面 / Esc）离开；宝可梦中心拿掉最下面重复的「已选 · 治疗选中的 · 全部治疗」那一排'],
   ['2026-12-28','adv','活动·神兽：三圣鸟卡池的保底只出关都的急冻鸟 / 闪电鸟 / 火焰鸟，不会再变成伽勒尔的样子；伽勒尔三圣鸟（格斗 / 超能力 / 恶 + 飞行）另外一期，排在伽勒尔地区的神兽里'],
   ['2026-12-28','adv','活动卡池不再出现只有带专属道具或在战斗中才会变的形态（洛托姆的家电形态、小陨星的核心、坚盾剑怪刀剑形态、达摩模式、弱丁鱼鱼群、飘浮泡泡天气样子、古月鸟等）；地区的样子（阿罗拉、伽勒尔等）照常会出。以前抽到的会变回原本的样子；本地真人对战的选宝可梦列表也拿掉了这些形态'],
   ['2026-12-28',null,'对战里变身后的图不再跑位：原始固拉多 / 盖欧卡、Mega、阿尔宙斯换石板等变身后的图，四周多余的透明边都会裁掉，大小和位置跟变身前对得上（之前对战里的图都没裁边，有 89 种形态会变大、偏位）'],
@@ -20647,8 +20648,7 @@ function rCenter(){
     <div class="card pccard"><div class="row" style="justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap"><div class="pz-seg" role="tablist">${tabB('team','队伍',tmNeed.length,`${tm.length}/6`)}${tabB('box','牧场',box.length,null)}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap"><label class="pconly"><input type="checkbox" id="pconly" ${PCONLY?'checked':''}> 只看待治疗</label><button class="btn alt" id="pcall" ${canSel.length&&canSel.some(m=>!PCSEL.has(m.uid))?'':'disabled'}>选这一页全部</button><button class="btn alt" id="pcnone" ${sel.length?'':'disabled'}>全不选</button></div></div>
     <div class="pclist">${list.slice(0,PCTAB==='box'?BOXMAX:6).map(row).join('')||`<div class="muted">${PCTAB==='box'?'牧场里的宝可梦都很有精神。':PCONLY?'队伍里没有要治疗的。':'队伍是空的'}</div>`}</div>
-    ${PCTAB==='box'&&box.length>BOXMAX?`<div class="muted" style="margin-top:8px">只列出最需要治疗的 ${BOXMAX} 只；「全部治疗」会把 ${box.length} 只一起治好。</div>`:''}
-    ${need.length?`<div class="pcfix"><span>已选 <b>${sel.length}</b> 只 · 一共 <b>${need.length}</b> 只要治疗</span><div class="row" style="gap:8px">${btns('data-pcgo="sel"','data-pcgo="all"')}</div></div>`:''}</div></section>`;
+    ${PCTAB==='box'&&box.length>BOXMAX?`<div class="muted" style="margin-top:8px">只列出最需要治疗的 ${BOXMAX} 只；「全部治疗」会把 ${box.length} 只一起治好。</div>`:''}</div></section>`;   /* 底下那排「已选 · 治疗选中的 · 全部治疗」和上面重复，拿掉（Kris 2026-12-28） */
   const tog=u=>{ if(PCBUSY) return; PCSEL.has(u)?PCSEL.delete(u):PCSEL.add(u); rCenter(); };
   document.querySelectorAll('[data-pcsel]').forEach(x=>{ x.onclick=e=>{ if(e.target.closest('[data-pcpp]')) return; tog(+x.dataset.pcsel); }; x.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(+x.dataset.pcsel); } }; });
   document.querySelectorAll('[data-pcpp]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); const u=+x.dataset.pcpp; PCPP.has(u)?PCPP.delete(u):PCPP.add(u); rCenter(); });
@@ -20668,7 +20668,6 @@ function rCenter(){
     setTimeout(()=>{ ms.forEach(healMon); ms.forEach(m=>PCSEL.delete(m.uid)); save(); PCBUSY=false; PCJUST={heal:1}; if(tab==='pcenter') rCenter(); renderShell(); },tot); };
   const doSel=()=>heal([...PCSEL].map(mon).filter(m=>m&&needHeal(m))), doAll=()=>heal(S.mons.filter(needHeal));
   const a1=$('#pcsel'), a2=$('#pcheal'); if(a1) a1.onclick=doSel; if(a2) a2.onclick=doAll;
-  document.querySelectorAll('[data-pcgo]').forEach(x=>x.onclick=()=>x.dataset.pcgo==='sel'?doSel():doAll());
 }
 { const st=document.createElement('style'); st.textContent=`
 .pcxh>.xart{background-position:60% 22%}
@@ -20713,8 +20712,7 @@ function rCenter(){
 .pchp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}.pchp span{font:700 10.5px var(--sans);background:#6a7080;color:#fff;border-radius:4px;padding:0 4px}.pchp b{font-variant-numeric:tabular-nums;font-size:12.5px}
 .pcbar2{height:10px;background:#e8e4da;border-radius:5px;overflow:hidden}.pcbar2 i{display:block;height:100%;border-radius:5px;transition:width .5s}.pcbar2 i.g{background:linear-gradient(90deg,#6cd07a,#3fa64e)}.pcbar2 i.y{background:linear-gradient(90deg,#f6cf4a,#e8a820)}.pcbar2 i.r{background:linear-gradient(90deg,#f07a6a,#d8473a)}
 .pcppw{margin-top:4px}.pcppt{border:0;background:none;padding:0;font:600 12px var(--sans);color:var(--ink2);cursor:pointer}.pcppt.lo{color:#b06a00}.pcppt i{font-style:normal}
-.pcfix{position:sticky;bottom:0;z-index:5;margin:12px -14px -14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);border-radius:0 0 14px 14px;font-size:13.5px}.pcfix .pcgo{padding:8px 16px;font-size:14px}
-@media(max-width:560px){.pcm2>img{width:60px;height:60px}.pcfix{justify-content:center}.pcfix .row{width:100%}.pcfix .pcgo{flex:1}}
+@media(max-width:560px){.pcm2>img{width:60px;height:60px}}
 
 @keyframes pcglow{50%{box-shadow:0 0 12px 3px #ffe08a}}
 @keyframes pcblink{50%{opacity:.4}}
