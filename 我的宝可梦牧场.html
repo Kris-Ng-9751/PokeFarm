@@ -1876,7 +1876,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v915';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v916';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2718,13 +2718,13 @@ function rBox(){
 function xchRender(){ let pop=document.getElementById('xpop'); if(!pop){ pop=document.createElement('div'); pop.id='xpop'; pop.hidden=true; document.body.appendChild(pop);
     pop.addEventListener('click',e=>{ if(e.target===pop||e.target.closest('[data-xpx]')) return xchClose(); if(e.target.closest('.xli[data-pick]')) xchClose(); }); }
   const c=dupCandsX(), xk=window.__xk||'exp', nDup=S.mons.filter(isDup).length, prev=xchPreview(c,xk), XL=window.__xList;
-  const rw=[['exp','换经验','队伍每只都有'],['item','换道具','树果、糖果、进化道具'],['coins','换金币',''],['stars','换星尘','']];
+  const rw=[['exp','换经验','全队'],['item','换道具',''],['coins','换金币',''],['stars','换星尘','']];
   const y=(pop.querySelector('#bxch')||{}).scrollTop||0, H=`  <div class="xcen" id="bxch" role="dialog" aria-modal="true" aria-label="重复宝可梦回收中心"><div class="xch-h"><h2>♻ 重复宝可梦回收中心</h2><span class="xtag ${c.length?'on':''}">可兑换 ${c.length} 只</span><button class="btn alt xclose" data-xpx="1">关闭</button></div>
     <div class="xstats"><div><b>${nDup}</b><span>重复数量</span></div><div><b>${c.length}</b><span>这次可兑换</span></div><div><b>${prev.big}</b><span>${prev.lab}</span></div></div>
     <div class="xgrid"><div class="xbox"><div class="xbh">兑换条件</div><p>同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励。稀有度越高奖励越好，异色奖励 ×3。</p>
         <div class="xbh" style="margin-top:6px">不会被换掉</div><div class="xprot">${['队伍里的','最爱','派遣 / 培育中','带着道具的','首发 / 搭档'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div></div>
       <div class="xbox"><div class="xbh">兑换筛选</div><div class="xform"><label>每种保留<span><input id="xn" class="qty" type="number" min="1" max="99" value="${xCfg.n}" inputmode="numeric"> 只</span></label>
-        <div class="xfin ${xCfg.fin?'on':''}"><span class="xft"><b>只保留最终形态<em>推荐</em></b><small>${xCfg.fin?'第一、第二形态均可回收':'已关闭：各形态都按「每种保留」'}</small></span><button type="button" id="xfin" class="xsw" role="switch" aria-checked="${xCfg.fin}" aria-label="只保留最终形态"><i></i></button></div>
+        <div class="xfin ${xCfg.fin?'on':''}"><span class="xft"><b>只保留最终形态<em>推荐</em></b><small>${xCfg.fin?'第一、第二形态均可回收':'关闭：各形态都保留'}</small></span><button type="button" id="xfin" class="xsw" role="switch" aria-checked="${xCfg.fin}" aria-label="只保留最终形态"><i></i></button></div>
         <label>稀有度<select id="xrar">${[[0,'全部稀有度'],[1,'只换普通'],[2,'只换稀有'],[3,'只换超稀有'],[4,'只换传说 / 神兽 / 幻兽']].map(([k,n])=>`<option value="${k}" ${xCfg.rar===k?'selected':''}>${n}</option>`).join('')}</select></label>
         <label>性别<select id="xgen">${[['','全部性别'],['M','只换 ♂'],['F','只换 ♀'],['N','只换无性别']].map(([k,n])=>`<option value="${k}" ${xCfg.g===k?'selected':''}>${n}</option>`).join('')}</select></label>
         <label>兑换奖励<select id="xk">${rw.map(([k,n,d])=>`<option value="${k}" ${xk===k?'selected':''}>${n}${d?'（'+d+'）':''}</option>`).join('')}</select></label></div></div>
