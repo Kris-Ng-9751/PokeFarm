@@ -1875,7 +1875,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v910';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v911';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10217,6 +10217,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28',null,'厄诡椪戴面具太晶化：只放一次变身特效（面影辉映），不再先放一般的太晶特效、弹「太晶化了！」；在招式画面按太晶后，会先显示战斗文字，接着放「特性 面影辉映」和能力提升的箭头，放完自动回到招式画面'],
   ['2026-12-28',null,'捕捉成功后，对战画面右下角不再显示「关闭」，用弹窗的「继续」（或点外面 / Esc）离开；宝可梦中心拿掉最下面重复的「已选 · 治疗选中的 · 全部治疗」那一排'],
   ['2026-12-28','adv','活动·神兽：三圣鸟卡池的保底只出关都的急冻鸟 / 闪电鸟 / 火焰鸟，不会再变成伽勒尔的样子；伽勒尔三圣鸟（格斗 / 超能力 / 恶 + 飞行）另外一期，排在伽勒尔地区的神兽里'],
   ['2026-12-28','adv','活动卡池不再出现只有带专属道具或在战斗中才会变的形态（洛托姆的家电形态、小陨星的核心、坚盾剑怪刀剑形态、达摩模式、弱丁鱼鱼群、飘浮泡泡天气样子、古月鸟等）；地区的样子（阿罗拉、伽勒尔等）照常会出。以前抽到的会变回原本的样子；本地真人对战的选宝可梦列表也拿掉了这些形态'],
@@ -12133,15 +12134,17 @@ const gfxReady=q=>q.n==null||gfxShown(q.bt)>q.n;
     if(HOLD.length&&!window.__gfxT) window.__gfxT=setInterval(()=>{ if(!HOLD.length){ clearInterval(window.__gfxT); window.__gfxT=0; return; } sizeSprites(); },100);
     if(GFXQ.length&&gfxGo) gfxGo(GFXQ.slice());
   }catch(e){} return _ss.apply(this,arguments); }; }
+/* 厄诡椪戴面具太晶：只放「面影辉映」的变身特效，不另外放一般太晶化的特效（Kris 2026-12-28：以前会放两次） */
+const ogNoTera=(id,k)=>k==='tera'&&typeof OGT!=='undefined'&&!!(OGT[id]||OGTF.has(id));
 const gfxKind=(id,g)=>g==='mega'?((id===10077||id===10078)?'primal':'mega'):g;
 { const _bg=bGimmick; bGimmick=function(m){ const b=B, u=b&&b.mon&&b.mon.uid, g0=b&&b.gu[u], z0=b&&b.zOn, o=document.querySelector('#bme'), old=o&&o.src; _bg.apply(this,arguments); const b2=B; if(!b2) return; const g1=b2.gu[u];
-    if(g1&&g1!==g0){ GFXQ.push({k:gfxKind(b2.me.id,g1),id:b2.me.id,t:b2.me.tera,sel:'#bme',old}); bRender(); } else if(b2.zOn&&!z0){ GFXQ.push({k:'z',sel:'#bme'}); sizeSprites(); } }; }
-{ const _fg=foeGim; foeGim=function(){ const b=B, f=b&&b.foe, g=f&&f.gm, u0=g&&g.used, nm0=f&&SP[f.id]&&SP[f.id][0], o=document.querySelector('#bfoe'), old=o&&o.src; const r=_fg.apply(this,arguments); if(g&&!u0&&g.used) GFXQ.push({k:g.k==='mega'?gfxKind(f.id,'mega'):g.k==='z'?'z':g.k,id:f.id,t:f.tera,sel:'#bfoe',old,n:b.log.length-1,bt:b,info:'.ginfo.f',onm:nm0}); return r; }; }
+    if(g1&&g1!==g0){ if(!ogNoTera(b2.me.id,g1)) GFXQ.push({k:gfxKind(b2.me.id,g1),id:b2.me.id,t:b2.me.tera,sel:'#bme',old}); bRender(); } else if(b2.zOn&&!z0){ GFXQ.push({k:'z',sel:'#bme'}); sizeSprites(); } }; }
+{ const _fg=foeGim; foeGim=function(){ const b=B, f=b&&b.foe, g=f&&f.gm, u0=g&&g.used, nm0=f&&SP[f.id]&&SP[f.id][0], o=document.querySelector('#bfoe'), old=o&&o.src; const r=_fg.apply(this,arguments); if(g&&!u0&&g.used&&!ogNoTera(f.id,g.k)) GFXQ.push({k:g.k==='mega'?gfxKind(f.id,'mega'):g.k==='z'?'z':g.k,id:f.id,t:f.tera,sel:'#bfoe',old,n:b.log.length-1,bt:b,info:'.ginfo.f',onm:nm0}); return r; }; }
 { const _dg=dGimmick; dGimmick=function(m){ const d=D, c=dCur(), p=c&&d.party[c[0]], u=p&&p.real.uid, g0=d&&d.gu[u], z0=p&&p.zOn, o=c&&document.querySelector(`#battle .gsp.dm${c[1]} img`), old=o&&o.src; _dg.apply(this,arguments); if(!p||!D) return; const g1=D.gu[u];
-    if(g1&&g1!==g0) GFXQ.push({k:gfxKind(p.me.id,g1),id:p.me.id,t:p.me.tera,sel:`.gsp.dm${c[1]} img`,old}); else if(p.zOn&&!z0) GFXQ.push({k:'z',sel:`.gsp.dm${c[1]} img`}); if(GFXQ.length) sizeSprites(); }; }
+    if(g1&&g1!==g0){ if(!ogNoTera(p.me.id,g1)) GFXQ.push({k:gfxKind(p.me.id,g1),id:p.me.id,t:p.me.tera,sel:`.gsp.dm${c[1]} img`,old}); } else if(p.zOn&&!z0) GFXQ.push({k:'z',sel:`.gsp.dm${c[1]} img`}); if(GFXQ.length) sizeSprites(); }; }
 /* 双打里对方 Mega 进化 / 太晶化 / 极巨化，原来没有变身动画（也就没有变身音效）：跟单打一样排进动画队列（Kris 2026-11-19） */
 { const _dfg=dFoeGim; dFoeGim=function(f){ const d=D, g=f&&f.gm, u0=g&&g.used, nm0=f&&SP[f.id]&&SP[f.id][0], sl=d?d.fo.findIndex(i=>d.foes[i]===f):-1, o=sl>=0&&document.querySelector(`#battle .gsp.df${sl} img`), old=o&&o.src; const r=_dfg.apply(this,arguments);
-  try{ if(g&&!u0&&g.used&&sl>=0&&g.k!=='z'&&(g.k!=='mega'||MEGA[f.id]===undefined)) GFXQ.push({k:g.k==='mega'?gfxKind(f.id,'mega'):g.k,id:f.id,t:f.tera,sel:`.gsp.df${sl} img`,old,n:d.log.length-1,bt:d,info:`.ginfo.df${sl}`,onm:nm0}); }catch(e){} return r; }; }
+  try{ if(g&&!u0&&g.used&&sl>=0&&g.k!=='z'&&(g.k!=='mega'||MEGA[f.id]===undefined)&&!ogNoTera(f.id,g.k)) GFXQ.push({k:g.k==='mega'?gfxKind(f.id,'mega'):g.k,id:f.id,t:f.tera,sel:`.gsp.df${sl} img`,old,n:d.log.length-1,bt:d,info:`.ginfo.df${sl}`,onm:nm0}); }catch(e){} return r; }; }
 
 /* ---------- 宝可梦从精灵球出场（Kris 2026-10-31）：精灵球划一道弧线飞到位置 → 落地一弹 → 上半边打开 → 白光炸开、星星四散 → 宝可梦从白色的小剪影变大现身。
    对战开始、换宝可梦、对方派出下一只都会播；野生宝可梦是自己跳出来的，不用精灵球。画面中途重画时会接着播，不会断 ---------- */
@@ -13598,9 +13601,17 @@ const ogFormNm=id=>{ const b=+(Object.keys(OGT).find(k=>OGT[k][0]===id||+k===id)
 const ogIsT=o=>!!(o&&OGTF.has(o.id));
 /* 厄诡椪太晶形态没有背面图（smogon 的「背面」其实也是正面）：背面借用同一个面具的普通形态背面，不再用左右翻转的正面（Kris 2026-12-19） */
 Object.keys(OGT).forEach(b=>{ const f=OGT[b][0]; if(SPB[b]) SPB[f]=SPB[b]; if(SPBS[b]) SPBS[f]=SPBS[b]; });
-function ogTera(o,C){ const g=o&&OGT[o.id]; if(!g||!o.tera) return; o.tera=g[1]; const nm=fcNm(o), L=(C===SC1?B:D).log; for(let i=L.length-1;i>=0;i--) if(/太晶化了！变成 .* 属性/.test(L[i])){ L.splice(i,1); break; } fcTo(o,g[0],`${nm} 的特性：面影辉映！变成了「${ogFormNm(o.id)}」，${g[1]} 系技能威力 ×2`); try{ C.log(stgText(C,o,{[g[2]]:1})); }catch(e){} }
+function ogTera(o,C){ const g=o&&OGT[o.id]; if(!g||!o.tera) return; o.tera=g[1]; const nm=fcNm(o), L=(C===SC1?B:D).log; for(let i=L.length-1;i>=0;i--) if(/太晶化了！变成 .* 属性/.test(L[i])){ L.splice(i,1); break; } let up=''; try{ up=stgText(C,o,{[g[2]]:1}); }catch(e){} fcTo(o,g[0],`${nm} 的特性：面影辉映！变成了「${ogFormNm(o.id)}」，${g[1]} 系技能威力 ×2${up?'。'+up:''}`); }   /* 能力提升写在同一句（跟威吓等特性一样），特性标签和提升箭头一起放（Kris 2026-12-28） */
 const ogPre=o=>{ const g=o&&OGT[o.id]; return g?g[1]:null; };
-{ const _bg=bGimmick; bGimmick=function(m){ const b=B; if(m==='tera'&&b&&b.mon&&OGT[b.me.id]) b.mon.__ogT=b.mon.tera, b.mon.tera=ogPre(b.me); const r=_bg.apply(this,arguments); try{ if(m==='tera'&&B&&B.mon&&'__ogT' in B.mon){ B.mon.tera=B.mon.__ogT; delete B.mon.__ogT; ogTera(B.me,SC1); saveActive(); bRender(); } }catch(e){ console.warn(e); } return r; }; }
+{ const _bg=bGimmick; bGimmick=function(m){ const b=B; if(m==='tera'&&b&&b.mon&&OGT[b.me.id]) b.mon.__ogT=b.mon.tera, b.mon.tera=ogPre(b.me); const r=_bg.apply(this,arguments); try{ if(m==='tera'&&B&&B.mon&&'__ogT' in B.mon){ B.mon.tera=B.mon.__ogT; delete B.mon.__ogT; ogTera(B.me,SC1); saveActive(); bRender(); if(B.menu==='fight'&&B.me.tera) ogShowLog(B); } }catch(e){ console.warn(e); } return r; }; }
+/* 面影辉映的「特性」标签和攻击提升箭头要等战斗文字显示才放（Kris 2026-12-28：在招式画面按太晶，要退回去才看到，像是后来才触发）：
+   先切到显示战斗文字的画面，让变身特效 → 特性标签 → 能力提升箭头接着放完，再自动回到招式画面；中途按了别的按钮就不再切回去 */
+function ogShowLog(b){ b.menu='main'; b.__ogBack=1; bRender(); const t0=performance.now(); let calm=0;
+  const tick=()=>{ if(B!==b||b.over||!b.__ogBack) return; if(b.menu!=='main'){ delete b.__ogBack; return; }
+    const busy=GFXQ.length||(typeof FCQ!=='undefined'&&FCQ.length)||performance.now()<GFXEND||(ABFX.q.get(b)||[]).length||b.__abT||b.busy||(b.beats&&b.beats.length);
+    calm=busy?0:calm+1; if(performance.now()-t0<700||calm<7){ setTimeout(tick,150); return; }   /* 都放完再等约 1 秒（箭头动画 1.1 秒） */
+    delete b.__ogBack; b.menu='fight'; bRender(); };
+  setTimeout(tick,150); }
 { const _dg=dGimmick; dGimmick=function(m){ const pre=m==='tera'&&D?D.party.filter(p=>OGT[p.me.id]&&!p.me.tera):[]; pre.forEach(p=>{ p.real.__ogT=p.real.tera; p.real.tera=ogPre(p.me); }); const r=_dg.apply(this,arguments);
     try{ pre.forEach(p=>{ p.real.tera=p.real.__ogT; delete p.real.__ogT; if(p.me.tera) ogTera(p.me,SC2); }); if(pre.length) dRender(); }catch(e){ console.warn(e); } return r; }; }
 { const _fg=foeGim; foeGim=function(){ const f=B&&B.foe, g=f&&f.gm; if(g&&!g.used&&g.k==='tera'&&OGT[f.id]) g.t=ogPre(f); const r=_fg.apply(this,arguments); try{ if(g&&g.k==='tera'&&f&&f.tera&&OGT[f.id]) ogTera(f,SC1); }catch(e){} return r; }; }
@@ -13643,7 +13654,7 @@ function devFcPrep(k,m){ const b=SGBASE[m.id]; if(b){ const sk=Object.keys(SGFOR
   if(!/^(fc|ogt)/.test(k)) return; const id=DEV_FIX[k], mv=m.mv;
   if(id===555) m.ab=2; if(id===648) mv[0]=547; if(id===845) mv[0]=57; if(id===681){ mv[0]=442; mv[3]=588; } }
 function devFcGo(k,b,go){ const id=DEV_FIX[k], me=b.me;
-  if(k.startsWith('ogt')){ const o=document.querySelector('#bme'), old=o&&o.getAttribute('src'); b.gu[b.mon.uid]='tera'; me.tera=OGT[me.id]?OGT[me.id][1]:'草'; b.log.push(`${SP[me.id][0]} 太晶化了！变成 ${me.tera} 属性`); GFXQ.push({k:'tera',id:me.id,t:me.tera,sel:'#bme',old}); ogTera(me,SC1); saveActive(); return bRender(); }
+  if(k.startsWith('ogt')){ const o=document.querySelector('#bme'), old=o&&o.getAttribute('src'); b.gu[b.mon.uid]='tera'; me.tera=OGT[me.id]?OGT[me.id][1]:'草'; b.log.push(`${SP[me.id][0]} 太晶化了！变成 ${me.tera} 属性`); ogTera(me,SC1); saveActive(); return bRender(); }
   if(id===351||id===421){ b.wx='sun'; b.wxT=5; b.log.push('（测试）阳光变得强烈了！'); fcWxAll(); saveActive(); return bRender(); }
   if(id===555||id===774){ b.mh=Math.max(1,Math.floor(b.mx/2)); b.log.push(`（测试）${SP[me.id][0]} 的 HP 降到一半了`); fcEnd(); saveActive(); return bRender(); }
   if(id===746){ b.mh=Math.max(1,Math.floor(b.mx/4)); b.log.push(`（测试）${SP[me.id][0]} 的 HP 降到 1/4 了`); fcEnd(); saveActive(); return bRender(); }
@@ -22410,7 +22421,7 @@ function tfpCheck(){ try{ const [b,L]=tfpSlots(); if(!b||b.over){ if(!b) TFP.see
       const who=(mine?'':'对方的 ');
       const n0=GFXN-GFXQ.length-(performance.now()<GFXEND?1:0); if(old.id!==o.id&&SP[old.id]&&BASE6[old.id]&&BASE6[o.id]) TFP.q.push({who,from:old.id,to:o.id,n0});
       if(!old.dyn&&dyn) TFP.q.push({who,dyn:1,id:o.id,a:old.mx,b:mx,n0});
-      if(!old.tera&&tera&&!(typeof ogIsT==='function'&&ogIsT(o))) TFP.q.push({who,tera,id:o.id,n0}); });
+      if(!old.tera&&tera&&!(typeof ogIsT==='function'&&(ogIsT(o)||OGT[o.id]))) TFP.q.push({who,tera,id:o.id,n0}); });
     if(TFP.q.length&&!TFP.busy&&!TFP.wait){ TFP.wait=1; setTimeout(()=>{ TFP.wait=0; tfpNext(); },1000); } }catch(e){ console.warn(e); } }   /* 等变身动画放完再弹 */
 /* 等回放播到变身那一步、变身动画（形态变化 / Mega / 太晶 / 极巨）都放完才弹（Kris 2026-12-10：传说宝可梦挑战换阶段时，回放还没播到就先弹了） */
 /* 2026-12-16：选了 Mega 等按钮时数据就先变了（还没出招），以前一看到「没在回放」就弹，所以点「战斗」/ 按钮时就跳出来；
