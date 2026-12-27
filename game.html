@@ -1882,7 +1882,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v906';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v907';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2658,7 +2658,7 @@ let boxF={tag:'',g:'',q:'',sort:'lv',dir:1,n:60,ty:[],rr:'',ct:''};   /* dir：1
 let BDD='';   /* 筛选栏现在打开的弹出面板：ty / rr / ct / so（排序） */
 const BSORTS=[['lv','按等级','高→低','低→高'],['id','按编号','小→大','大→小'],['rar','按稀有度','高→低','低→高'],['new','最近获得','新→旧','旧→新']];
 const BRR=[['r1','普通'],['r2','稀有'],['r3','超稀有'],['r4','传说'],['l2','神兽'],['l3','幻兽']];
-const brrOK=(m,r)=>{ const f=SP[m.id][10]||0, k=SP[m.id][3]; return r[0]==='l'?f===+r[1]:f<2&&k===+r[1]; };
+const brrOK=(m,r)=>{ const f=SP[m.id][10]||0, k=SP[m.id][3]; return r[0]==='l'?f===+r[1]:r==='r4'?(f>=2||k>=4):f<2&&k===+r[1]; };   /* 「传说」= 神兽 + 幻兽（Kris 2026-12-27） */
 const boxActive=()=>(boxF.ty.length?1:0)+(boxF.rr?1:0)+(boxF.ct?1:0)+(boxF.tag?1:0)+(boxF.g?1:0)+(boxF.q.trim()?1:0);
 const BOXSORT={lv:(a,b)=>b.lv-a.lv||b.exp-a.exp,id:(a,b)=>a.id-b.id,rar:(a,b)=>SP[b.id][3]-SP[a.id][3]||b.lv-a.lv,new:(a,b)=>b.uid-a.uid};
 function boxList(){ const q=boxF.q.trim().toLowerCase(); return S.mons.filter(m=>(!boxF.tag||tagsOf(m).includes(boxF.tag))&&(!boxF.ty.length||boxF.ty.includes(SP[m.id][2])||boxF.ty.includes(SP[m.id][8]))&&(!boxF.rr||brrOK(m,boxF.rr))&&(!boxF.ct||(m.tags||[]).includes(boxF.ct))&&(!boxF.g||gOf(m)===boxF.g)&&(!q||SP[m.id][0].includes(q)||SP[m.id][1].toLowerCase().includes(q)||String(m.id)===q||(q.length>1&&(abName(abOf(m)).includes(q)||NATS[natOf(m)][0]===q)))).sort((a,b)=>(BOXSORT[boxF.sort]||BOXSORT.lv)(a,b)*(boxF.dir||1)); }   /* 也能搜特性、性格（2026-12-18） */
@@ -10217,6 +10217,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-27',null,'我的宝可梦：稀有度筛选的「传说」= 神兽 + 幻兽（原本是 0）'],
   ['2026-12-27',null,'拿掉「战力」：我的宝可梦卡片、排序（按战力）、队伍页、主页队伍卡都不再显示战力（对战配对在后台照算，不影响）'],
   ['2026-12-27',null,'阿尔宙斯换石板不再跑位：各石板样子的图四周多余留白裁掉，和一般样子一样大，对战中换石板时位置、大小都不变'],
   ['2026-12-27',null,'宝可梦中心：点「队伍 / 牧场」不会再重复多出一排分页按钮'],
