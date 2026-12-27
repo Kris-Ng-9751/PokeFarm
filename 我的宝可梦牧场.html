@@ -990,8 +990,8 @@ html.dark .warea.wbg .wgrid{background:linear-gradient(90deg,rgba(14,18,16,.7),r
 .brc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .brch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.brch b{font-size:14.5px}.brch small{font-size:12px;color:var(--ink2)}
 .brfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
-.brf{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 8px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
-.brf b{font-size:12px}.brf small{font-size:10.5px;color:var(--ink2)}.brf i{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:10px;color:var(--muted)}
+.brf{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.brf b{font-size:12px}.brf small{font-size:10.5px;color:var(--ink2)}.brf i{font-style:normal;font-size:11px;font-weight:700;color:var(--ink2);margin-top:1px}
 .brf.on{border-color:var(--leaf);background:#e6f2d8}.brf.on::after{content:"✓";position:absolute;top:2px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--leaf);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
 .brpv{display:grid;grid-template-columns:auto auto auto 1fr;gap:2px 8px;align-items:baseline;font-size:12.5px;background:#f6f8ef;border-radius:8px;padding:6px 10px}.brpv span{color:var(--ink2)}.brpv em{font-style:normal;color:var(--muted)}.brpv b.up{color:#2f8a3a}
 .brca{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}.brq b{min-width:26px;text-align:center}
@@ -1876,7 +1876,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v919';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v920';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -7845,9 +7845,9 @@ function rFarm(){
   const growMs=(k,i)=>berryMs(k,i);
   /* 新版面（Kris 2026-11-06 给的图）：每块地是一张带篱笆的泥土卡片，编号、树果、地力、植物、进度、倒计时、浇水 / 收获按钮 */
   const cards=Array.from({length:FARM_MAX},(_,i)=>{
-    if(i>=n){ const pr=FARM_BUY[i-FARM_BASE], next=i===n; return `<div class="fp lock"><i class="fpn">${i+1}</i><div class="fpd"><b class="fpt">未开放</b><span class="fpl">${next?'用金币购买':'先买前一块地'}</span>${plantSvg(3)}<button class="fpb" data-pbuy="${i}" ${next?'':'disabled'}>${coinIcon(14)} ${pr.toLocaleString()} 购买</button></div></div>`; }
+    if(i>=n){ const pr=FARM_BUY[i-FARM_BASE], next=i===n; return `<div class="fp lock"><i class="fpn">${i+1}</i><div class="fpd"><span class="fpl">${next?'用金币购买':'先买前一块地'}</span>${plantSvg(3)}<button class="fpb" data-pbuy="${i}" ${next?'':'disabled'}>${coinIcon(14)} ${pr.toLocaleString()} 购买</button></div></div>`; }
     const pl=S.farm.p[i], lv=plv(i), up=lv<5?`<button class="fpl up" data-pup="${i}" title="地力升级：成熟快 8%、每次多收 1 个">地力 Lv${lv}/5 ⬆ ${PLV_COST[lv+1].toLocaleString()}</button>`:`<span class="fpl">地力 Lv${lv}/5</span>`;
-    if(!pl) return `<div class="fp"><i class="fpn">${i+1}</i><div class="fpd"><b class="fpt">空地</b>${up}${plantSvg(3)}<button class="fpb" data-plant="${i}" ${farmSel?'':'disabled'}>🌱 种植</button></div></div>`;
+    if(!pl) return `<div class="fp"><i class="fpn">${i+1}</i><div class="fpd">${up}${plantSvg(3)}<button class="fpb" data-plant="${i}" ${farmSel?'':'disabled'}>🌱 种植</button></div></div>`;
     const total=growMs(pl.k,i), left=pl.ready-now, rd=left<=0;
     return `<div class="fp ${rd?'ready':''}"><i class="fpn">${i+1}</i><div class="fpd"><b class="fpt">${iImg(pl.k,24)} ${ITEMS[pl.k][0]}</b>${up}${btHtml(pl.k,pl.ready,total)}<div class="fpbar"><i style="width:${Math.min(100,Math.round(100*(1-left/total)))}%" data-xbr="${pl.ready}" data-xbd="${total}"></i></div><div class="fptm">⌛ <span data-fl="${pl.ready}">${rd?'成熟了！':'还要 '+fmtT(left)}</span></div>${rd?`<button class="fpb go" data-harv="${i}">🧺 收获（${2+lv-1+farmBonus()}–${4+lv-1+(pl.w?1:0)+farmBonus()} 个）</button>`:`<button class="fpb" data-water="${i}" ${pl.w?'disabled':''}>💧 ${pl.w?'已浇水':'浇水（少等 25%）'}</button>`}</div></div>`; }).join('');
   const bulk=(k)=>L>=FARM_BULK[k]?'':`（Lv${FARM_BULK[k]} 开放）`;
@@ -10234,6 +10234,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28','raise','培育的树果喂食：数量自己占一行，不再压到「经验 +18」；农场的空地 / 未开放不再重复写两次，手机上树果名字也不会压到右上角的标签'],
   ['2026-12-28','adv','珍宝阁抽宝可梦的卡池多了「回收重复宝可梦」开关（默认关）：打开后，抽到「我的宝可梦」里已经有的种类，直接换成星尘；神兽、幻兽、异色不回收。原本「种类、性别、性格都一样会自动换星尘」的规则取消，改由这个开关决定'],
   ['2026-12-28','raise','我的宝可梦：「派遣中」标签移到卡片左上角，和「队伍」一样；队伍页的「队伍属性分析」改成弹窗；属性筛选按钮只显示选了几个（例如「属性 3」），不再把选的属性全部列出来'],
   ['2026-12-28','item','商场不再直接卖超级石和专属 Z 纯晶（属性 Z 纯晶照常卖）：超级石从超级进化挑战、珍宝阁首次抽到神兽 / 幻兽、宝箱、矿洞、探索等拿，专属 Z 纯晶从抽道具、超稀有自选券、宝箱等拿；每日特惠和拍卖偶尔还会出现。已经有的不受影响'],
@@ -24081,7 +24082,7 @@ canvas.fxov{background:none!important;border:0!important;border-radius:0!importa
 .fp.st-ready{box-shadow:inset 0 -3px 0 #5f9a3a,0 0 0 3px #f2b632,0 0 18px #f2b63288;animation:fprd 2.2s ease-in-out infinite}.fp.st-ready .fpst{background:#f2b632;color:#fff}
 .fp.st-ready svg,.fp.st-ready .fpd>svg{animation:fpsway 1.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes fprd{50%{box-shadow:inset 0 -3px 0 #5f9a3a,0 0 0 3px #ffd56a,0 0 26px #f2b632aa}}@keyframes fpsway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
-.fp.st-lock{filter:none!important;opacity:1!important}.fp.st-lock:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#9a9a9a;mix-blend-mode:saturation;pointer-events:none;z-index:1}.fp.st-lock .fpst{background:#888;color:#fff}
+.fp.st-lock{filter:none!important;opacity:1!important}.fp.st-lock:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#9a9a9a;mix-blend-mode:saturation;pointer-events:none;z-index:1}.fp.st-lock .fpst{background:#888;color:#fff}@media(max-width:740px){.fp.st-ready .fpst,.fp.st-grow .fpst{display:none}}   /* 手机上卡片窄，树果名字会压到标签；下面本来就写着成熟 / 倒计时（Kris 2026-12-28） */
 .fp.st-lock .fpb{position:relative;z-index:3}.fp.st-lock .fpb:not(:disabled){background:linear-gradient(180deg,#f6c445,#e0a020);color:#fff;border-color:#c88a00;box-shadow:0 3px 0 #b07800;opacity:1}   /* 未开放的地变灰，但能买的那块的「购买」按钮保留颜色（Kris 2026-12-26） */
 .fmto{font-size:12.5px;color:var(--ink2)}.fmto b{color:var(--ink)}
 .fm.fmrd{border-color:#e0a020;box-shadow:0 0 0 2px #f2b63255,0 0 16px #f2b63266;animation:fprd 2.2s ease-in-out infinite}.fm.fmrd .fbox img{animation:fmhop 1.1s ease-in-out infinite}@keyframes fmhop{50%{transform:translateY(-4px)}}
