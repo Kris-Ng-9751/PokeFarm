@@ -1876,7 +1876,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v917';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v918';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -6552,7 +6552,7 @@ function rBag(){ if(!BAGTABS.some(x=>x[0]===bagTab)) bagTab='items';
   } else if(bagTab==='mega'){   /* 超级石（Kris 2026-10-29）：全部列出，没有的变灰；按「携带」只列出对应的宝可梦 */
     const ks=Object.keys(STONES).sort((a,b)=>STONES[a].sp-STONES[b].sp), own=ks.filter(k=>(S.items[k]||0)>0||bagOff(k).length);
     const line=k=>{ const n=S.items[k]||0, who=bagOff(k), has=n>0||who.length; return `<div class="item" style="${has?'':'opacity:.45'}"><div class="l">${iImg(k,32)}<div style="min-width:0"><b>${ITEMS[k][0]} ×${n}</b>${who.length?` <span class="tag r3">${who.length} 只携带中</span>`:''}<div class="muted">${SP[STONES[k].sp][0]} 用${who.length?' · 携带：'+who.map(x=>SP[x.id][0]).join('、'):''}</div></div></div><div class="row">${offBtn(k)}<button class="btn" data-hold="${k}" ${n?'':'disabled'}>${n?'携带':'没有'}</button></div></div>`; };
-    body=`<div class="card"><h2>超级石</h2><div class="muted" style="margin-bottom:8px">传说道具。让对应的宝可梦携带，战斗里用超级手环 Mega 进化（放在「Z纯晶 / 超级石」这一格，和携带道具分开）。已收集 ${own.length} / ${ks.length}。</div><div class="list">${ks.map(line).join('')}</div></div>`;
+    body=`<div class="card"><h2>超级石</h2><div class="muted" style="margin-bottom:8px">传说道具。让对应的宝可梦携带，战斗里用超级手环 Mega 进化（放在「Z纯晶 / 超级石」这一格，和携带道具分开）。商场不卖，打赢「超级进化挑战」会送，其他来源看指南「哪里能得到」。已收集 ${own.length} / ${ks.length}。</div><div class="list">${ks.map(line).join('')}</div></div>`;
   } else if(bagTab==='mochi'){   /* 粘糕：按「使用」再选宝可梦，每种最多吃 3 个 */
     body=`<div class="card"><h2>粘糕</h2><div class="muted" style="margin-bottom:8px">传说道具。每个让一项基础点数 +10，每一种最多吃 3 个；净空粘糕会把基础点数全部清掉。不能拍卖、不能交换。</div>
     <div class="list">${Object.keys(MOCHI).map(k=>{ const n=S.items[k]||0; return `<div class="item" style="${n?'':'opacity:.45'}"><div class="l">${iImg(k,32)}<div style="min-width:0"><b>${ITEMS[k][0]} ×${n}</b><div class="muted">${ITEMS[k][1]}</div></div></div><div class="row"><button class="btn" data-bmochi="${k}" ${n?'':'disabled'}>使用</button></div></div>`; }).join('')}</div></div>`;
@@ -6745,7 +6745,9 @@ const rareNeed=k=>`稀有道具，训练家 ${RARE[k]} 星后开放（现在 ${m
 const evoPrice=k=>/之石$/.test(ITEMS[k][0])?400:600;
 const tmPrice=n=>MV[TMS[n]][2]?3000+MV[TMS[n]][2]*50:5000;   /* ×10（Kris 2026-10-30） */
 let shopTab='deal', shopF={t:'',n:40};
-const SHOPTABS=[['deal','每日特惠'],['med','药品'],['berry','树果'],['ball','精灵球'],['evo','进化道具'],['mega','超级石'],['zc','Z 纯晶'],['hold','携带道具'],['tm','技能机器 TM']];
+const SHOPTABS=[['deal','每日特惠'],['med','药品'],['berry','树果'],['ball','精灵球'],['evo','进化道具'],['zc','Z 纯晶'],['hold','携带道具'],['tm','技能机器 TM']];
+/* 商场不直接卖超级石和专属 Z 纯晶（Kris 2026-12-28）：从挑战、珍宝阁、宝箱、矿洞等拿；每日特惠、拍卖、交换偶尔还会出现 */
+const noShop=k=>!!(STONES[k]||(ZC[k]&&ZC[k].sp));
 function pay(c){ if(S.coins<c){ toast('金币不够'); return false; } S.coins-=c; return true; }
 function buyClick(e){
   const b=e.target.closest('[data-buy]'); if(!b) return; const [kind,key,q]=b.dataset.buy.split(':'); const n=+q||1;
@@ -6757,7 +6759,7 @@ function buyClick(e){
 $('#main').addEventListener('click',buyClick);
 $('#main').addEventListener('click',e=>{ const b=e.target.closest('[data-deal]'); if(!b) return; dealsFor(); const d=S.deals.list[+b.dataset.deal]; if(!d||d.bought) return; if(!pay(d.price)) return; d.bought=1; S.items[d.k]=(S.items[d.k]||0)+d.n; toast(`买了 ${ITEMS[d.k][0]} ×${d.n}（特价）`); save(); refresh(); });
 function dealsFor(){ if(S.deals&&S.deals.day===today()){ S.deals.list.forEach(d=>{ if(d.bought) return; if(itemRar(d.k)===3&&d.n>1){ d.n=1; } const f=priceOf(d.k)*d.n; if(f!==d.full){ const r=d.price/d.full; d.full=f; d.price=Math.max(1,Math.round(f*r)); } }); return; }   /* 价格改过：今天还没买的特惠跟着商场价重算，折扣不变 */ const keys=Object.keys(ITEMS).filter(k=>!['megaring','dynaband','teraorb','zring','tm','zc_ultranecrozium-z'].includes(k)&&(PRICE2[k]||BALLPRICE[k]||ITEMPRICE[k]||(EVOITEMS.includes(k)))&&!unlockText(k)&&!(k.startsWith('b_')&&!BALLPRICE[k])); const list=[]; const used=new Set();
-  while(list.length<6&&used.size<keys.length){ const k=keys[Math.floor(Math.random()*keys.length)]; if(used.has(k)) continue; if(itemRar(k)===3&&(list.some(d=>itemRar(d.k)===3)||Math.random()<.8)) continue;   /* 传说道具每天最多 1 件，而且不常出（超级石数量多，不压低会占满特惠） */ used.add(k); const n=(k.startsWith('ms_')||k.startsWith('zc_')||/^i\d/.test(k)||itemRar(k)>=2)?1:[3,5,5,10][Math.floor(Math.random()*4)], full=priceOf(k)*n, price=Math.max(1,Math.round(full*(.45+Math.random()*.3))); list.push({k,n,full,price,bought:0}); }
+  while(list.length<6&&used.size<keys.length){ const k=keys[Math.floor(Math.random()*keys.length)]; if(used.has(k)) continue; if(noShop(k)&&(list.some(d=>noShop(d.k))||Math.random()<.85)) continue;   /* 商场不卖的超级石、专属 Z 纯晶：特惠只偶尔出现，一天最多 1 件（Kris 2026-12-28） */ if(itemRar(k)===3&&(list.some(d=>itemRar(d.k)===3)||Math.random()<.8)) continue;   /* 传说道具每天最多 1 件，而且不常出（超级石数量多，不压低会占满特惠） */ used.add(k); const n=(k.startsWith('ms_')||k.startsWith('zc_')||/^i\d/.test(k)||itemRar(k)>=2)?1:[3,5,5,10][Math.floor(Math.random()*4)], full=priceOf(k)*n, price=Math.max(1,Math.round(full*(.45+Math.random()*.3))); list.push({k,n,full,price,bought:0}); }
   S.deals={day:today(),list}; }
 /* ---------- 商场：购买 / 出售（Kris 2026-10-30）：出售背包里的道具换金币。普通道具按商场价的一半收购；传说道具（超级石、特性胶囊、石板、宝石、粘糕等）一律 25000；手环 / 腕带这类关键道具不收 ---------- */
 let shopMode='buy', sellF=-1;
@@ -6769,7 +6771,7 @@ const qtyBuy=(k,pr)=>`<input type="number" class="qty" min="1" max="999" value="
 $('#main').addEventListener('input',e=>{ const inp=e.target.closest('.qty'); if(!inp) return; const b=inp.parentNode.querySelector('[data-buyq]'); if(!b) return; const max=+inp.max||999, n=Math.max(1,Math.min(max,Math.floor(+inp.value||1))), tot=(+b.dataset.pr)*n, q=b.querySelector('.qp'); if(q) q.textContent=tot.toLocaleString(); b.disabled=S.coins<tot; });
 $('#main').addEventListener('change',e=>{ const inp=e.target.closest('.qty'); if(!inp) return; const max=+inp.max||999; inp.value=Math.max(1,Math.min(max,Math.floor(+inp.value||1))); });
 $('#main').addEventListener('click',e=>{ const b=e.target.closest('[data-buyq]'); if(!b) return; const k=b.dataset.buyq, n=qtyOf(b,999);
-  if(RARE[k]) return toast('神奇糖果是稀有道具，商场不卖'); const ul=unlockText(k); if(ul) return toast(ul); const p=priceOf(k)*n; if(!pay(p)) return; S.items[k]=(S.items[k]||0)+n; toast(`买了 ${ITEMS[k][0]} ×${n}`); refresh(); });
+  if(RARE[k]) return toast('神奇糖果是稀有道具，商场不卖'); if(noShop(k)) return toast('这个商场不卖'); const ul=unlockText(k); if(ul) return toast(ul); const p=priceOf(k)*n; if(!pay(p)) return; S.items[k]=(S.items[k]||0)+n; toast(`买了 ${ITEMS[k][0]} ×${n}`); refresh(); });
 function rShop(){
   const row=(l,r)=>`<div class="item"><div class="l">${rowImg(l)}<div style="min-width:0">${l}</div></div><div class="row">${r}</div></div>`;
   const buyRow=k=>{ const pr=priceOf(k), ul=unlockText(k), bv=BERRY[k]; return row(`<b>${ITEMS[k][0]}</b> <span class="muted">持有 ${S.items[k]||0}</span><div class="muted">${ITEMS[k][1]}${bv?` · 生长 ${BERRY_H[k]||2} 小时`:''}</div>`, ul?`<span class="tag">${ul}</span>`:qtyBuy(k,pr)); };
@@ -6784,12 +6786,10 @@ function rShop(){
     body=`<div class="card"><h2>药品</h2><div class="muted" style="margin-bottom:8px">战斗道具要通关条件够了才能买（见指南「等级开放」）。经验糖果不受限制。</div><div class="list">${['berry','potion','abcap','pp_up','pp_max',...VIT_K,...Object.keys(MED)].map(buyRow).join('')}</div></div>`;
   } else if(shopTab==='berry'){
     body=`<div class="card"><h2>树果</h2><div class="muted" style="margin-bottom:8px">树果可以直接用，也可以拿到「农场」种出更多。</div><div class="list">${Object.keys(BERRY).map(buyRow).join('')}</div></div>`;
-  } else if(shopTab==='mega'){
-    body=`<div class="card"><h2>超级石</h2><div class="muted" style="margin-bottom:8px">让宝可梦携带，战斗里用超级手环 Mega 进化。</div><div class="list">${Object.keys(STONES).sort((a,b)=>STONES[a].sp-STONES[b].sp).map(buyRow).join('')}</div></div>`;
   } else if(shopTab==='hold'){   /* 携带道具：火焰宝珠、剧毒宝珠、红线、生命宝珠（Kris 2026-11-04） */
     body=`<div class="card"><h2>携带道具</h2><div class="muted" style="margin-bottom:8px">让宝可梦携带（背包「携带道具」或宝可梦详情里选），战斗里自动起作用；和超级石 / Z 纯晶占同一个位置，一只只能带一个。</div><div class="list">${[...Object.keys(HOLDI),...Object.keys(HDBR_RES),'br_petaya','br_apicot','br_jaboca','br_rowap'].map(buyRow).join('')}</div></div>`;
   } else if(shopTab==='zc'){
-    body=`<div class="card"><h2>Z 纯晶</h2><div class="muted" style="margin-bottom:8px">属性 Z 纯晶：对应属性的技能变 Z 招式；专属 Z 纯晶：只有指定宝可梦能用。要搭配 Z 手环。</div><div class="list">${Object.keys(ZC).filter(k=>k!=='zc_ultranecrozium-z').map(buyRow).join('')}</div></div>`;
+    body=`<div class="card"><h2>Z 纯晶</h2><div class="muted" style="margin-bottom:8px">对应属性的技能变 Z 招式，要搭配 Z 手环。专属 Z 纯晶商场不卖：抽道具、宝箱、矿洞和超稀有自选券能拿到。</div><div class="list">${Object.keys(ZC).filter(k=>!noShop(k)).map(buyRow).join('')}</div></div>`;
   } else if(shopTab==='ball'){
     body=`<div class="card"><h2>精灵球</h2><div class="muted" style="margin-bottom:8px">一共 ${BALLS.length} 种。大师球、起源球、贵重球、公园球不卖，只能在别处得到。</div><div class="list">${BALLS.map(x=>row(`<b>${x.n}</b> <span class="muted">持有 ${S.items[x.k]||0}</span><div class="muted">${x.d}</div>`,BALLPRICE[x.k]?qtyBuy(x.k,priceOf(x.k)):'<span class="tag">非卖品</span>')).join('')}</div></div>`;
   } else if(shopTab==='evo'){
@@ -10051,7 +10051,7 @@ const ENN_X={"10161":"Galarian Meowth","10162":"Galarian Ponyta","10163":"Galari
 })();
 const FORM_WILD={}; for(const b in FORMS){ const l=FORMS[b].filter(f=>f<10077||f>10078); if(l.length) FORM_WILD[b]=l; }
 function formRoll(id,cap){ const fs=FORM_WILD[id]; if(!fs) return id; const f=fs[Math.floor(Math.random()*fs.length)]; const chance=SP[id][10]>=2?.5:.3; return Math.random()<chance&&okSp(f,cap)?f:id; }
-const formInfo=f=>{ const b=SP[f]; if(f===10077||f===10078) return `<div class="muted" style="margin:6px 0">原始回归：战斗中让${SP[f===10077?382:383][0]}携带「${f===10077?'蓝色宝珠':'红色宝珠'}」（到商场「超级石」分页买），用超级手环开启，变身后天气变成${f===10077?'强烈的大雨':'强烈的大日照'}，一般的天气盖不掉它。</div>`; if(f>=10169&&f<=10171) return `<div class="muted" style="margin:6px 0">伽勒尔的样子：是神兽，野外、抽宝可梦、神兽 Boss 里出现时，有一半的机会是伽勒尔的样子。</div>`; const rg=(typeof REGFORM!=='undefined'&&REGFORM[f])?rgLabel(f).replace(/的样子/,''):'阿罗拉'; return `<div class="muted" style="margin:6px 0">${rg}的样子：野外、抽宝可梦、NPC 的队伍里出现这只宝可梦时，有 30% 的机会是${rg}的样子（等级够了才会出现），属性和普通的不一样。${EVO[f]?'进化：'+EVO[f].map(e=>evNm(e.to)+'（'+evoText(e).replace(/ ×\d+$/,'')+'）').join('、')+'。':''}</div>`; };
+const formInfo=f=>{ const b=SP[f]; if(f===10077||f===10078) return `<div class="muted" style="margin:6px 0">原始回归：战斗中让${SP[f===10077?382:383][0]}携带「${f===10077?'蓝色宝珠':'红色宝珠'}」（在宝可梦详情的「专属道具」里领取、带上），用超级手环开启，变身后天气变成${f===10077?'强烈的大雨':'强烈的大日照'}，一般的天气盖不掉它。</div>`; if(f>=10169&&f<=10171) return `<div class="muted" style="margin:6px 0">伽勒尔的样子：是神兽，野外、抽宝可梦、神兽 Boss 里出现时，有一半的机会是伽勒尔的样子。</div>`; const rg=(typeof REGFORM!=='undefined'&&REGFORM[f])?rgLabel(f).replace(/的样子/,''):'阿罗拉'; return `<div class="muted" style="margin:6px 0">${rg}的样子：野外、抽宝可梦、NPC 的队伍里出现这只宝可梦时，有 30% 的机会是${rg}的样子（等级够了才会出现），属性和普通的不一样。${EVO[f]?'进化：'+EVO[f].map(e=>evNm(e.to)+'（'+evoText(e).replace(/ ×\d+$/,'')+'）').join('、')+'。':''}</div>`; };
 let dexForm=0, dexShiny=false, dexTf=0, dexTfFor=0;
 /* 图鉴详情的「变身」按钮（Kris 2026-11-27）：点一下看变身的样子（Mega / 原始回归 / 超极巨化 / 群聚变形 / 羁绊变身 / 究极爆发 / 无极巨化 / 星晶），再点换下一个，最后回到原本的样子 */
 const DEX_TF_IMG={};   /* 武道熊师的超极巨化有一击流、连击流两种（游戏里只有一击流的武道熊师，连击流的超极巨只在图鉴看，图来自 PokeAPI） */
@@ -10206,7 +10206,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('商场价格','购买 / 出售'),`<p>「商场 → 购买」：左边点商品，右边看说明、持有数量，选数量（1 / 5 / 10 / 最大，或 − / ＋ 自己填），看总价和买完剩多少，按「立即购买」后再确认一次。金币不够时按钮会写还差多少；灰色的是已买过的特惠、未解锁或非卖品。手机上点商品会从底部弹出详情。<br>「商场 → 出售」：左边点道具，右边选数量「立即出售」，或「加入清单」一次卖掉好几种。<b>收购价是商场价的一半</b>。宝石、石板、粘糕和手环 / 腕带不能卖。</p>`+gTable(['道具','商场价','出售价'],[['potion','m_super','m_full'],['br_oran','br_sitrus'],['i83','link'],['ball','b_great','b_ultra'],['zc_firium-z','zc_pikanium-z'],['ms_venusaurite','abcap']].flat().filter(k=>ITEMS[k]).map(k=>[`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`,priceOf(k).toLocaleString(),sellPrice(k)?sellPrice(k).toLocaleString():'不能卖']))+`<p class="muted">药品、树果、进化道具、TM 都是原价的 10 倍；普通精灵球 1500，其他球按比例加价；属性 Z 纯晶 15000、专属 Z 纯晶 25000；传说道具 25000，特性胶囊 30000。TM 价格 = 3000 + 威力 × 50（变化招式 5000），买一次可以反复用。</p>`),
   gBox(gH('传说道具'),`<p>超级石、宝珠、大师球等特殊的球、神奇糖果、经验糖果 XL、特性胶囊、宝石、石板、粘糕都是<b>传说道具</b>，宝箱和抽道具里是最稀有的一档。</p><ul class="gul"><li><b>特性胶囊、宝石、石板、粘糕</b>：不能拍卖、不能交换。</li><li><b>宝石、石板、粘糕</b>：不能卖给商场。</li></ul>`),
   gBox(gH('制作','背包 → 制作'),`<p>用背包里的材料合成道具，材料够了就能做，填好数量再按「制作」。现在的配方：</p>`+gTable(['做出','材料'],RECIPES.map(r=>[`<span class="chip">${gIt(r.out,22)} ${ITEMS[r.out][0]}</span>`,Object.entries(r.mat).map(([k,n])=>`<span class="chip">${gIt(k,20)} ${ITEMS[k][0]} ×${n}</span>`).join(' ')]))),
-  gBox(gH('哪里能得到'),`<ul class="gul"><li><b>商场 → 购买</b>：药品、树果、球、进化道具、超级石、Z 纯晶、TM，还有<b>每日特惠</b>。</li><li><b>珍宝阁</b>：抽宝可梦（常驻、每 3 天轮换的活动神兽 / 幻兽——活动卡池里是那只神兽 / 幻兽两种属性的宝可梦）、宝箱、抽道具（单抽 2000 金币，十连 18000 金币；每累计 300 抽送自选道具券）；常驻的<b>宝石卡池</b>和<b>薄荷卡池</b>（种类随机，单抽 2000 金币，十连 18000 金币）；阿尔宙斯活动周还有<b>石板卡池</b>。</li><li><b>制作</b>：在「背包 → 制作」用树果做粘糕。</li><li><b>任务</b>：每周、每月任务全部完成有大奖（每月的送 1 个粘糕）；特别任务能拿稀有道具；道馆重赛拿星送粘糕。</li><li><b>探索、矿洞、钓鱼池、农场</b>：各有奖励。</li><li><b>拍卖、交换</b>：和别的训练家买卖、交换（不能拍卖 / 交换的传说道具除外）。</li><li>还没通关开放的战斗道具，哪里都拿不到。</li></ul>`)].join(''),
+  gBox(gH('哪里能得到'),`<ul class="gul"><li><b>商场 → 购买</b>：药品、树果、球、进化道具、属性 Z 纯晶、TM，还有<b>每日特惠</b>。</li><li><b>超级石</b>（商场不直接卖）：「对战 → 超级进化挑战」第一次打赢送那只的石头；神兽 / 幻兽的在珍宝阁第一次抽到时送；宝箱、任务和研究的稀有道具、矿洞第 100 层起、探索、抽道具的传说保底也有机会，每日特惠和拍卖偶尔出现。</li><li><b>专属 Z 纯晶</b>（商场不直接卖）：抽道具的超稀有档、超稀有自选券、宝箱、稀有道具奖励、矿洞第 100 层起、探索；每日特惠和拍卖偶尔出现。属性 Z 纯晶也能从「霸主宝可梦挑战」拿。</li><li><b>珍宝阁</b>：抽宝可梦（常驻、每 3 天轮换的活动神兽 / 幻兽——活动卡池里是那只神兽 / 幻兽两种属性的宝可梦）、宝箱、抽道具（单抽 2000 金币，十连 18000 金币；每累计 300 抽送自选道具券）；常驻的<b>宝石卡池</b>和<b>薄荷卡池</b>（种类随机，单抽 2000 金币，十连 18000 金币）；阿尔宙斯活动周还有<b>石板卡池</b>。</li><li><b>制作</b>：在「背包 → 制作」用树果做粘糕。</li><li><b>任务</b>：每周、每月任务全部完成有大奖（每月的送 1 个粘糕）；特别任务能拿稀有道具；道馆重赛拿星送粘糕。</li><li><b>探索、矿洞、钓鱼池、农场</b>：各有奖励。</li><li><b>拍卖、交换</b>：和别的训练家买卖、交换（不能拍卖 / 交换的传说道具除外）。</li><li>还没通关开放的战斗道具，哪里都拿不到。</li></ul>`)].join(''),
  adv:()=>[
   gBox(gH('矿洞'),`<p>挖掘（1 小时挖 5 层，不用体力；打开「自动挖掘」后挖完自动领取、再开始下一轮）或派矿工。<b>${MINE_TY.map(gTy).join(' ')}</b> 系的宝可梦最会挖，奖励 ×2。第 100 层起有机会挖到超级石和 Z 纯晶：100–109 层 2%，每深 10 层再 +2%（两种各占一半）。</p><div class="row" style="gap:4px">${[74,95,111,66,208].map(id=>gSp(id,48)).join('')}</div>`),
   gBox(gH('化石复原'),`<p>在矿洞里挖掘（自己挖或派矿工），有机会挖到古代宝可梦的化石：矿洞越深越容易挖到，第 20 层起会挖到更稀有的化石。到「化石复原」页，把化石放进复原机，花 ${FOS_COST} 金币、等 ${FOS_MIN} 分钟，复原出对应的宝可梦（Lv10 起，有机会是异色）。也可以在页面下面的“化石商店”用金币直接买化石（普通 ${FOS_PRICE[2]}、稀有 ${FOS_PRICE[3]}，每天最多 ${FOS_BUY_DAY} 块）。训练家 Lv20 开放；有“一键复原”和“一键领取”。</p>`),
@@ -10234,6 +10234,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28','item','商场不再直接卖超级石和专属 Z 纯晶（属性 Z 纯晶照常卖）：超级石从超级进化挑战、珍宝阁首次抽到神兽 / 幻兽、宝箱、矿洞、探索等拿，专属 Z 纯晶从抽道具、超稀有自选券、宝箱等拿；每日特惠和拍卖偶尔还会出现。已经有的不受影响'],
   ['2026-12-28','raise','重复宝可梦回收中心：「每种保留」下面多了「形态」选单：只保留最终（默认）/ 各形态都保留；选「只保留最终」时还能进化的（第一、第二形态）全部回收，最终形态照「每种保留」留着；队伍、最爱、派遣 / 培育中、带道具的照样不会被换掉。回收中心改选项时不再整个弹窗重画'],
   ['2026-12-28','adv','野外对战升级的数值面板，等「升到 LvN」那句出来、经验条滑满、LEVEL UP! 特效放完才弹出（以前一打赢就先跳出来）；特性标签和能力提升箭头等变身特效放完才出现'],
   ['2026-12-28',null,'厄诡椪戴面具太晶化：只放一次变身特效（面影辉映），不再先放一般的太晶特效、弹「太晶化了！」；在招式画面按太晶后，招式画面照样留着，变身特效放完接着放「特性 面影辉映」和能力提升的箭头；信息栏的「攻击▲1」等箭头出来才显示'],
