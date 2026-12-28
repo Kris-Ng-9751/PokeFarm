@@ -1877,7 +1877,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v922';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v923';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10256,6 +10256,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28',null,'修好：看过「开发者」再去「指南」「背包」「商场」，回来时两页内容混在一起'],
   ['2026-12-28',null,'星尘奖励变多：签到每天都有；每日、每周、每月任务加多；野外打赢 +1、捕捉 +2（每天最多 20）；重复挑战道馆、重赛、四天王重赛、传奇训练家、霸主、讨伐战也给（合计每天最多 30）'],
   ['2026-12-28','adv','焰白酋雷姆的背面图（普通、异色）换成完整的，右边的爪子不会再被切掉'],
   ['2026-12-28',null,'「传说」= 神兽 + 幻兽：标签、筛选、图鉴、抽卡结果、世界 Boss 等全部统一写「传说」（珍宝阁「活动 · 神兽」「活动 · 幻兽」是两个不同的卡池，名字不变）'],
@@ -10911,7 +10912,7 @@ function rDevFx(){ const types=['火','水','草','电','冰','格斗','毒','�
   function morph(el,html){ const t=document.createElement('template'); D0.set.call(t,html); keepF=el!==main||main.__tab===tab; if(el===main) main.__tab=tab; const pre=el===main?window.__mPre:el.__pre; if(pre){ try{ pre(t.content); }catch(e){ console.warn('mPre',e); } } kids(el,t.content);   /* __mPre：页面画完会再整理版面的（指南折叠、商场左右栏、背包格子），先在新内容上整理好再对比，才对得上（Kris 2026-12-27） */
     el.querySelectorAll('.mpb').forEach(b=>{ const p=b.previousElementSibling; if(!p||p.tagName!=='SELECT'||!p.dataset.mp) b.remove(); }); }
   ['main','wallet','nav','subnav'].forEach(id=>{ const el=document.getElementById(id); if(!el) return; let raw=true;   /* 侧边栏的训练家卡片、分页按钮也一样 */
-    Object.defineProperty(el,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(v){ if(!(this===main&&window.__mPre)&&(raw||window.__noMorph||!this.firstChild)){ raw=false; D0.set.call(this,v); return; } raw=false; try{ morph(this,String(v)); }catch(e){ console.warn('morph',e); D0.set.call(this,v); } }});
+    Object.defineProperty(el,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(v){ if(raw&&this===main&&window.__mPre) D0.set.call(this,'');   /* 上一页是整块留着重复用的（开发者工具）：先拿走，不能把它改写成新页面，不然回开发者时两页混在一起（Kris 2026-12-28） */ if(!(this===main&&window.__mPre)&&(raw||window.__noMorph||!this.firstChild)){ raw=false; D0.set.call(this,v); return; } raw=false; try{ morph(this,String(v)); }catch(e){ console.warn('morph',e); D0.set.call(this,v); } }});
     const rc=el.replaceChildren.bind(el); el.replaceChildren=(...a)=>{ raw=true; return rc(...a); }; });
   /* #main 里面的小区块单独改 innerHTML（盒子格子、图鉴格子、列表）也用对比着改（Kris 2026-12-27）；对战画面照旧整块换 */
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){ return D0.get.call(this); },set(v){ PEND.delete(this);
