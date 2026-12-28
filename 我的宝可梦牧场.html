@@ -1877,7 +1877,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v923';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v924';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -1987,8 +1987,10 @@ function questsFor(){ if(S.qday!==today()){ S.qday=today(); S.quests=genQuests()
   /* 星尘加多那天（Kris 2026-12-28）：已经发下来、还没领的每日 / 每周 / 每月任务也补上，只补一次 */
   if(!S.qs922){ S.qs922=1; (S.quests||[]).forEach(q=>{ if(!q.c&&q.r&&q.easy) q.r.stars=8; }); }
   [S.wq,S.mq].forEach(P=>{ if(P&&P.list&&!P.sx){ P.sx=1; P.list.forEach(q=>{ if(!q.c&&q.r&&q.r.stars) q.r.stars=Math.round(q.r.stars*1.1); }); } }); }
-/* 野外和重复挑战的星尘（Kris 2026-12-28）：每天有上限，野外 20、重复挑战（道馆、重赛、四天王重赛、传奇训练家、霸主、讨伐战）合计 30；满了奖励里就不写星尘 */
-const STARCAP={w:20,r:30};
+/* 野外和重复挑战的星尘（Kris 2026-12-28）：每天有上限，野外 = 捕捉一只的 10 倍、重复挑战（道馆、重赛、四天王重赛、传奇训练家、霸主、讨伐战）合计 30；满了奖励里就不写星尘 */
+/* 捕捉的星尘跟训练家等级（Kris 2026-12-28）：2 起，每 10 级 +1（Lv100 = 12）；野外的每天上限跟着变，一直是捕捉一只的 10 倍 */
+const catchStar=()=>2+Math.floor(Math.min(100,S.tl||1)/10);
+const STARCAP={get w(){ return catchStar()*10; },r:30};
 const starDay=()=>{ const t=today(); if(!S.dst||S.dst.d!==t) S.dst={d:t,w:0,r:0}; return S.dst; };
 const starLeft=(k,n)=>Math.max(0,Math.min(n,STARCAP[k]-starDay()[k]));
 const rpR=r=>{ const o={...r,rp:1}, n=starLeft('r',r.stars||0); if(n) o.stars=n; else delete o.stars; return o; };
@@ -6351,7 +6353,7 @@ $('#battle').addEventListener('click',e=>{ if(e.target.matches&&e.target.matches
   if(m==='done'){ S.mons=S.mons.filter(x=>!x.test); if(B.cfg.kind==='wild'&&(B.over==='catch'||(B.over==='end'&&B.fh<=0))) S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); const nx=B.over==='end'&&B.fh<=0?B.cfg.next:null; B=null; $('#modal').hidden=true; if(nx) return nx(); return render(); }   /* 连战：赢了就接下一场 */
   if(m==='ball'){ const key=B.ball||'ball'; if(monCnt()>=MON_CAP) return toast(capMsg()); if(!(S.items[key]>0)) return; S.items[key]--; lifeAdd('ball'); B.thr=(B.thr||0)+1; const bn=ITEMS[key][0]; const p=catchP(B,key); S.cb=0; const ok=Math.random()<p, b0=B; B.busy=true;
     return catchAnim(key,ok,()=>{ if(B!==b0) return; B.busy=false;
-    if(ok){ const f=B.foe; const cid=fcBase(f._oid||f.id), c0={owned:S.mons.some(x=>x.id===cid),nw:!(S.dex&&S.dex[cid]),tl:S.tl||1}; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); const wst=wildStar(2); B.log.push(tgain(5)); B.log.push(`${key==='b_master'||key==='b_origin'?`${bn}发出紫色的光芒……`:`${bn}摇了三下……`}捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; if(wst) B.log.push(`星尘 +${wst}`); B.catchPop={nm,c0,key,thr:B.thr||1,stars:wst}; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
+    if(ok){ const f=B.foe; const cid=fcBase(f._oid||f.id), c0={owned:S.mons.some(x=>x.id===cid),nw:!(S.dex&&S.dex[cid]),tl:S.tl||1}; const nm={uid:S.nuid++,id:fcBase(f._oid||f.id),lv:f.lv,exp:0,shiny:!!f.shiny,g:f.g,ball:key}; if(key==='b_friend') nm.fr=200; if(key==='b_luxury') nm.fr=20; if(key!=='b_heal'){ const r=B.fx>0?B.fh/B.fx:1; if(r<1) nm.hpr=Math.max(.01,r); if(f.sta) nm.sta=f.sta==='tox'?'psn':f.sta; }   /* 抓到的时候剩多少 HP、什么异常状态就带过来（治愈球回满） */ S.mons.push(nm); S.stats.caught++; prog('caught'); const wst=wildStar(catchStar()); B.log.push(tgain(5)); B.log.push(`${key==='b_master'||key==='b_origin'?`${bn}发出紫色的光芒……`:`${bn}摇了三下……`}捕捉成功！${SP[nm.id][0]} 加入了牧场。`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.caughtOK=1; if(wst) B.log.push(`星尘 +${wst}`); B.catchPop={nm,c0,key,thr:B.thr||1,stars:wst}; } else { B.log.push(`${bn}打开了，它挣脱了！`); if(Math.random()<fleeP(B)){ B.log.push(`${SP[B.foe.id][0]} 逃走了……`); S.wild=S.wild.filter(w=>w.wid!==B.cfg.wid); B.over='end'; B.fled=1; } } bRender(); if(B&&B.caughtOK){ const f=document.querySelector('#bfoe'); if(f) f.style.visibility='hidden'; }
     if(B&&B.catchPop){ const P=B.catchPop; B.catchPop=null; WCP_ST(()=>wildCatchPop(P),450); }   /* 用载入时的 setTimeout：这时可能正在放特效，特效会临时换掉 setTimeout 改时间 */
     if(B&&B.fled){ const f=document.querySelector('#bfoe'); if(f){ try{ f.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-8%) translateY(-6%)',opacity:1,offset:.2},{transform:'translateX(60%)',opacity:0}],{duration:700,fill:'forwards',composite:'add'}); }catch(e){} setTimeout(()=>{ if(f) f.style.visibility='hidden'; },700); } } }); }   /* 逃走：往后一跳、跑出画面 */
   if(m==='shift:yes'){ if(B&&B.shift){ B.menu='party'; bRender(); } return; }
@@ -10236,7 +10238,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
   gBox(gH('农场'),`<p>种树果、浇水（少等 25%）、收获 2–4 个。默认 3 块地，到 10 块为止，后面的地和地力升级都用金币。地力可以升到 Lv5（成熟快 8%、每次多收 1 个）。种植不用体力，树果按小时成熟；可以选一只草系 / 虫系的帮手，每次多收 1 个。打开<b>自动种植</b>后，成熟的树果会自动收获、空地自动种上选好的树果，离开农场页面也会继续。</p>`+gTable(['树果','成熟时间'],Object.keys(BERRY_H).sort((a,b)=>BERRY_H[a]-BERRY_H[b]).map(k=>[`<span class="chip">${gIt(k,22)} ${ITEMS[k][0]}</span>`,BERRY_H[k]+' 小时']))+`<p class="muted">地力每升 1 级成熟快 8%，浇水再少等 25%。</p>`)].join(''),
  quest:()=>[
   gBox(gH('签到'),gTable(['第几天',...[1,2,3,4,5,6,7].map(String)],[['奖励',...CHECK_R.map((r0,i)=>chkR(i)).map(r=>rtext(r).replace(/，/g,'<br>')+(r.chest?'<br>宝箱':''))]])+`<p class="muted">断签从第 1 天重新算。连续第 14 天再送超稀有宝箱，第 30 天送传说宝箱，之后每 30 天循环。表里是你现在等级的奖励：每升 1 级多 10%（现在 ×${chkMul().toFixed(1)}）。</p>`),
-  gBox(gH('每天的星尘'),`<ul class="gul"><li><b>签到</b>和<b>每日任务</b>每一项都有星尘。</li><li><b>野外</b>：打赢 +1，捕捉成功 +2，每天最多 ${STARCAP.w}（今天 ${starDay().w} / ${STARCAP.w}）。</li><li><b>重复挑战</b>：打赢过的道馆、道馆重赛、四天王重赛、传奇训练家、霸主、讨伐战，再打赢也有星尘，合计每天最多 ${STARCAP.r}（今天 ${starDay().r} / ${STARCAP.r}），拿满后只给金币。</li></ul>`),
+  gBox(gH('每天的星尘'),`<ul class="gul"><li><b>签到</b>和<b>每日任务</b>每一项都有星尘。</li><li><b>野外</b>：打赢 +1，捕捉成功 +${catchStar()}（现在的训练家等级；Lv1 是 2，每 10 级 +1，Lv100 是 12），每天最多 ${STARCAP.w}（今天 ${starDay().w} / ${STARCAP.w}）。</li><li><b>重复挑战</b>：打赢过的道馆、道馆重赛、四天王重赛、传奇训练家、霸主、讨伐战，再打赢也有星尘，合计每天最多 ${STARCAP.r}（今天 ${starDay().r} / ${STARCAP.r}），拿满后只给金币。</li></ul>`),
   gBox(gH('每日任务'),`<p>每天 6 条：前 3 条是<b>保底</b>的简单任务（喂食、赢战斗、捕捉），后 3 条是随训练家等级变难的<b>进阶</b>任务，次数和奖励都会增加。SGT 0 点刷新。</p>`),
   gBox(gH('每周任务、每月任务'),`<p>在「每日 → 签到 / 任务」里，和每日任务共用同一套统计（赢战斗、捕捉、喂食、完成每日任务、签到、抽卡、挖矿、打世界 Boss 等）。<b>每周一 0 点</b>、<b>每月 1 号 0 点</b>刷新，奖励随训练家等级提高。每条完成后单独领奖励；全部完成再领一份大奖：</p>`+gTable(['','全部完成大奖'],[['每周',rtext(PBONUS.w())],['每月',rtext({coins:20000,stars:300,items:{m_xp4:2}})+'，再随机送 1 个粘糕']])+`<p class="muted">每月任务里有一条是「每周任务全部完成 3 次」。</p>`),
   gBox(gH('委托任务'),`<p>在<b>每日 → 委托任务</b>里。${LIVE()?'今天每有一条新的 TO（Status 是 Ongoing Task 或 Ongoing Email）就随机来一条委托，一天最多 6 条。SGT 0 点清空。':'每天 SGT 0、4、8、12、16、20 点各来一条委托（任务和邮件交替），一天最多 6 条，0 点清空；难度不超过训练家等级，生成后不能改。做完去领奖励。'}</p>`),
@@ -10256,6 +10258,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-28','adv','野外捕捉得到的星尘跟着训练家等级增加：2 起，每 10 级 +1，Lv100 是 12；野外每天的上限也跟着提高（20 → 最多 120）'],
   ['2026-12-28',null,'修好：看过「开发者」再去「指南」「背包」「商场」，回来时两页内容混在一起'],
   ['2026-12-28',null,'星尘奖励变多：签到每天都有；每日、每周、每月任务加多；野外打赢 +1、捕捉 +2（每天最多 20）；重复挑战道馆、重赛、四天王重赛、传奇训练家、霸主、讨伐战也给（合计每天最多 30）'],
   ['2026-12-28','adv','焰白酋雷姆的背面图（普通、异色）换成完整的，右边的爪子不会再被切掉'],
