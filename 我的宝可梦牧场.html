@@ -1874,7 +1874,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v934';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v935';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -9375,14 +9375,19 @@ function subBar(g,cur){ let P={}; try{ P=pendingOf(); }catch(e){} const tl=S.tl|
   return `<nav class="rov sbar" data-sb="1" style="--n:${g[2].length}" aria-label="${g[1]}">${g[2].map(k=>{ const lk=tl<(FEAT[k]||0), n=(k==='boss'?(S.bosses||[]).length:0)||P[k]||0;
     return `<button class="rovi ${k===cur?'on':''} ${n&&!lk?'rdy':''}" data-rov="${k}" ${k===cur?'aria-current="page"':''}><span class="rovic">${sbIc(k)}</span><span class="rovx"><b>${TABNAME[k]||k}</b><em>${lk?`Lv${FEAT[k]} 开放`:n?`${n} 项待处理`:''}</em><small>${lk?'':sbInfo(k)}</small></span>${n&&!lk?'<i class="rovdot"></i>':''}</button>`; }).join('')}</nav>`; }
 const sbTpl=h=>{ const t=document.createElement('template'); t.innerHTML=h; return t.content.firstElementChild; };
+/* 顶上的固定顺序（Kris 2026-12-29）：分页卡片（data-sb）→ 页内分页（data-pzar）→ 内容。不管哪一页的代码把东西插到最前面，都在画面显示出来之前放回去；
+   已经在对的位置就不动（移动会让左右滑的位置归零，所以移动后还原） */
+function barOrder(){ const sec=document.querySelector('#main > section'); if(!sec) return; let at=null;
+  for(const q of ['[data-sb]','[data-pzar]']){ const L=[...sec.children].filter(x=>x.matches(q)), b=L[0]; L.slice(1).forEach(x=>x.remove()); if(!b) continue;
+    const want=at?at.nextElementSibling:sec.firstElementChild; if(want!==b){ const x=b.scrollLeft; if(sec.moveBefore&&b.isConnected) sec.moveBefore(b,want); else sec.insertBefore(b,want); if(x) b.scrollLeft=x; } at=b; } }
 function subBarAdd(){ if(!S.chosen) return; const g=groupOf(tab); if(!g||g[2].length<2||!g[2].includes(tab)) return; const sec=document.querySelector('#main > section'); if(!sec) return;
-  const old=sec.querySelector(':scope > .rov[data-sb]'); const html=g[0]==='ranchg'?ranchOv(tab):subBar(g,tab);
+  barOrder(); const old=sec.querySelector(':scope > .rov[data-sb]'); const html=g[0]==='ranchg'?ranchOv(tab):subBar(g,tab);
   if(old){ const t=document.createElement('template'); t.innerHTML=html; if(t.content.firstElementChild&&old.outerHTML===t.content.firstElementChild.outerHTML) return; }   /* 浏览器会把 HTML 写法整理过，要用同样整理过的比（以前每次都判定不同、整排重插，Kris 2026-12-27） */
   if(old&&window.__morph&&sbTpl(html)){ const n=sbTpl(html); [...old.attributes].forEach(x=>{ if(!n.hasAttribute(x.name)) old.removeAttribute(x.name); }); [...n.attributes].forEach(x=>{ if(old.getAttribute(x.name)!==x.value) old.setAttribute(x.name,x.value); }); __morph(old,n.innerHTML); }   /* 有变化（例如「N 项待处理」）只改变动的那几格，不整排拆掉重插（Kris 2026-12-27） */
   else { if(old) old.remove(); sec.insertAdjacentHTML('afterbegin',html); }
   sec.querySelectorAll(':scope > .rov[data-sb] [data-rov]').forEach(b=>b.onclick=()=>{ if(b.dataset.rov!==tab) go(b.dataset.rov); });
   { const bar=sec.querySelector(':scope > .rov[data-sb]'), X=window.__sbX=window.__sbX||{}, k=g[0]; if(bar&&!bar.__sbS){ bar.__sbS=1; if(X[k]) bar.scrollLeft=X[k]; bar.addEventListener('scroll',()=>{ X[k]=bar.scrollLeft; },{passive:true}); } } }   /* 分页卡片那排（手机左右滑）：记住每个大类滑到哪里，重画 / 定时更新后停在原位（Kris 2026-12-26） */
-{ let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; try{ const sec=document.querySelector('#main > section'); if(sec&&!sec.querySelector(':scope > .rov[data-sb]')) subBarAdd(); }catch(e){} }); });
+{ let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; try{ const sec=document.querySelector('#main > section'); if(sec&&!sec.querySelector(':scope > .rov[data-sb]')) subBarAdd(); barOrder(); }catch(e){} }); });
   const arm=()=>{ const m=document.getElementById('main'); if(m) mo.observe(m,{childList:true,subtree:true}); }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arm); else arm(); }
 setInterval(()=>{ try{ if(!document.hidden) subBarAdd(); }catch(e){} },5000);   /* 状况数字定时更新 */
 /* 点了页面里的按钮后重画：你点的那个按钮留在画面上原来的位置，页面不跳（Kris 2026-12-26）。
@@ -10262,6 +10267,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-29',null,'修好：对战、开发者工具、技能特效等页面更新时，顶上那排分页卡片掉到页面下面'],
   ['2026-12-29','raise','箱子上限可以用金币扩充：「我的宝可梦」标题旁按「＋500 空位」，第 1 次 20,000 金币，之后每次多 20,000，最多到 7,000 只'],
   ['2026-12-29','adv','普通和异色分开算：第一次捕捉到异色会写「首次异色收服」；珍宝阁的「回收重复宝可梦」只看有没有普通的那只'],
   ['2026-12-29','raise','回收中心「只保留最终」普通和异色分开算：没有异色的最终形态时，异色的第一、第二形态会留着'],
@@ -23976,7 +23982,7 @@ function pvlInvPop(m){ document.querySelectorAll('.pvlinvpop').forEach(x=>x.remo
 
 /* 「对战」页最上面的入口（开发者模式；第二阶段接上服务器后才开放给所有人） */
 function pvlCard(){ const nm=pvlName();
-  return `<div class="card" id="pvlcard"><div class="row cbn" style="justify-content:space-between;align-items:center;--bg:url(${XART.arena})"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2><span class="muted">开发者模式</span></div>
+  return `<div class="card" id="pvlcard"><div class="row cbn" style="justify-content:space-between;align-items:center;--bg:url(${XART.arena})"><h2 style="margin:0">真人对战 <span class="tag r4">本地测试</span></h2></div>
   <div class="muted" style="margin:4px 0 8px">创建对战房后，房间会显示在下面的列表里，其他人点「进入」就能进来；也可以把房间号告诉对手，或在房间里邀请在线玩家。单打 / 双打，6 只全上，等级统一 Lv50；传说宝可梦和数码宝贝不能上场；Mega / Z / 极巨化 / 太晶化每场只能用一种、用一次；可以携带道具，不能用背包里的道具。队伍在准备阶段组，对手看不到；没有奖励和段位分。本地测试：同一个浏览器开两个分页。</div>
   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="muted" for="pvlnm">名字</label><input id="pvlnm" value="${pvlEscH(nm)}" maxlength="16" style="width:120px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;color:var(--ink);background:var(--card,#fff)">
     <button class="btn" id="pvlhost" ${PVL.on?'disabled':''}>创建对战房</button><input id="pvlroom" inputmode="numeric" maxlength="4" placeholder="房间号" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;color:var(--ink);background:var(--card,#fff)"><button class="btn alt" id="pvljoin" ${PVL.on?'disabled':''}>进入房间</button>${PVL.on&&PVL.min?`<button class="btn" id="pvlback">回到房间 ${PVL.room}</button>`:''}</div>
