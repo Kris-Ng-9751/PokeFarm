@@ -912,7 +912,7 @@ html body .hmnav .ni img.navimg,html body .hmtop .hmnav .ni img.navimg{width:28p
 .gpk img{width:52px;height:52px;image-rendering:pixelated;object-fit:contain}.gpk span{font-size:11px;font-weight:700;text-align:center;line-height:1.2}.gpk:hover{border-color:#e0a82a}
 .gpk.on{border-color:#d8473a;background:color-mix(in srgb,#d8473a 10%,var(--card))}.gpk i{position:absolute;top:2px;right:4px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#d8473a;border-radius:50%;width:16px;height:16px;display:grid;place-items:center}
 .gpickn{font-size:11px;margin-top:6px}
-/* 一键领取放在签到这一排的最右边（Kris 2026-12-29） */.ckft{align-items:center}.ckft .dlyall{margin-left:auto;background:linear-gradient(180deg,#f2b632,#d8902a);border-color:#b87818;color:#fff;box-shadow:0 3px 0 #a86a12}@media(max-width:820px){.ckft .dlyall{margin-left:0;width:100%}}.ckft .dlyall:disabled{background:var(--line);border-color:var(--line);color:var(--ink2);box-shadow:none}
+/* 一键领取放在签到这一排的最右边（Kris 2026-12-29） */.ckft{align-items:center}.ckft .dlyall{margin-left:auto}@media(max-width:820px){.ckft .dlyall{margin-left:0;width:100%}}
 .gxp.xpgo i{position:relative;box-shadow:0 0 6px #7cc4ff}.gxp.xpgo i:after{content:"";position:absolute;right:-2px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #9fd6ff}
 .gxp{overflow:visible!important}.gxp i{border-radius:3px}
 .lvupx{position:fixed;transform:translate(-50%,0);z-index:71;pointer-events:none;font:900 22px/1 var(--pix),sans-serif;color:#ffe46a;-webkit-text-stroke:1.5px #8a5a00;text-shadow:0 2px 0 #8a5a00,0 0 12px #ffd84a;animation:lvupx 1.5s ease-out forwards}

@@ -44,7 +44,7 @@
 | [36-battle-items.js](36-battle-items.js) | 战斗里的特性、树果、携带道具效果 | 73 KB |
 | [37-battle-polish.js](37-battle-polish.js) | 升级弹窗、战斗细节修正 | 55 KB |
 | [38-extra.js](38-extra.js) | 超级进化挑战、传说挑战改版、标题画面 | 50 KB |
-| [39-pvp.js](39-pvp.js) | 真人对战：房间、连线、队伍编辑 | 162 KB |
+| [39-pvp.js](39-pvp.js) | 真人对战：房间、连线、队伍编辑 | 161 KB |
 | [data-1.js](data-1.js) | 图片和大量数值资料（很长，不用看） | 1080 KB |
 | [data-2.js](data-2.js) | 图片和大量数值资料（很长，不用看） | 690 KB |
 | [data-3.js](data-3.js) | 图片和大量数值资料（很长，不用看） | 92 KB |
