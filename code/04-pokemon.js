@@ -36,7 +36,7 @@ function cfgReset(m){ const back=k=>{ if(k) S.items[k]=(S.items[k]||0)+1; }; bac
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-cfgrs]'); if(!b||b.disabled) return; const m=mon(+b.dataset.cfgrs); if(!m) return; cfgReset(m); toast(`${nameOf(m)} 的战斗配置已重置，道具放回背包`); refresh(); });
 function mdBattleSet(m){
   const ho=heldOpts(m), g=gimSel(m);
-  const opts=GIMS.filter(([k])=>(k!=='mega'||megaReal(m.id))&&(k!=='dyn'||!NODYN.has(m.id)||m.id===890)).map(([k,n0])=>{ const n=k==='dyn'&&m.id===890?'无极巨化':k==='dyn'&&GMX[m.id]?'超极巨化':n0; const why=k==='mega'&&!MEGA[m.id]?'没有 Mega 形态':k==='dyn'&&NODYN.has(m.id)&&m.id!==890?'这只不能极巨化':(k==='dyn'||k==='tera')&&!gimOK(k)?'尚未开放':''; return `<option value="${k}" ${g===k?'selected':''} ${why?'disabled':''}>${n}${why?`（${why}）`:''}</option>`; }).join('');
+  const opts=GIMS.filter(([k])=>(k!=='mega'||megaReal(m.id))&&(k!=='dyn'||!NODYN.has(m.id)||m.id===890||(dynNF(m.id)&&dynEv(m.id)))).map(([k,n0])=>{ const n=k==='dyn'&&m.id===890?'无极巨化':k==='dyn'&&GMX[m.id]?'超极巨化':n0; const why=k==='mega'&&!MEGA[m.id]?'没有 Mega 形态':k==='dyn'&&NODYN.has(m.id)&&m.id!==890?(dynNF(m.id)?'进化到最终形态才能用':'这只不能极巨化'):(k==='dyn'||k==='tera')&&!gimOK(k)?'尚未开放':''; return `<option value="${k}" ${g===k?'selected':''} ${why?'disabled':''}>${n}${why?`（${why}）`:''}</option>`; }).join('');
   return `<div class="md-set">
     <label class="k" for="gm${m.uid}">特殊形态</label><div class="v"><select id="gm${m.uid}" data-gm="${m.uid}">${opts}</select><span class="gmk">${gimKeyIc(g)}</span></div>
     ${slotHtml(m,g,ho)}

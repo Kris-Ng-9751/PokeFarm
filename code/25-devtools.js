@@ -42,7 +42,7 @@ document.querySelector('.devtools')&&document.querySelector('.devtools').remove(
     if(k==='mega'){ const v=card.querySelector('#dgm').value.split(':'); id=+v[0]; f=+v[1]; if(f===10301) return devGimTest('zygm',718,10301); }
     else if(DEV_FIX[k]) id=DEV_FIX[k];   /* 牵绊变身、群聚变形、合体、究极爆发、无极巨化、太乐巴戈斯：宝可梦固定（Kris 2026-11-27） */
     else if(k==='dyn'&&card.querySelector('#dgg').value) id=+card.querySelector('#dgg').value;
-    if(k==='dyn'&&id&&NODYN.has(id)) return toast(`${SP[id][0]} 在原作里不能极巨化`);
+    if(k==='dyn'&&id&&NODYN.has(id)) return toast(dynNF(id)?`${SP[id][0]} 还没进化到最终形态，不能极巨化`:`${SP[id][0]} 在原作里不能极巨化`);
     if(!id){ const n=card.querySelector('#dgp').value.trim(); id=+Object.keys(SP).find(x=>+x<10000&&SP[x]&&(SP[x][0]===n||x===n)); if(!id) return toast('找不到这只宝可梦：'+n); }
     devGimTest(k,id,f); }; }
 function devGimTest(k,id,f){ if(!S.chosen) return toast('先选一只宝可梦');
