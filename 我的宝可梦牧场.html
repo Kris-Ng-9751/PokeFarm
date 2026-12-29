@@ -1877,7 +1877,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v926';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v927';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -8678,7 +8678,7 @@ function rUrg(){ const u=UG(), now=Date.now(), done=u.list.filter(q=>q.st==='don
   const endT=(Math.floor((now+288e5)/864e5)+1)*864e5-288e5;
   const UGT={battle:['紧急战斗','#d8473a','直接出战，打赢就完成'],send:['派遣处理','#1f9a8a','派指定属性的宝可梦去处理'],give:['紧急补给','#c9962f','交出需要的道具'],mon:['寻找帮手','#7b5ba8','借一只够强的宝可梦（会回来）']};
   const icon=q=>q.k==='battle'?`<img src="${spf(q.sp,false)}" alt="">`:q.k==='give'?iImg(q.it,44):`<span class="ugty" style="background:${TYC[[].concat(q.ty)[0]]||'#888'}">${tyIcon([].concat(q.ty)[0],34)}</span>`;
-  const tyP=t=>`<span class="ugtp" style="background:${TYC[t]||'#888'}">${t}</span>`;
+  const tyP=t=>`<span class="ugtp" style="background:${TYC[t]||'#888'}"><i>${tyIcon(t,14)}</i>${t}</span>`;   /* 紧急战斗标题后面写对手的属性；四种任务的属性标签都带标志（Kris 2026-12-29） */
   const need=q=>q.k==='battle'?`<div><span>对手</span><b>${SP[q.sp][0]} Lv${q.lv}</b></div><div><span>建议</span><b>派 Lv${q.lv} 以上的宝可梦</b></div>`
     :q.k==='send'?`<div><span>需要</span><b>${q.ty.map(tyP).join('')} 系</b></div><div><span>派遣</span><b>1–3 只 · ${q.min} 分钟</b></div>`
     :q.k==='give'?`<div><span>交出</span><b>${ITEMS[q.it][0]} ×${q.n}</b></div><div><span>持有</span><b class="${(S.items[q.it]||0)>=q.n?'ok':'no'}">${S.items[q.it]||0} / ${q.n}${(S.items[q.it]||0)>=q.n?' · 材料充足':''}</b></div>`
@@ -8690,7 +8690,7 @@ function rUrg(){ const u=UG(), now=Date.now(), done=u.list.filter(q=>q.st==='don
     if(q.k==='send') return `<div class="ugbtns"><button class="btn ugsend" data-ugauto="${i}">一键派遣</button><button class="btn alt" data-ug="${i}">自己选</button></div>`;
     if(q.k==='give') return `<button class="btn ugamb" data-ug="${i}" ${(S.items[q.it]||0)>=q.n?'':'disabled'}>交出道具</button>`;
     return `<button class="btn ugpur" data-ug="${i}">借宝可梦</button>`; };
-  const card=(q,i)=>{ const K=UGT[q.k]; return `<div class="ugc2 ${q.st} k-${q.k}" style="--c:${K[1]}"><div class="ugi">${icon(q)}</div><div class="ugb"><div class="ugh"><span class="ugk">${K[0]}</span><b>${q.t}</b>${q.st==='open'?`<span class="ugleft">⏳ <span data-ugend="${endT}">${fmtT(endT-now)}</span> 后刷新</span>`:''}</div><div class="muted ugd">${q.d}</div>
+  const card=(q,i)=>{ const K=UGT[q.k]; return `<div class="ugc2 ${q.st} k-${q.k}" style="--c:${K[1]}"><div class="ugi">${icon(q)}</div><div class="ugb"><div class="ugh"><span class="ugk">${K[0]}</span><b>${q.t}</b>${q.k==='battle'?`<span class="ugtys">${[SP[q.sp][2],SP[q.sp][8]].filter(Boolean).map(tyP).join('')}</span>`:''}${q.st==='open'?`<span class="ugleft">⏳ <span data-ugend="${endT}">${fmtT(endT-now)}</span> 后刷新</span>`:''}</div><div class="muted ugd">${q.d}</div>
     <div class="ugn2">${need(q)}<div><span>奖励</span><b class="ugrw2">${rtext(q.r).replace(/^道具：/,'')}${q.r.rare?' · 稀有道具 ×1':''}</b></div>${q.st==='going'?`<div><span>派出</span><b>${(q.mons||[]).map(mon).filter(Boolean).map(nameOf).join('、')}</b></div>`:''}</div></div><div class="ugr2">${act(q,i)}</div></div>`; };
   const ord={open:0,going:1,done:2}, list=u.list.map((q,i)=>[q,i]).sort((a,b)=>(a[0].st==='going'&&a[0].ready<=now?-1:ord[a[0].st])-(b[0].st==='going'&&b[0].ready<=now?-1:ord[b[0].st]));
   $('#main').innerHTML=`<section class="panel"><div class="card xhero ckh"><div class="xart" style="background-image:url(${XART.daily})"></div><div class="xin"><h2 class="xt"><span class="xi"><svg viewBox="0 0 64 56" width="32" height="28" aria-hidden="true"><path d="M32 4L60 52H4z" fill="#d6332b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M32 20v16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="44" r="3.6" fill="#fff"/></svg></span>联盟紧急事件</h2><div class="muted">每天 ${URG_DAY} 个，0 点刷新。</div></div></div>
@@ -8984,7 +8984,7 @@ button.ncegg{cursor:pointer;font:inherit}button.ncegg:hover{border-color:var(--l
 .ugc2.done{opacity:.6;filter:saturate(.6)}.ugc2 .ugk{background:var(--c);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800}.ugc2 .ugh b{font-size:16px}
 .ugleft{margin-left:auto;font-size:12px;color:var(--ink2);white-space:nowrap}.ugd{font-size:13px;margin:2px 0 6px}
 .ugn2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;font-size:13px}.ugn2>div{display:flex;gap:8px;align-items:baseline;min-width:0}.ugn2>div>span{flex:none;color:var(--ink2);font-size:12px;width:30px}.ugn2 b{font-weight:700;min-width:0}.ugn2 b.ok{color:#2e7d32}.ugn2 b.no{color:#c0392b}
-.ugn2 .ugtp,.ugtp{width:auto!important;flex:none}.ugtp{display:inline-flex;align-items:center;height:20px;color:#fff!important;font:700 12px/1 var(--sans)!important;letter-spacing:.02em;border-radius:6px;padding:0 8px;margin-right:4px;white-space:nowrap;vertical-align:middle;text-shadow:0 1px 1px #0005;box-shadow:inset 0 -2px 0 #0002}.ugn2 b{overflow-wrap:anywhere}.ugrw2{color:#8a5a12}
+.ugn2 .ugtp,.ugtp{width:auto!important;flex:none}.ugtys{display:inline-flex;gap:4px}.ugtys .ugtp{margin-right:0}.ugtp i{display:inline-flex;margin:0 3px 0 -3px}.ugtp{display:inline-flex;align-items:center;height:20px;color:#fff!important;font:700 12px/1 var(--sans)!important;letter-spacing:.02em;border-radius:6px;padding:0 8px;margin-right:4px;white-space:nowrap;vertical-align:middle;text-shadow:0 1px 1px #0005;box-shadow:inset 0 -2px 0 #0002}.ugn2 b{overflow-wrap:anywhere}.ugrw2{color:#8a5a12}
 .ugr2{display:flex;flex-direction:column;align-items:stretch;gap:6px}.ugr2 .btn{width:100%}.ugbtns{display:grid;grid-template-columns:1fr auto;gap:6px}
 .ugsend{background:#1f9a8a;border-color:#167a6d;color:#fff;font-weight:800}.ugamb{background:#c9962f;border-color:#a87a20;color:#fff;font-weight:800}.ugpur{background:#7b5ba8;border-color:#62468a;color:#fff;font-weight:800}.ugget{background:#e0a020;border-color:#b7791f;color:#fff;font-weight:800}
 .uggo{display:flex;flex-direction:column;gap:4px}.ugpb{height:8px;border-radius:999px;background:#e6e1cf;overflow:hidden}.ugpb i{display:block;height:100%;background:linear-gradient(90deg,#4fc1b1,#1f9a8a)}.uggo small{color:var(--ink2)}.ugback{padding:4px 10px}
@@ -10258,6 +10258,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-29','adv','紧急事件的「紧急战斗」显示对手的属性，其他任务的属性标签也加上标志'],
   ['2026-12-29','raise','「我的宝可梦」选了稀有度后，按钮直接显示选的那个（例如「普通」），按钮大小固定不变'],
   ['2026-12-29','adv','首次奖励的星尘全部变 2 倍：道馆、道馆重赛、四天王和冠军（第一次当上冠军前）、四天王重赛、传奇训练家、传说宝可梦挑战、霸主、讨伐战'],
   ['2026-12-29','adv','世界 Boss 的打败奖励：金币和星尘变 2 倍（组队、分享领取的也一样）'],
