@@ -1873,7 +1873,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v935';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v936';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -10255,6 +10255,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-29',null,'修好：离线版回到首页时打不开画面'],
   ['2026-12-29',null,'修好：对战、开发者工具、技能特效等页面更新时，顶上那排分页卡片掉到页面下面'],
   ['2026-12-29','raise','箱子上限可以用金币扩充：「我的宝可梦」标题旁按「＋500 空位」，第 1 次 20,000 金币，之后每次多 20,000，最多到 7,000 只'],
   ['2026-12-29','adv','普通和异色分开算：第一次捕捉到异色会写「首次异色收服」；珍宝阁的「回收重复宝可梦」只看有没有普通的那只'],
@@ -20403,7 +20404,7 @@ window._PHASE2_ORIGINAL_FX_IDS=Object.keys(FXF).map(Number);
   let leaving=false;
   async function goHome(){ if(leaving) return; leaving=true; try{ save(); }catch(e){}
     let url=null; const here=decodeURIComponent(location.pathname.split('/').pop()||'');
-    if(location.protocol==='file:'){ if(here==='我的宝可梦牧场.html') url='index.html'; }   /* 网站包解压后的游戏文件旁边才有首页 */
+    if(location.protocol==='file:'){ if(here==='game.html') url='index.html'; }   /* 从 GitHub 下载整包解压后，game.html 旁边才有首页；离线单文件版旁边没有 */
     else if(here&&here!=='index.html'){ try{ const r=await fetch('index.html',{method:'HEAD',cache:'no-store'}); if(r.ok) url='index.html'; }catch(e){} }
     try{ if(AC&&MST){ const t=AC.currentTime; MST.gain.cancelScheduledValues(t); MST.gain.setValueAtTime(MST.gain.value,t); MST.gain.linearRampToValueAtTime(0,t+.35); } }catch(e){}
     const f=document.createElement('div'); f.className='mnflash'; document.body.appendChild(f); requestAnimationFrame(()=>f.classList.add('on'));

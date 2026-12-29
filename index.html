@@ -59,7 +59,7 @@ html,body{height:100%;margin:0;background:#141a3c}
 <div class="ts-root ts-intro" id="bw">
   <canvas class="ts-cv" id="tsc" aria-hidden="true"></canvas>
   <div class="ts-logo"><div class="ts-lg">我的宝可梦牧场</div><div class="ts-sub">养宝可梦 · 打道馆 · 探索 · 种树果</div></div>
-  <a class="ts-start" id="start" href="我的宝可梦牧场.html" aria-disabled="true">开始游戏</a>
+  <a class="ts-start" id="start" href="game.html" aria-disabled="true">开始游戏</a>
   <div class="ts-box" id="tbox"><div class="ts-msg" id="bmsg" role="status" aria-live="polite">正在打开牧场大门…</div><div class="ts-bar" aria-hidden="true"><b>进度</b><span><i id="bfill"></i></span></div><div class="ts-tips" aria-hidden="true"><span>连续签到 7 天送稀有宝箱，14 天超稀有，30 天传说宝箱</span><span>珍宝阁里第 300 抽必出神兽，抽到后重新累计</span><span>探索队和矿工队出门后，回来记得领奖励</span><span>世界 Boss 每小时整点刷新，别错过</span><span>Mega 进化、极巨化、太晶化，每只宝可梦三选一</span></div><i class="ts-arr" aria-hidden="true"></i></div>
   <button class="snd" id="snd" type="button" aria-pressed="false"></button><div class="sndtip" id="sndtip">点一下画面就会开始播放音乐</div>
   <div class="ts-flash" id="fade"></div>
@@ -144,8 +144,7 @@ html,body{height:100%;margin:0;background:#141a3c}
   ttlScene(document.getElementById('tsc'));
   var fitB=function(){ var b=document.getElementById('tbox'); if(b) document.getElementById('bw').style.setProperty('--tbh',b.offsetHeight+'px'); }; fitB(); addEventListener('resize',fitB);
 
-  /* 游戏拆成 game.html + 5 个 js（Kris 2026-12-05：Cloudflare Pages 每个文件最多 25 MB，单文件版 46 MB 放不上去）；
-     进度条算这 6 个文件一起下载的进度。我的宝可梦牧场.html（单文件版）还留着，可以下载下来离线玩 */
+  /* 游戏是 game.html + 4 个 js（Cloudflare Pages 每个文件最多 25 MB，所以拆开）；进度条算这 5 个文件一起下载的进度 */
   var GAME='game.html', PART=['game.html','assets.js','cries.js','music.js','music2.js'], fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
   var set=function(p,m){ fill.style.width=Math.max(4,Math.min(100,p))+'%'; if(m) msg.textContent=m; };
   var ready=function(){ if(done) return; done=true; set(100,'准备好了！点「开始游戏」进入牧场'); btn.setAttribute('aria-disabled','false'); bw.classList.add('ready'); try{ btn.focus({preventScroll:true}); }catch(e){} };
