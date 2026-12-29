@@ -144,8 +144,8 @@ html,body{height:100%;margin:0;background:#141a3c}
   ttlScene(document.getElementById('tsc'));
   var fitB=function(){ var b=document.getElementById('tbox'); if(b) document.getElementById('bw').style.setProperty('--tbh',b.offsetHeight+'px'); }; fitB(); addEventListener('resize',fitB);
 
-  /* 游戏是 game.html + 4 个 js（Cloudflare Pages 每个文件最多 25 MB，所以拆开）；进度条算这 5 个文件一起下载的进度 */
-  var GAME='game.html', PART=['game.html','assets.js','cries.js','music.js','music2.js'], fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
+  /* 游戏是 game.html + code/ 里的程序 + 图片和声音的 js；进度条算全部文件一起下载的进度 */
+  var GAME='game.html', fill=document.getElementById('bfill'), msg=document.getElementById('bmsg'), btn=document.getElementById('start'), bw=document.getElementById('bw'), done=false;
   var set=function(p,m){ fill.style.width=Math.max(4,Math.min(100,p))+'%'; if(m) msg.textContent=m; };
   var ready=function(){ if(done) return; done=true; set(100,'准备好了！点「开始游戏」进入牧场'); btn.setAttribute('aria-disabled','false'); bw.classList.add('ready'); try{ btn.focus({preventScroll:true}); }catch(e){} };
 
@@ -155,11 +155,13 @@ html,body{height:100%;margin:0;background:#141a3c}
     var t=setInterval(function(){ p+=6+Math.random()*10; if(p>=100){ clearInterval(t); ready(); return; } set(p, steps[Math.min(steps.length-1,Math.floor(p/26))]); },180); };
   if(location.protocol==='file:'||!window.fetch||!window.ReadableStream){ fake(); }
   else {
-    var tot={}, gotA={}, show=function(){ var T=0,G=0,all=true; PART.forEach(function(f){ if(tot[f]) T+=tot[f]; else all=false; G+=gotA[f]||0; });
+    var tot={}, gotA={}, PART=[GAME], show=function(){ var T=0,G=0,all=PART.length>1; PART.forEach(function(f){ if(tot[f]) T+=tot[f]; else all=false; G+=gotA[f]||0; });
         if(all&&T) set(G/T*100,'正在下载游戏文件… '+(G/1048576).toFixed(1)+' / '+(T/1048576).toFixed(1)+' MB'); else set(Math.min(95,10+G/500000),'正在下载游戏文件… '+(G/1048576).toFixed(1)+' MB'); };
-    Promise.all(PART.map(function(f){ return fetch(f,{cache:'force-cache'}).then(function(r){
-      if(!r.ok||!r.body) throw 0; tot[f]=+r.headers.get('content-length')||0; gotA[f]=0; var rd=r.body.getReader();
-      return (function pump(){ return rd.read().then(function(x){ if(x.done) return; gotA[f]+=x.value.length; show(); return pump(); }); })(); }); })).then(ready).catch(function(){ fake(); });
+    var get=function(f,c){ return fetch(f,{cache:c}).then(function(r){
+      if(!r.ok||!r.body) throw 0; tot[f]=+r.headers.get('content-length')||0; gotA[f]=0; var rd=r.body.getReader(), buf=[];
+      return (function pump(){ return rd.read().then(function(x){ if(x.done) return buf; gotA[f]+=x.value.length; if(f===GAME) buf.push(x.value); show(); return pump(); }); })(); }); };
+    /* 先拿最新的 game.html，里面写着要用哪些文件（网址带内容编号，有改的才会重新下载） */
+    get(GAME,'no-cache').then(function(b){ return new Blob(b).text(); }).then(function(t){ var L=[]; t.replace(/<script src="([^"]+)"/g,function(m,u){ L.push(u); }); if(!L.length) throw 0; PART=PART.concat(L); return Promise.all(L.map(function(u){ return get(u,'force-cache'); })); }).then(ready).catch(function(){ fake(); });
     setTimeout(function(){ if(!done){ btn.setAttribute('aria-disabled','false'); msg.textContent='网络有点慢，也可以直接点「开始游戏」'; } },15000);
   }
 
