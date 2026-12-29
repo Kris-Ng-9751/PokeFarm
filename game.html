@@ -1873,7 +1873,7 @@ const fresh=()=>({tm:{},coins:300,stars:30,items:Object.assign({berry:5,candy:0,
  checkin:{last:null,streak:0},chest:0,pity:0,quests:null,qday:null,wild:[],nextSpawn:Date.now()+8000,wins:0,stats:{fed:0,won:0,caught:0}});
 /* 中文输入法：打拼音时不搜索（不然每打一个字母就重画、输入法被打断），选好字后再补发一次 input 让搜索照中文跑（Kris 2026-12-09） */
 document.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input')) setTimeout(()=>{ try{ t.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} },0); },true);
-const APP_VER='v931';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
+const APP_VER='v932';   /* 版本号：pub.sh 发布时自动改成这次的版本 */
 let S; try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!S) S=fresh();
 delete S.tower; delete S.wk; delete S.arLog; delete S.evLog; if(S.bossLog){ const x=S.bossLog.find(y=>y.r==='catch'||y.r==='flee'); if(x&&!S.bossLast) S.bossLast={t:x.t,id:x.id,sh:x.sh,r:x.r}; delete S.bossLog; } if(S.pub){ delete S.pub.tower; delete S.pub.towerW; } if(S.life) delete S.life.wkAll; { const gone=['tw10','tw30','tw50','tw100','wk4']; if(gone.includes(S.title)) delete S.title; if(Array.isArray(S.titleGot)) S.titleGot=S.titleGot.filter(k=>!gone.includes(k)); if(S.titleAt) gone.forEach(k=>delete S.titleAt[k]); }   /* 对战塔、周挑战已移除（Kris 2026-12-18），旧存档里的资料一起清掉 */
 if(S.chosen===undefined) S.chosen=true;   /* a save from before the starter pick keeps its pokemon */
@@ -2331,9 +2331,10 @@ const xCfg={n:1,rar:0,g:'',fin:true},   /* fin：只保留最终形态，默认�
 function dupCandsX(){ const keep=Math.max(1,Math.min(99,Math.floor(+xCfg.n)||1)), g={}, L=[]; S.mons.forEach(m=>{ const k=m.id+(m.shiny?'s':''); (g[k]=g[k]||[]).push(m); });
   const ok=m=>!SAVE_XKEEP(m)&&!(xCfg.rar&&Math.min(4,SP[m.id][3]||1)!==xCfg.rar)&&!(xCfg.g&&gOf(m)!==xCfg.g);
   for(const k in g) g[k].sort((a,b)=>((b.fav?1:0)-(a.fav?1:0))||(b.lv-a.lv)||((b.exp||0)-(a.exp||0))).slice(keep).forEach(m=>{ if(ok(m)) L.push(m); });
-  if(xCfg.fin){ const inL=new Set(L.map(m=>m.uid)); S.mons.forEach(m=>{ if(!inL.has(m.uid)&&xNotFinal(m.id)&&ok(m)) L.push(m); }); }   /* 只保留最终形态（Kris 2026-12-28）：还能进化的（第一、第二形态）全部回收，一只也不留；受保护的照样不换 */
+  if(xCfg.fin){ const inL=new Set(L.map(m=>m.uid)), shOwn=new Set(S.mons.filter(m=>m.shiny).map(m=>m.id)); S.mons.forEach(m=>{ if(!inL.has(m.uid)&&xNotFinal(m.id)&&(!m.shiny||xFinals(m.id).some(i=>shOwn.has(i)))&&ok(m)) L.push(m); }); }   /* 只保留最终形态（Kris 2026-12-28）：还能进化的（第一、第二形态）全部回收，一只也不留；异色分开算：同一系有异色的最终形态，异色的前面形态才回收，没有就留着（Kris 2026-12-29）；受保护的照样不换 */
   return L; }
 const xNotFinal=id=>(EVO[id]||[]).some(e=>SP[e.to]);
+const xFinals=(id,seen=new Set())=>{ if(seen.has(id)) return []; seen.add(id); const k=(EVO[id]||[]).filter(e=>SP[e.to]); return k.length?k.flatMap(e=>xFinals(e.to,seen)):[id]; };   /* 这一只往后能进化到的所有最终形态 */
 const rBoxKeep=()=>{ const y=window.scrollY; rBox(); window.scrollTo(0,y); };   /* 在箱子下面的卡片里选了东西重画时，停在原来的位置，不跳回顶部（Kris 2026-11-05） */
 
 /* ---------- ranch ---------- */
@@ -2734,7 +2735,7 @@ function xchRender(){ let pop=document.getElementById('xpop'); if(!pop){ pop=doc
   const rw=[['exp','换经验','全队'],['item','换道具',''],['coins','换金币',''],['stars','换星尘','']];
   const y=(pop.querySelector('#bxch')||{}).scrollTop||0, H=`  <div class="xcen" id="bxch" role="dialog" aria-modal="true" aria-label="重复宝可梦回收中心"><div class="xch-h"><h2>♻ 重复宝可梦回收中心</h2><span class="xtag ${c.length?'on':''}">可兑换 ${c.length} 只</span><button class="btn alt xclose" data-xpx="1">关闭</button></div>
     <div class="xstats"><div><b>${nDup}</b><span>重复数量</span></div><div><b>${c.length}</b><span>这次可兑换</span></div><div><b>${prev.big}</b><span>${prev.lab}</span></div></div>
-    <div class="xgrid"><div class="xbox"><div class="xbh">兑换条件</div><p>同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励。稀有度越高奖励越好，异色奖励 ×3。</p>
+    <div class="xgrid"><div class="xbox"><div class="xbh">兑换条件</div><p>同一种类里，异色和普通各保留 N 只（最爱的先算进去，剩下的按等级从高到低；性别不分开算），其余重复的可以换成奖励。稀有度越高奖励越好，异色奖励 ×3。</p>${xCfg.fin?'<p>只保留最终：普通和异色分开算。异色要同一系已经有<b>异色的最终形态</b>，前面的异色形态才会回收。</p>':''}
         <div class="xbh" style="margin-top:6px">不会被换掉</div><div class="xprot">${['队伍里的','最爱','派遣 / 培育中','带着道具的','首发 / 搭档'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div></div>
       <div class="xbox"><div class="xbh">兑换筛选</div><div class="xform"><label>每种保留<span><input id="xn" class="qty" type="number" min="1" max="99" value="${xCfg.n}" inputmode="numeric"> 只</span></label>
         <label>形态<select id="xfin">${[[1,'只保留最终'],[0,'各形态都保留']].map(([k,n])=>`<option value="${k}" ${+xCfg.fin===k?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -10239,6 +10240,7 @@ gBox(gH('性格培育','培育中心第二页'),`<p>把<b>一只宝可梦</b>和
    新手入门加「今日必做」「新手成长路线」「页面入口」；等级开放加目前进度；战斗加「属性克制查询」；道具加「道具百科」（分类 + 搜索）；
    内文提到的页面 / 道具可以点（关联跳转）；新增「更新记录」，最近 7 天改过、还没看过的分类标 NEW ===== */
 const GNEWS=[
+  ['2026-12-29','raise','回收中心「只保留最终」普通和异色分开算：没有异色的最终形态时，异色的第一、第二形态会留着'],
   ['2026-12-29',null,'超级进化挑战的标题改成和对战 NPC、2v2 双打一样'],
   ['2026-12-29','raise','派遣（地图探索、矿工队、钓鱼队、紧急任务的派遣处理）自动过滤掉传说宝可梦；矿洞、钓鱼、农场的帮手不受影响'],
   ['2026-12-29',null,'超级进化、传说宝可梦、霸主宝可梦挑战的通关进度移到「每日 → 里程碑 → 战斗挑战」，全部击败可以在那里领奖励（传说每个地区、全部地区、霸主都是新加的奖励）'],
