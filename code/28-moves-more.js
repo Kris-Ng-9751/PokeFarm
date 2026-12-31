@@ -17,10 +17,12 @@ document.getElementById('battle').addEventListener('click',e=>{ if(typeof GFXEND
 /* 对战画面重画时，宝可梦的图沿用上一次的那个（Kris 2026-11-04：原始盖欧卡 / 固拉多点任何按钮还是会闪）。
    原因：每次重画都会新建一个 <img>，要重新载入、裁边、设大小，有的浏览器中间会先显示一帧小图。现在同一位置、同一张图就直接把旧的 <img> 放回去 */
 const SPKEEP=new Map();
+/* 只有「同一场对战、同一只」才沿用（Kris 2026-12-31）：以前连续遇到同一种宝可梦时，会拿上一场已经被捉到 / 逃走、藏起来的那张图来用，变成有血条没有图 */
+const spWho=(st,key)=>{ if(!st) return ''; if(!st.__spk) Object.defineProperty(st,'__spk',{value:spWho.n=(spWho.n||0)+1,enumerable:false}); const m=/^d([mf])(\d)$/.exec(key.split('.').find(c=>/^d[mf]\d$/.test(c))||''); return st.__spk+':'+(key==='bfoe'?st.fcur:key==='bme'?st.cur:m?((m[1]==='f'?st.fo:st.my)||[])[+m[2]]:''); };
 function spKeep(){ document.querySelectorAll('#battle img.gs').forEach(im=>{ const gsp=im.closest('.gsp'), key=im.id||(gsp?[...gsp.classList].filter(c=>/^(d[mf]\d|foe|me|al\d*)$/.test(c)).join('.'):''); if(!key) return;
-  const src=im.getAttribute('src'), old=SPKEEP.get(key);
-  if(old&&old!==im&&old.dataset.ksrc===src&&old.complete&&old.naturalWidth){ old.className=im.className; ['data-k','data-th','alt'].forEach(a=>{ if(im.hasAttribute(a)) old.setAttribute(a,im.getAttribute(a)); else old.removeAttribute(a); }); if(im.id) old.id=im.id; im.replaceWith(old); return; }
-  im.dataset.ksrc=src; SPKEEP.set(key,im); }); }   /* ksrc：spKeep 自己用的。以前跟变身特效共用 osrc，每次都被盖掉，弱丁鱼聚成鱼群等变身特效放完图没换（Kris 2026-11-29） */
+  const src=im.getAttribute('src'), who=spWho(typeof D!=='undefined'&&D&&D.my?D:B,key), old=SPKEEP.get(key);
+  if(old&&old!==im&&old.__who===who&&old.dataset.ksrc===src&&old.complete&&old.naturalWidth){ old.className=im.className; ['data-k','data-th','alt'].forEach(a=>{ if(im.hasAttribute(a)) old.setAttribute(a,im.getAttribute(a)); else old.removeAttribute(a); }); if(im.id) old.id=im.id; im.replaceWith(old); return; }
+  im.dataset.ksrc=src; im.__who=who; SPKEEP.set(key,im); }); }   /* ksrc：spKeep 自己用的。以前跟变身特效共用 osrc，每次都被盖掉，弱丁鱼聚成鱼群等变身特效放完图没换（Kris 2026-11-29） */
 { const _ss7=sizeSprites; sizeSprites=function(){ try{ spKeep(); }catch(e){} return _ss7.apply(this,arguments); }; }
 
 /* 极巨化的背景（Kris 2026-11-04，照原作）：场上有宝可梦极巨化时，天空染成红 / 洋红色，红色的极巨能量云慢慢翻滚，地面泛红光；极巨化结束就恢复 */

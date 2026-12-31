@@ -218,7 +218,7 @@ const chestN=()=>[1,2,3,4].reduce((a,t)=>a+(S.chests[t]||0),0);
 });
 __PART('24-popups#3',function(){
 const chestIcon=(sz=56,t=1)=>`<img class="ii" width="${sz}" height="${sz}" src="${CHESTIMG[t]||CHESTIMG[1]}" alt="${CHESTN[t]||''}" style="width:${sz}px;height:${sz}px;object-fit:contain">`;
-const chMul=()=>1+Math.min(100,S.tl||1)/100;   /* 宝箱一定有的金币、星尘跟着训练家等级加：每级 +1%（Lv100 ×2，Kris 2026-12-27） */
+const chMul=()=>1+(Math.min(100,S.tl||1)-1)*.1;   /* 宝箱一定有的金币、星尘跟着训练家等级加：每升 1 级 +10%，和签到一样（Lv50 ×5.9、Lv100 ×10.9，Kris 2026-12-31；以前每级只有 +1%） */
 const chestR=t=>{ const m=chMul(), r0=[{coins:Math.round((80+Math.floor(Math.random()*120))*t*m),stars:Math.round((5+Math.floor(Math.random()*10))*t*m)}]; for(let i=0;i<t+1;i++) r0.push(dropItem()); if(t>=3) r0.push({items:rareDrop()}); if(t>=4){ r0.push({items:rareDrop()}); r0.push({tm:rndTM()}); } return mergeR(r0); };
 /* 开宝箱的弹窗（Kris 2026-11-19）：宝箱先摇几下、打开发光，奖励一格一格跳出来；
    每样奖励一格（大图示＋名字＋数量），稀有的排前面、加颜色边框：传说（金）＞ 超稀有（紫，Z 纯晶）＞ 稀有（蓝，招式学习器） */

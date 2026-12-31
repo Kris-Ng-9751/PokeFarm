@@ -22,7 +22,7 @@ __PART('26-movefx-c#1',function(){
     if(tg==='INPUT'){ if(o!==document.activeElement){ if(o.type==='checkbox'||o.type==='radio') o.checked=n.hasAttribute('checked'); else o.value=n.getAttribute('value')||''; } return; }
     if(tg==='TEXTAREA'){ if(o!==document.activeElement) o.value=n.textContent; return; }
     if(tg==='CANVAS') return;
-    if(o.id&&!n.firstChild&&o.firstChild){ PEND.add(o); if(!PEND.q){ PEND.q=1; queueMicrotask(()=>{ PEND.q=0; PEND.forEach(x=>D0.set.call(x,'')); PEND.clear(); }); } return; }   /* 先放空的格子区、再另外填（盒子、图鉴）：旧格子先留着，等等被填时对比着改；这次没被填就清空（Kris 2026-12-27） */
+    if(o.id&&!n.firstChild&&o.firstChild){ PEND.add(o); o.__pf=o.firstChild; if(!PEND.q){ PEND.q=1; queueMicrotask(()=>{ PEND.q=0; PEND.forEach(x=>{ if(x.firstChild===x.__pf) D0.set.call(x,''); x.__pf=null; });   /* 已经用别的方式（textContent 等）填好新内容的不清掉（Kris 2026-12-31：「显示 60 / 91 只」重画后会消失） */ PEND.clear(); }); } return; }   /* 先放空的格子区、再另外填（盒子、图鉴）：旧格子先留着，等等被填时对比着改；这次没被填就清空（Kris 2026-12-27） */
     kids(o,n); if(tg==='DETAILS') o.open=n.hasAttribute('open'); }
   function kids(o,n){ let oc=o.firstChild; const L=[...n.childNodes];
     L.forEach((nc,ix)=>{ while(oc&&foreign(oc)) oc=oc.nextSibling; const k=key(nc);

@@ -672,13 +672,19 @@ setInterval(()=>{ try{ if(!document.hidden) subBarAdd(); }catch(e){} },5000);   
    以前靠浏览器自己对齐（scroll anchoring），重画整个页面时常常对错，筛选、展开、购买后页面会跳几百 px */
 const CLKA={}; const clkBy=window.scrollBy.bind(window);
 { const w=(o,n)=>{ const f=o[n]; o[n]=function(){ CLKA.stop=true; return f.apply(this,arguments); }; }; w(window,'scrollTo'); w(window,'scroll'); w(window,'scrollBy'); w(Element.prototype,'scrollIntoView'); }   /* 页面自己要滚动（回到顶部、滚到我的排名……）时，就不再把按钮拉回原位 */
-const clkKey=el=>{ const at=[...el.attributes].filter(a=>a.name.startsWith('data-')||a.name==='id').map(a=>a.name+'='+a.value).sort().join('&'); return el.tagName+'|'+(at||((el.textContent||'').trim().replace(/\s+/g,' ').slice(0,30)+'|'+String(el.className).replace(/\b(on|open|active|sel)\b/g,'').trim())); };
-document.addEventListener('click',e=>{ const m=document.getElementById('main'); const el=e.target.closest&&e.target.closest('button,[role=button],summary,[data-tview],a,label,[tabindex]'); if(!el||!m||!m.contains(el)){ CLKA.k=null; return; } CLKA.k=clkKey(el); CLKA.top=el.getBoundingClientRect().top; CLKA.t=performance.now(); CLKA.tab=tab; CLKA.el=el; CLKA.stop=false; },true);
-window.addEventListener('click',()=>{ try{ clkFix(); }catch(e){} if(!CLKA.k) return; const k=CLKA.k, t0=performance.now();
+const clkKey=el=>{ const c0='|'+(String(el.getAttribute('class')||'').split(/\s+/).find(c=>c&&!/^(on|open|active|sel)$/.test(c))||'');   /* 加上第一个 class：同一个 data 可能有两种按钮（统计格、筛选标签），不能认错（Kris 2026-12-31） */ const at=[...el.attributes].filter(a=>a.name.startsWith('data-')||a.name==='id').map(a=>a.name+'='+a.value).sort().join('&'); return el.tagName+'|'+(at||((el.textContent||'').trim().replace(/\s+/g,' ').slice(0,30)+'|'+String(el.className).replace(/\b(on|open|active|sel)\b/g,'').trim()))+c0; };
+document.addEventListener('click',e=>{ const m=document.getElementById('main'); const el=e.target.closest&&e.target.closest('button,[role=button],summary,[data-tview],a,label,[tabindex]'); if(!el||!m||!m.contains(el)){ CLKA.k=null; return; } CLKA.k=clkKey(el); CLKA.top=el.getBoundingClientRect().top; CLKA.t=performance.now(); CLKA.tab=tab; CLKA.el=el; CLKA.stop=false; CLKA.y=scrollY;
+  /* 「再显示 60 只」「显示更多」：新的内容接在按钮原来的地方，所以留在原位的是页面、不是按钮（Kris 2026-12-31） */ CLKA.more=/^(再显示|显示更多)/.test((el.textContent||'').trim()); },true);
+const clkSeen=el=>!!(el&&el.isConnected&&el.getClientRects().length);   /* 按完就藏起来的按钮没有位置（会算成 0），不能拿来对齐，不然页面会被拉到最上面（Kris 2026-12-31） */
+const clkStay=()=>{ const y=Math.min(CLKA.y,document.documentElement.scrollHeight-innerHeight); if(Math.abs(scrollY-y)>1) clkBy(0,y-scrollY); };
+const clkGo=()=>{ if(CLKA.go===CLKA.t) return; CLKA.go=CLKA.t; try{ clkFix(); }catch(e){} if(!CLKA.k) return; const k=CLKA.k, t0=performance.now();
   /* 之后 0.6 秒内（图片载入、动画让上面的内容变高）继续让按钮留在原位；自己滑动 / 按键就马上停 */
-  const hold=()=>{ if(CLKA.k!==k||CLKA.stop||performance.now()-t0>600) return; try{ clkFix(); if(CLKA.el&&CLKA.el.isConnected){ const d=CLKA.el.getBoundingClientRect().top-CLKA.top; if(Math.abs(d)>1) clkBy(0,d); } }catch(e){} requestAnimationFrame(hold); }; requestAnimationFrame(hold); });
+  const hold=()=>{ if(CLKA.k!==k||CLKA.stop||performance.now()-t0>600) return; try{ clkFix(); if(CLKA.more||!clkSeen(CLKA.el)) clkStay(); else { const d=CLKA.el.getBoundingClientRect().top-CLKA.top; if(Math.abs(d)>3) clkBy(0,d); } }catch(e){} requestAnimationFrame(hold); }; requestAnimationFrame(hold); };
+window.addEventListener('click',clkGo);
+document.addEventListener('click',()=>{ if(CLKA.k) requestAnimationFrame(clkGo); },true);   /* 爱心、排序这类按钮会拦住点击事件，上面那句收不到；在画面显示前的下一帧补做（Kris 2026-12-31） */
 ['wheel','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>{ CLKA.stop=true; },{passive:true,capture:true}));   /* 不经过 render() 的页面（自己重画 #main 的，例如宝可梦中心、委托）也照顾到 */
-const clkFix=()=>{ if(!CLKA.k||CLKA.stop||tab!==CLKA.tab||performance.now()-CLKA.t>1500) return; if(CLKA.el&&CLKA.el.isConnected) return;   /* 按钮还在（没有重画）就不用管 */
+const clkFix=()=>{ if(!CLKA.k||CLKA.stop||tab!==CLKA.tab||performance.now()-CLKA.t>1500) return; if(!document.querySelector('#main [data-sb]')||!document.querySelector('#main > section > [data-sb]:first-child')) try{ subBarAdd(); }catch(e){}   /* 先把顶上的分页卡片放好再量位置，不然会差一整排的高度（Kris 2026-12-31） */
+  if(CLKA.more) return clkStay(); if(CLKA.el&&CLKA.el.isConnected) return;   /* 按钮还在（没有重画）就不用管 */
   const L=[...document.querySelectorAll('#main *')].filter(e=>e.attributes&&clkKey(e)===CLKA.k); if(!L.length) return;
   let best=null, bd=1e9; L.forEach(e=>{ const d=Math.abs(e.getBoundingClientRect().top-CLKA.top); if(d<bd){ bd=d; best=e; } });
   const r=best.getBoundingClientRect(); if(!r.height) return; const dy=r.top-CLKA.top; if(Math.abs(dy)>2) clkBy(0,dy); CLKA.el=best; CLKA.top=best.getBoundingClientRect().top; };

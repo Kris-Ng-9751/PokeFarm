@@ -25,15 +25,15 @@
 | [17-farm.js](17-farm.js) | 农场、地图探索 | 24 KB |
 | [18-doubles.js](18-doubles.js) | 双打战斗 | 80 KB |
 | [19-quests.js](19-quests.js) | 特别任务、研究所、紧急任务 | 78 KB |
-| [20-ranch.js](20-ranch.js) | 矿洞、钓鱼、化石、牧场总览、顶上的分页卡片 | 155 KB |
+| [20-ranch.js](20-ranch.js) | 矿洞、钓鱼、化石、牧场总览、顶上的分页卡片 | 157 KB |
 | [21-worldboss.js](21-worldboss.js) | 野外与世界 Boss、训练家卡片 | 76 KB |
 | [22-trade.js](22-trade.js) | 拍卖、交换、段位、全地图、派遣 | 47 KB |
-| [23-guide.js](23-guide.js) | 宝可梦选择弹窗、排行榜、游玩指南 | 100 KB |
+| [23-guide.js](23-guide.js) | 宝可梦选择弹窗、排行榜、游玩指南 | 101 KB |
 | [24-popups.js](24-popups.js) | 获得奖励、抽道具、开宝箱等弹窗 | 65 KB |
 | [25-devtools.js](25-devtools.js) | 日记、开发者工具 | 21 KB |
 | [26-movefx-c.js](26-movefx-c.js) | 只更新有变化的部分；招式特效（三）：冲浪、天气、水系等 | 229 KB |
 | [27-battle-extra.js](27-battle-extra.js) | 出场动画、特性特效、天气、携带道具 | 59 KB |
-| [28-moves-more.js](28-moves-more.js) | 补全的招式、特殊规则、范围招式 | 110 KB |
+| [28-moves-more.js](28-moves-more.js) | 补全的招式、特殊规则、范围招式 | 111 KB |
 | [29-forms.js](29-forms.js) | 基格尔德、奈克洛兹玛、太晶等形态变化；Boss 多阶段 | 172 KB |
 | [30-movefx-d.js](30-movefx-d.js) | 招式特效（四）：重点招式、状态异常 | 122 KB |
 | [31-movefx-e.js](31-movefx-e.js) | 招式特效（五）：龙、幽灵、岩石、飞行、地面系等 | 166 KB |

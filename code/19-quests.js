@@ -169,10 +169,11 @@ function lbPopFx(){ const el=document.getElementById('labpop'); if(!el||el.hidde
   const S0=S.labOak||(S.labOak={}), seen=new Set(S0.rdy||[]); let ch=0; el.querySelectorAll('.lbpi.ready[data-lbrow]').forEach(r=>{ const i=+r.dataset.lbrow; if(!seen.has(i)){ seen.add(i); ch=1; } }); if(ch){ S0.rdy=[...seen]; save(); } }
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-lbgo]'); if(!g) return; const row=document.querySelector(`#labpop [data-lbrow="${g.dataset.lbgo}"]`); if(!row) return; row.scrollIntoView({block:'center',behavior:'smooth'}); row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); });
 const lbOakHtml=(line,sm)=>`<div class="lboak${sm?' sm':''}${Date.now()-LBOAK.cel<1500?' cel':''}"><button class="lboakb" data-lboak aria-label="和大木博士说话（换一句）"><img src="${OAK_IMG}" alt="大木博士"></button><div class="lboakq"><small>大木博士</small><p class="lboakt" data-t="${line.replace(/"/g,'&quot;')}">${sm?line:''}</p></div></div>`;
+const lbRest=x=>{ const e=document.createElement('span'); e.style.visibility='hidden'; e.textContent=x; return e; };   /* 还没打出来的字先占好位置，换行时下面不会被推下去（Kris 2026-12-31） */
 function lbOakType(){ const el=document.querySelector('#main .lboakt'); if(!el) return; const t=el.dataset.t||''; clearInterval(LBOAK.typing);
   if(t===LBOAK.last||(typeof fxOn==='function'&&!fxOn())||matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent=t; LBOAK.last=t; return; }
-  LBOAK.last=t; let n=0; el.textContent=''; el.classList.add('typing'); LBOAK.typing=setInterval(()=>{ n+=1; if(!el.isConnected||el.dataset.t!==t){ clearInterval(LBOAK.typing); return; } el.textContent=t.slice(0,n); if(n>=t.length){ clearInterval(LBOAK.typing); el.classList.remove('typing'); } },28);
-  el.closest('.lboakq').onclick=()=>{ if(el.textContent!==t){ clearInterval(LBOAK.typing); el.textContent=t; el.classList.remove('typing'); } }; }   /* 点气泡直接显示全文 */
+  LBOAK.last=t; let n=0; el.replaceChildren(lbRest(t)); el.classList.add('typing'); LBOAK.typing=setInterval(()=>{ n+=1; if(!el.isConnected||el.dataset.t!==t){ clearInterval(LBOAK.typing); return; } el.replaceChildren(t.slice(0,n),lbRest(t.slice(n))); if(n>=t.length){ clearInterval(LBOAK.typing); el.classList.remove('typing'); } },28);
+  el.closest('.lboakq').onclick=()=>{ if(el.classList.contains('typing')){ clearInterval(LBOAK.typing); el.textContent=t; el.classList.remove('typing'); } }; }   /* 点气泡直接显示全文 */
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-lboak]'); if(!b) return; const pg=labProg(); LBOAK.tip=(LBOAK.tip+1)%LBOAK_TIPS.length; LBOAK.tipKey=[pg.cur,labReadyCount0(),LBOAK.claimed].join(':'); const im=b.querySelector('img'); im&&im.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'}); render(); });
 function rLab0(){
   const E=labEntries(labSec), ready=[]; E.forEach(e=>e.tiers.forEach((t,i)=>{ if(labState(e,i)==='ready') ready.push([e,i]); }));
@@ -269,7 +270,7 @@ const URG_MON=[   /* 寻找帮手（Kris 2026-12-05 改）：不再交出宝可�
   {t:'花园需要园丁',d:'城里的花园没人照顾，想借一只 Lv{lv} 以上的{ty}系宝可梦整理一下。',ty:['草','虫']},
   {t:'港口搬货',d:'港口的货船到了，想借一只 Lv{lv} 以上的{ty}系宝可梦帮忙搬货。',ty:['格斗','水','地面']},
   {t:'夜间巡逻',d:'最近夜里不太平，警察想借一只 Lv{lv} 以上的{ty}系宝可梦一起巡逻。',ty:['恶','幽灵','超能力']}];
-const urgBase=()=>{ const L=S.tl||1; return {coins:200+L*15,stars:6+Math.floor(L/4)}; };
+const urgBase=()=>{ const L=S.tl||1; return {coins:200+L*15,stars:(6+Math.floor(L/4))*2}; };   /* 星尘 ×2（Kris 2026-12-31） */
 const urgRw=(k)=>{ const b=urgBase(), f={battle:1.3,send:1,give:1,mon:1.2}[k]||1, r={coins:Math.round(b.coins*f),stars:Math.round(b.stars*f)}; if(k==='battle') r.items={m_xp1:1}; return r; };
 const urgPick=a=>a[Math.floor(Math.random()*a.length)];
 function urgMake(kind,used){ const L=S.tl||1;
@@ -281,6 +282,7 @@ function urgMake(kind,used){ const L=S.tl||1;
 const UG=()=>{ const u=(S.urg=S.urg||{});
   if(u.v!==2){ for(const k in u) delete u[k]; u.v=2; u.total=0; u.day=''; }   /* 旧版（公司事件答题）的存档整份清掉 */
   (u.list||[]).forEach((q,i)=>{ if(q.k==='mon'&&q.st==='open'&&!q.lv){ u.list[i]={...urgMake('mon',new Set(u.list.map(x=>x.t))),st:'open'}; } });   /* 旧的「交出宝可梦」任务换成新的 */
+  if(u.sv!==2){ if(u.day===today()) (u.list||[]).forEach(q=>{ if(q.st!=='done'&&q.r&&q.r.stars) q.r.stars*=2; }); u.sv=2; }   /* 今天已经出现、还没完成的任务也换成新的星尘数量（只换一次，Kris 2026-12-31） */
   if(u.day!==today()){ u.day=today(); u.bonus=0; const used=new Set(), kinds=['battle','send','give',Math.random()<.5?'mon':'battle',urgPick(['send','give','battle'])]; u.list=urgShuffle(kinds).map(k=>({...urgMake(k,used),st:'open'})); }
   return u; };
 const urgShuffle=a=>{ const o=a.slice(); for(let i=o.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; } return o; };
@@ -290,7 +292,7 @@ const urgBusy=m=>!!(S.urg&&S.urg.v===2&&(S.urg.list||[]).some(q=>q.st==='going'&
 const urgTyOk=(m,ty)=>ty.includes(SP[m.id][2])||ty.includes(SP[m.id][8]);
 function urgDone(q,extra){ const u=UG(); q.st='done'; u.total=(u.total||0)+1; prog('urg'); dlog('reward',`紧急任务「${q.t}」完成`);
   const lines=[]; const r={...q.r}; if(r.rare){ r.items={...(r.items||{}),...rareDrop()}; delete r.rare; } give(r); lines.push('获得 '+rtext(r)); if(extra) lines.push(extra);
-  if(!u.bonus&&u.list.every(x=>x.st==='done')){ u.bonus=1; const L=S.tl||1, b={coins:1000+L*20,stars:30,items:{m_xp2:2,...rareDrop()}}; give(b); lines.push(`今天 ${URG_DAY} 个紧急任务全部完成！额外获得 `+rtext(b)); }
+  if(!u.bonus&&u.list.every(x=>x.st==='done')){ u.bonus=1; const L=S.tl||1, b={coins:1000+L*20,stars:60,items:{m_xp2:2,...rareDrop()}}; give(b); lines.push(`今天 ${URG_DAY} 个紧急任务全部完成！额外获得 `+rtext(b)); }
   lines.push(tgain(15)); save(); return lines; }
 /* 一键完成（Kris 2026-12-26）：只做「紧急补给」——道具够的全部交出去；战斗、派遣、借宝可梦不动 */
 const urgGiveReady=()=>{ const u=UG(), need={}; return u.list.filter(q=>{ if(q.k!=='give'||q.st!=='open') return false; const k=q.it; if((S.items[k]||0)-(need[k]||0)<q.n) return false; need[k]=(need[k]||0)+q.n; return true; }); };
